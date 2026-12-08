@@ -418,3 +418,76 @@ func init() {
 `)
 	return writeFormattedGo(path, buf.Bytes())
 }
+
+func emitNames(path string, locales []string, data map[string]map[string]genNameEntry) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "names", "strings", "github.com/cesarsl/choros")
+
+	sortedLocales := slices.Clone(locales)
+	slices.Sort(sortedLocales)
+
+	buf.WriteString("var supportedLocales = ")
+	buf.WriteString(formatStringSlice("choros.LanguageCode", sortedLocales))
+	buf.WriteString("\n\n")
+
+	buf.WriteString("var byLocale = map[choros.LanguageCode]map[choros.Alpha2]Entry{\n")
+	for _, loc := range sortedLocales {
+		fmt.Fprintf(&buf, "\t%q: {\n", loc)
+		perCountry := data[loc]
+		for _, a2 := range sortedMapKeys(perCountry) {
+			e := perCountry[a2]
+			fmt.Fprintf(&buf, "\t\t%q: {Name: %q", a2, e.Name)
+			if e.Short != "" {
+				fmt.Fprintf(&buf, ", Short: %q", e.Short)
+			}
+			if e.Variant != "" {
+				fmt.Fprintf(&buf, ", Variant: %q", e.Variant)
+			}
+			buf.WriteString("},\n")
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString(`var (
+	byLocaleName = make(map[choros.LanguageCode]map[string]choros.Alpha2, len(byLocale))
+	byAnyName    = make(map[string]choros.Alpha2)
+)
+
+func init() {
+	for _, loc := range supportedLocales {
+		entries := byLocale[loc]
+		idx := make(map[string]choros.Alpha2, len(entries)*2)
+		for a2, e := range entries {
+			if e.Name != "" {
+				k := strings.ToLower(e.Name)
+				idx[k] = a2
+				if _, exists := byAnyName[k]; !exists {
+					byAnyName[k] = a2
+				}
+			}
+			if e.Short != "" {
+				k := strings.ToLower(e.Short)
+				if _, exists := idx[k]; !exists {
+					idx[k] = a2
+				}
+				if _, exists := byAnyName[k]; !exists {
+					byAnyName[k] = a2
+				}
+			}
+			if e.Variant != "" {
+				k := strings.ToLower(e.Variant)
+				if _, exists := idx[k]; !exists {
+					idx[k] = a2
+				}
+				if _, exists := byAnyName[k]; !exists {
+					byAnyName[k] = a2
+				}
+			}
+		}
+		byLocaleName[loc] = idx
+	}
+}
+`)
+	return writeFormattedGo(path, buf.Bytes())
+}

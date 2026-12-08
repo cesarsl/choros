@@ -323,3 +323,60 @@ func parseCLDR(dataDir string) (cldrData, error) {
 
 	return out, nil
 }
+
+type genNameEntry struct {
+	Name    string
+	Short   string
+	Variant string
+}
+
+// parseCLDRTerritoryNames parses internal/gen/data/cldr_territories_<loc>.json for
+// each supported locale and returns locale -> alpha2 -> genNameEntry for known countries.
+func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2 map[string]bool) (map[string]map[string]genNameEntry, error) {
+	result := make(map[string]map[string]genNameEntry, len(locales))
+	for _, loc := range locales {
+		path := filepath.Join(dataDir, fmt.Sprintf("cldr_territories_%s.json", loc))
+		b, err := os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("read %s: %w", path, err)
+		}
+		var raw struct {
+			Main map[string]struct {
+				LocaleDisplayNames struct {
+					Territories map[string]string `json:"territories"`
+				} `json:"localeDisplayNames"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(b, &raw); err != nil {
+			return nil, fmt.Errorf("parse %s: %w", path, err)
+		}
+		entry, ok := raw.Main[loc]
+		if !ok {
+			return nil, fmt.Errorf("parse %s: missing main.%s", path, loc)
+		}
+		perCountry := make(map[string]genNameEntry, len(validAlpha2))
+		for key, val := range entry.LocaleDisplayNames.Territories {
+			if len(key) == 2 && validAlpha2[key] {
+				e := perCountry[key]
+				e.Name = val
+				perCountry[key] = e
+			} else if strings.HasSuffix(key, "-alt-short") {
+				code := strings.TrimSuffix(key, "-alt-short")
+				if len(code) == 2 && validAlpha2[code] {
+					e := perCountry[code]
+					e.Short = val
+					perCountry[code] = e
+				}
+			} else if strings.HasSuffix(key, "-alt-variant") {
+				code := strings.TrimSuffix(key, "-alt-variant")
+				if len(code) == 2 && validAlpha2[code] {
+					e := perCountry[code]
+					e.Variant = val
+					perCountry[code] = e
+				}
+			}
+		}
+		result[loc] = perCountry
+	}
+	return result, nil
+}

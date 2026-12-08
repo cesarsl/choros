@@ -7,6 +7,106 @@
       "sha256": "c187138fb1a91508056924caa7e11a63d4d579c2f34176949afa817f7ed63715",
       "size": 71167
     },
+    "cldr_territories_ar.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ar/territories.json",
+      "sha256": "b78c4a11a9ad8358048998bcda2eb49e205d5ab281f85991ed097af7b972c3d7",
+      "size": 12310
+    },
+    "cldr_territories_de.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/de/territories.json",
+      "sha256": "e5b7a831cd70afeaad10a56360c08e2d970e9fe79f254ee8d937a7dfa13686b7",
+      "size": 9892
+    },
+    "cldr_territories_en.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/en/territories.json",
+      "sha256": "1326fb3bcdf8b8cf63df73ea02ea7f8bf7a8362cbb60bd12bcdb53f3ad22bf04",
+      "size": 10190
+    },
+    "cldr_territories_es.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/es/territories.json",
+      "sha256": "027b9c91d4e923d506b404415648691ef41ebde721aa454cee4d9f7f66b3ea62",
+      "size": 9892
+    },
+    "cldr_territories_fr.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/fr/territories.json",
+      "sha256": "42d67b78cb74ffe87380db1d702d06be995c3082d7f711ffd6e75a721133c5e0",
+      "size": 10149
+    },
+    "cldr_territories_he.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/he/territories.json",
+      "sha256": "f55a252b9b47cf57312e42dee1ceecddf4a5758d43672c62a57900b5405f62a7",
+      "size": 11953
+    },
+    "cldr_territories_hi.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/hi/territories.json",
+      "sha256": "f77f9c0c4f8bb7062dfe40edca416beae34e17b89714dabedca2f2b41ed77121",
+      "size": 15980
+    },
+    "cldr_territories_id.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/id/territories.json",
+      "sha256": "3cf194baf7eb6513ddddb025d7116e34a0d31f4e22408aa0b3133d731c15ff23",
+      "size": 9914
+    },
+    "cldr_territories_it.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/it/territories.json",
+      "sha256": "d41462485baabf9b0b70de0092a173a45a7af8c415ace686e6cbe1909baf390f",
+      "size": 9873
+    },
+    "cldr_territories_ja.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ja/territories.json",
+      "sha256": "2e9976a1d5e6a02e48b5a5c18987bd6246b0a21369513386bb5874a6887056d2",
+      "size": 11783
+    },
+    "cldr_territories_ko.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ko/territories.json",
+      "sha256": "47b2f98d9cbf823068b0594074fe5db7fde80f9baf6a8038bd24ed81aefe7829",
+      "size": 10673
+    },
+    "cldr_territories_nl.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/nl/territories.json",
+      "sha256": "51f5d8ffc56cee8b610b2857eb491d151ad2866da49eccbd7b9ff0d6461f9b3c",
+      "size": 9943
+    },
+    "cldr_territories_pl.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/pl/territories.json",
+      "sha256": "ae91e6cb2c761bc158f08ae3bf9a6d495b05914ac945cc6eea1bee2b8b532aab",
+      "size": 9955
+    },
+    "cldr_territories_pt.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/pt/territories.json",
+      "sha256": "89604c7cd2eecc83c7a7f65129e7e6fe70a04f2d52263345530d714146f99ee8",
+      "size": 10008
+    },
+    "cldr_territories_ru.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ru/territories.json",
+      "sha256": "305ba1f9eecb1b0151ab081a111aaa8a5898d38c9d57bfbfa125734e508a2389",
+      "size": 12758
+    },
+    "cldr_territories_sv.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/sv/territories.json",
+      "sha256": "8f11c17116f5740ca6f0ccbe404542b65c678033594d1f0f027942131bd981cd",
+      "size": 9528
+    },
+    "cldr_territories_tr.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/tr/territories.json",
+      "sha256": "4b9b52e756c79f8b4c81e7c2c5bd2c2ba9338f0c80f2dceeee53ba4561d872b5",
+      "size": 9877
+    },
+    "cldr_territories_uk.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/uk/territories.json",
+      "sha256": "42728ca8f926c33c1efb6b4f4c30e09c17f9628d370912c96e96c28334e82b7d",
+      "size": 13252
+    },
+    "cldr_territories_vi.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/vi/territories.json",
+      "sha256": "1bf0ad4f7286b12b326f9d4387af6d4bcc4e1099a269c2ec9a6c9e5d6db20476",
+      "size": 10080
+    },
+    "cldr_territories_zh.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/zh/territories.json",
+      "sha256": "18f1426f1e8981a671517a4857a8d4e56060909906c4cfd9b9a43a8a18b9ab6f",
+      "size": 9902
+    },
     "cldr_territory_containment.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/territoryContainment.json",
       "sha256": "9d124223e0005038b3ce0b9c2b80f8f30f221658373768aaa98bc28b3cdd9beb",

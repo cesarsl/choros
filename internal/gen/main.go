@@ -313,5 +313,14 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
+	// 7. Localized Country Names (CLDR localenames-full)
+	locNames, err := parseCLDRTerritoryNames(dataDir, supportedNameLocales, seenAlpha2)
+	if err != nil {
+		return err
+	}
+	if err := emitNames(filepath.Join(rootDir, "names", "data_gen.go"), supportedNameLocales, locNames); err != nil {
+		return err
+	}
+
 	return nil
 }

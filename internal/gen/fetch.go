@@ -19,6 +19,13 @@ const (
 	manifestFilename   = "MANIFEST.json"
 )
 
+var supportedNameLocales = []string{
+	"ar", "de", "en", "es", "fr",
+	"he", "hi", "id", "it", "ja",
+	"ko", "nl", "pl", "pt", "ru",
+	"sv", "tr", "uk", "vi", "zh",
+}
+
 type manifestFile struct {
 	URL    string `json:"url,omitempty"`
 	SHA256 string `json:"sha256"`
@@ -33,8 +40,9 @@ type snapshotManifest struct {
 
 func buildUpstreamSources(isoCodesRef, cldrRef string) map[string]string {
 	isoBase := fmt.Sprintf("https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/%s/data", isoCodesRef)
-	cldrBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-core/supplemental", cldrRef)
-	return map[string]string{
+	cldrCoreBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-core/supplemental", cldrRef)
+	cldrNamesBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
+	sources := map[string]string{
 		"iso_3166-1.json":                 isoBase + "/iso_3166-1.json",
 		"iso_3166-2.json":                 isoBase + "/iso_3166-2.json",
 		"iso_3166-3.json":                 isoBase + "/iso_3166-3.json",
@@ -42,11 +50,15 @@ func buildUpstreamSources(isoCodesRef, cldrRef string) map[string]string {
 		"iso_639-2.json":                  isoBase + "/iso_639-2.json",
 		"iso_639-3.json":                  isoBase + "/iso_639-3.json",
 		"iso_15924.json":                  isoBase + "/iso_15924.json",
-		"cldr_territory_info.json":        cldrBase + "/territoryInfo.json",
-		"cldr_currency_data.json":         cldrBase + "/currencyData.json",
-		"cldr_territory_containment.json": cldrBase + "/territoryContainment.json",
+		"cldr_territory_info.json":        cldrCoreBase + "/territoryInfo.json",
+		"cldr_currency_data.json":         cldrCoreBase + "/currencyData.json",
+		"cldr_territory_containment.json": cldrCoreBase + "/territoryContainment.json",
 		"iana_language_subtags.txt":       "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
 	}
+	for _, loc := range supportedNameLocales {
+		sources[fmt.Sprintf("cldr_territories_%s.json", loc)] = fmt.Sprintf("%s/%s/territories.json", cldrNamesBase, loc)
+	}
+	return sources
 }
 
 func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef string) error {
