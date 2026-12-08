@@ -95,15 +95,16 @@ func readJSONFile(path string, target any) error {
 	return nil
 }
 
-// parseZone1970Coords parses /usr/share/zoneinfo/zone1970.tab ISO 6709 coordinates
-// and returns the primary coordinates for each ISO 3166-1 alpha-2 country code.
-func parseZone1970Coords(dataDir string) (map[string]coordPair, error) {
+// parseZone1970 parses internal/gen/data/zone1970.tab into both the full list of IANA
+// timezones and the primary ISO 6709 coordinates per ISO 3166-1 alpha-2 country code.
+func parseZone1970(dataDir string) ([]genZone, map[string]coordPair, error) {
 	f, err := os.Open(filepath.Join(dataDir, "zone1970.tab"))
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	defer f.Close()
 
+	var zones []genZone
 	coords := make(map[string]coordPair)
 	scanner := bufio.NewScanner(f)
 	for scanner.Scan() {
@@ -116,18 +117,35 @@ func parseZone1970Coords(dataDir string) (map[string]coordPair, error) {
 			continue
 		}
 		ccList := strings.Split(fields[0], ",")
+		var countries []string
+		for _, cc := range ccList {
+			cc = strings.TrimSpace(cc)
+			if cc != "" {
+				countries = append(countries, cc)
+			}
+		}
 		c, err := parseISO6709(fields[1])
 		if err != nil {
 			continue
 		}
-		for _, cc := range ccList {
-			cc = strings.TrimSpace(cc)
+		for _, cc := range countries {
 			if _, exists := coords[cc]; !exists {
 				coords[cc] = c
 			}
 		}
+		comment := ""
+		if len(fields) >= 4 {
+			comment = strings.TrimSpace(fields[3])
+		}
+		zones = append(zones, genZone{
+			ID:        strings.TrimSpace(fields[2]),
+			Countries: countries,
+			Lat:       c.Lat,
+			Lon:       c.Lon,
+			Comment:   comment,
+		})
 	}
-	return coords, scanner.Err()
+	return zones, coords, scanner.Err()
 }
 
 // parseISO6709 parses ±DDMM±DDDMM or ±DDMMSS±DDDMMSS into decimal degrees.

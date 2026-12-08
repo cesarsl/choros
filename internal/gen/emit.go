@@ -402,3 +402,43 @@ func init() {
 `)
 	return writeFormattedGo(path, buf.Bytes())
 }
+
+type genZone struct {
+	ID        string
+	Countries []string
+	Lat       float64
+	Lon       float64
+	Comment   string
+}
+
+func emitTimezones(path string, zones []genZone) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "timezone", "github.com/cesarsl/choros")
+
+	buf.WriteString("var allZones = []Zone{\n")
+	for _, z := range zones {
+		fmt.Fprintf(&buf, "\t{ID: %q, Countries: %s, Coordinates: choros.Coordinates{Latitude: %.4f, Longitude: %.4f}",
+			z.ID, formatStringSlice("choros.Alpha2", z.Countries), z.Lat, z.Lon)
+		if z.Comment != "" {
+			fmt.Fprintf(&buf, ", Comment: %q", z.Comment)
+		}
+		buf.WriteString("},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString(`var (
+	byID      = make(map[ZoneID]Zone, len(allZones))
+	byCountry = make(map[choros.Alpha2][]ZoneID)
+)
+
+func init() {
+	for _, z := range allZones {
+		byID[z.ID] = z
+		for _, a2 := range z.Countries {
+			byCountry[a2] = append(byCountry[a2], z.ID)
+		}
+	}
+}
+`)
+	return writeFormattedGo(path, buf.Bytes())
+}

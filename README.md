@@ -20,6 +20,7 @@
 - **UN M.49**: Regional & continental codes (`RegionCode`)
 - **ITU-T E.164**: International calling codes (`CallingCode`)
 - **ISO 6709**: Capital / centroid geographic coordinates (`Coordinates`)
+- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates (`choros/timezone`)
 
 ## Installation
 

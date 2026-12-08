@@ -29,7 +29,7 @@ func main() {
 }
 
 func runGenerator(rootDir, dataDir string) error {
-	coords, err := parseZone1970Coords(dataDir)
+	zones, coords, err := parseZone1970(dataDir)
 	if err != nil {
 		return err
 	}
@@ -290,6 +290,11 @@ func runGenerator(rootDir, dataDir string) error {
 		return cmp.Compare(a.Code, b.Code)
 	})
 	if err := emitHistoric(filepath.Join(rootDir, "historic", "data_gen.go"), histItems); err != nil {
+		return err
+	}
+
+	// 6. IANA Timezones (zone1970.tab)
+	if err := emitTimezones(filepath.Join(rootDir, "timezone", "data_gen.go"), zones); err != nil {
 		return err
 	}
 
