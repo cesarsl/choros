@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 
-**choros** (from Greek *chorography*, the art of describing regions and territories) is a zero-dependency Go library that unifies international country, territory, subdivision, currency, language, script, coordinate, and regional standards into a fast, strongly-typed, idiomatic Go module.
+**choros** (from Greek *χῶρος*, *khôros* — place/territory, and *χωρογραφία*, the art of describing regions and territories) is a zero-dependency Go library that unifies international country, territory, subdivision, currency, language, script, coordinate, and regional standards into a fast, strongly-typed, idiomatic Go module.
 
 ## Standards Covered
 
