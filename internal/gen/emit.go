@@ -419,7 +419,7 @@ func init() {
 	return writeFormattedGo(path, buf.Bytes())
 }
 
-func emitNames(path string, locales []string, data map[string]map[string]genNameEntry) error {
+func emitNames(path string, locales []string, data map[string]map[string]genNameEntry, parentLocales map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "names", "strings", "github.com/cesarsl/choros")
 
@@ -429,6 +429,12 @@ func emitNames(path string, locales []string, data map[string]map[string]genName
 	buf.WriteString("var supportedLocales = ")
 	buf.WriteString(formatStringSlice("choros.LanguageCode", sortedLocales))
 	buf.WriteString("\n\n")
+
+	buf.WriteString("var parentLocales = map[choros.LanguageCode]choros.LanguageCode{\n")
+	for _, k := range sortedMapKeys(parentLocales) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", k, parentLocales[k])
+	}
+	buf.WriteString("}\n\n")
 
 	buf.WriteString("var byLocale = map[choros.LanguageCode]map[choros.Alpha2]Entry{\n")
 	for _, loc := range sortedLocales {

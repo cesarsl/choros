@@ -1,0 +1,37 @@
+name: Update Standards Data
+
+on:
+  schedule:
+    # Run on the 1st of every month at 06:00 UTC
+    - cron: "0 6 1 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Fetch upstream snapshots and regenerate
+        run: go run ./internal/gen -fetch
+      - name: Format and verify
+        run: |
+          gofmt -s -w .
+          go generate ./...
+          go vet ./...
+          go test -race ./...
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
+          title: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
+          body: |
+            Automated monthly refresh of `internal/gen/data/` snapshots and regenerated `*_gen.go` files.
+          branch: chore/update-data
+          delete-branch: true

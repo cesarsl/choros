@@ -380,3 +380,42 @@ func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2 map[s
 	}
 	return result, nil
 }
+
+// parseCLDRParentLocales parses internal/gen/data/cldr_parent_locales.json and maps
+// child locale tags to their nearest supported parent locale in supportedLocales.
+func parseCLDRParentLocales(dataDir string, locales []string) (map[string]string, error) {
+	path := filepath.Join(dataDir, "cldr_parent_locales.json")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	var raw struct {
+		Supplemental struct {
+			ParentLocales struct {
+				ParentLocale map[string]string `json:"parentLocale"`
+			} `json:"parentLocales"`
+		} `json:"supplemental"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+
+	supported := make(map[string]bool, len(locales))
+	for _, l := range locales {
+		supported[l] = true
+	}
+
+	rawParents := raw.Supplemental.ParentLocales.ParentLocale
+	out := make(map[string]string)
+	for child, parent := range rawParents {
+		cur := parent
+		for steps := 0; steps < 5 && cur != "" && cur != "und" && cur != "root"; steps++ {
+			if supported[cur] {
+				out[child] = cur
+				break
+			}
+			cur = rawParents[cur]
+		}
+	}
+	return out, nil
+}

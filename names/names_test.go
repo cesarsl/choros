@@ -23,6 +23,7 @@ func TestLocalizedNames(t *testing.T) {
 		{"BR", "pt-BR", "Brasil"},
 		{"PL", "pt", "Polônia"},
 		{"PL", "pt-PT", "Polónia"},
+		{"PL", "pt-AO", "Polónia"},
 		{"DE", "pt", "Alemanha"},
 		{"DE", "de", "Deutschland"},
 		{"DE", "fr", "Allemagne"},

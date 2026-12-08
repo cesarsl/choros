@@ -53,6 +53,7 @@ func buildUpstreamSources(isoCodesRef, cldrRef string) map[string]string {
 		"cldr_territory_info.json":        cldrCoreBase + "/territoryInfo.json",
 		"cldr_currency_data.json":         cldrCoreBase + "/currencyData.json",
 		"cldr_territory_containment.json": cldrCoreBase + "/territoryContainment.json",
+		"cldr_parent_locales.json":        cldrCoreBase + "/parentLocales.json",
 		"iana_language_subtags.txt":       "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
 	}
 	for _, loc := range supportedNameLocales {
