@@ -2,6 +2,10 @@
 
 package choros
 
+import (
+	"strings"
+)
+
 var regionsByCode = map[RegionCode]Region{
 	"001": {Code: "001", Name: "World", Parent: ""},
 	"002": {Code: "002", Name: "Africa", Parent: "001"},
@@ -2837,12 +2841,12 @@ func init() {
 		if c.Numeric != "" {
 			byNumeric[c.Numeric] = c
 		}
-		byName[asciiLower(c.Name)] = c.Alpha2
+		byName[strings.ToLower(c.Name)] = c.Alpha2
 		if c.OfficialName != "" {
-			byName[asciiLower(c.OfficialName)] = c.Alpha2
+			byName[strings.ToLower(c.OfficialName)] = c.Alpha2
 		}
 		for _, alias := range c.Aliases {
-			byName[asciiLower(alias)] = c.Alpha2
+			byName[strings.ToLower(alias)] = c.Alpha2
 		}
 		if c.Region != "" {
 			byRegion[c.Region] = append(byRegion[c.Region], c.Alpha2)
@@ -2860,16 +2864,4 @@ func init() {
 			byLanguage[lang] = append(byLanguage[lang], c.Alpha2)
 		}
 	}
-}
-
-func asciiLower(s string) string {
-	b := make([]byte, len(s))
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'A' && c <= 'Z' {
-			c += 'a' - 'A'
-		}
-		b[i] = c
-	}
-	return string(b)
 }

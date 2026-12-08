@@ -77,7 +77,7 @@ type genCountry struct {
 
 func emitCountries(path string, countries []genCountry, regions []regionDef) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "choros")
+	emitHeader(&buf, "choros", "strings")
 
 	buf.WriteString("var regionsByCode = map[RegionCode]Region{\n")
 	for _, r := range regions {
@@ -140,12 +140,12 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 		if c.Numeric != "" {
 			byNumeric[c.Numeric] = c
 		}
-		byName[asciiLower(c.Name)] = c.Alpha2
+		byName[strings.ToLower(c.Name)] = c.Alpha2
 		if c.OfficialName != "" {
-			byName[asciiLower(c.OfficialName)] = c.Alpha2
+			byName[strings.ToLower(c.OfficialName)] = c.Alpha2
 		}
 		for _, alias := range c.Aliases {
-			byName[asciiLower(alias)] = c.Alpha2
+			byName[strings.ToLower(alias)] = c.Alpha2
 		}
 		if c.Region != "" {
 			byRegion[c.Region] = append(byRegion[c.Region], c.Alpha2)
@@ -163,18 +163,6 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 			byLanguage[lang] = append(byLanguage[lang], c.Alpha2)
 		}
 	}
-}
-
-func asciiLower(s string) string {
-	b := make([]byte, len(s))
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'A' && c <= 'Z' {
-			c += 'a' - 'A'
-		}
-		b[i] = c
-	}
-	return string(b)
 }
 `)
 
@@ -232,7 +220,7 @@ type genCurrency struct {
 
 func emitCurrencies(path string, currencies []genCurrency) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "currency", "github.com/cesarsl/choros")
+	emitHeader(&buf, "currency", "strings", "github.com/cesarsl/choros")
 
 	buf.WriteString("var allCurrencies = []Currency{\n")
 	for _, c := range currencies {
@@ -258,23 +246,11 @@ func init() {
 		if c.Numeric != "" {
 			byNumeric[c.Numeric] = c.Code
 		}
-		byName[asciiLower(c.Name)] = c.Code
+		byName[strings.ToLower(c.Name)] = c.Code
 		for _, a2 := range c.Countries {
 			byCountry[a2] = append(byCountry[a2], c.Code)
 		}
 	}
-}
-
-func asciiLower(s string) string {
-	b := make([]byte, len(s))
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'A' && c <= 'Z' {
-			c += 'a' - 'A'
-		}
-		b[i] = c
-	}
-	return string(b)
 }
 `)
 	return writeFormattedGo(path, buf.Bytes())

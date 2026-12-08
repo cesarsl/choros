@@ -4,6 +4,7 @@ package currency
 
 import (
 	"github.com/cesarsl/choros"
+	"strings"
 )
 
 var allCurrencies = []Currency{
@@ -200,21 +201,9 @@ func init() {
 		if c.Numeric != "" {
 			byNumeric[c.Numeric] = c.Code
 		}
-		byName[asciiLower(c.Name)] = c.Code
+		byName[strings.ToLower(c.Name)] = c.Code
 		for _, a2 := range c.Countries {
 			byCountry[a2] = append(byCountry[a2], c.Code)
 		}
 	}
-}
-
-func asciiLower(s string) string {
-	b := make([]byte, len(s))
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c >= 'A' && c <= 'Z' {
-			c += 'a' - 'A'
-		}
-		b[i] = c
-	}
-	return string(b)
 }
