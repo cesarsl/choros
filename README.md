@@ -1,0 +1,85 @@
+# choros
+
+[![Go Reference](https://pkg.go.dev/badge/github.com/cesarsl/choros.svg)](https://pkg.go.dev/badge/github.com/cesarsl/choros)
+[![Go Report Card](https://goreportcard.com/badge/github.com/cesarsl/choros)](https://goreportcard.com/report/github.com/cesarsl/choros)
+[![Go Version](https://img.shields.io/badge/go-1.23%2B-00ADD8.svg)](https://go.dev/)
+[![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
+
+**choros** (from Greek *chorography*, the art of describing regions and territories) is a zero-dependency Go library that unifies international country, territory, subdivision, currency, language, script, coordinate, and regional standards into a fast, strongly-typed, idiomatic Go module.
+
+## Standards Covered
+
+- **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros)
+- **ISO 3166-2**: Country subdivisions (`choros/subdivision`)
+- **ISO 3166-3**: Formerly used country codes (`choros/historic`)
+- **ISO 4217**: Currencies, numeric codes, symbols, and minor units (`choros/currency`)
+- **ISO 639-1 / 639-2 / 639-3**: Languages (`choros/locale`)
+- **ISO 15924**: Scripts (`choros/locale`)
+- **BCP 47**: Language tag parsing and formatting (`choros/locale`)
+- **UN M.49**: Regional & continental codes (`RegionCode`)
+- **ITU-T E.164**: International calling codes (`CallingCode`)
+- **ISO 6709**: Capital / centroid geographic coordinates (`Coordinates`)
+
+## Installation
+
+```bash
+go get github.com/cesarsl/choros
+```
+
+## Quick Start
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/currency"
+	"github.com/cesarsl/choros/historic"
+	"github.com/cesarsl/choros/locale"
+	"github.com/cesarsl/choros/subdivision"
+)
+
+func main() {
+	// Core country lookups (O(1), zero-allocation)
+	br, ok := choros.ByAlpha2("BR")
+	if ok {
+		fmt.Printf("%s (%s, numeric=%s, calling=+%s)\n", br.Name, br.Alpha3, br.Numeric, br.CallingCodes[0])
+	}
+
+	// Numeric codes preserve leading zeros
+	alsoBR, _ := choros.ByNumeric("076")
+	fmt.Println(alsoBR.Alpha2) // BR
+
+	// Subdivisions
+	states := subdivision.SubdivisionsOf(choros.Alpha2("BR"))
+	fmt.Printf("Brazil subdivisions: %d\n", len(states))
+
+	// Currencies
+	brl, _ := currency.ByCode("BRL")
+	fmt.Printf("%s (%s, minor units=%d)\n", brl.Name, brl.Symbol, brl.MinorUnits)
+
+	// BCP 47 parsing
+	tag, _ := locale.ParseBCP47("pt-Latn-BR")
+	fmt.Printf("lang=%s script=%s region=%s\n", tag.Language, tag.Script, tag.Region)
+
+	// Historic ISO 3166-3 codes
+	su, _ := historic.ByCode("SUHH")
+	fmt.Printf("%s (%s) -> %v\n", su.Name, su.Withdrawn, su.Successors)
+}
+```
+
+## Code Generation
+
+All datasets are compiled into `*_gen.go` files from local snapshots under `internal/gen/data/` with zero runtime file I/O:
+
+```bash
+go generate ./...
+```
+
+To refresh snapshots from upstream canonical sources (Unicode CLDR, IANA Language Subtag Registry, UN M.49):
+
+```bash
+go run ./internal/gen -fetch
+```

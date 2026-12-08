@@ -1,0 +1,252 @@
+package choros_test
+
+import (
+	"encoding/json"
+	"slices"
+	"testing"
+
+	"github.com/cesarsl/choros"
+)
+
+func TestCountryLookups(t *testing.T) {
+	t.Run("ByAlpha2", func(t *testing.T) {
+		tests := []struct {
+			code   choros.Alpha2
+			wantOK bool
+			alpha3 choros.Alpha3
+			num    choros.Numeric
+		}{
+			{"BR", true, "BRA", "076"},
+			{"US", true, "USA", "840"},
+			{"AF", true, "AFG", "004"},
+			{"JP", true, "JPN", "392"},
+			{"XX", false, "", ""},
+		}
+		for _, tc := range tests {
+			got, ok := choros.ByAlpha2(tc.code)
+			if ok != tc.wantOK {
+				t.Fatalf("ByAlpha2(%q) ok = %v, want %v", tc.code, ok, tc.wantOK)
+			}
+			if ok && (got.Alpha3 != tc.alpha3 || got.Numeric != tc.num) {
+				t.Errorf("ByAlpha2(%q) = (%s, %s), want (%s, %s)", tc.code, got.Alpha3, got.Numeric, tc.alpha3, tc.num)
+			}
+		}
+	})
+
+	t.Run("ByAlpha3", func(t *testing.T) {
+		c, ok := choros.ByAlpha3("BRA")
+		if !ok || c.Alpha2 != "BR" || c.Numeric != "076" {
+			t.Fatalf("ByAlpha3(BRA) = %+v, ok=%v", c, ok)
+		}
+		if _, ok := choros.ByAlpha3("XXX"); ok {
+			t.Fatal("expected ByAlpha3(XXX) to fail")
+		}
+	})
+
+	t.Run("ByNumericLeadingZeros", func(t *testing.T) {
+		tests := []struct {
+			num    choros.Numeric
+			wantOK bool
+			alpha2 choros.Alpha2
+		}{
+			{"076", true, "BR"},
+			{"004", true, "AF"},
+			{"032", true, "AR"},
+			{"76", false, ""},
+			{"4", false, ""},
+			{"999", false, ""},
+		}
+		for _, tc := range tests {
+			got, ok := choros.ByNumeric(tc.num)
+			if ok != tc.wantOK {
+				t.Fatalf("ByNumeric(%q) ok = %v, want %v", tc.num, ok, tc.wantOK)
+			}
+			if ok && got.Alpha2 != tc.alpha2 {
+				t.Errorf("ByNumeric(%q) Alpha2 = %s, want %s", tc.num, got.Alpha2, tc.alpha2)
+			}
+		}
+	})
+
+	t.Run("ByNameAndAliases", func(t *testing.T) {
+		tests := []struct {
+			name   string
+			wantOK bool
+			alpha2 choros.Alpha2
+		}{
+			{"Brazil", true, "BR"},
+			{"  brazil  ", true, "BR"},
+			{"Brasil", true, "BR"},
+			{"USA", true, "US"},
+			{"United States", true, "US"},
+			{"UK", true, "GB"},
+			{"South Korea", true, "KR"},
+			{"Türkiye", true, "TR"},
+			{"", false, ""},
+			{"Atlantis", false, ""},
+		}
+		for _, tc := range tests {
+			got, ok := choros.ByName(tc.name)
+			if ok != tc.wantOK {
+				t.Fatalf("ByName(%q) ok = %v, want %v", tc.name, ok, tc.wantOK)
+			}
+			if ok && got.Alpha2 != tc.alpha2 {
+				t.Errorf("ByName(%q) Alpha2 = %s, want %s", tc.name, got.Alpha2, tc.alpha2)
+			}
+		}
+	})
+}
+
+func TestRelationalQueries(t *testing.T) {
+	t.Run("ByRegionM49", func(t *testing.T) {
+		sa := choros.ByRegionM49("005")
+		if len(sa) == 0 {
+			t.Fatal("expected South America (005) countries")
+		}
+		if !slices.ContainsFunc(sa, func(c choros.Country) bool { return c.Alpha2 == "BR" }) {
+			t.Fatal("expected BR in South America (005)")
+		}
+	})
+
+	t.Run("ByCallingCode", func(t *testing.T) {
+		nanp := choros.ByCallingCode("+1")
+		if len(nanp) < 2 {
+			t.Fatalf("expected multiple countries for +1, got %d", len(nanp))
+		}
+		do := choros.ByCallingCode("1809")
+		if !slices.ContainsFunc(do, func(c choros.Country) bool { return c.Alpha2 == "DO" }) {
+			t.Fatal("expected DO for calling code 1809")
+		}
+	})
+
+	t.Run("ByCurrency", func(t *testing.T) {
+		eur := choros.ByCurrency("EUR")
+		if len(eur) < 20 {
+			t.Fatalf("expected >=20 EUR countries, got %d", len(eur))
+		}
+	})
+
+	t.Run("ByLanguage", func(t *testing.T) {
+		pt := choros.ByLanguage("pt")
+		if !slices.ContainsFunc(pt, func(c choros.Country) bool { return c.Alpha2 == "BR" }) {
+			t.Fatal("expected BR for language pt")
+		}
+	})
+
+	t.Run("RegionByCode", func(t *testing.T) {
+		r, ok := choros.RegionByCode("005")
+		if !ok || r.Name != "South America" {
+			t.Fatalf("RegionByCode(005) = %+v, ok=%v", r, ok)
+		}
+	})
+
+	t.Run("AllDefensiveCopy", func(t *testing.T) {
+		all1 := choros.All()
+		if len(all1) < 240 {
+			t.Fatalf("expected >=240 countries, got %d", len(all1))
+		}
+		orig := all1[0].Alpha2
+		all1[0].Alpha2 = "ZZ"
+		all2 := choros.All()
+		if all2[0].Alpha2 != orig {
+			t.Fatal("All() mutated global state")
+		}
+	})
+}
+
+func TestCoordinatesISO6709(t *testing.T) {
+	br, ok := choros.ByAlpha2("BR")
+	if !ok {
+		t.Fatal("expected BR")
+	}
+	if br.Coordinates.Latitude == 0 && br.Coordinates.Longitude == 0 {
+		t.Fatal("expected non-zero coordinates for BR")
+	}
+	iso := br.Coordinates.FormatISO6709()
+	if iso == "" || iso[len(iso)-1] != '/' {
+		t.Fatalf("unexpected ISO 6709 format: %q", iso)
+	}
+}
+
+func TestJSONMarshalingAndValidation(t *testing.T) {
+	type payload struct {
+		A2  choros.Alpha2       `json:"a2"`
+		A3  choros.Alpha3       `json:"a3"`
+		Num choros.Numeric      `json:"num"`
+		Reg choros.RegionCode   `json:"reg"`
+		CC  choros.CallingCode  `json:"cc"`
+		Cur choros.CurrencyCode `json:"cur"`
+		Lng choros.LanguageCode `json:"lng"`
+		Scr choros.ScriptCode   `json:"scr"`
+	}
+
+	in := `{"a2":"br","a3":"bra","num":"076","reg":"005","cc":"+55","cur":"brl","lng":"PT","scr":"latn"}`
+	var p payload
+	if err := json.Unmarshal([]byte(in), &p); err != nil {
+		t.Fatalf("unexpected unmarshal error: %v", err)
+	}
+	if p.A2 != "BR" || p.A3 != "BRA" || p.Num != "076" || p.Reg != "005" || p.CC != "55" || p.Cur != "BRL" || p.Lng != "pt" || p.Scr != "Latn" {
+		t.Fatalf("unexpected normalized values: %+v", p)
+	}
+
+	out, err := json.Marshal(p)
+	if err != nil {
+		t.Fatalf("unexpected marshal error: %v", err)
+	}
+	if len(out) == 0 {
+		t.Fatal("expected non-empty JSON")
+	}
+
+	invalidPayloads := []string{
+		`{"a2":"XX"}`,
+		`{"a3":"ZZZ"}`,
+		`{"num":"76"}`,
+		`{"reg":"999"}`,
+		`{"cc":"999999"}`,
+		`{"cur":"US"}`,
+		`{"lng":"english"}`,
+		`{"scr":"Latin"}`,
+		`{"a2":123}`,
+	}
+	for _, raw := range invalidPayloads {
+		var bad payload
+		if err := json.Unmarshal([]byte(raw), &bad); err == nil {
+			t.Errorf("expected error for invalid JSON %s, got nil", raw)
+		}
+	}
+}
+
+func BenchmarkByAlpha2(b *testing.B) {
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		if _, ok := choros.ByAlpha2("BR"); !ok {
+			b.Fatal("expected BR")
+		}
+	}
+}
+
+func BenchmarkByAlpha3(b *testing.B) {
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		if _, ok := choros.ByAlpha3("BRA"); !ok {
+			b.Fatal("expected BRA")
+		}
+	}
+}
+
+func BenchmarkByNumeric(b *testing.B) {
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		if _, ok := choros.ByNumeric("076"); !ok {
+			b.Fatal("expected 076")
+		}
+	}
+}
+
+func BenchmarkByNameLower(b *testing.B) {
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		if _, ok := choros.ByName("brazil"); !ok {
+			b.Fatal("expected brazil")
+		}
+	}
+}

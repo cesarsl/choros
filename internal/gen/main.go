@@ -1,0 +1,281 @@
+package main
+
+import (
+	"cmp"
+	"flag"
+	"fmt"
+	"log"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
+func main() {
+	fetch := flag.Bool("fetch", false, "download fresh upstream CLDR and IANA snapshots into internal/gen/data")
+	rootDir := flag.String("root", ".", "repository root directory")
+	flag.Parse()
+
+	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
+	if *fetch {
+		if err := fetchUpstreamSnapshots(dataDir); err != nil {
+			log.Fatalf("fetch failed: %v", err)
+		}
+	}
+
+	if err := runGenerator(*rootDir, dataDir); err != nil {
+		log.Fatalf("generate failed: %v", err)
+	}
+	fmt.Println("choros: code generation complete")
+}
+
+func runGenerator(rootDir, dataDir string) error {
+	coords, err := parseZone1970Coords(dataDir)
+	if err != nil {
+		return err
+	}
+	cldr, err := parseCLDR(dataDir)
+	if err != nil {
+		return err
+	}
+
+	regionNames := make(map[string]string, len(m49Regions))
+	for _, r := range m49Regions {
+		regionNames[r.Code] = r.Name
+	}
+
+	// 1. ISO 3166-1 Countries
+	var rawCountries rawISO3166_1
+	if err := readJSONFile(filepath.Join(dataDir, "iso_3166-1.json"), &rawCountries); err != nil {
+		return err
+	}
+
+	currencyCountries := make(map[string][]string)
+	langCountries := make(map[string][]string)
+
+	countries := make([]genCountry, 0, len(rawCountries.Items))
+	for _, rc := range rawCountries.Items {
+		extra := countryExtras[rc.Alpha2]
+		subregion := extra.Subregion
+		if cldrSub, ok := cldr.CountrySubregion[rc.Alpha2]; ok && cldrSub != "" {
+			subregion = cldrSub
+		}
+		topReg := topRegionForSubregion(subregion)
+		cCoord := coords[rc.Alpha2]
+
+		currencies := extra.Currencies
+		if cldrCurs, ok := cldr.CountryCurrencies[rc.Alpha2]; ok && len(cldrCurs) > 0 {
+			currencies = cldrCurs
+		}
+		languages := extra.Languages
+		if cldrLangs, ok := cldr.CountryLanguages[rc.Alpha2]; ok && len(cldrLangs) > 0 {
+			languages = cldrLangs
+		}
+
+		aliases := append([]string(nil), extra.Aliases...)
+		if rc.CommonName != "" && rc.CommonName != rc.Name {
+			aliases = append(aliases, rc.CommonName)
+		}
+
+		for _, cur := range currencies {
+			currencyCountries[cur] = append(currencyCountries[cur], rc.Alpha2)
+		}
+		for _, lang := range languages {
+			langCountries[lang] = append(langCountries[lang], rc.Alpha2)
+		}
+
+		countries = append(countries, genCountry{
+			Alpha2:        rc.Alpha2,
+			Alpha3:        rc.Alpha3,
+			Numeric:       rc.Numeric,
+			Name:          rc.Name,
+			OfficialName:  rc.OfficialName,
+			Aliases:       aliases,
+			Region:        topReg,
+			Subregion:     subregion,
+			RegionName:    regionNames[topReg],
+			SubregionName: regionNames[subregion],
+			CallingCodes:  extra.CallingCodes,
+			Currencies:    currencies,
+			Languages:     languages,
+			Capital:       extra.Capital,
+			Lat:           cCoord.Lat,
+			Lon:           cCoord.Lon,
+			Independent:   !extra.NonIndep,
+		})
+	}
+	slices.SortFunc(countries, func(a, b genCountry) int {
+		return cmp.Compare(a.Alpha2, b.Alpha2)
+	})
+	if err := emitCountries(filepath.Join(rootDir, "data_gen.go"), countries, m49Regions); err != nil {
+		return err
+	}
+
+	// 2. ISO 3166-2 Subdivisions
+	var rawSubs rawISO3166_2
+	if err := readJSONFile(filepath.Join(dataDir, "iso_3166-2.json"), &rawSubs); err != nil {
+		return err
+	}
+	subs := make([]genSubdivision, 0, len(rawSubs.Items))
+	for _, rs := range rawSubs.Items {
+		country := ""
+		if idx := strings.IndexByte(rs.Code, '-'); idx > 0 {
+			country = rs.Code[:idx]
+		}
+		subs = append(subs, genSubdivision{
+			Code:     rs.Code,
+			Country:  country,
+			Name:     rs.Name,
+			Category: rs.Type,
+			Parent:   rs.Parent,
+		})
+	}
+	slices.SortFunc(subs, func(a, b genSubdivision) int {
+		return cmp.Compare(a.Code, b.Code)
+	})
+	if err := emitSubdivisions(filepath.Join(rootDir, "subdivision", "data_gen.go"), subs); err != nil {
+		return err
+	}
+
+	// 3. ISO 4217 Currencies
+	var rawCurs rawISO4217
+	if err := readJSONFile(filepath.Join(dataDir, "iso_4217.json"), &rawCurs); err != nil {
+		return err
+	}
+	currencies := make([]genCurrency, 0, len(rawCurs.Items))
+	for _, rc := range rawCurs.Items {
+		meta, ok := currencyExtras[rc.Alpha3]
+		minor := 2
+		if d, hasCLDR := cldr.CurrencyDigits[rc.Alpha3]; hasCLDR {
+			minor = d
+		} else if ok {
+			minor = meta.MinorUnits
+		}
+		cList := currencyCountries[rc.Alpha3]
+		slices.Sort(cList)
+		currencies = append(currencies, genCurrency{
+			Code:       rc.Alpha3,
+			Numeric:    rc.Numeric,
+			Name:       rc.Name,
+			Symbol:     meta.Symbol,
+			MinorUnits: minor,
+			Countries:  cList,
+		})
+	}
+	slices.SortFunc(currencies, func(a, b genCurrency) int {
+		return cmp.Compare(a.Code, b.Code)
+	})
+	if err := emitCurrencies(filepath.Join(rootDir, "currency", "data_gen.go"), currencies); err != nil {
+		return err
+	}
+
+	// 4. ISO 639-1/2/3 Languages & ISO 15924 Scripts
+	var rawLangs2 rawISO639_2
+	if err := readJSONFile(filepath.Join(dataDir, "iso_639-2.json"), &rawLangs2); err != nil {
+		return err
+	}
+	var rawLangs3 rawISO639_3
+	if err := readJSONFile(filepath.Join(dataDir, "iso_639-3.json"), &rawLangs3); err != nil {
+		return err
+	}
+
+	langMap := make(map[string]genLanguage)
+	aliases := make(map[string]string)
+
+	for _, l := range rawLangs2.Items {
+		code := l.Alpha3
+		if l.Alpha2 != "" {
+			code = l.Alpha2
+			aliases[l.Alpha3] = l.Alpha2
+		}
+		if l.Bibliographic != "" && l.Bibliographic != code {
+			aliases[l.Bibliographic] = code
+		}
+		cList := langCountries[code]
+		slices.Sort(cList)
+		langMap[code] = genLanguage{
+			Code:      code,
+			Alpha2:    l.Alpha2,
+			Alpha3:    l.Alpha3,
+			Name:      l.Name,
+			Countries: cList,
+		}
+	}
+
+	for _, l := range rawLangs3.Items {
+		code := l.Alpha3
+		if l.Alpha2 != "" {
+			code = l.Alpha2
+			aliases[l.Alpha3] = l.Alpha2
+		}
+		if existing, ok := langMap[code]; ok {
+			existing.Scope = l.Scope
+			existing.Type = l.Type
+			langMap[code] = existing
+			continue
+		}
+		cList := langCountries[code]
+		slices.Sort(cList)
+		langMap[code] = genLanguage{
+			Code:      code,
+			Alpha2:    l.Alpha2,
+			Alpha3:    l.Alpha3,
+			Name:      l.Name,
+			Scope:     l.Scope,
+			Type:      l.Type,
+			Countries: cList,
+		}
+	}
+
+	langs := make([]genLanguage, 0, len(langMap))
+	for _, l := range langMap {
+		langs = append(langs, l)
+	}
+	slices.SortFunc(langs, func(a, b genLanguage) int {
+		return cmp.Compare(a.Code, b.Code)
+	})
+
+	var rawScripts rawISO15924
+	if err := readJSONFile(filepath.Join(dataDir, "iso_15924.json"), &rawScripts); err != nil {
+		return err
+	}
+	scripts := make([]genScript, 0, len(rawScripts.Items))
+	for _, s := range rawScripts.Items {
+		scripts = append(scripts, genScript{
+			Code:    s.Alpha4,
+			Numeric: s.Numeric,
+			Name:    s.Name,
+		})
+	}
+	slices.SortFunc(scripts, func(a, b genScript) int {
+		return cmp.Compare(a.Code, b.Code)
+	})
+	if err := emitLocale(filepath.Join(rootDir, "locale", "data_gen.go"), langs, aliases, scripts); err != nil {
+		return err
+	}
+
+	// 5. ISO 3166-3 Historic Countries
+	var rawHist rawISO3166_3
+	if err := readJSONFile(filepath.Join(dataDir, "iso_3166-3.json"), &rawHist); err != nil {
+		return err
+	}
+	histItems := make([]genHistoric, 0, len(rawHist.Items))
+	for _, h := range rawHist.Items {
+		histItems = append(histItems, genHistoric{
+			Code:       h.Alpha4,
+			Alpha2:     h.Alpha2,
+			Alpha3:     h.Alpha3,
+			Numeric:    h.Numeric,
+			Name:       h.Name,
+			Withdrawn:  h.WithdrawalDate,
+			Successors: historicSuccessors[h.Alpha4],
+		})
+	}
+	slices.SortFunc(histItems, func(a, b genHistoric) int {
+		return cmp.Compare(a.Code, b.Code)
+	})
+	if err := emitHistoric(filepath.Join(rootDir, "historic", "data_gen.go"), histItems); err != nil {
+		return err
+	}
+
+	return nil
+}

@@ -1,0 +1,307 @@
+package main
+
+import (
+	"bufio"
+	"encoding/json"
+	"fmt"
+	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+type rawISO3166_1 struct {
+	Items []struct {
+		Alpha2       string `json:"alpha_2"`
+		Alpha3       string `json:"alpha_3"`
+		Name         string `json:"name"`
+		CommonName   string `json:"common_name"`
+		OfficialName string `json:"official_name"`
+		Numeric      string `json:"numeric"`
+	} `json:"3166-1"`
+}
+
+type rawISO3166_2 struct {
+	Items []struct {
+		Code   string `json:"code"`
+		Name   string `json:"name"`
+		Type   string `json:"type"`
+		Parent string `json:"parent"`
+	} `json:"3166-2"`
+}
+
+type rawISO3166_3 struct {
+	Items []struct {
+		Alpha2         string `json:"alpha_2"`
+		Alpha3         string `json:"alpha_3"`
+		Alpha4         string `json:"alpha_4"`
+		Name           string `json:"name"`
+		Numeric        string `json:"numeric"`
+		WithdrawalDate string `json:"withdrawal_date"`
+		Comment        string `json:"comment"`
+	} `json:"3166-3"`
+}
+
+type rawISO4217 struct {
+	Items []struct {
+		Alpha3  string `json:"alpha_3"`
+		Name    string `json:"name"`
+		Numeric string `json:"numeric"`
+	} `json:"4217"`
+}
+
+type rawISO639_2 struct {
+	Items []struct {
+		Alpha2        string `json:"alpha_2"`
+		Alpha3        string `json:"alpha_3"`
+		Bibliographic string `json:"bibliographic"`
+		Name          string `json:"name"`
+	} `json:"639-2"`
+}
+
+type rawISO639_3 struct {
+	Items []struct {
+		Alpha2 string `json:"alpha_2"`
+		Alpha3 string `json:"alpha_3"`
+		Name   string `json:"name"`
+		Scope  string `json:"scope"`
+		Type   string `json:"type"`
+	} `json:"639-3"`
+}
+
+type rawISO15924 struct {
+	Items []struct {
+		Alpha4  string `json:"alpha_4"`
+		Name    string `json:"name"`
+		Numeric string `json:"numeric"`
+	} `json:"15924"`
+}
+
+type coordPair struct {
+	Lat float64
+	Lon float64
+}
+
+func readJSONFile(path string, target any) error {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return fmt.Errorf("read %s: %w", path, err)
+	}
+	if err := json.Unmarshal(b, target); err != nil {
+		return fmt.Errorf("unmarshal %s: %w", path, err)
+	}
+	return nil
+}
+
+// parseZone1970Coords parses /usr/share/zoneinfo/zone1970.tab ISO 6709 coordinates
+// and returns the primary coordinates for each ISO 3166-1 alpha-2 country code.
+func parseZone1970Coords(dataDir string) (map[string]coordPair, error) {
+	f, err := os.Open(filepath.Join(dataDir, "zone1970.tab"))
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	coords := make(map[string]coordPair)
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Split(line, "\t")
+		if len(fields) < 3 {
+			continue
+		}
+		ccList := strings.Split(fields[0], ",")
+		c, err := parseISO6709(fields[1])
+		if err != nil {
+			continue
+		}
+		for _, cc := range ccList {
+			cc = strings.TrimSpace(cc)
+			if _, exists := coords[cc]; !exists {
+				coords[cc] = c
+			}
+		}
+	}
+	return coords, scanner.Err()
+}
+
+// parseISO6709 parses ±DDMM±DDDMM or ±DDMMSS±DDDMMSS into decimal degrees.
+func parseISO6709(s string) (coordPair, error) {
+	if len(s) < 11 {
+		return coordPair{}, fmt.Errorf("short iso6709: %q", s)
+	}
+	// Find second sign (+/-) after index 0.
+	splitIdx := -1
+	for i := 1; i < len(s); i++ {
+		if s[i] == '+' || s[i] == '-' {
+			splitIdx = i
+			break
+		}
+	}
+	if splitIdx < 0 {
+		return coordPair{}, fmt.Errorf("invalid iso6709: %q", s)
+	}
+	lat, err := parseDMS(s[:splitIdx], true)
+	if err != nil {
+		return coordPair{}, err
+	}
+	lon, err := parseDMS(s[splitIdx:], false)
+	if err != nil {
+		return coordPair{}, err
+	}
+	return coordPair{Lat: lat, Lon: lon}, nil
+}
+
+func parseDMS(s string, isLat bool) (float64, error) {
+	sign := 1.0
+	if s[0] == '-' {
+		sign = -1.0
+	}
+	digits := s[1:]
+	degLen := 3
+	if isLat {
+		degLen = 2
+	}
+	if len(digits) < degLen+2 {
+		return 0, fmt.Errorf("invalid dms %q", s)
+	}
+	deg, err := strconv.Atoi(digits[:degLen])
+	if err != nil {
+		return 0, err
+	}
+	min, err := strconv.Atoi(digits[degLen : degLen+2])
+	if err != nil {
+		return 0, err
+	}
+	sec := 0
+	if len(digits) >= degLen+4 {
+		sec, err = strconv.Atoi(digits[degLen+2 : degLen+4])
+		if err != nil {
+			return 0, err
+		}
+	}
+	val := sign * (float64(deg) + float64(min)/60.0 + float64(sec)/3600.0)
+	return math.Round(val*10000) / 10000, nil
+}
+
+type cldrData struct {
+	CountryCurrencies map[string][]string
+	CurrencyDigits    map[string]int
+	CountryLanguages  map[string][]string
+	CountrySubregion  map[string]string
+}
+
+func parseCLDR(dataDir string) (cldrData, error) {
+	out := cldrData{
+		CountryCurrencies: make(map[string][]string),
+		CurrencyDigits:    make(map[string]int),
+		CountryLanguages:  make(map[string][]string),
+		CountrySubregion:  make(map[string]string),
+	}
+
+	// 1. cldr_currency_data.json
+	curPath := filepath.Join(dataDir, "cldr_currency_data.json")
+	if b, err := os.ReadFile(curPath); err == nil {
+		var raw struct {
+			Supplemental struct {
+				CurrencyData struct {
+					Fractions map[string]struct {
+						Digits string `json:"_digits"`
+					} `json:"fractions"`
+					Region map[string][]map[string]struct {
+						To     string `json:"_to"`
+						Tender string `json:"_tender"`
+					} `json:"region"`
+				} `json:"currencyData"`
+			} `json:"supplemental"`
+		}
+		if err := json.Unmarshal(b, &raw); err != nil {
+			return out, fmt.Errorf("parse %s: %w", curPath, err)
+		}
+		for code, f := range raw.Supplemental.CurrencyData.Fractions {
+			if d, err := strconv.Atoi(f.Digits); err == nil {
+				out.CurrencyDigits[code] = d
+			}
+		}
+		for a2, entries := range raw.Supplemental.CurrencyData.Region {
+			var active []string
+			for _, entry := range entries {
+				for curCode, info := range entry {
+					if info.To == "" && info.Tender != "false" && !slices.Contains(active, curCode) {
+						active = append(active, curCode)
+					}
+				}
+			}
+			if len(active) > 0 {
+				out.CountryCurrencies[a2] = active
+			}
+		}
+	}
+
+	// 2. cldr_territory_info.json
+	infoPath := filepath.Join(dataDir, "cldr_territory_info.json")
+	if b, err := os.ReadFile(infoPath); err == nil {
+		var raw struct {
+			Supplemental struct {
+				TerritoryInfo map[string]struct {
+					LanguagePopulation map[string]struct {
+						OfficialStatus string `json:"_officialStatus"`
+					} `json:"languagePopulation"`
+				} `json:"territoryInfo"`
+			} `json:"supplemental"`
+		}
+		if err := json.Unmarshal(b, &raw); err != nil {
+			return out, fmt.Errorf("parse %s: %w", infoPath, err)
+		}
+		for a2, t := range raw.Supplemental.TerritoryInfo {
+			var langs []string
+			for langTag, lp := range t.LanguagePopulation {
+				if lp.OfficialStatus == "official" || lp.OfficialStatus == "de_facto_official" {
+					base := langTag
+					if idx := strings.IndexByte(base, '_'); idx > 0 {
+						base = base[:idx]
+					}
+					if !slices.Contains(langs, base) {
+						langs = append(langs, base)
+					}
+				}
+			}
+			slices.Sort(langs)
+			if len(langs) > 0 {
+				out.CountryLanguages[a2] = langs
+			}
+		}
+	}
+
+	// 3. cldr_territory_containment.json
+	contPath := filepath.Join(dataDir, "cldr_territory_containment.json")
+	if b, err := os.ReadFile(contPath); err == nil {
+		var raw struct {
+			Supplemental struct {
+				TerritoryContainment map[string]struct {
+					Contains []string `json:"_contains"`
+				} `json:"territoryContainment"`
+			} `json:"supplemental"`
+		}
+		if err := json.Unmarshal(b, &raw); err != nil {
+			return out, fmt.Errorf("parse %s: %w", contPath, err)
+		}
+		for regCode, tc := range raw.Supplemental.TerritoryContainment {
+			if strings.Contains(regCode, "-") || len(regCode) != 3 {
+				continue
+			}
+			for _, child := range tc.Contains {
+				if len(child) == 2 {
+					out.CountrySubregion[child] = regCode
+				}
+			}
+		}
+	}
+
+	return out, nil
+}

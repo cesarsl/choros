@@ -1,0 +1,423 @@
+package choros
+
+import (
+	"fmt"
+	"math"
+	"strings"
+
+	"github.com/cesarsl/choros/internal/codec"
+)
+
+// Alpha2 represents an ISO 3166-1 alpha-2 country or territory code (e.g. "BR", "US").
+type Alpha2 string
+
+// String returns the string representation of the Alpha2 code.
+func (a Alpha2) String() string { return string(a) }
+
+// IsValid reports whether a is a recognized ISO 3166-1 alpha-2 code.
+func (a Alpha2) IsValid() bool {
+	_, ok := byAlpha2[a]
+	return ok
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (a Alpha2) MarshalText() ([]byte, error) {
+	return []byte(a), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with validation.
+func (a *Alpha2) UnmarshalText(text []byte) error {
+	candidate := Alpha2(strings.ToUpper(strings.TrimSpace(string(text))))
+	if !candidate.IsValid() {
+		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-2 code %q", string(text))
+	}
+	*a = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (a Alpha2) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(a))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with validation.
+func (a *Alpha2) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid alpha-2 JSON: %w", err)
+	}
+	return a.UnmarshalText([]byte(s))
+}
+
+// Alpha3 represents an ISO 3166-1 alpha-3 country or territory code (e.g. "BRA", "USA").
+type Alpha3 string
+
+// String returns the string representation of the Alpha3 code.
+func (a Alpha3) String() string { return string(a) }
+
+// IsValid reports whether a is a recognized ISO 3166-1 alpha-3 code.
+func (a Alpha3) IsValid() bool {
+	_, ok := byAlpha3[a]
+	return ok
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (a Alpha3) MarshalText() ([]byte, error) {
+	return []byte(a), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with validation.
+func (a *Alpha3) UnmarshalText(text []byte) error {
+	candidate := Alpha3(strings.ToUpper(strings.TrimSpace(string(text))))
+	if !candidate.IsValid() {
+		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-3 code %q", string(text))
+	}
+	*a = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (a Alpha3) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(a))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with validation.
+func (a *Alpha3) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid alpha-3 JSON: %w", err)
+	}
+	return a.UnmarshalText([]byte(s))
+}
+
+// Numeric represents an ISO 3166-1 numeric-3 country code stored as a 3-character
+// string to preserve leading zeros (e.g. "076" for Brazil, "840" for United States).
+type Numeric string
+
+// String returns the 3-digit string representation of the Numeric code.
+func (n Numeric) String() string { return string(n) }
+
+// IsValid reports whether n is a recognized ISO 3166-1 numeric-3 code.
+func (n Numeric) IsValid() bool {
+	_, ok := byNumeric[n]
+	return ok
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (n Numeric) MarshalText() ([]byte, error) {
+	return []byte(n), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with validation.
+func (n *Numeric) UnmarshalText(text []byte) error {
+	candidate := Numeric(strings.TrimSpace(string(text)))
+	if !candidate.IsValid() {
+		return fmt.Errorf("choros: invalid ISO 3166-1 numeric code %q", string(text))
+	}
+	*n = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (n Numeric) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(n))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with validation.
+func (n *Numeric) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid numeric JSON: %w", err)
+	}
+	return n.UnmarshalText([]byte(s))
+}
+
+// RegionCode represents a UN M.49 3-digit regional or continental code
+// stored as a string to preserve leading zeros (e.g. "005" for South America).
+type RegionCode string
+
+// String returns the 3-digit string representation of the RegionCode.
+func (r RegionCode) String() string { return string(r) }
+
+// IsValid reports whether r is a recognized UN M.49 region code.
+func (r RegionCode) IsValid() bool {
+	_, ok := regionsByCode[r]
+	return ok
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (r RegionCode) MarshalText() ([]byte, error) {
+	return []byte(r), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with validation.
+func (r *RegionCode) UnmarshalText(text []byte) error {
+	candidate := RegionCode(strings.TrimSpace(string(text)))
+	if !candidate.IsValid() {
+		return fmt.Errorf("choros: invalid UN M.49 region code %q", string(text))
+	}
+	*r = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (r RegionCode) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(r))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with validation.
+func (r *RegionCode) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid region code JSON: %w", err)
+	}
+	return r.UnmarshalText([]byte(s))
+}
+
+// CallingCode represents an ITU-T E.164 international telephone calling code
+// without a leading '+' (e.g. "55", "1", "44").
+type CallingCode string
+
+// String returns the calling code digits.
+func (c CallingCode) String() string { return string(c) }
+
+// IsValid reports whether c is a recognized ITU-T E.164 calling code.
+func (c CallingCode) IsValid() bool {
+	_, ok := byCallingCode[c]
+	return ok
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (c CallingCode) MarshalText() ([]byte, error) {
+	return []byte(c), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with validation.
+func (c *CallingCode) UnmarshalText(text []byte) error {
+	s := strings.TrimPrefix(strings.TrimSpace(string(text)), "+")
+	candidate := CallingCode(s)
+	if !candidate.IsValid() {
+		return fmt.Errorf("choros: invalid ITU-T E.164 calling code %q", string(text))
+	}
+	*c = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (c CallingCode) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(c))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with validation.
+func (c *CallingCode) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid calling code JSON: %w", err)
+	}
+	return c.UnmarshalText([]byte(s))
+}
+
+// CurrencyCode represents an ISO 4217 3-letter currency code (e.g. "BRL", "USD").
+type CurrencyCode string
+
+// String returns the string representation of the CurrencyCode.
+func (c CurrencyCode) String() string { return string(c) }
+
+// IsValidFormat reports whether c has valid ISO 4217 3-letter uppercase ASCII syntax.
+// For dataset membership validation, use currency.CurrencyCode or currency.ByCode.
+func (c CurrencyCode) IsValidFormat() bool {
+	if len(c) != 3 {
+		return false
+	}
+	for i := 0; i < 3; i++ {
+		if c[i] < 'A' || c[i] > 'Z' {
+			return false
+		}
+	}
+	return true
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (c CurrencyCode) MarshalText() ([]byte, error) {
+	return []byte(c), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with format validation.
+func (c *CurrencyCode) UnmarshalText(text []byte) error {
+	candidate := CurrencyCode(strings.ToUpper(strings.TrimSpace(string(text))))
+	if !candidate.IsValidFormat() {
+		return fmt.Errorf("choros: invalid ISO 4217 currency code %q", string(text))
+	}
+	*c = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (c CurrencyCode) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(c))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with format validation.
+func (c *CurrencyCode) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid currency code JSON: %w", err)
+	}
+	return c.UnmarshalText([]byte(s))
+}
+
+// LanguageCode represents an ISO 639-1, 639-2, or 639-3 language code (e.g. "pt", "en", "eng").
+type LanguageCode string
+
+// String returns the string representation of the LanguageCode.
+func (l LanguageCode) String() string { return string(l) }
+
+// IsValidFormat reports whether l has valid ISO 639 2- or 3-letter lowercase ASCII syntax.
+func (l LanguageCode) IsValidFormat() bool {
+	if len(l) != 2 && len(l) != 3 {
+		return false
+	}
+	for i := 0; i < len(l); i++ {
+		if l[i] < 'a' || l[i] > 'z' {
+			return false
+		}
+	}
+	return true
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (l LanguageCode) MarshalText() ([]byte, error) {
+	return []byte(l), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with format validation.
+func (l *LanguageCode) UnmarshalText(text []byte) error {
+	candidate := LanguageCode(strings.ToLower(strings.TrimSpace(string(text))))
+	if !candidate.IsValidFormat() {
+		return fmt.Errorf("choros: invalid ISO 639 language code %q", string(text))
+	}
+	*l = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (l LanguageCode) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(l))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with format validation.
+func (l *LanguageCode) UnmarshalJSON(data []byte) error {
+	s, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid language code JSON: %w", err)
+	}
+	return l.UnmarshalText([]byte(s))
+}
+
+// ScriptCode represents an ISO 15924 4-letter script code in Title Case (e.g. "Latn", "Cyrl").
+type ScriptCode string
+
+// String returns the string representation of the ScriptCode.
+func (s ScriptCode) String() string { return string(s) }
+
+// IsValidFormat reports whether s has valid ISO 15924 Title Case 4-letter syntax.
+func (s ScriptCode) IsValidFormat() bool {
+	if len(s) != 4 {
+		return false
+	}
+	if s[0] < 'A' || s[0] > 'Z' {
+		return false
+	}
+	for i := 1; i < 4; i++ {
+		if s[i] < 'a' || s[i] > 'z' {
+			return false
+		}
+	}
+	return true
+}
+
+// MarshalText implements encoding.TextMarshaler.
+func (s ScriptCode) MarshalText() ([]byte, error) {
+	return []byte(s), nil
+}
+
+// UnmarshalText implements encoding.TextUnmarshaler with format validation.
+func (s *ScriptCode) UnmarshalText(text []byte) error {
+	raw := strings.TrimSpace(string(text))
+	if len(raw) != 4 {
+		return fmt.Errorf("choros: invalid ISO 15924 script code %q", string(text))
+	}
+	normalized := strings.ToUpper(raw[:1]) + strings.ToLower(raw[1:])
+	candidate := ScriptCode(normalized)
+	if !candidate.IsValidFormat() {
+		return fmt.Errorf("choros: invalid ISO 15924 script code %q", string(text))
+	}
+	*s = candidate
+	return nil
+}
+
+// MarshalJSON implements json.Marshaler.
+func (s ScriptCode) MarshalJSON() ([]byte, error) {
+	return codec.MarshalString(string(s))
+}
+
+// UnmarshalJSON implements json.Unmarshaler with format validation.
+func (s *ScriptCode) UnmarshalJSON(data []byte) error {
+	str, err := codec.UnmarshalString(data)
+	if err != nil {
+		return fmt.Errorf("choros: invalid script code JSON: %w", err)
+	}
+	return s.UnmarshalText([]byte(str))
+}
+
+// Coordinates represents geographic latitude and longitude in decimal degrees (ISO 6709).
+type Coordinates struct {
+	Latitude  float64 `json:"latitude"`
+	Longitude float64 `json:"longitude"`
+}
+
+// String formats Coordinates in ISO 6709 Annex D / human-readable decimal degree notation.
+func (c Coordinates) String() string {
+	return c.FormatISO6709()
+}
+
+// FormatISO6709 formats Coordinates in standard ISO 6709 signed decimal degrees (e.g. "-15.7939-047.8828/").
+func (c Coordinates) FormatISO6709() string {
+	latSign := "+"
+	if c.Latitude < 0 {
+		latSign = "-"
+	}
+	lonSign := "+"
+	if c.Longitude < 0 {
+		lonSign = "-"
+	}
+	return fmt.Sprintf("%s%07.4f%s%08.4f/", latSign, math.Abs(c.Latitude), lonSign, math.Abs(c.Longitude))
+}
+
+// Region represents a UN M.49 geographic region or subregion.
+type Region struct {
+	Code   RegionCode `json:"code"`
+	Name   string     `json:"name"`
+	Parent RegionCode `json:"parent,omitempty"`
+}
+
+// Country represents an ISO 3166-1 country or territory unified with UN M.49,
+// ITU-T E.164, ISO 4217, ISO 639, and ISO 6709 metadata.
+type Country struct {
+	Alpha2        Alpha2         `json:"alpha2"`
+	Alpha3        Alpha3         `json:"alpha3"`
+	Numeric       Numeric        `json:"numeric"`
+	Name          string         `json:"name"`
+	OfficialName  string         `json:"official_name,omitempty"`
+	Aliases       []string       `json:"aliases,omitempty"`
+	Region        RegionCode     `json:"region,omitempty"`
+	Subregion     RegionCode     `json:"subregion,omitempty"`
+	RegionName    string         `json:"region_name,omitempty"`
+	SubregionName string         `json:"subregion_name,omitempty"`
+	CallingCodes  []CallingCode  `json:"calling_codes,omitempty"`
+	Currencies    []CurrencyCode `json:"currencies,omitempty"`
+	Languages     []LanguageCode `json:"languages,omitempty"`
+	Capital       string         `json:"capital,omitempty"`
+	Coordinates   Coordinates    `json:"coordinates"`
+	Independent   bool           `json:"independent"`
+}
