@@ -14,6 +14,9 @@ import (
 // SubdivisionCode represents an ISO 3166-2 subdivision code (e.g. "BR-SP", "US-CA").
 type SubdivisionCode string
 
+// Code is a non-stuttering alias for SubdivisionCode.
+type Code = SubdivisionCode
+
 // String returns the string representation of the SubdivisionCode.
 func (s SubdivisionCode) String() string { return string(s) }
 
@@ -86,6 +89,11 @@ func SubdivisionsOf(country choros.Alpha2) []Subdivision {
 		out[i] = byCode[c]
 	}
 	return out
+}
+
+// Of is a non-stuttering alias for SubdivisionsOf.
+func Of(country choros.Alpha2) []Subdivision {
+	return SubdivisionsOf(country)
 }
 
 // ByName finds a subdivision within a country by name (case-insensitive).

@@ -14,6 +14,9 @@ import (
 // HistoricCode represents an ISO 3166-3 4-letter formerly used country code (e.g. "SUHH", "YUCS").
 type HistoricCode string
 
+// Code is a non-stuttering alias for HistoricCode.
+type Code = HistoricCode
+
 // String returns the string representation of the HistoricCode.
 func (h HistoricCode) String() string { return string(h) }
 
@@ -63,6 +66,9 @@ type HistoricCountry struct {
 	Withdrawn  string          `json:"withdrawn,omitempty"`
 	Successors []choros.Alpha2 `json:"successors,omitempty"`
 }
+
+// Country is a non-stuttering alias for HistoricCountry.
+type Country = HistoricCountry
 
 func cloneHistoric(h HistoricCountry) HistoricCountry {
 	h.Successors = slices.Clone(h.Successors)
