@@ -304,3 +304,59 @@ func BenchmarkByNameLower(b *testing.B) {
 		}
 	}
 }
+
+func FuzzUnmarshalJSON(f *testing.F) {
+	for _, seed := range []string{
+		`"BR"`, `"br"`, `"BRA"`, `"076"`, `"005"`, `"+55"`, `"BRL"`, `"pt"`, `"Latn"`,
+		`"XX"`, `"76"`, `""`, `123`, `null`, `"🇧🇷"`, `"\"quoted\""`,
+	} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, raw string) {
+		b := []byte(raw)
+		var a2 choros.Alpha2
+		if err := json.Unmarshal(b, &a2); err == nil && !a2.IsValid() {
+			t.Fatalf("unmarshaled invalid Alpha2: %q", a2)
+		}
+		var a3 choros.Alpha3
+		if err := json.Unmarshal(b, &a3); err == nil && !a3.IsValid() {
+			t.Fatalf("unmarshaled invalid Alpha3: %q", a3)
+		}
+		var num choros.Numeric
+		if err := json.Unmarshal(b, &num); err == nil && !num.IsValid() {
+			t.Fatalf("unmarshaled invalid Numeric: %q", num)
+		}
+		var reg choros.RegionCode
+		if err := json.Unmarshal(b, &reg); err == nil && !reg.IsValid() {
+			t.Fatalf("unmarshaled invalid RegionCode: %q", reg)
+		}
+		var cc choros.CallingCode
+		if err := json.Unmarshal(b, &cc); err == nil && !cc.IsValid() {
+			t.Fatalf("unmarshaled invalid CallingCode: %q", cc)
+		}
+		var cur choros.CurrencyCode
+		if err := json.Unmarshal(b, &cur); err == nil && !cur.IsValidFormat() {
+			t.Fatalf("unmarshaled invalid CurrencyCode: %q", cur)
+		}
+		var lng choros.LanguageCode
+		if err := json.Unmarshal(b, &lng); err == nil && !lng.IsValidFormat() {
+			t.Fatalf("unmarshaled invalid LanguageCode: %q", lng)
+		}
+		var scr choros.ScriptCode
+		if err := json.Unmarshal(b, &scr); err == nil && !scr.IsValidFormat() {
+			t.Fatalf("unmarshaled invalid ScriptCode: %q", scr)
+		}
+	})
+}
+
+func FuzzByName(f *testing.F) {
+	for _, seed := range []string{"Brazil", "brasil", "TÜRKIYE", "Åland Islands", "USA", "", "   ", "\xff\xfe"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, name string) {
+		c, ok := choros.ByName(name)
+		if ok && !c.Alpha2.IsValid() {
+			t.Fatalf("ByName(%q) returned invalid Alpha2 %q", name, c.Alpha2)
+		}
+	})
+}
