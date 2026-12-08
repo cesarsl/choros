@@ -10,7 +10,7 @@
 
 ## Standards Covered
 
-- **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros)
+- **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros), plus widely used user-assigned codes such as `XK` (Kosovo) flagged with `Country.UserAssigned == true` so strict official-only callers can filter `!c.UserAssigned`
 - **ISO 3166-2**: Country subdivisions (`choros/subdivision`)
 - **ISO 3166-3**: Formerly used country codes (`choros/historic`)
 - **ISO 4217**: Currencies, numeric codes, symbols, and minor units (`choros/currency`)
