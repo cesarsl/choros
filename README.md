@@ -45,7 +45,7 @@ import (
 )
 
 func main() {
-	// Core country lookups (O(1), zero-allocation)
+	// Core country lookups (O(1), immutable copies)
 	br, ok := choros.ByAlpha2("BR")
 	if ok {
 		fmt.Printf("%s (%s, numeric=%s, calling=+%s)\n", br.Name, br.Alpha3, br.Numeric, br.CallingCodes[0])
