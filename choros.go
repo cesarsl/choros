@@ -85,6 +85,49 @@ func ByCallingCode(code CallingCode) []Country {
 	return out
 }
 
+// ByPhoneNumber matches an international phone number (e.g. "+55 11 99999-9999",
+// "+1-809-555-1234", "442079460958") against ITU-T E.164 calling codes using
+// longest-prefix matching, returning the matching countries and matched CallingCode.
+func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
+	s := strings.TrimSpace(phone)
+	s = strings.TrimPrefix(s, "+")
+	if s == "" {
+		return nil, "", false
+	}
+	var digits [16]byte
+	n := 0
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case c >= '0' && c <= '9':
+			if n < len(digits) {
+				digits[n] = c
+				n++
+			}
+		case c == ' ' || c == '-' || c == '(' || c == ')' || c == '.':
+			continue
+		default:
+			return nil, "", false
+		}
+	}
+	if n == 0 {
+		return nil, "", false
+	}
+	maxPrefix := min(n, 6)
+	rawDigits := string(digits[:maxPrefix])
+	for l := maxPrefix; l >= 1; l-- {
+		cc := CallingCode(rawDigits[:l])
+		if codes := byCallingCode[cc]; len(codes) > 0 {
+			out := make([]Country, len(codes))
+			for i, a2 := range codes {
+				out[i] = cloneCountry(byAlpha2[a2])
+			}
+			return out, cc, true
+		}
+	}
+	return nil, "", false
+}
+
 // ByCurrency returns all countries that use the given ISO 4217 currency code.
 func ByCurrency(code CurrencyCode) []Country {
 	codes := byCurrency[code]
