@@ -23,7 +23,13 @@ jobs:
         with:
           go-version: ${{ matrix.go-version }}
       - name: Check formatting
-        run: test -z "$(gofmt -l .)"
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then
+            echo "Unformatted files:"
+            echo "$out"
+            exit 1
+          fi
       - name: Vet
         run: go vet ./...
       - name: Test with race detector
