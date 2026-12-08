@@ -2748,6 +2748,19 @@ var allCountries = []Country{
 		Independent:  true,
 	},
 	{
+		Alpha2: "XK", Alpha3: "XKX", Numeric: "",
+		Name: "Kosovo", OfficialName: "Republic of Kosovo",
+		Aliases: []string{"Republic of Kosovo"},
+		Region:  "150", Subregion: "039", RegionName: "Europe", SubregionName: "Southern Europe",
+		CallingCodes: []CallingCode{"383"},
+		Currencies:   []CurrencyCode{"EUR"},
+		Languages:    []LanguageCode{"sq", "sr"},
+		Capital:      "Pristina",
+		Coordinates:  Coordinates{Latitude: 42.6629, Longitude: 21.1655},
+		Independent:  true,
+		UserAssigned: true,
+	},
+	{
 		Alpha2: "YE", Alpha3: "YEM", Numeric: "887",
 		Name: "Yemen", OfficialName: "Republic of Yemen",
 		Region: "142", Subregion: "145", RegionName: "Asia", SubregionName: "Western Asia",
@@ -2818,8 +2831,12 @@ var (
 func init() {
 	for _, c := range allCountries {
 		byAlpha2[c.Alpha2] = c
-		byAlpha3[c.Alpha3] = c
-		byNumeric[c.Numeric] = c
+		if c.Alpha3 != "" {
+			byAlpha3[c.Alpha3] = c
+		}
+		if c.Numeric != "" {
+			byNumeric[c.Numeric] = c
+		}
 		byName[asciiLower(c.Name)] = c.Alpha2
 		if c.OfficialName != "" {
 			byName[asciiLower(c.OfficialName)] = c.Alpha2

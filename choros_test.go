@@ -20,6 +20,7 @@ func TestCountryLookups(t *testing.T) {
 			{"US", true, "USA", "840"},
 			{"AF", true, "AFG", "004"},
 			{"JP", true, "JPN", "392"},
+			{"XK", true, "XKX", ""},
 			{"XX", false, "", ""},
 		}
 		for _, tc := range tests {
@@ -54,6 +55,7 @@ func TestCountryLookups(t *testing.T) {
 			{"032", true, "AR"},
 			{"76", false, ""},
 			{"4", false, ""},
+			{"", false, ""},
 			{"999", false, ""},
 		}
 		for _, tc := range tests {
@@ -81,6 +83,7 @@ func TestCountryLookups(t *testing.T) {
 			{"UK", true, "GB"},
 			{"South Korea", true, "KR"},
 			{"Türkiye", true, "TR"},
+			{"Kosovo", true, "XK"},
 			{"", false, ""},
 			{"Atlantis", false, ""},
 		}
@@ -97,6 +100,22 @@ func TestCountryLookups(t *testing.T) {
 }
 
 func TestRelationalQueries(t *testing.T) {
+	t.Run("UserAssignedKosovo", func(t *testing.T) {
+		xk, ok := choros.ByAlpha2("XK")
+		if !ok {
+			t.Fatal("expected XK (Kosovo)")
+		}
+		if !xk.UserAssigned || xk.Alpha3 != "XKX" || xk.Region != "150" || xk.Subregion != "039" || xk.Capital != "Pristina" {
+			t.Fatalf("unexpected XK entry: %+v", xk)
+		}
+		if !slices.Contains(xk.CallingCodes, "383") || !slices.Contains(xk.Currencies, "EUR") {
+			t.Fatalf("unexpected XK calling/currencies: %+v", xk)
+		}
+		if choros.Numeric("").IsValid() {
+			t.Fatal("empty Numeric must not be valid")
+		}
+	})
+
 	t.Run("ByRegionM49", func(t *testing.T) {
 		sa := choros.ByRegionM49("005")
 		if len(sa) == 0 {

@@ -366,6 +366,32 @@ var countryExtras = map[string]countryExtra{
 	"ZA": {"018", []string{"27"}, []string{"ZAR"}, []string{"zu", "xh", "af", "en"}, "Pretoria", nil, false},
 	"ZM": {"014", []string{"260"}, []string{"ZMW"}, []string{"en"}, "Lusaka", nil, false},
 	"ZW": {"014", []string{"263"}, []string{"ZWG", "ZWL"}, []string{"en", "sn", "nd"}, "Harare", nil, false},
+	"XK": {"039", []string{"383"}, []string{"EUR"}, []string{"sq", "sr"}, "Pristina", []string{"Republic of Kosovo"}, false},
+}
+
+type userAssignedDef struct {
+	Alpha2       string
+	Alpha3       string
+	Numeric      string
+	Name         string
+	OfficialName string
+	Lat          float64
+	Lon          float64
+}
+
+// userAssignedCountries contains widely used ISO 3166-1 user-assigned codes
+// (such as XK for Kosovo, used by Unicode CLDR, EU, IMF, SWIFT, and World Bank)
+// that are not part of the official iso_3166-1.json list.
+var userAssignedCountries = []userAssignedDef{
+	{
+		Alpha2:       "XK",
+		Alpha3:       "XKX",
+		Numeric:      "",
+		Name:         "Kosovo",
+		OfficialName: "Republic of Kosovo",
+		Lat:          42.6629,
+		Lon:          21.1655,
+	},
 }
 
 var historicSuccessors = map[string][]string{

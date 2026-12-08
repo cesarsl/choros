@@ -52,7 +52,7 @@ var allCurrencies = []Currency{
 	{Code: "EGP", Numeric: "818", Name: "Egyptian Pound", Symbol: "£", MinorUnits: 2, Countries: []choros.Alpha2{"EG"}},
 	{Code: "ERN", Numeric: "232", Name: "Nakfa", Symbol: "Nfk", MinorUnits: 2, Countries: []choros.Alpha2{"ER"}},
 	{Code: "ETB", Numeric: "230", Name: "Ethiopian Birr", Symbol: "Br", MinorUnits: 2, Countries: []choros.Alpha2{"ET"}},
-	{Code: "EUR", Numeric: "978", Name: "Euro", Symbol: "€", MinorUnits: 2, Countries: []choros.Alpha2{"AD", "AT", "AX", "BE", "BG", "BL", "CY", "DE", "EE", "ES", "FI", "FR", "GF", "GP", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MC", "ME", "MF", "MQ", "MT", "NL", "PM", "PT", "RE", "SI", "SK", "SM", "TF", "VA", "YT"}},
+	{Code: "EUR", Numeric: "978", Name: "Euro", Symbol: "€", MinorUnits: 2, Countries: []choros.Alpha2{"AD", "AT", "AX", "BE", "BG", "BL", "CY", "DE", "EE", "ES", "FI", "FR", "GF", "GP", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MC", "ME", "MF", "MQ", "MT", "NL", "PM", "PT", "RE", "SI", "SK", "SM", "TF", "VA", "XK", "YT"}},
 	{Code: "FJD", Numeric: "242", Name: "Fiji Dollar", Symbol: "$", MinorUnits: 2, Countries: []choros.Alpha2{"FJ"}},
 	{Code: "FKP", Numeric: "238", Name: "Falkland Islands Pound", Symbol: "£", MinorUnits: 2, Countries: []choros.Alpha2{"FK"}},
 	{Code: "GBP", Numeric: "826", Name: "Pound Sterling", Symbol: "£", MinorUnits: 2, Countries: []choros.Alpha2{"GB", "GG", "GS", "IM", "JE"}},

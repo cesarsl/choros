@@ -72,6 +72,7 @@ type genCountry struct {
 	Lat           float64
 	Lon           float64
 	Independent   bool
+	UserAssigned  bool
 }
 
 func emitCountries(path string, countries []genCountry, regions []regionDef) error {
@@ -110,6 +111,9 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 		}
 		fmt.Fprintf(&buf, "\t\tCoordinates: Coordinates{Latitude: %.4f, Longitude: %.4f},\n", c.Lat, c.Lon)
 		fmt.Fprintf(&buf, "\t\tIndependent: %t,\n", c.Independent)
+		if c.UserAssigned {
+			fmt.Fprintf(&buf, "\t\tUserAssigned: true,\n")
+		}
 		fmt.Fprintf(&buf, "\t},\n")
 	}
 	buf.WriteString("}\n\n")
@@ -130,8 +134,12 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 	buf.WriteString(`func init() {
 	for _, c := range allCountries {
 		byAlpha2[c.Alpha2] = c
-		byAlpha3[c.Alpha3] = c
-		byNumeric[c.Numeric] = c
+		if c.Alpha3 != "" {
+			byAlpha3[c.Alpha3] = c
+		}
+		if c.Numeric != "" {
+			byNumeric[c.Numeric] = c
+		}
 		byName[asciiLower(c.Name)] = c.Alpha2
 		if c.OfficialName != "" {
 			byName[asciiLower(c.OfficialName)] = c.Alpha2

@@ -420,4 +420,5 @@ type Country struct {
 	Capital       string         `json:"capital,omitempty"`
 	Coordinates   Coordinates    `json:"coordinates"`
 	Independent   bool           `json:"independent"`
+	UserAssigned  bool           `json:"user_assigned,omitempty"`
 }

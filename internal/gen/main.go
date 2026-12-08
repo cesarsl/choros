@@ -52,43 +52,51 @@ func runGenerator(rootDir, dataDir string) error {
 	currencyCountries := make(map[string][]string)
 	langCountries := make(map[string][]string)
 
-	countries := make([]genCountry, 0, len(rawCountries.Items))
-	for _, rc := range rawCountries.Items {
-		extra := countryExtras[rc.Alpha2]
+	seenAlpha2 := make(map[string]bool, len(rawCountries.Items)+len(userAssignedCountries))
+	countries := make([]genCountry, 0, len(rawCountries.Items)+len(userAssignedCountries))
+	addCountry := func(alpha2, alpha3, numeric, name, commonName, officialName string, fallbackLat, fallbackLon float64, userAssigned bool) {
+		if seenAlpha2[alpha2] {
+			return
+		}
+		seenAlpha2[alpha2] = true
+		extra := countryExtras[alpha2]
 		subregion := extra.Subregion
-		if cldrSub, ok := cldr.CountrySubregion[rc.Alpha2]; ok && cldrSub != "" {
+		if cldrSub, ok := cldr.CountrySubregion[alpha2]; ok && cldrSub != "" {
 			subregion = cldrSub
 		}
 		topReg := topRegionForSubregion(subregion)
-		cCoord := coords[rc.Alpha2]
+		cCoord, hasCoord := coords[alpha2]
+		if !hasCoord {
+			cCoord = coordPair{Lat: fallbackLat, Lon: fallbackLon}
+		}
 
 		currencies := extra.Currencies
-		if cldrCurs, ok := cldr.CountryCurrencies[rc.Alpha2]; ok && len(cldrCurs) > 0 {
+		if cldrCurs, ok := cldr.CountryCurrencies[alpha2]; ok && len(cldrCurs) > 0 {
 			currencies = cldrCurs
 		}
 		languages := extra.Languages
-		if cldrLangs, ok := cldr.CountryLanguages[rc.Alpha2]; ok && len(cldrLangs) > 0 {
+		if cldrLangs, ok := cldr.CountryLanguages[alpha2]; ok && len(cldrLangs) > 0 {
 			languages = cldrLangs
 		}
 
 		aliases := append([]string(nil), extra.Aliases...)
-		if rc.CommonName != "" && rc.CommonName != rc.Name {
-			aliases = append(aliases, rc.CommonName)
+		if commonName != "" && commonName != name {
+			aliases = append(aliases, commonName)
 		}
 
 		for _, cur := range currencies {
-			currencyCountries[cur] = append(currencyCountries[cur], rc.Alpha2)
+			currencyCountries[cur] = append(currencyCountries[cur], alpha2)
 		}
 		for _, lang := range languages {
-			langCountries[lang] = append(langCountries[lang], rc.Alpha2)
+			langCountries[lang] = append(langCountries[lang], alpha2)
 		}
 
 		countries = append(countries, genCountry{
-			Alpha2:        rc.Alpha2,
-			Alpha3:        rc.Alpha3,
-			Numeric:       rc.Numeric,
-			Name:          rc.Name,
-			OfficialName:  rc.OfficialName,
+			Alpha2:        alpha2,
+			Alpha3:        alpha3,
+			Numeric:       numeric,
+			Name:          name,
+			OfficialName:  officialName,
 			Aliases:       aliases,
 			Region:        topReg,
 			Subregion:     subregion,
@@ -101,7 +109,15 @@ func runGenerator(rootDir, dataDir string) error {
 			Lat:           cCoord.Lat,
 			Lon:           cCoord.Lon,
 			Independent:   !extra.NonIndep,
+			UserAssigned:  userAssigned,
 		})
+	}
+
+	for _, rc := range rawCountries.Items {
+		addCountry(rc.Alpha2, rc.Alpha3, rc.Numeric, rc.Name, rc.CommonName, rc.OfficialName, 0, 0, false)
+	}
+	for _, ua := range userAssignedCountries {
+		addCountry(ua.Alpha2, ua.Alpha3, ua.Numeric, ua.Name, "", ua.OfficialName, ua.Lat, ua.Lon, true)
 	}
 	slices.SortFunc(countries, func(a, b genCountry) int {
 		return cmp.Compare(a.Alpha2, b.Alpha2)
