@@ -9,8 +9,8 @@ import (
 
 func TestLocalizedNames(t *testing.T) {
 	locales := names.SupportedLocales()
-	if len(locales) != 20 {
-		t.Fatalf("expected 20 supported locales, got %d", len(locales))
+	if len(locales) != 24 {
+		t.Fatalf("expected 24 supported locales, got %d", len(locales))
 	}
 
 	tests := []struct {
@@ -21,12 +21,22 @@ func TestLocalizedNames(t *testing.T) {
 		{"BR", "en", "Brazil"},
 		{"BR", "pt", "Brasil"},
 		{"BR", "pt-BR", "Brasil"},
+		{"PL", "pt", "Polônia"},
+		{"PL", "pt-PT", "Polónia"},
 		{"DE", "pt", "Alemanha"},
 		{"DE", "de", "Deutschland"},
 		{"DE", "fr", "Allemagne"},
 		{"DE", "ja", "ドイツ"},
+		{"DE", "zh", "德国"},
+		{"DE", "zh-Hans", "德国"},
+		{"DE", "zh-Hant", "德國"},
+		{"DE", "zh-Hant-TW", "德國"},
+		{"DE", "zh-TW", "德國"},
 		{"JP", "zh", "日本"},
 		{"US", "es", "Estados Unidos"},
+		{"US", "es-CO", "Estados Unidos"},
+		{"PS", "es-419", "Territorios Palestinos"},
+		{"GB", "en-GB", "United Kingdom"},
 		{"XK", "pt", "Kosovo"},
 	}
 	for _, tc := range tests {
@@ -48,6 +58,16 @@ func TestLocalizedByName(t *testing.T) {
 		t.Fatalf("ByName(alemanha, pt) = (%+v, %v), want DE", c, ok)
 	}
 
+	// Script and regional overrides.
+	pl, ok := names.ByName("Polónia", "pt-PT")
+	if !ok || pl.Alpha2 != "PL" {
+		t.Fatalf("ByName(Polónia, pt-PT) = (%+v, %v), want PL", pl, ok)
+	}
+	deHant, ok := names.ByName("德國", "zh-Hant-TW")
+	if !ok || deHant.Alpha2 != "DE" {
+		t.Fatalf("ByName(德國, zh-Hant-TW) = (%+v, %v), want DE", deHant, ok)
+	}
+
 	// Short form lookup in locale.
 	us, ok := names.ByName("EUA", "pt")
 	if !ok || us.Alpha2 != "US" {
@@ -55,7 +75,7 @@ func TestLocalizedByName(t *testing.T) {
 	}
 
 	// Cross-locale lookup.
-	for _, query := range []string{"Deutschland", "Allemagne", "Alemanha", "ドイツ", "Германия"} {
+	for _, query := range []string{"Deutschland", "Allemagne", "Alemanha", "ドイツ", "Германия", "德國"} {
 		got, ok := names.ByAnyName(query)
 		if !ok || got.Alpha2 != "DE" {
 			t.Errorf("ByAnyName(%q) = (%s, %v), want DE", query, got.Alpha2, ok)
