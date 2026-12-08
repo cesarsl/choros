@@ -35,6 +35,10 @@ func TestLocalizedNames(t *testing.T) {
 		{"JP", "zh", "日本"},
 		{"US", "es", "Estados Unidos"},
 		{"US", "es-CO", "Estados Unidos"},
+		{"SA", "es-ES", "Arabia Saudí"},
+		{"SA", "es-CO", "Arabia Saudita"},
+		{"RO", "es-ES", "Rumanía"},
+		{"RO", "es-MX", "Rumania"},
 		{"PS", "es-419", "Territorios Palestinos"},
 		{"GB", "en-GB", "United Kingdom"},
 		{"XK", "pt", "Kosovo"},
@@ -66,6 +70,10 @@ func TestLocalizedByName(t *testing.T) {
 	deHant, ok := names.ByName("德國", "zh-Hant-TW")
 	if !ok || deHant.Alpha2 != "DE" {
 		t.Fatalf("ByName(德國, zh-Hant-TW) = (%+v, %v), want DE", deHant, ok)
+	}
+	saLatAm, ok := names.ByName("Arabia Saudita", "es-CO")
+	if !ok || saLatAm.Alpha2 != "SA" {
+		t.Fatalf("ByName(Arabia Saudita, es-CO) = (%+v, %v), want SA", saLatAm, ok)
 	}
 
 	// Short form lookup in locale.

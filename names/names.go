@@ -17,9 +17,16 @@ type Entry struct {
 	Variant string `json:"variant,omitempty"`
 }
 
+var es419Regions = map[string]bool{
+	"AR": true, "BO": true, "BR": true, "BZ": true, "CL": true, "CO": true,
+	"CR": true, "CU": true, "DO": true, "EC": true, "GT": true, "HN": true,
+	"MX": true, "NI": true, "PA": true, "PE": true, "PR": true, "PY": true,
+	"SV": true, "US": true, "UY": true, "VE": true,
+}
+
 // fallbackChain builds an ordered, deduplicated list of candidate locale keys
-// from most specific to least specific using BCP 47 subtags:
-// exact -> lang-Script -> lang-Region -> (zh-TW/HK/MO -> zh-Hant) -> lang.
+// from most specific to least specific using BCP 47 subtags and CLDR parentLocales:
+// exact -> lang-Script -> lang-Region -> (zh-TW/HK/MO -> zh-Hant, es-LatAm -> es-419) -> lang.
 func fallbackChain(tag choros.LanguageCode) []choros.LanguageCode {
 	raw := strings.TrimSpace(string(tag))
 	if raw == "" {
@@ -61,6 +68,8 @@ func fallbackChain(tag choros.LanguageCode) []choros.LanguageCode {
 		add(lang + "-" + region)
 		if lang == "zh" && (region == "TW" || region == "HK" || region == "MO") {
 			add("zh-Hant")
+		} else if lang == "es" && es419Regions[region] {
+			add("es-419")
 		}
 	}
 	add(lang)
