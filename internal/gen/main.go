@@ -11,14 +11,29 @@ import (
 )
 
 func main() {
-	fetch := flag.Bool("fetch", false, "download fresh upstream CLDR and IANA snapshots into internal/gen/data")
+	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
+	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
+	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
+	isoCodesRef := flag.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
+	cldrRef := flag.String("cldr-ref", defaultCLDRRef, "git tag or ref for github.com/unicode-org/cldr-json")
 	rootDir := flag.String("root", ".", "repository root directory")
 	flag.Parse()
 
 	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
 	if *fetch {
-		if err := fetchUpstreamSnapshots(dataDir); err != nil {
+		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef); err != nil {
 			log.Fatalf("fetch failed: %v", err)
+		}
+	}
+	if *writeMan {
+		sources := buildUpstreamSources(*isoCodesRef, *cldrRef)
+		if err := writeManifest(dataDir, *isoCodesRef, *cldrRef, sources); err != nil {
+			log.Fatalf("write-manifest failed: %v", err)
+		}
+	}
+	if *verify {
+		if err := verifyManifest(dataDir); err != nil {
+			log.Fatalf("verify failed: %v", err)
 		}
 	}
 

@@ -5,27 +5,46 @@ import (
 	"strings"
 )
 
+func cloneCountry(c Country) Country {
+	c.Aliases = slices.Clone(c.Aliases)
+	c.CallingCodes = slices.Clone(c.CallingCodes)
+	c.Currencies = slices.Clone(c.Currencies)
+	c.Languages = slices.Clone(c.Languages)
+	return c
+}
+
 // ByAlpha2 returns the Country matching the given ISO 3166-1 alpha-2 code in O(1) time.
+// Includes widely used user-assigned codes (such as "XK" for Kosovo, where Country.UserAssigned is true).
 func ByAlpha2(code Alpha2) (Country, bool) {
 	c, ok := byAlpha2[code]
-	return c, ok
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(c), true
 }
 
 // ByAlpha3 returns the Country matching the given ISO 3166-1 alpha-3 code in O(1) time.
 func ByAlpha3(code Alpha3) (Country, bool) {
 	c, ok := byAlpha3[code]
-	return c, ok
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(c), true
 }
 
 // ByNumeric returns the Country matching the given ISO 3166-1 numeric-3 code in O(1) time.
 // Leading zeros are significant (e.g. "076" for Brazil).
 func ByNumeric(code Numeric) (Country, bool) {
 	c, ok := byNumeric[code]
-	return c, ok
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(c), true
 }
 
-// ByName returns the Country matching the given English name, official name, or common alias
-// (case-insensitive) in O(1) time.
+// ByName returns the Country matching the given English/ISO-canonical name, official name,
+// or common alias (case-insensitive, Unicode-aware) in O(1) time.
+// Note: names are English/ISO-canonical rather than per-locale translations.
 func ByName(name string) (Country, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
@@ -35,7 +54,7 @@ func ByName(name string) (Country, bool) {
 	if !ok {
 		return Country{}, false
 	}
-	return byAlpha2[a2], true
+	return cloneCountry(byAlpha2[a2]), true
 }
 
 // ByRegionM49 returns all countries belonging to the given UN M.49 region or subregion code.
@@ -46,7 +65,7 @@ func ByRegionM49(code RegionCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = byAlpha2[a2]
+		out[i] = cloneCountry(byAlpha2[a2])
 	}
 	return out
 }
@@ -61,7 +80,7 @@ func ByCallingCode(code CallingCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = byAlpha2[a2]
+		out[i] = cloneCountry(byAlpha2[a2])
 	}
 	return out
 }
@@ -74,7 +93,7 @@ func ByCurrency(code CurrencyCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = byAlpha2[a2]
+		out[i] = cloneCountry(byAlpha2[a2])
 	}
 	return out
 }
@@ -87,7 +106,7 @@ func ByLanguage(code LanguageCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = byAlpha2[a2]
+		out[i] = cloneCountry(byAlpha2[a2])
 	}
 	return out
 }
@@ -98,7 +117,25 @@ func RegionByCode(code RegionCode) (Region, bool) {
 	return r, ok
 }
 
-// All returns a copy of all ISO 3166-1 countries and territories sorted by Alpha2 code.
+// All returns a deep-copied slice of all countries and territories sorted by Alpha2 code,
+// including user-assigned entries (where Country.UserAssigned is true).
+// Use Official to retrieve only officially assigned ISO 3166-1 entries.
 func All() []Country {
-	return slices.Clone(allCountries)
+	out := make([]Country, len(allCountries))
+	for i, c := range allCountries {
+		out[i] = cloneCountry(c)
+	}
+	return out
+}
+
+// Official returns a deep-copied slice of only officially assigned ISO 3166-1 countries
+// and territories (excluding user-assigned entries such as "XK").
+func Official() []Country {
+	out := make([]Country, 0, len(allCountries))
+	for _, c := range allCountries {
+		if !c.UserAssigned {
+			out = append(out, cloneCountry(c))
+		}
+	}
+	return out
 }

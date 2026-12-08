@@ -109,7 +109,10 @@ func TestRelationalQueries(t *testing.T) {
 		if !ok {
 			t.Fatal("expected XK (Kosovo)")
 		}
-		if !xk.UserAssigned || xk.Alpha3 != "XKX" || xk.Region != "150" || xk.Subregion != "039" || xk.Capital != "Pristina" {
+		if !xk.UserAssigned || !choros.Alpha2("XK").IsUserAssigned() || choros.Alpha2("BR").IsUserAssigned() {
+			t.Fatalf("unexpected UserAssigned state for XK/BR: %+v", xk)
+		}
+		if xk.Alpha3 != "XKX" || xk.Region != "150" || xk.Subregion != "039" || xk.Capital != "Pristina" {
 			t.Fatalf("unexpected XK entry: %+v", xk)
 		}
 		if !slices.Contains(xk.CallingCodes, "383") || !slices.Contains(xk.Currencies, "EUR") {
@@ -117,6 +120,34 @@ func TestRelationalQueries(t *testing.T) {
 		}
 		if choros.Numeric("").IsValid() {
 			t.Fatal("empty Numeric must not be valid")
+		}
+		official := choros.Official()
+		if slices.ContainsFunc(official, func(c choros.Country) bool { return c.UserAssigned }) {
+			t.Fatal("Official() must not include user-assigned entries")
+		}
+		if len(official) != len(choros.All())-1 {
+			t.Fatalf("Official() len = %d, All() len = %d", len(official), len(choros.All()))
+		}
+	})
+
+	t.Run("ImmutableStaticCatalog", func(t *testing.T) {
+		br1, ok := choros.ByAlpha2("BR")
+		if !ok {
+			t.Fatal("expected BR")
+		}
+		origCur := br1.Currencies[0]
+		origCC := br1.CallingCodes[0]
+		origLang := br1.Languages[0]
+		origAlias := br1.Aliases[0]
+
+		br1.Currencies[0] = "XXX"
+		br1.CallingCodes[0] = "000"
+		br1.Languages[0] = "xx"
+		br1.Aliases[0] = "mutated"
+
+		br2, _ := choros.ByAlpha2("BR")
+		if br2.Currencies[0] != origCur || br2.CallingCodes[0] != origCC || br2.Languages[0] != origLang || br2.Aliases[0] != origAlias {
+			t.Fatalf("mutating returned Country corrupted static catalog: %+v", br2)
 		}
 	})
 

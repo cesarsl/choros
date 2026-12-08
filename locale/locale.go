@@ -184,6 +184,11 @@ func isAllASCIIDigit(s string) bool {
 	return len(s) > 0
 }
 
+func cloneLanguage(l Language) Language {
+	l.Countries = slices.Clone(l.Countries)
+	return l
+}
+
 // ByLanguage returns the Language matching the given ISO 639-1, 639-2, or 639-3 code in O(1) time.
 func ByLanguage(code LanguageCode) (Language, bool) {
 	normalized := LanguageCode(strings.ToLower(strings.TrimSpace(string(code))))
@@ -192,7 +197,10 @@ func ByLanguage(code LanguageCode) (Language, bool) {
 		normalized = canonical
 	}
 	l, ok := byLanguage[normalized]
-	return l, ok
+	if !ok {
+		return Language{}, false
+	}
+	return cloneLanguage(l), true
 }
 
 // ByScript returns the Script matching the given ISO 15924 code in O(1) time.
@@ -209,14 +217,18 @@ func ByCountry(country choros.Alpha2) []Language {
 	}
 	out := make([]Language, len(codes))
 	for i, c := range codes {
-		out[i] = byLanguage[c]
+		out[i] = cloneLanguage(byLanguage[c])
 	}
 	return out
 }
 
-// AllLanguages returns a copy of all ISO 639 languages in the dataset.
+// AllLanguages returns a deep-copied slice of all ISO 639 languages in the dataset.
 func AllLanguages() []Language {
-	return slices.Clone(allLanguages)
+	out := make([]Language, len(allLanguages))
+	for i, l := range allLanguages {
+		out[i] = cloneLanguage(l)
+	}
+	return out
 }
 
 // AllScripts returns a copy of all ISO 15924 scripts in the dataset.

@@ -69,10 +69,18 @@ type Zone struct {
 	Comment     string             `json:"comment,omitempty"`
 }
 
+func cloneZone(z Zone) Zone {
+	z.Countries = slices.Clone(z.Countries)
+	return z
+}
+
 // ByID returns the Zone matching the given canonical IANA timezone ID in O(1) time.
 func ByID(id ZoneID) (Zone, bool) {
 	z, ok := byID[id]
-	return z, ok
+	if !ok {
+		return Zone{}, false
+	}
+	return cloneZone(z), true
 }
 
 // ByCountry returns all canonical IANA timezones overlapping the given country,
@@ -84,7 +92,7 @@ func ByCountry(country choros.Alpha2) []Zone {
 	}
 	out := make([]Zone, len(ids))
 	for i, id := range ids {
-		out[i] = byID[id]
+		out[i] = cloneZone(byID[id])
 	}
 	return out
 }
@@ -98,7 +106,11 @@ func CountriesFor(id ZoneID) []choros.Alpha2 {
 	return slices.Clone(z.Countries)
 }
 
-// All returns a copy of all canonical IANA timezones in the dataset.
+// All returns a deep-copied slice of all canonical IANA timezones in the dataset.
 func All() []Zone {
-	return slices.Clone(allZones)
+	out := make([]Zone, len(allZones))
+	for i, z := range allZones {
+		out[i] = cloneZone(z)
+	}
+	return out
 }

@@ -72,16 +72,22 @@ func main() {
 }
 ```
 
+## Design Notes
+
+- **Immutable static catalog:** All lookup and query functions return defensive copies of slice fields (`Aliases`, `CallingCodes`, `Currencies`, `Languages`, `Countries`, `Successors`), so mutating returned values never corrupts package state.
+- **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`), rather than per-locale translations.
+- **Explicit user-assigned codes:** Widely used ISO 3166-1 user-assigned entries such as `XK` (Kosovo) are included with `Country.UserAssigned == true` and `Alpha2("XK").IsUserAssigned() == true`. Call `choros.Official()` to get strictly official ISO 3166-1 entries only.
+
 ## Code Generation
 
-All datasets are compiled into `*_gen.go` files from local snapshots under `internal/gen/data/` with zero runtime file I/O:
+All datasets are compiled into `*_gen.go` files from checksum-verified snapshots under `internal/gen/data/` (tracked in `internal/gen/data/MANIFEST.json`) with zero runtime file I/O:
 
 ```bash
 go generate ./...
 ```
 
-To refresh snapshots from upstream canonical sources (Unicode CLDR, IANA Language Subtag Registry, UN M.49):
+To refresh snapshots reproducibly from pinned upstream refs (Debian `iso-codes`, Unicode CLDR, IANA Language Subtag Registry) and update `MANIFEST.json`:
 
 ```bash
-go run ./internal/gen -fetch
+go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main
 ```

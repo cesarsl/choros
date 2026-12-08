@@ -64,16 +64,27 @@ type HistoricCountry struct {
 	Successors []choros.Alpha2 `json:"successors,omitempty"`
 }
 
+func cloneHistoric(h HistoricCountry) HistoricCountry {
+	h.Successors = slices.Clone(h.Successors)
+	return h
+}
+
 // ByCode returns the HistoricCountry matching the given ISO 3166-3 code in O(1) time.
 func ByCode(code HistoricCode) (HistoricCountry, bool) {
 	hc, ok := byCode[code]
-	return hc, ok
+	if !ok {
+		return HistoricCountry{}, false
+	}
+	return cloneHistoric(hc), true
 }
 
 // ByFormerAlpha2 returns the HistoricCountry that formerly held the given alpha-2 code.
 func ByFormerAlpha2(code choros.Alpha2) (HistoricCountry, bool) {
 	hc, ok := byFormerAlpha2[code]
-	return hc, ok
+	if !ok {
+		return HistoricCountry{}, false
+	}
+	return cloneHistoric(hc), true
 }
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.
@@ -84,12 +95,16 @@ func BySuccessor(code choros.Alpha2) []HistoricCountry {
 	}
 	out := make([]HistoricCountry, len(codes))
 	for i, c := range codes {
-		out[i] = byCode[c]
+		out[i] = cloneHistoric(byCode[c])
 	}
 	return out
 }
 
-// All returns a copy of all ISO 3166-3 historic countries.
+// All returns a deep-copied slice of all ISO 3166-3 historic countries.
 func All() []HistoricCountry {
-	return slices.Clone(allHistoric)
+	out := make([]HistoricCountry, len(allHistoric))
+	for i, h := range allHistoric {
+		out[i] = cloneHistoric(h)
+	}
+	return out
 }

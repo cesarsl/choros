@@ -28,10 +28,18 @@ func IsValid(code CurrencyCode) bool {
 	return ok
 }
 
+func cloneCurrency(c Currency) Currency {
+	c.Countries = slices.Clone(c.Countries)
+	return c
+}
+
 // ByCode returns the Currency matching the given ISO 4217 alpha-3 code in O(1) time.
 func ByCode(code CurrencyCode) (Currency, bool) {
 	c, ok := byCode[code]
-	return c, ok
+	if !ok {
+		return Currency{}, false
+	}
+	return cloneCurrency(c), true
 }
 
 // ByNumeric returns the Currency matching the given ISO 4217 3-digit numeric code in O(1) time.
@@ -40,7 +48,7 @@ func ByNumeric(numeric string) (Currency, bool) {
 	if !ok {
 		return Currency{}, false
 	}
-	return byCode[code], true
+	return cloneCurrency(byCode[code]), true
 }
 
 // ByName returns the Currency matching the given English currency name (case-insensitive) in O(1) time.
@@ -53,7 +61,7 @@ func ByName(name string) (Currency, bool) {
 	if !ok {
 		return Currency{}, false
 	}
-	return byCode[code], true
+	return cloneCurrency(byCode[code]), true
 }
 
 // ByCountry returns all currencies used in the given country.
@@ -64,7 +72,7 @@ func ByCountry(country choros.Alpha2) []Currency {
 	}
 	out := make([]Currency, len(codes))
 	for i, c := range codes {
-		out[i] = byCode[c]
+		out[i] = cloneCurrency(byCode[c])
 	}
 	return out
 }
@@ -78,7 +86,11 @@ func CountriesFor(code CurrencyCode) []choros.Alpha2 {
 	return slices.Clone(c.Countries)
 }
 
-// All returns a copy of all ISO 4217 currencies.
+// All returns a deep-copied slice of all ISO 4217 currencies.
 func All() []Currency {
-	return slices.Clone(allCurrencies)
+	out := make([]Currency, len(allCurrencies))
+	for i, c := range allCurrencies {
+		out[i] = cloneCurrency(c)
+	}
+	return out
 }

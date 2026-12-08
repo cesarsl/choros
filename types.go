@@ -14,10 +14,18 @@ type Alpha2 string
 // String returns the string representation of the Alpha2 code.
 func (a Alpha2) String() string { return string(a) }
 
-// IsValid reports whether a is a recognized ISO 3166-1 alpha-2 code.
+// IsValid reports whether a is a recognized ISO 3166-1 alpha-2 code
+// (including widely used user-assigned codes such as "XK").
 func (a Alpha2) IsValid() bool {
 	_, ok := byAlpha2[a]
 	return ok
+}
+
+// IsUserAssigned reports whether a is a user-assigned code (such as "XK" for Kosovo)
+// rather than an officially assigned ISO 3166-1 alpha-2 code.
+func (a Alpha2) IsUserAssigned() bool {
+	c, ok := byAlpha2[a]
+	return ok && c.UserAssigned
 }
 
 // MarshalText implements encoding.TextMarshaler.
