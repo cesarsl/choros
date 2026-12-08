@@ -14,8 +14,8 @@ jobs:
   update-data:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.23"
       - name: Fetch upstream snapshots and regenerate
@@ -27,7 +27,7 @@ jobs:
           go vet ./...
           go test -race ./...
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           commit-message: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
           title: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
