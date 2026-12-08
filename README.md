@@ -1,8 +1,9 @@
 # choros
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/cesarsl/choros.svg)](https://pkg.go.dev/badge/github.com/cesarsl/choros)
-[![Go Report Card](https://goreportcard.com/badge/github.com/cesarsl/choros)](https://goreportcard.com/report/github.com/cesarsl/choros)
+[![Go Reference](https://pkg.go.dev/badge/github.com/cesarsl/choros.svg)](https://pkg.go.dev/github.com/cesarsl/choros)
+[![CI](https://github.com/cesarsl/choros/actions/workflows/ci.yml/badge.svg)](https://github.com/cesarsl/choros/actions/workflows/ci.yml)
 [![Go Version](https://img.shields.io/badge/go-1.23%2B-00ADD8.svg)](https://go.dev/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 
 **choros** (from Greek *chorography*, the art of describing regions and territories) is a zero-dependency Go library that unifies international country, territory, subdivision, currency, language, script, coordinate, and regional standards into a fast, strongly-typed, idiomatic Go module.
