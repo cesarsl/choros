@@ -28,6 +28,18 @@ func (a Alpha2) IsUserAssigned() bool {
 	return ok && c.UserAssigned
 }
 
+// Flag returns the Unicode regional indicator flag emoji for a (e.g. "BR" -> "🇧🇷"),
+// or "" if a is not a valid Alpha2 code.
+func (a Alpha2) Flag() string {
+	if !a.IsValid() || len(a) != 2 {
+		return ""
+	}
+	const regionalIndicatorA = rune(0x1F1E6)
+	r1 := regionalIndicatorA + rune(a[0]-'A')
+	r2 := regionalIndicatorA + rune(a[1]-'A')
+	return string([]rune{r1, r2})
+}
+
 // MarshalText implements encoding.TextMarshaler.
 func (a Alpha2) MarshalText() ([]byte, error) {
 	return []byte(a), nil

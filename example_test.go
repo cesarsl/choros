@@ -15,10 +15,19 @@ import (
 func ExampleByAlpha2() {
 	br, ok := choros.ByAlpha2("BR")
 	if ok {
-		fmt.Printf("%s (%s, numeric=%s, calling=+%s)\n", br.Name, br.Alpha3, br.Numeric, br.CallingCodes[0])
+		fmt.Printf("%s %s (%s, numeric=%s, calling=+%s)\n", br.Alpha2.Flag(), br.Name, br.Alpha3, br.Numeric, br.CallingCodes[0])
 	}
 	// Output:
-	// Brazil (BRA, numeric=076, calling=+55)
+	// 🇧🇷 Brazil (BRA, numeric=076, calling=+55)
+}
+
+func ExampleByPhoneNumber() {
+	countries, cc, ok := choros.ByPhoneNumber("+1-809-555-0100")
+	if ok {
+		fmt.Printf("+%s -> %s\n", cc, countries[0].Alpha2)
+	}
+	// Output:
+	// +1809 -> DO
 }
 
 func ExampleByNumeric() {

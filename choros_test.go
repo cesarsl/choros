@@ -161,6 +161,51 @@ func TestRelationalQueries(t *testing.T) {
 		}
 	})
 
+	t.Run("FlagEmoji", func(t *testing.T) {
+		if got := choros.Alpha2("BR").Flag(); got != "🇧🇷" {
+			t.Errorf("Alpha2(BR).Flag() = %q, want 🇧🇷", got)
+		}
+		if got := choros.Alpha2("XK").Flag(); got != "🇽🇰" {
+			t.Errorf("Alpha2(XK).Flag() = %q, want 🇽🇰", got)
+		}
+		if got := choros.Alpha2("XX").Flag(); got != "" {
+			t.Errorf("Alpha2(XX).Flag() = %q, want empty", got)
+		}
+	})
+
+	t.Run("ByPhoneNumber", func(t *testing.T) {
+		tests := []struct {
+			phone      string
+			wantOK     bool
+			wantCode   choros.CallingCode
+			wantAlpha2 choros.Alpha2
+		}{
+			{"+55 11 99999-9999", true, "55", "BR"},
+			{"+1 (809) 555-0100", true, "1809", "DO"},
+			{"+1 650 555 0100", true, "1", "US"},
+			{"442079460958", true, "44", "GB"},
+			{"+383 44 123 456", true, "383", "XK"},
+			{"", false, "", ""},
+			{"+abc", false, "", ""},
+			{"+999999", false, "", ""},
+		}
+		for _, tc := range tests {
+			countries, cc, ok := choros.ByPhoneNumber(tc.phone)
+			if ok != tc.wantOK {
+				t.Fatalf("ByPhoneNumber(%q) ok = %v, want %v", tc.phone, ok, tc.wantOK)
+			}
+			if !ok {
+				continue
+			}
+			if cc != tc.wantCode {
+				t.Errorf("ByPhoneNumber(%q) code = %q, want %q", tc.phone, cc, tc.wantCode)
+			}
+			if !slices.ContainsFunc(countries, func(c choros.Country) bool { return c.Alpha2 == tc.wantAlpha2 }) {
+				t.Errorf("ByPhoneNumber(%q) missing %s in %+v", tc.phone, tc.wantAlpha2, countries)
+			}
+		}
+	})
+
 	t.Run("ByCallingCode", func(t *testing.T) {
 		nanp := choros.ByCallingCode("+1")
 		if len(nanp) < 2 {
@@ -357,6 +402,18 @@ func FuzzByName(f *testing.F) {
 		c, ok := choros.ByName(name)
 		if ok && !c.Alpha2.IsValid() {
 			t.Fatalf("ByName(%q) returned invalid Alpha2 %q", name, c.Alpha2)
+		}
+	})
+}
+
+func FuzzByPhoneNumber(f *testing.F) {
+	for _, seed := range []string{"+55 11 99999-9999", "+1-809-555-0100", "1", "", "+abc", "000"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, phone string) {
+		countries, cc, ok := choros.ByPhoneNumber(phone)
+		if ok && (!cc.IsValid() || len(countries) == 0) {
+			t.Fatalf("ByPhoneNumber(%q) returned invalid result: cc=%q len=%d", phone, cc, len(countries))
 		}
 	})
 }
