@@ -73,3 +73,23 @@ func BenchmarkByScript(b *testing.B) {
 		}
 	}
 }
+
+func FuzzParseBCP47(f *testing.F) {
+	for _, seed := range []string{"pt-Latn-BR", "en_US", "es-419", "de-CH-1996", "zh-Hant-TW", "", "en-XX", "---", "a"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, raw string) {
+		tag, err := locale.ParseBCP47(raw)
+		if err != nil {
+			return
+		}
+		formatted := tag.String()
+		reparsed, err := locale.ParseBCP47(formatted)
+		if err != nil {
+			t.Fatalf("ParseBCP47(%q) -> %q failed to reparse: %v", raw, formatted, err)
+		}
+		if reparsed.String() != formatted {
+			t.Fatalf("round-trip mismatch: %q vs %q", reparsed.String(), formatted)
+		}
+	})
+}

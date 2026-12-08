@@ -107,3 +107,31 @@ func BenchmarkNamesGet(b *testing.B) {
 		}
 	}
 }
+
+func FuzzNamesGetAndByName(f *testing.F) {
+	for _, seed := range []struct {
+		code string
+		lang string
+		name string
+	}{
+		{"BR", "pt", "Brasil"},
+		{"DE", "zh-Hant-TW", "德國"},
+		{"SA", "es-CO", "Arabia Saudita"},
+		{"PL", "pt-AO", "Polónia"},
+		{"XX", "zz", ""},
+		{"", "en_US_POSIX", "\xff"},
+	} {
+		f.Add(seed.code, seed.lang, seed.name)
+	}
+	f.Fuzz(func(t *testing.T, code, lang, name string) {
+		_, _ = names.Get(choros.Alpha2(code), choros.LanguageCode(lang))
+		_, _ = names.Country(choros.Alpha2(code), choros.LanguageCode(lang))
+		_, _ = names.Short(choros.Alpha2(code), choros.LanguageCode(lang))
+		if c, ok := names.ByName(name, choros.LanguageCode(lang)); ok && !c.Alpha2.IsValid() {
+			t.Fatalf("ByName(%q, %q) returned invalid Alpha2 %q", name, lang, c.Alpha2)
+		}
+		if c, ok := names.ByAnyName(name); ok && !c.Alpha2.IsValid() {
+			t.Fatalf("ByAnyName(%q) returned invalid Alpha2 %q", name, c.Alpha2)
+		}
+	})
+}
