@@ -27,7 +27,7 @@ jobs:
           go vet ./...
           go test -race ./...
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           commit-message: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
           title: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
