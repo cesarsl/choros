@@ -18,7 +18,7 @@
 - **ISO 15924**: Scripts (`choros/locale`)
 - **BCP 47**: Language tag parsing and formatting (`choros/locale`)
 - **UN M.49**: Regional & continental codes (`RegionCode`)
-- **ITU-T E.164**: International calling codes (`CallingCode`)
+- **ITU-T E.164**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`) and flag emojis (`Alpha2.Flag`)
 - **ISO 6709**: Capital / centroid geographic coordinates (`Coordinates`)
 - **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates (`choros/timezone`)
 - **Unicode CLDR Localized Names**: Per-locale country display names and reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
@@ -41,22 +41,29 @@ import (
 	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/historic"
 	"github.com/cesarsl/choros/locale"
+	"github.com/cesarsl/choros/names"
 	"github.com/cesarsl/choros/subdivision"
+	"github.com/cesarsl/choros/timezone"
 )
 
 func main() {
 	// Core country lookups (O(1), immutable copies)
 	br, ok := choros.ByAlpha2("BR")
 	if ok {
-		fmt.Printf("%s (%s, numeric=%s, calling=+%s)\n", br.Name, br.Alpha3, br.Numeric, br.CallingCodes[0])
+		fmt.Printf("%s %s (%s, numeric=%s, calling=+%s)\n",
+			br.Alpha2.Flag(), br.Name, br.Alpha3, br.Numeric, br.CallingCodes[0])
 	}
 
 	// Numeric codes preserve leading zeros
 	alsoBR, _ := choros.ByNumeric("076")
 	fmt.Println(alsoBR.Alpha2) // BR
 
+	// Longest-prefix E.164 phone number lookup
+	matches, cc, _ := choros.ByPhoneNumber("+1-809-555-0100")
+	fmt.Printf("+%s -> %s\n", cc, matches[0].Alpha2) // +1809 -> DO
+
 	// Subdivisions
-	states := subdivision.SubdivisionsOf(choros.Alpha2("BR"))
+	states := subdivision.Of("BR")
 	fmt.Printf("Brazil subdivisions: %d\n", len(states))
 
 	// Currencies
@@ -66,6 +73,14 @@ func main() {
 	// BCP 47 parsing
 	tag, _ := locale.ParseBCP47("pt-Latn-BR")
 	fmt.Printf("lang=%s script=%s region=%s\n", tag.Language, tag.Script, tag.Region)
+
+	// Localized names with CLDR parentLocales fallback
+	sa, _ := names.Country("SA", "es-CO")
+	fmt.Println(sa) // Arabia Saudita
+
+	// IANA timezones
+	zones := timezone.ByCountry("BR")
+	fmt.Printf("Brazil timezones: %d (primary: %s)\n", len(zones), zones[0].ID)
 
 	// Historic ISO 3166-3 codes
 	su, _ := historic.ByCode("SUHH")
