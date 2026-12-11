@@ -1,0 +1,28 @@
+name: Bug Report
+description: Report a bug in choros
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What happened vs. what you expected?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal Reproduction
+      description: Short Go snippet or test case reproducing the issue.
+      render: go
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Environment
+      description: Go version (`go version`) and choros version (`go.mod`).
+      placeholder: "go1.23.12, github.com/cesarsl/choros v1.20261208.11"
+    validations:
+      required: true

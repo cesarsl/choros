@@ -1,0 +1,36 @@
+name: Data Correction / Standard Update
+description: Report an outdated, missing, or incorrect ISO, CLDR, UN M.49, E.164, or IANA entry
+title: "[Data]: "
+labels: ["data"]
+body:
+  - type: dropdown
+    id: standard
+    attributes:
+      label: Standard
+      options:
+        - ISO 3166-1 (Countries)
+        - ISO 3166-2 (Subdivisions)
+        - ISO 3166-3 (Historic)
+        - ISO 4217 (Currencies)
+        - ISO 639 / ISO 15924 / BCP 47 (Locales)
+        - UN M.49 (Regions)
+        - ITU-T E.164 (Calling Codes)
+        - ISO 6709 (Coordinates)
+        - IANA Timezones
+        - Unicode CLDR Localized Names
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Affected Code(s)
+      placeholder: "e.g., BR, BR-SP, BRL, pt-PT"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details & Canonical Reference
+      description: Link to the official ISO, Unicode CLDR, UN M.49, ITU-T, or IANA source.
+    validations:
+      required: true
