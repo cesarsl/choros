@@ -43,6 +43,15 @@ const (
 	HourCycle24 HourCycle = "24h"
 )
 
+// DateOrder identifies the component ordering in short numeric dates.
+type DateOrder string
+
+const (
+	DateOrderDMY DateOrder = "DMY"
+	DateOrderMDY DateOrder = "MDY"
+	DateOrderYMD DateOrder = "YMD"
+)
+
 // Preferences holds CLDR regional defaults for a country or territory.
 type Preferences struct {
 	Country           choros.Alpha2       `json:"country"`
@@ -51,6 +60,8 @@ type Preferences struct {
 	TemperatureUnit   TemperatureUnit     `json:"temperature_unit"`
 	PaperSize         PaperSize           `json:"paper_size"`
 	HourCycle         HourCycle           `json:"hour_cycle"`
+	DateOrder         DateOrder           `json:"date_order"`
+	DateFormat        string              `json:"date_format"`
 	FirstDayOfWeek    time.Weekday        `json:"first_day_of_week"`
 	WeekendStart      time.Weekday        `json:"weekend_start"`
 	WeekendEnd        time.Weekday        `json:"weekend_end"`

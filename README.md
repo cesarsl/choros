@@ -22,7 +22,7 @@
 - **ISO 6709**: Capital / centroid geographic coordinates (`Coordinates`)
 - **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates (`choros/timezone`)
 - **Unicode CLDR Localized Names**: Per-locale country display names and reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
-- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, clock hour cycle (12h/24h), first day of week, and weekend days (`choros/preferences`)
+- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, and weekend days (`choros/preferences`)
 
 ## Installation
 

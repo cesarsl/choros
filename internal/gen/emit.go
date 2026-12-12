@@ -515,6 +515,8 @@ type genPreferences struct {
 	Temperature       string
 	PaperSize         string
 	HourCycle         string
+	DateOrder         string
+	DateFormat        string
 	FirstDayOfWeek    string
 	WeekendStart      string
 	WeekendEnd        string
@@ -531,8 +533,8 @@ func emitPreferences(path string, prefs []genPreferences) error {
 		if p.PreferredLanguage != "" {
 			fmt.Fprintf(&buf, ", PreferredLanguage: %q", p.PreferredLanguage)
 		}
-		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, HourCycle: %q, FirstDayOfWeek: %s, WeekendStart: %s, WeekendEnd: %s},\n",
-			p.Measurement, p.Temperature, p.PaperSize, p.HourCycle, p.FirstDayOfWeek, p.WeekendStart, p.WeekendEnd)
+		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, HourCycle: %q, DateOrder: %q, DateFormat: %q, FirstDayOfWeek: %s, WeekendStart: %s, WeekendEnd: %s},\n",
+			p.Measurement, p.Temperature, p.PaperSize, p.HourCycle, p.DateOrder, p.DateFormat, p.FirstDayOfWeek, p.WeekendStart, p.WeekendEnd)
 		idxCountry[p.Country] = i
 	}
 	buf.WriteString("}\n\n")

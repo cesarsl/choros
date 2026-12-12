@@ -26,6 +26,19 @@ var supportedNameLocales = []string{
 	"sv", "tr", "uk", "vi", "zh", "zh-Hant",
 }
 
+var dateFormatLocales = []string{
+	"am", "ar", "az", "be", "bg", "bn", "bs", "ca", "cs", "da",
+	"de", "de-AT", "de-CH", "el", "en", "en-001", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-PH", "en-SG", "en-ZA",
+	"es", "es-419", "es-AR", "es-CL", "es-CO", "es-MX", "es-PE", "es-PR", "es-US",
+	"et", "fa", "fi", "fil", "fr", "fr-BE", "fr-CA", "fr-CH",
+	"ga", "gu", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "it-CH",
+	"ja", "ka", "kk", "km", "kn", "ko", "ky", "lo", "lt", "lv",
+	"mk", "ml", "mn", "mr", "ms", "my", "nb", "ne", "nl", "nl-BE", "no",
+	"pa", "pl", "pt", "pt-PT", "ro", "ru", "si", "sk", "sl", "sq", "sr", "sv", "sw",
+	"ta", "te", "th", "tk", "tr", "uk", "ur", "uz", "vi",
+	"zh", "zh-Hans-SG", "zh-Hant", "zh-Hant-HK", "zh-Hant-TW",
+}
+
 type manifestFile struct {
 	URL    string `json:"url,omitempty"`
 	SHA256 string `json:"sha256"`
@@ -100,7 +113,64 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef string) error {
 			return err
 		}
 	}
+	if err := fetchDateFormats(dataDir, cldrRef, client); err != nil {
+		return err
+	}
 	return writeManifest(dataDir, isoCodesRef, cldrRef, sources)
+}
+
+func fetchDateFormats(dataDir, cldrRef string, client *http.Client) error {
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-dates-full/main", cldrRef)
+	formats := make(map[string]string, len(dateFormatLocales))
+	for _, loc := range dateFormatLocales {
+		url := fmt.Sprintf("%s/%s/ca-gregorian.json", base, loc)
+		resp, err := client.Get(url)
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", url, err)
+		}
+		var body []byte
+		status := resp.StatusCode
+		if status == http.StatusOK {
+			body, err = io.ReadAll(resp.Body)
+		}
+		resp.Body.Close()
+		if err != nil {
+			return fmt.Errorf("read %s: %w", url, err)
+		}
+		if status == http.StatusNotFound {
+			continue
+		}
+		if status != http.StatusOK {
+			return fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+		}
+		var raw struct {
+			Main map[string]struct {
+				Dates struct {
+					Calendars struct {
+						Gregorian struct {
+							DateFormats struct {
+								Short string `json:"short"`
+							} `json:"dateFormats"`
+						} `json:"gregorian"`
+					} `json:"calendars"`
+				} `json:"dates"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(body, &raw); err != nil {
+			return fmt.Errorf("parse %s: %w", url, err)
+		}
+		if entry, ok := raw.Main[loc]; ok && entry.Dates.Calendars.Gregorian.DateFormats.Short != "" {
+			formats[loc] = entry.Dates.Calendars.Gregorian.DateFormats.Short
+		}
+	}
+	b, err := json.MarshalIndent(formats, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_date_formats.json")
+	fmt.Printf("wrote %d CLDR date formats -> %s\n", len(formats), dest)
+	return os.WriteFile(dest, b, 0o644)
 }
 
 func hashFile(path string) (string, int64, error) {

@@ -522,3 +522,73 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 	}
 	return out, nil
 }
+
+func parseCLDRDateFormats(dataDir string) (map[string]string, error) {
+	path := filepath.Join(dataDir, "cldr_date_formats.json")
+	var out map[string]string
+	if err := readJSONFile(path, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// parseRawCLDRParentLocales returns the full raw CLDR parentLocale map.
+func parseRawCLDRParentLocales(dataDir string) (map[string]string, error) {
+	path := filepath.Join(dataDir, "cldr_parent_locales.json")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	var raw struct {
+		Supplemental struct {
+			ParentLocales struct {
+				ParentLocale map[string]string `json:"parentLocale"`
+			} `json:"parentLocales"`
+		} `json:"supplemental"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	return raw.Supplemental.ParentLocales.ParentLocale, nil
+}
+
+func deriveDateOrder(pattern string) string {
+	var order [3]byte
+	n := 0
+	seenD, seenM, seenY := false, false, false
+	inQuote := false
+	for i := 0; i < len(pattern) && n < 3; i++ {
+		c := pattern[i]
+		if c == '\'' {
+			inQuote = !inQuote
+			continue
+		}
+		if inQuote {
+			continue
+		}
+		switch c {
+		case 'd', 'D':
+			if !seenD {
+				seenD = true
+				order[n] = 'D'
+				n++
+			}
+		case 'M', 'L':
+			if !seenM {
+				seenM = true
+				order[n] = 'M'
+				n++
+			}
+		case 'y', 'Y', 'u', 'U':
+			if !seenY {
+				seenY = true
+				order[n] = 'Y'
+				n++
+			}
+		}
+	}
+	if n == 3 {
+		return string(order[:])
+	}
+	return "DMY"
+}
