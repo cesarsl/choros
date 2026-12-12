@@ -74,6 +74,7 @@ type genCountry struct {
 	Alpha2        string
 	Alpha3        string
 	Numeric       string
+	IOCCode       string
 	Name          string
 	OfficialName  string
 	Aliases       []string
@@ -105,6 +106,7 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 	idxA2 := make(map[string]int, len(countries))
 	idxA3 := make(map[string]int, len(countries))
 	idxNum := make(map[string]int, len(countries))
+	idxIOC := make(map[string]int, len(countries))
 	byName := make(map[string]string, len(countries)*2)
 	byRegion := make(map[string][]string)
 	byCallingCode := make(map[string][]string)
@@ -114,6 +116,9 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 	for i, c := range countries {
 		fmt.Fprintf(&buf, "\t{\n")
 		fmt.Fprintf(&buf, "\t\tAlpha2: %q, Alpha3: %q, Numeric: %q,\n", c.Alpha2, c.Alpha3, c.Numeric)
+		if c.IOCCode != "" {
+			fmt.Fprintf(&buf, "\t\tIOCCode: %q,\n", c.IOCCode)
+		}
 		fmt.Fprintf(&buf, "\t\tName: %q, OfficialName: %q,\n", c.Name, c.OfficialName)
 		if len(c.Aliases) > 0 {
 			fmt.Fprintf(&buf, "\t\tAliases: %s,\n", formatStringSlice("string", c.Aliases))
@@ -148,6 +153,9 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 		if c.Numeric != "" {
 			idxNum[c.Numeric] = i
 		}
+		if c.IOCCode != "" {
+			idxIOC[c.IOCCode] = i
+		}
 		byName[strings.ToLower(c.Name)] = c.Alpha2
 		if c.OfficialName != "" {
 			byName[strings.ToLower(c.OfficialName)] = c.Alpha2
@@ -176,6 +184,7 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 	emitIndexRefMap(&buf, "byAlpha2", "Alpha2", "Country", "allCountries", sortedMapKeys(idxA2), idxA2)
 	emitIndexRefMap(&buf, "byAlpha3", "Alpha3", "Country", "allCountries", sortedMapKeys(idxA3), idxA3)
 	emitIndexRefMap(&buf, "byNumeric", "Numeric", "Country", "allCountries", sortedMapKeys(idxNum), idxNum)
+	emitIndexRefMap(&buf, "byIOC", "string", "Country", "allCountries", sortedMapKeys(idxIOC), idxIOC)
 
 	buf.WriteString("var byName = map[string]Alpha2{\n")
 	for _, k := range sortedMapKeys(byName) {
@@ -514,6 +523,9 @@ type genPreferences struct {
 	Measurement       string
 	Temperature       string
 	PaperSize         string
+	DecimalSeparator  string
+	GroupSeparator    string
+	PostalCodePattern string
 	HourCycle         string
 	DateOrder         string
 	DateFormat        string
@@ -533,13 +545,64 @@ func emitPreferences(path string, prefs []genPreferences) error {
 		if p.PreferredLanguage != "" {
 			fmt.Fprintf(&buf, ", PreferredLanguage: %q", p.PreferredLanguage)
 		}
-		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, HourCycle: %q, DateOrder: %q, DateFormat: %q, FirstDayOfWeek: %s, WeekendStart: %s, WeekendEnd: %s},\n",
-			p.Measurement, p.Temperature, p.PaperSize, p.HourCycle, p.DateOrder, p.DateFormat, p.FirstDayOfWeek, p.WeekendStart, p.WeekendEnd)
+		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, DecimalSeparator: %q, GroupSeparator: %q",
+			p.Measurement, p.Temperature, p.PaperSize, p.DecimalSeparator, p.GroupSeparator)
+		if p.PostalCodePattern != "" {
+			fmt.Fprintf(&buf, ", PostalCodePattern: %q", p.PostalCodePattern)
+		}
+		fmt.Fprintf(&buf, ", HourCycle: %q, DateOrder: %q, DateFormat: %q, FirstDayOfWeek: %s, WeekendStart: %s, WeekendEnd: %s},\n",
+			p.HourCycle, p.DateOrder, p.DateFormat, p.FirstDayOfWeek, p.WeekendStart, p.WeekendEnd)
 		idxCountry[p.Country] = i
 	}
 	buf.WriteString("}\n\n")
 
 	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", "Preferences", "allPreferences", sortedMapKeys(idxCountry), idxCountry)
+
+	return writeFormattedGo(path, buf.Bytes())
+}
+
+type genTravel struct {
+	Country     string
+	DrivingSide string
+	Voltage     int
+	Frequency   int
+	PlugTypes   []string
+}
+
+func emitTravel(path string, items []genTravel) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "travel", "github.com/cesarsl/choros")
+
+	idxCountry := make(map[string]int, len(items))
+	byDrivingSide := make(map[string][]string)
+	byPlugType := make(map[string][]string)
+
+	buf.WriteString("var allTravel = []Info{\n")
+	for i, t := range items {
+		fmt.Fprintf(&buf, "\t{Country: %q, DrivingSide: %q", t.Country, t.DrivingSide)
+		if t.Voltage > 0 {
+			fmt.Fprintf(&buf, ", Voltage: %d", t.Voltage)
+		}
+		if t.Frequency > 0 {
+			fmt.Fprintf(&buf, ", Frequency: %d", t.Frequency)
+		}
+		if len(t.PlugTypes) > 0 {
+			fmt.Fprintf(&buf, ", PlugTypes: %s", formatStringSlice("string", t.PlugTypes))
+		}
+		buf.WriteString("},\n")
+		idxCountry[t.Country] = i
+		if t.DrivingSide != "" {
+			byDrivingSide[t.DrivingSide] = append(byDrivingSide[t.DrivingSide], t.Country)
+		}
+		for _, p := range t.PlugTypes {
+			byPlugType[p] = append(byPlugType[p], t.Country)
+		}
+	}
+	buf.WriteString("}\n\n")
+
+	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", "Info", "allTravel", sortedMapKeys(idxCountry), idxCountry)
+	emitSliceMap(&buf, "byDrivingSide", "DrivingSide", "choros.Alpha2", byDrivingSide)
+	emitSliceMap(&buf, "byPlugType", "string", "choros.Alpha2", byPlugType)
 
 	return writeFormattedGo(path, buf.Bytes())
 }

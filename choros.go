@@ -42,6 +42,20 @@ func ByNumeric(code Numeric) (Country, bool) {
 	return cloneCountry(c), true
 }
 
+// ByIOC returns the Country matching the given International Olympic Committee (IOC)
+// 3-letter code (case-insensitive, e.g. "GER" -> DE, "SUI" -> CH) in O(1) time.
+func ByIOC(code string) (Country, bool) {
+	key := strings.ToUpper(strings.TrimSpace(code))
+	if key == "" {
+		return Country{}, false
+	}
+	c, ok := byIOC[key]
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(c), true
+}
+
 // ByName returns the Country matching the given English/ISO-canonical name, official name,
 // or common alias (case-insensitive, Unicode-aware) in O(1) time.
 // Note: names are English/ISO-canonical rather than per-locale translations.

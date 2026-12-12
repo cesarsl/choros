@@ -1,0 +1,402 @@
+{
+  "am": {
+    "decimal": ".",
+    "group": ","
+  },
+  "ar": {
+    "decimal": ".",
+    "group": ","
+  },
+  "az": {
+    "decimal": ",",
+    "group": "."
+  },
+  "be": {
+    "decimal": ",",
+    "group": " "
+  },
+  "bg": {
+    "decimal": ",",
+    "group": " "
+  },
+  "bn": {
+    "decimal": ".",
+    "group": ","
+  },
+  "bs": {
+    "decimal": ",",
+    "group": "."
+  },
+  "ca": {
+    "decimal": ",",
+    "group": "."
+  },
+  "cs": {
+    "decimal": ",",
+    "group": " "
+  },
+  "da": {
+    "decimal": ",",
+    "group": "."
+  },
+  "de": {
+    "decimal": ",",
+    "group": "."
+  },
+  "de-AT": {
+    "decimal": ",",
+    "group": " "
+  },
+  "de-CH": {
+    "decimal": ".",
+    "group": "'"
+  },
+  "el": {
+    "decimal": ",",
+    "group": "."
+  },
+  "en": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-001": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-AU": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-CA": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-GB": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-IE": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-IN": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-NZ": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-PH": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-SG": {
+    "decimal": ".",
+    "group": ","
+  },
+  "en-ZA": {
+    "decimal": ",",
+    "group": " "
+  },
+  "es": {
+    "decimal": ",",
+    "group": "."
+  },
+  "es-419": {
+    "decimal": ".",
+    "group": ","
+  },
+  "es-AR": {
+    "decimal": ",",
+    "group": "."
+  },
+  "es-CL": {
+    "decimal": ",",
+    "group": "."
+  },
+  "es-CO": {
+    "decimal": ",",
+    "group": "."
+  },
+  "es-MX": {
+    "decimal": ".",
+    "group": ","
+  },
+  "es-PE": {
+    "decimal": ".",
+    "group": ","
+  },
+  "es-PR": {
+    "decimal": ".",
+    "group": ","
+  },
+  "es-US": {
+    "decimal": ".",
+    "group": ","
+  },
+  "et": {
+    "decimal": ",",
+    "group": " "
+  },
+  "fa": {
+    "decimal": ".",
+    "group": ","
+  },
+  "fi": {
+    "decimal": ",",
+    "group": " "
+  },
+  "fil": {
+    "decimal": ".",
+    "group": ","
+  },
+  "fr": {
+    "decimal": ",",
+    "group": " "
+  },
+  "fr-BE": {
+    "decimal": ",",
+    "group": " "
+  },
+  "fr-CA": {
+    "decimal": ",",
+    "group": " "
+  },
+  "fr-CH": {
+    "decimal": ",",
+    "group": "'"
+  },
+  "ga": {
+    "decimal": ".",
+    "group": ","
+  },
+  "gu": {
+    "decimal": ".",
+    "group": ","
+  },
+  "he": {
+    "decimal": ".",
+    "group": ","
+  },
+  "hi": {
+    "decimal": ".",
+    "group": ","
+  },
+  "hr": {
+    "decimal": ",",
+    "group": "."
+  },
+  "hu": {
+    "decimal": ",",
+    "group": " "
+  },
+  "hy": {
+    "decimal": ",",
+    "group": " "
+  },
+  "id": {
+    "decimal": ",",
+    "group": "."
+  },
+  "is": {
+    "decimal": ",",
+    "group": "."
+  },
+  "it": {
+    "decimal": ",",
+    "group": "."
+  },
+  "it-CH": {
+    "decimal": ".",
+    "group": "'"
+  },
+  "ja": {
+    "decimal": ".",
+    "group": ","
+  },
+  "ka": {
+    "decimal": ",",
+    "group": " "
+  },
+  "kk": {
+    "decimal": ",",
+    "group": " "
+  },
+  "km": {
+    "decimal": ".",
+    "group": ","
+  },
+  "kn": {
+    "decimal": ".",
+    "group": ","
+  },
+  "ko": {
+    "decimal": ".",
+    "group": ","
+  },
+  "ky": {
+    "decimal": ",",
+    "group": " "
+  },
+  "lo": {
+    "decimal": ",",
+    "group": "."
+  },
+  "lt": {
+    "decimal": ",",
+    "group": " "
+  },
+  "lv": {
+    "decimal": ",",
+    "group": " "
+  },
+  "mk": {
+    "decimal": ",",
+    "group": "."
+  },
+  "ml": {
+    "decimal": ".",
+    "group": ","
+  },
+  "mn": {
+    "decimal": ".",
+    "group": ","
+  },
+  "mr": {
+    "decimal": ".",
+    "group": ","
+  },
+  "ms": {
+    "decimal": ".",
+    "group": ","
+  },
+  "my": {
+    "decimal": ".",
+    "group": ","
+  },
+  "nb": {
+    "decimal": ",",
+    "group": " "
+  },
+  "ne": {
+    "decimal": ".",
+    "group": ","
+  },
+  "nl": {
+    "decimal": ",",
+    "group": "."
+  },
+  "nl-BE": {
+    "decimal": ",",
+    "group": "."
+  },
+  "no": {
+    "decimal": ",",
+    "group": " "
+  },
+  "pa": {
+    "decimal": ".",
+    "group": ","
+  },
+  "pl": {
+    "decimal": ",",
+    "group": " "
+  },
+  "pt": {
+    "decimal": ",",
+    "group": "."
+  },
+  "pt-PT": {
+    "decimal": ",",
+    "group": " "
+  },
+  "ro": {
+    "decimal": ",",
+    "group": "."
+  },
+  "ru": {
+    "decimal": ",",
+    "group": " "
+  },
+  "si": {
+    "decimal": ".",
+    "group": ","
+  },
+  "sk": {
+    "decimal": ",",
+    "group": " "
+  },
+  "sl": {
+    "decimal": ",",
+    "group": "."
+  },
+  "sq": {
+    "decimal": ",",
+    "group": " "
+  },
+  "sr": {
+    "decimal": ",",
+    "group": "."
+  },
+  "sv": {
+    "decimal": ",",
+    "group": " "
+  },
+  "sw": {
+    "decimal": ".",
+    "group": ","
+  },
+  "ta": {
+    "decimal": ".",
+    "group": ","
+  },
+  "te": {
+    "decimal": ".",
+    "group": ","
+  },
+  "th": {
+    "decimal": ".",
+    "group": ","
+  },
+  "tk": {
+    "decimal": ",",
+    "group": " "
+  },
+  "tr": {
+    "decimal": ",",
+    "group": "."
+  },
+  "uk": {
+    "decimal": ",",
+    "group": " "
+  },
+  "ur": {
+    "decimal": ".",
+    "group": ","
+  },
+  "uz": {
+    "decimal": ",",
+    "group": " "
+  },
+  "vi": {
+    "decimal": ",",
+    "group": "."
+  },
+  "zh": {
+    "decimal": ".",
+    "group": ","
+  },
+  "zh-Hans-SG": {
+    "decimal": ".",
+    "group": ","
+  },
+  "zh-Hant": {
+    "decimal": ".",
+    "group": ","
+  },
+  "zh-Hant-HK": {
+    "decimal": ".",
+    "group": ","
+  }
+}

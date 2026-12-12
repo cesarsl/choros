@@ -427,6 +427,7 @@ type Country struct {
 	Alpha2        Alpha2         `json:"alpha2"`
 	Alpha3        Alpha3         `json:"alpha3"`
 	Numeric       Numeric        `json:"numeric"`
+	IOCCode       string         `json:"ioc,omitempty"`
 	Name          string         `json:"name"`
 	OfficialName  string         `json:"official_name,omitempty"`
 	Aliases       []string       `json:"aliases,omitempty"`

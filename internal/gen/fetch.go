@@ -70,6 +70,7 @@ func buildUpstreamSources(isoCodesRef, cldrRef string) map[string]string {
 		"cldr_measurement_data.json":      cldrCoreBase + "/measurementData.json",
 		"cldr_week_data.json":             cldrCoreBase + "/weekData.json",
 		"cldr_time_data.json":             cldrCoreBase + "/timeData.json",
+		"cldr_postal_codes.xml":           "https://raw.githubusercontent.com/unicode-org/cldr/release-26/common/supplemental/postalCodeData.xml",
 		"iana_language_subtags.txt":       "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
 	}
 	for _, loc := range supportedNameLocales {
@@ -116,7 +117,67 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef string) error {
 	if err := fetchDateFormats(dataDir, cldrRef, client); err != nil {
 		return err
 	}
+	if err := fetchNumberFormats(dataDir, cldrRef, client); err != nil {
+		return err
+	}
 	return writeManifest(dataDir, isoCodesRef, cldrRef, sources)
+}
+
+type numberSymbols struct {
+	Decimal string `json:"decimal"`
+	Group   string `json:"group"`
+}
+
+func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-numbers-full/main", cldrRef)
+	formats := make(map[string]numberSymbols, len(dateFormatLocales))
+	for _, loc := range dateFormatLocales {
+		url := fmt.Sprintf("%s/%s/numbers.json", base, loc)
+		resp, err := client.Get(url)
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", url, err)
+		}
+		var body []byte
+		status := resp.StatusCode
+		if status == http.StatusOK {
+			body, err = io.ReadAll(resp.Body)
+		}
+		resp.Body.Close()
+		if err != nil {
+			return fmt.Errorf("read %s: %w", url, err)
+		}
+		if status == http.StatusNotFound {
+			continue
+		}
+		if status != http.StatusOK {
+			return fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+		}
+		var raw struct {
+			Main map[string]struct {
+				Numbers struct {
+					DefaultSystem string        `json:"defaultNumberingSystem"`
+					LatnSymbols   numberSymbols `json:"symbols-numberSystem-latn"`
+				} `json:"numbers"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(body, &raw); err != nil {
+			return fmt.Errorf("parse %s: %w", url, err)
+		}
+		if entry, ok := raw.Main[loc]; ok {
+			sym := entry.Numbers.LatnSymbols
+			if sym.Decimal != "" || sym.Group != "" {
+				formats[loc] = sym
+			}
+		}
+	}
+	b, err := json.MarshalIndent(formats, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_number_formats.json")
+	fmt.Printf("wrote %d CLDR number formats -> %s\n", len(formats), dest)
+	return os.WriteFile(dest, b, 0o644)
 }
 
 func fetchDateFormats(dataDir, cldrRef string, client *http.Client) error {

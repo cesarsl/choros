@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"math"
 	"os"
@@ -528,6 +529,42 @@ func parseCLDRDateFormats(dataDir string) (map[string]string, error) {
 	var out map[string]string
 	if err := readJSONFile(path, &out); err != nil {
 		return nil, err
+	}
+	return out, nil
+}
+
+func parseCLDRNumberFormats(dataDir string) (map[string]numberSymbols, error) {
+	path := filepath.Join(dataDir, "cldr_number_formats.json")
+	var out map[string]numberSymbols
+	if err := readJSONFile(path, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func parseCLDRPostalCodes(dataDir string) (map[string]string, error) {
+	path := filepath.Join(dataDir, "cldr_postal_codes.xml")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	var raw struct {
+		PostalCodeData struct {
+			Entries []struct {
+				TerritoryID string `xml:"territoryId,attr"`
+				Pattern     string `xml:",chardata"`
+			} `xml:"postCodeRegex"`
+		} `xml:"postalCodeData"`
+	}
+	if err := xml.Unmarshal(b, &raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+	out := make(map[string]string, len(raw.PostalCodeData.Entries))
+	for _, e := range raw.PostalCodeData.Entries {
+		p := strings.TrimSpace(e.Pattern)
+		if e.TerritoryID != "" && p != "" {
+			out[e.TerritoryID] = p
+		}
 	}
 	return out, nil
 }
