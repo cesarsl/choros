@@ -7,6 +7,10 @@
       "sha256": "c187138fb1a91508056924caa7e11a63d4d579c2f34176949afa817f7ed63715",
       "size": 71167
     },
+    "cldr_date_formats.json": {
+      "sha256": "30c4f16ae52470538f9ae84a81f8d9ac166016208aec25c42b2415d161c69ef2",
+      "size": 2006
+    },
     "cldr_measurement_data.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/measurementData.json",
       "sha256": "63bb5907d0561f3026872a29f12098fb16021b6367ca70dbb5e3081e34cf879f",

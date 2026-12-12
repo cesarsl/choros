@@ -326,8 +326,16 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, territoryInfo)
+	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, dateFormats, territoryInfo)
 	cldrPrefs, err := parseCLDRPreferences(dataDir)
+	if err != nil {
+		return err
+	}
+	dateFormats, err := parseCLDRDateFormats(dataDir)
+	if err != nil {
+		return err
+	}
+	rawParents, err := parseRawCLDRParentLocales(dataDir)
 	if err != nil {
 		return err
 	}
@@ -349,6 +357,7 @@ func runGenerator(rootDir, dataDir string) error {
 		if hcRaw == "h" || hcRaw == "K" {
 			hc = "12h"
 		}
+		dateFmt := resolveDateFormat(prefLang, c.Alpha2, dateFormats, rawParents)
 		prefs = append(prefs, genPreferences{
 			Country:           c.Alpha2,
 			PreferredLanguage: prefLang,
@@ -356,6 +365,8 @@ func runGenerator(rootDir, dataDir string) error {
 			Temperature:       tempUnit,
 			PaperSize:         paper,
 			HourCycle:         hc,
+			DateOrder:         deriveDateOrder(dateFmt),
+			DateFormat:        dateFmt,
 			FirstDayOfWeek:    cldrWeekday(cldrFallback(cldrPrefs.FirstDay, c.Alpha2, "mon")),
 			WeekendStart:      cldrWeekday(cldrFallback(cldrPrefs.WeekendStart, c.Alpha2, "sat")),
 			WeekendEnd:        cldrWeekday(cldrFallback(cldrPrefs.WeekendEnd, c.Alpha2, "sun")),
@@ -366,6 +377,35 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 
 	return nil
+}
+
+func resolveDateFormat(prefLang, alpha2 string, dateFormats, rawParents map[string]string) string {
+	if prefLang == "" {
+		return dateFormats["en-001"]
+	}
+	tag := prefLang + "-" + alpha2
+	if f, ok := dateFormats[tag]; ok {
+		return f
+	}
+	cur := rawParents[tag]
+	for steps := 0; steps < 5 && cur != "" && cur != "und" && cur != "root"; steps++ {
+		if f, ok := dateFormats[cur]; ok {
+			return f
+		}
+		cur = rawParents[cur]
+	}
+	if prefLang == "zh" && (alpha2 == "TW" || alpha2 == "HK" || alpha2 == "MO") {
+		if f, ok := dateFormats["zh-Hant-"+alpha2]; ok {
+			return f
+		}
+		if f, ok := dateFormats["zh-Hant"]; ok {
+			return f
+		}
+	}
+	if f, ok := dateFormats[prefLang]; ok {
+		return f
+	}
+	return dateFormats["en-001"]
 }
 
 func cldrFallback(m map[string]string, alpha2, def string) string {
