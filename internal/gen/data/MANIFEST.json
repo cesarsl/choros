@@ -7,6 +7,11 @@
       "sha256": "c187138fb1a91508056924caa7e11a63d4d579c2f34176949afa817f7ed63715",
       "size": 71167
     },
+    "cldr_measurement_data.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/measurementData.json",
+      "sha256": "63bb5907d0561f3026872a29f12098fb16021b6367ca70dbb5e3081e34cf879f",
+      "size": 920
+    },
     "cldr_parent_locales.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/parentLocales.json",
       "sha256": "e6d0da73b9e49dec3d9b94ed0bc16e7704b2efb769b7094c9c238cd654afb191",
@@ -141,6 +146,16 @@
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/territoryInfo.json",
       "sha256": "c8aa7654c87de234118f14ada0e1466eb09467bed4048da7eab3e7e63ffe335d",
       "size": 187760
+    },
+    "cldr_time_data.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/timeData.json",
+      "sha256": "a186f728a54fda94096574036f47de4493c1681a46d9a3f3d726a915501e6ea2",
+      "size": 22284
+    },
+    "cldr_week_data.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/weekData.json",
+      "sha256": "41f6cf7ae9b1123375f08a074e4a869406ea6b33a51ac51bd3d4b9f9581e1701",
+      "size": 11204
     },
     "iana_language_subtags.txt": {
       "url": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",

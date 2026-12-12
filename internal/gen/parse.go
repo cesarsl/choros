@@ -211,6 +211,7 @@ type cldrData struct {
 	CountryCurrencies map[string][]string
 	CurrencyDigits    map[string]int
 	CountryLanguages  map[string][]string
+	PreferredLanguage map[string]string
 	CountrySubregion  map[string]string
 }
 
@@ -219,6 +220,7 @@ func parseCLDR(dataDir string) (cldrData, error) {
 		CountryCurrencies: make(map[string][]string),
 		CurrencyDigits:    make(map[string]int),
 		CountryLanguages:  make(map[string][]string),
+		PreferredLanguage: make(map[string]string),
 		CountrySubregion:  make(map[string]string),
 	}
 
@@ -268,7 +270,8 @@ func parseCLDR(dataDir string) (cldrData, error) {
 			Supplemental struct {
 				TerritoryInfo map[string]struct {
 					LanguagePopulation map[string]struct {
-						OfficialStatus string `json:"_officialStatus"`
+						OfficialStatus    string `json:"_officialStatus"`
+						PopulationPercent string `json:"_populationPercent"`
 					} `json:"languagePopulation"`
 				} `json:"territoryInfo"`
 			} `json:"supplemental"`
@@ -278,20 +281,38 @@ func parseCLDR(dataDir string) (cldrData, error) {
 		}
 		for a2, t := range raw.Supplemental.TerritoryInfo {
 			var langs []string
+			bestOfficialLang := ""
+			bestOfficialPct := -1.0
+			bestAnyLang := ""
+			bestAnyPct := -1.0
 			for langTag, lp := range t.LanguagePopulation {
+				base := langTag
+				if idx := strings.IndexByte(base, '_'); idx > 0 {
+					base = base[:idx]
+				}
+				pct, _ := strconv.ParseFloat(lp.PopulationPercent, 64)
+				if pct > bestAnyPct || (pct == bestAnyPct && base < bestAnyLang) {
+					bestAnyPct = pct
+					bestAnyLang = base
+				}
 				if lp.OfficialStatus == "official" || lp.OfficialStatus == "de_facto_official" {
-					base := langTag
-					if idx := strings.IndexByte(base, '_'); idx > 0 {
-						base = base[:idx]
-					}
 					if !slices.Contains(langs, base) {
 						langs = append(langs, base)
+					}
+					if pct > bestOfficialPct || (pct == bestOfficialPct && base < bestOfficialLang) {
+						bestOfficialPct = pct
+						bestOfficialLang = base
 					}
 				}
 			}
 			slices.Sort(langs)
 			if len(langs) > 0 {
 				out.CountryLanguages[a2] = langs
+			}
+			if bestOfficialLang != "" {
+				out.PreferredLanguage[a2] = bestOfficialLang
+			} else if bestAnyLang != "" {
+				out.PreferredLanguage[a2] = bestAnyLang
 			}
 		}
 	}
@@ -415,6 +436,88 @@ func parseCLDRParentLocales(dataDir string, locales []string) (map[string]string
 				break
 			}
 			cur = rawParents[cur]
+		}
+	}
+	return out, nil
+}
+
+type cldrPrefsData struct {
+	Measurement  map[string]string
+	Temperature  map[string]string
+	PaperSize    map[string]string
+	FirstDay     map[string]string
+	WeekendStart map[string]string
+	WeekendEnd   map[string]string
+	HourCycle    map[string]string
+}
+
+func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
+	var out cldrPrefsData
+
+	// 1. cldr_measurement_data.json
+	measPath := filepath.Join(dataDir, "cldr_measurement_data.json")
+	b, err := os.ReadFile(measPath)
+	if err != nil {
+		return out, fmt.Errorf("read %s: %w", measPath, err)
+	}
+	var rawMeas struct {
+		Supplemental struct {
+			MeasurementData struct {
+				MeasurementSystem map[string]string `json:"measurementSystem"`
+				Temperature       map[string]string `json:"measurementSystem-category-temperature"`
+				PaperSize         map[string]string `json:"paperSize"`
+			} `json:"measurementData"`
+		} `json:"supplemental"`
+	}
+	if err := json.Unmarshal(b, &rawMeas); err != nil {
+		return out, fmt.Errorf("parse %s: %w", measPath, err)
+	}
+	out.Measurement = rawMeas.Supplemental.MeasurementData.MeasurementSystem
+	out.Temperature = rawMeas.Supplemental.MeasurementData.Temperature
+	out.PaperSize = rawMeas.Supplemental.MeasurementData.PaperSize
+
+	// 2. cldr_week_data.json
+	weekPath := filepath.Join(dataDir, "cldr_week_data.json")
+	b, err = os.ReadFile(weekPath)
+	if err != nil {
+		return out, fmt.Errorf("read %s: %w", weekPath, err)
+	}
+	var rawWeek struct {
+		Supplemental struct {
+			WeekData struct {
+				FirstDay     map[string]string `json:"firstDay"`
+				WeekendStart map[string]string `json:"weekendStart"`
+				WeekendEnd   map[string]string `json:"weekendEnd"`
+			} `json:"weekData"`
+		} `json:"supplemental"`
+	}
+	if err := json.Unmarshal(b, &rawWeek); err != nil {
+		return out, fmt.Errorf("parse %s: %w", weekPath, err)
+	}
+	out.FirstDay = rawWeek.Supplemental.WeekData.FirstDay
+	out.WeekendStart = rawWeek.Supplemental.WeekData.WeekendStart
+	out.WeekendEnd = rawWeek.Supplemental.WeekData.WeekendEnd
+
+	// 3. cldr_time_data.json
+	timePath := filepath.Join(dataDir, "cldr_time_data.json")
+	b, err = os.ReadFile(timePath)
+	if err != nil {
+		return out, fmt.Errorf("read %s: %w", timePath, err)
+	}
+	var rawTime struct {
+		Supplemental struct {
+			TimeData map[string]struct {
+				Preferred string `json:"_preferred"`
+			} `json:"timeData"`
+		} `json:"supplemental"`
+	}
+	if err := json.Unmarshal(b, &rawTime); err != nil {
+		return out, fmt.Errorf("parse %s: %w", timePath, err)
+	}
+	out.HourCycle = make(map[string]string, len(rawTime.Supplemental.TimeData))
+	for k, v := range rawTime.Supplemental.TimeData {
+		if v.Preferred != "" {
+			out.HourCycle[k] = v.Preferred
 		}
 	}
 	return out, nil

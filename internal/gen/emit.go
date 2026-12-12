@@ -507,3 +507,37 @@ func emitNames(path string, locales []string, data map[string]map[string]genName
 
 	return writeFormattedGo(path, buf.Bytes())
 }
+
+type genPreferences struct {
+	Country           string
+	PreferredLanguage string
+	Measurement       string
+	Temperature       string
+	PaperSize         string
+	HourCycle         string
+	FirstDayOfWeek    string
+	WeekendStart      string
+	WeekendEnd        string
+}
+
+func emitPreferences(path string, prefs []genPreferences) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "preferences", "time", "github.com/cesarsl/choros")
+
+	idxCountry := make(map[string]int, len(prefs))
+	buf.WriteString("var allPreferences = []Preferences{\n")
+	for i, p := range prefs {
+		fmt.Fprintf(&buf, "\t{Country: %q", p.Country)
+		if p.PreferredLanguage != "" {
+			fmt.Fprintf(&buf, ", PreferredLanguage: %q", p.PreferredLanguage)
+		}
+		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, HourCycle: %q, FirstDayOfWeek: %s, WeekendStart: %s, WeekendEnd: %s},\n",
+			p.Measurement, p.Temperature, p.PaperSize, p.HourCycle, p.FirstDayOfWeek, p.WeekendStart, p.WeekendEnd)
+		idxCountry[p.Country] = i
+	}
+	buf.WriteString("}\n\n")
+
+	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", "Preferences", "allPreferences", sortedMapKeys(idxCountry), idxCountry)
+
+	return writeFormattedGo(path, buf.Bytes())
+}
