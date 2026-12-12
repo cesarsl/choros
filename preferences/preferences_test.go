@@ -55,9 +55,44 @@ func TestPreferences(t *testing.T) {
 		if got.DateOrder != tc.order || got.DateFormat == "" {
 			t.Errorf("%s Date = (%q, %q), want order %q", tc.country, got.DateOrder, got.DateFormat, tc.order)
 		}
+		if got.DecimalSeparator == "" || got.GroupSeparator == "" {
+			t.Errorf("%s number separators empty: (%q, %q)", tc.country, got.DecimalSeparator, got.GroupSeparator)
+		}
 		if got.FirstDayOfWeek != tc.first || got.WeekendStart != tc.wkStart || got.WeekendEnd != tc.wkEnd {
 			t.Errorf("%s week = (%v, %v-%v), want (%v, %v-%v)",
 				tc.country, got.FirstDayOfWeek, got.WeekendStart, got.WeekendEnd, tc.first, tc.wkStart, tc.wkEnd)
+		}
+	}
+
+	br, _ := preferences.ByCountry("BR")
+	if br.DecimalSeparator != "," || br.GroupSeparator != "." {
+		t.Errorf("BR separators = (%q, %q), want (',', '.')", br.DecimalSeparator, br.GroupSeparator)
+	}
+	us, _ := preferences.ByCountry("US")
+	if us.DecimalSeparator != "." || us.GroupSeparator != "," {
+		t.Errorf("US separators = (%q, %q), want ('.', ',')", us.DecimalSeparator, us.GroupSeparator)
+	}
+
+	postalTests := []struct {
+		country choros.Alpha2
+		code    string
+		want    bool
+	}{
+		{"BR", "01310-100", true},
+		{"BR", "1234", false},
+		{"US", "94105", true},
+		{"US", "94105-1234", true},
+		{"US", "ABCDE", false},
+		{"GB", "SW1A 1AA", true},
+		{"CA", "K1A 0B1", true},
+		{"JP", "100-0001", true},
+		{"DE", "10115", true},
+		{"XX", "12345", false},
+		{"BR", "", false},
+	}
+	for _, tc := range postalTests {
+		if got := preferences.ValidatePostalCode(tc.country, tc.code); got != tc.want {
+			t.Errorf("ValidatePostalCode(%q, %q) = %v, want %v", tc.country, tc.code, got, tc.want)
 		}
 	}
 
@@ -69,6 +104,16 @@ func TestPreferences(t *testing.T) {
 	if len(all) != 250 {
 		t.Fatalf("All() len = %d, want 250", len(all))
 	}
+}
+
+func FuzzValidatePostalCode(f *testing.F) {
+	f.Add("BR", "01310-100")
+	f.Add("US", "94105-1234")
+	f.Add("GB", "SW1A 1AA")
+	f.Add("XX", "12345")
+	f.Fuzz(func(t *testing.T, country, code string) {
+		_ = preferences.ValidatePostalCode(choros.Alpha2(country), code)
+	})
 }
 
 func BenchmarkPreferencesByCountry(b *testing.B) {

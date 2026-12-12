@@ -44,6 +44,31 @@ func TestCountryLookups(t *testing.T) {
 		}
 	})
 
+	t.Run("ByIOC", func(t *testing.T) {
+		tests := []struct {
+			ioc    string
+			wantOK bool
+			alpha2 choros.Alpha2
+		}{
+			{"GER", true, "DE"},
+			{"sui", true, "CH"},
+			{"NED", true, "NL"},
+			{"TPE", true, "TW"},
+			{"KOS", true, "XK"},
+			{"", false, ""},
+			{"ZZZ", false, ""},
+		}
+		for _, tc := range tests {
+			got, ok := choros.ByIOC(tc.ioc)
+			if ok != tc.wantOK {
+				t.Fatalf("ByIOC(%q) ok = %v, want %v", tc.ioc, ok, tc.wantOK)
+			}
+			if ok && (got.Alpha2 != tc.alpha2 || got.IOCCode == "") {
+				t.Errorf("ByIOC(%q) = (%s, ioc=%q), want %s", tc.ioc, got.Alpha2, got.IOCCode, tc.alpha2)
+			}
+		}
+	})
+
 	t.Run("ByNumericLeadingZeros", func(t *testing.T) {
 		tests := []struct {
 			num    choros.Numeric

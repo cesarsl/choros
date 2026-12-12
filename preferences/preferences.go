@@ -1,10 +1,14 @@
 // Package preferences provides Unicode CLDR regional defaults per country,
 // including preferred language, measurement system, temperature unit, paper size,
-// clock hour cycle (12h/24h), first day of week, and weekend days.
+// number separators, postal code regexes, date order/format, clock hour cycle (12h/24h),
+// first day of week, and weekend days.
 package preferences
 
 import (
+	"regexp"
 	"slices"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/cesarsl/choros"
@@ -59,6 +63,9 @@ type Preferences struct {
 	MeasurementSystem MeasurementSystem   `json:"measurement_system"`
 	TemperatureUnit   TemperatureUnit     `json:"temperature_unit"`
 	PaperSize         PaperSize           `json:"paper_size"`
+	DecimalSeparator  string              `json:"decimal_separator"`
+	GroupSeparator    string              `json:"group_separator"`
+	PostalCodePattern string              `json:"postal_code_pattern,omitempty"`
 	HourCycle         HourCycle           `json:"hour_cycle"`
 	DateOrder         DateOrder           `json:"date_order"`
 	DateFormat        string              `json:"date_format"`
@@ -76,4 +83,31 @@ func ByCountry(country choros.Alpha2) (Preferences, bool) {
 // All returns a copy of all country regional preferences sorted by Country code.
 func All() []Preferences {
 	return slices.Clone(allPreferences)
+}
+
+var postalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
+
+// ValidatePostalCode validates code against the country's CLDR postal code regex.
+// Returns false if the country is unknown, has no postal code pattern, or the code does not match.
+func ValidatePostalCode(country choros.Alpha2, code string) bool {
+	p, ok := byCountry[country]
+	if !ok || p.PostalCodePattern == "" {
+		return false
+	}
+	trimmed := strings.TrimSpace(code)
+	if trimmed == "" {
+		return false
+	}
+	var re *regexp.Regexp
+	if cached, hit := postalRegexpCache.Load(country); hit {
+		re = cached.(*regexp.Regexp)
+	} else {
+		compiled, err := regexp.Compile("^(?:" + p.PostalCodePattern + ")$")
+		if err != nil {
+			return false
+		}
+		actual, _ := postalRegexpCache.LoadOrStore(country, compiled)
+		re = actual.(*regexp.Regexp)
+	}
+	return re.MatchString(trimmed)
 }

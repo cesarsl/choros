@@ -110,6 +110,7 @@ func runGenerator(rootDir, dataDir string) error {
 			Alpha2:        alpha2,
 			Alpha3:        alpha3,
 			Numeric:       numeric,
+			IOCCode:       iocCodes[alpha2],
 			Name:          name,
 			OfficialName:  officialName,
 			Aliases:       aliases,
@@ -326,12 +327,20 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, dateFormats, territoryInfo)
+	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, dateFormats, numberFormats, postalCodeData, territoryInfo)
 	cldrPrefs, err := parseCLDRPreferences(dataDir)
 	if err != nil {
 		return err
 	}
 	dateFormats, err := parseCLDRDateFormats(dataDir)
+	if err != nil {
+		return err
+	}
+	numberFormats, err := parseCLDRNumberFormats(dataDir)
+	if err != nil {
+		return err
+	}
+	postalCodes, err := parseCLDRPostalCodes(dataDir)
 	if err != nil {
 		return err
 	}
@@ -357,13 +366,17 @@ func runGenerator(rootDir, dataDir string) error {
 		if hcRaw == "h" || hcRaw == "K" {
 			hc = "12h"
 		}
-		dateFmt := resolveDateFormat(prefLang, c.Alpha2, dateFormats, rawParents)
+		dateFmt := resolveByLocale(prefLang, c.Alpha2, dateFormats, rawParents, "en-001")
+		numFmt := resolveByLocale(prefLang, c.Alpha2, numberFormats, rawParents, "en")
 		prefs = append(prefs, genPreferences{
 			Country:           c.Alpha2,
 			PreferredLanguage: prefLang,
 			Measurement:       meas,
 			Temperature:       tempUnit,
 			PaperSize:         paper,
+			DecimalSeparator:  numFmt.Decimal,
+			GroupSeparator:    numFmt.Group,
+			PostalCodePattern: postalCodes[c.Alpha2],
 			HourCycle:         hc,
 			DateOrder:         deriveDateOrder(dateFmt),
 			DateFormat:        dateFmt,
@@ -376,36 +389,53 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
+	// 9. Travel & Electrical Standards
+	travelItems := make([]genTravel, 0, len(travelExtras))
+	for _, c := range countries {
+		if te, ok := travelExtras[c.Alpha2]; ok {
+			travelItems = append(travelItems, genTravel{
+				Country:     c.Alpha2,
+				DrivingSide: te.DrivingSide,
+				Voltage:     te.Voltage,
+				Frequency:   te.Frequency,
+				PlugTypes:   te.PlugTypes,
+			})
+		}
+	}
+	if err := emitTravel(filepath.Join(rootDir, "travel", "data_gen.go"), travelItems); err != nil {
+		return err
+	}
+
 	return nil
 }
 
-func resolveDateFormat(prefLang, alpha2 string, dateFormats, rawParents map[string]string) string {
+func resolveByLocale[V any](prefLang, alpha2 string, table map[string]V, rawParents map[string]string, fallbackKey string) V {
 	if prefLang == "" {
-		return dateFormats["en-001"]
+		return table[fallbackKey]
 	}
 	tag := prefLang + "-" + alpha2
-	if f, ok := dateFormats[tag]; ok {
-		return f
+	if v, ok := table[tag]; ok {
+		return v
 	}
 	cur := rawParents[tag]
 	for steps := 0; steps < 5 && cur != "" && cur != "und" && cur != "root"; steps++ {
-		if f, ok := dateFormats[cur]; ok {
-			return f
+		if v, ok := table[cur]; ok {
+			return v
 		}
 		cur = rawParents[cur]
 	}
 	if prefLang == "zh" && (alpha2 == "TW" || alpha2 == "HK" || alpha2 == "MO") {
-		if f, ok := dateFormats["zh-Hant-"+alpha2]; ok {
-			return f
+		if v, ok := table["zh-Hant-"+alpha2]; ok {
+			return v
 		}
-		if f, ok := dateFormats["zh-Hant"]; ok {
-			return f
+		if v, ok := table["zh-Hant"]; ok {
+			return v
 		}
 	}
-	if f, ok := dateFormats[prefLang]; ok {
-		return f
+	if v, ok := table[prefLang]; ok {
+		return v
 	}
-	return dateFormats["en-001"]
+	return table[fallbackKey]
 }
 
 func cldrFallback(m map[string]string, alpha2, def string) string {
