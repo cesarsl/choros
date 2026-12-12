@@ -326,5 +326,75 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
+	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, territoryInfo)
+	cldrPrefs, err := parseCLDRPreferences(dataDir)
+	if err != nil {
+		return err
+	}
+	prefs := make([]genPreferences, 0, len(countries))
+	for _, c := range countries {
+		prefLang := cldr.PreferredLanguage[c.Alpha2]
+		if prefLang == "" && len(c.Languages) > 0 {
+			prefLang = c.Languages[0]
+		}
+		meas := cldrFallback(cldrPrefs.Measurement, c.Alpha2, "metric")
+		tempRaw := cldrFallback(cldrPrefs.Temperature, c.Alpha2, meas)
+		tempUnit := "celsius"
+		if tempRaw == "US" {
+			tempUnit = "fahrenheit"
+		}
+		paper := cldrFallback(cldrPrefs.PaperSize, c.Alpha2, "A4")
+		hcRaw := cldrFallback(cldrPrefs.HourCycle, c.Alpha2, "H")
+		hc := "24h"
+		if hcRaw == "h" || hcRaw == "K" {
+			hc = "12h"
+		}
+		prefs = append(prefs, genPreferences{
+			Country:           c.Alpha2,
+			PreferredLanguage: prefLang,
+			Measurement:       meas,
+			Temperature:       tempUnit,
+			PaperSize:         paper,
+			HourCycle:         hc,
+			FirstDayOfWeek:    cldrWeekday(cldrFallback(cldrPrefs.FirstDay, c.Alpha2, "mon")),
+			WeekendStart:      cldrWeekday(cldrFallback(cldrPrefs.WeekendStart, c.Alpha2, "sat")),
+			WeekendEnd:        cldrWeekday(cldrFallback(cldrPrefs.WeekendEnd, c.Alpha2, "sun")),
+		})
+	}
+	if err := emitPreferences(filepath.Join(rootDir, "preferences", "data_gen.go"), prefs); err != nil {
+		return err
+	}
+
 	return nil
+}
+
+func cldrFallback(m map[string]string, alpha2, def string) string {
+	if v, ok := m[alpha2]; ok && v != "" {
+		return v
+	}
+	if v, ok := m["001"]; ok && v != "" {
+		return v
+	}
+	return def
+}
+
+func cldrWeekday(s string) string {
+	switch strings.ToLower(s) {
+	case "sun":
+		return "time.Sunday"
+	case "mon":
+		return "time.Monday"
+	case "tue":
+		return "time.Tuesday"
+	case "wed":
+		return "time.Wednesday"
+	case "thu":
+		return "time.Thursday"
+	case "fri":
+		return "time.Friday"
+	case "sat":
+		return "time.Saturday"
+	default:
+		return "time.Monday"
+	}
 }
