@@ -14,9 +14,10 @@ import (
 )
 
 const (
-	defaultISOCodesRef = "main"
-	defaultCLDRRef     = "main"
-	manifestFilename   = "MANIFEST.json"
+	defaultISOCodesRef       = "main"
+	defaultCLDRRef           = "main"
+	defaultLibphonenumberRef = "master"
+	manifestFilename         = "MANIFEST.json"
 )
 
 var supportedNameLocales = []string{
@@ -46,32 +47,34 @@ type manifestFile struct {
 }
 
 type snapshotManifest struct {
-	ISOCodesRef string                  `json:"iso_codes_ref"`
-	CLDRRef     string                  `json:"cldr_ref"`
-	Files       map[string]manifestFile `json:"files"`
+	ISOCodesRef       string                  `json:"iso_codes_ref"`
+	CLDRRef           string                  `json:"cldr_ref"`
+	LibphonenumberRef string                  `json:"libphonenumber_ref,omitempty"`
+	Files             map[string]manifestFile `json:"files"`
 }
 
-func buildUpstreamSources(isoCodesRef, cldrRef string) map[string]string {
+func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef string) map[string]string {
 	isoBase := fmt.Sprintf("https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/%s/data", isoCodesRef)
 	cldrCoreBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-core/supplemental", cldrRef)
 	cldrNamesBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
 	sources := map[string]string{
-		"iso_3166-1.json":                 isoBase + "/iso_3166-1.json",
-		"iso_3166-2.json":                 isoBase + "/iso_3166-2.json",
-		"iso_3166-3.json":                 isoBase + "/iso_3166-3.json",
-		"iso_4217.json":                   isoBase + "/iso_4217.json",
-		"iso_639-2.json":                  isoBase + "/iso_639-2.json",
-		"iso_639-3.json":                  isoBase + "/iso_639-3.json",
-		"iso_15924.json":                  isoBase + "/iso_15924.json",
-		"cldr_territory_info.json":        cldrCoreBase + "/territoryInfo.json",
-		"cldr_currency_data.json":         cldrCoreBase + "/currencyData.json",
-		"cldr_territory_containment.json": cldrCoreBase + "/territoryContainment.json",
-		"cldr_parent_locales.json":        cldrCoreBase + "/parentLocales.json",
-		"cldr_measurement_data.json":      cldrCoreBase + "/measurementData.json",
-		"cldr_week_data.json":             cldrCoreBase + "/weekData.json",
-		"cldr_time_data.json":             cldrCoreBase + "/timeData.json",
-		"cldr_postal_codes.xml":           "https://raw.githubusercontent.com/unicode-org/cldr/release-26/common/supplemental/postalCodeData.xml",
-		"iana_language_subtags.txt":       "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+		"iso_3166-1.json":                  isoBase + "/iso_3166-1.json",
+		"iso_3166-2.json":                  isoBase + "/iso_3166-2.json",
+		"iso_3166-3.json":                  isoBase + "/iso_3166-3.json",
+		"iso_4217.json":                    isoBase + "/iso_4217.json",
+		"iso_639-2.json":                   isoBase + "/iso_639-2.json",
+		"iso_639-3.json":                   isoBase + "/iso_639-3.json",
+		"iso_15924.json":                   isoBase + "/iso_15924.json",
+		"cldr_territory_info.json":         cldrCoreBase + "/territoryInfo.json",
+		"cldr_currency_data.json":          cldrCoreBase + "/currencyData.json",
+		"cldr_territory_containment.json":  cldrCoreBase + "/territoryContainment.json",
+		"cldr_parent_locales.json":         cldrCoreBase + "/parentLocales.json",
+		"cldr_measurement_data.json":       cldrCoreBase + "/measurementData.json",
+		"cldr_week_data.json":              cldrCoreBase + "/weekData.json",
+		"cldr_time_data.json":              cldrCoreBase + "/timeData.json",
+		"cldr_postal_codes.xml":            "https://raw.githubusercontent.com/unicode-org/cldr/release-26/common/supplemental/postalCodeData.xml",
+		"libphonenumber_short_numbers.xml": fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/ShortNumberMetadata.xml", libphonenumberRef),
+		"iana_language_subtags.txt":        "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
 	}
 	for _, loc := range supportedNameLocales {
 		sources[fmt.Sprintf("cldr_territories_%s.json", loc)] = fmt.Sprintf("%s/%s/territories.json", cldrNamesBase, loc)
@@ -79,8 +82,8 @@ func buildUpstreamSources(isoCodesRef, cldrRef string) map[string]string {
 	return sources
 }
 
-func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef string) error {
-	sources := buildUpstreamSources(isoCodesRef, cldrRef)
+func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef string) error {
+	sources := buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef)
 	names := make([]string, 0, len(sources))
 	for name := range sources {
 		names = append(names, name)
@@ -120,7 +123,7 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef string) error {
 	if err := fetchNumberFormats(dataDir, cldrRef, client); err != nil {
 		return err
 	}
-	return writeManifest(dataDir, isoCodesRef, cldrRef, sources)
+	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, sources)
 }
 
 type numberSymbols struct {
@@ -248,15 +251,16 @@ func hashFile(path string) (string, int64, error) {
 	return hex.EncodeToString(h.Sum(nil)), n, nil
 }
 
-func writeManifest(dataDir, isoCodesRef, cldrRef string, sources map[string]string) error {
+func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef string, sources map[string]string) error {
 	entries, err := os.ReadDir(dataDir)
 	if err != nil {
 		return err
 	}
 	m := snapshotManifest{
-		ISOCodesRef: isoCodesRef,
-		CLDRRef:     cldrRef,
-		Files:       make(map[string]manifestFile),
+		ISOCodesRef:       isoCodesRef,
+		CLDRRef:           cldrRef,
+		LibphonenumberRef: libphonenumberRef,
+		Files:             make(map[string]manifestFile),
 	}
 	for _, e := range entries {
 		if e.IsDir() || e.Name() == manifestFilename {

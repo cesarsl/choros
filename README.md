@@ -23,7 +23,7 @@
 - **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates (`choros/timezone`)
 - **Unicode CLDR Localized Names**: Per-locale country display names and reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, postal code regex validation, date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, and weekend days (`choros/preferences`)
-- **Travel & Infrastructure**: Road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`), plus International Olympic Committee (`IOCCode` / `ByIOC`) codes
+- **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`), plus International Olympic Committee (`IOCCode` / `ByIOC`) codes
 
 ## Installation
 
@@ -88,9 +88,10 @@ func main() {
 		prefs.PreferredLanguage, prefs.MeasurementSystem, prefs.DecimalSeparator,
 		preferences.ValidatePostalCode("BR", "01310-100"))
 
-	// Travel & electrical standards
+	// Travel, emergency numbers & electrical standards
 	tr, _ := travel.ByCountry("BR")
-	fmt.Printf("BR travel: drive=%s %dV/%dHz plugs=%v\n", tr.DrivingSide, tr.Voltage, tr.Frequency, tr.PlugTypes)
+	fmt.Printf("BR travel: drive=%s %dV/%dHz plugs=%v emergency=%v\n",
+		tr.DrivingSide, tr.Voltage, tr.Frequency, tr.PlugTypes, tr.EmergencyNumbers)
 
 	// IANA timezones
 	zones := timezone.ByCountry("BR")

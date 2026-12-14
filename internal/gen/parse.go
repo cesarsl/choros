@@ -2,12 +2,14 @@ package main
 
 import (
 	"bufio"
+	"bytes"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -567,6 +569,123 @@ func parseCLDRPostalCodes(dataDir string) (map[string]string, error) {
 		}
 	}
 	return out, nil
+}
+
+type emergencyInfo struct {
+	Numbers []string
+	Pattern string
+}
+
+func parseLibphonenumberEmergency(dataDir string) (map[string]emergencyInfo, error) {
+	path := filepath.Join(dataDir, "libphonenumber_short_numbers.xml")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	var raw struct {
+		Territories struct {
+			List []struct {
+				ID        string `xml:"id,attr"`
+				Emergency *struct {
+					PossibleLengths struct {
+						National string `xml:"national,attr"`
+					} `xml:"possibleLengths"`
+					ExampleNumber string `xml:"exampleNumber"`
+					Pattern       string `xml:"nationalNumberPattern"`
+				} `xml:"emergency"`
+			} `xml:"territory"`
+		} `xml:"territories"`
+	}
+	dec := xml.NewDecoder(bytes.NewReader(b))
+	if err := dec.Decode(&raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+
+	out := make(map[string]emergencyInfo, len(raw.Territories.List))
+	for _, t := range raw.Territories.List {
+		if t.ID == "" || t.Emergency == nil {
+			continue
+		}
+		pat := stripAllWhitespace(t.Emergency.Pattern)
+		if pat == "" {
+			continue
+		}
+		re, err := regexp.Compile("^(?:" + pat + ")$")
+		if err != nil {
+			return nil, fmt.Errorf("compile emergency regex for %s (%q): %w", t.ID, pat, err)
+		}
+		lengths := parsePossibleLengths(t.Emergency.PossibleLengths.National)
+		var nums []string
+		for _, l := range lengths {
+			if l < 1 || l > 4 {
+				continue
+			}
+			limit := 1
+			for range l {
+				limit *= 10
+			}
+			var matches []string
+			for v := 0; v < limit; v++ {
+				cand := fmt.Sprintf("%0*d", l, v)
+				if re.MatchString(cand) {
+					matches = append(matches, cand)
+				}
+			}
+			if len(matches) <= 25 {
+				nums = append(nums, matches...)
+			}
+		}
+		ex := strings.TrimSpace(t.Emergency.ExampleNumber)
+		if ex != "" && !slices.Contains(nums, ex) {
+			nums = append(nums, ex)
+		}
+		slices.Sort(nums)
+		out[t.ID] = emergencyInfo{
+			Numbers: nums,
+			Pattern: pat,
+		}
+	}
+	return out, nil
+}
+
+func stripAllWhitespace(s string) string {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case ' ', '\t', '\n', '\r':
+		default:
+			b.WriteByte(s[i])
+		}
+	}
+	return b.String()
+}
+
+func parsePossibleLengths(spec string) []int {
+	var out []int
+	for _, part := range strings.Split(spec, ",") {
+		part = strings.TrimSpace(part)
+		if part == "" {
+			continue
+		}
+		if strings.HasPrefix(part, "[") && strings.HasSuffix(part, "]") {
+			inner := part[1 : len(part)-1]
+			if bounds := strings.SplitN(inner, "-", 2); len(bounds) == 2 {
+				lo, err1 := strconv.Atoi(bounds[0])
+				hi, err2 := strconv.Atoi(bounds[1])
+				if err1 == nil && err2 == nil && lo <= hi {
+					for l := lo; l <= hi; l++ {
+						out = append(out, l)
+					}
+				}
+			}
+			continue
+		}
+		if v, err := strconv.Atoi(part); err == nil {
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 // parseRawCLDRParentLocales returns the full raw CLDR parentLocale map.
