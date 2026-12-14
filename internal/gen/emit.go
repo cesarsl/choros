@@ -562,11 +562,13 @@ func emitPreferences(path string, prefs []genPreferences) error {
 }
 
 type genTravel struct {
-	Country     string
-	DrivingSide string
-	Voltage     int
-	Frequency   int
-	PlugTypes   []string
+	Country          string
+	DrivingSide      string
+	Voltage          int
+	Frequency        int
+	PlugTypes        []string
+	EmergencyNumbers []string
+	EmergencyPattern string
 }
 
 func emitTravel(path string, items []genTravel) error {
@@ -579,7 +581,10 @@ func emitTravel(path string, items []genTravel) error {
 
 	buf.WriteString("var allTravel = []Info{\n")
 	for i, t := range items {
-		fmt.Fprintf(&buf, "\t{Country: %q, DrivingSide: %q", t.Country, t.DrivingSide)
+		fmt.Fprintf(&buf, "\t{Country: %q", t.Country)
+		if t.DrivingSide != "" {
+			fmt.Fprintf(&buf, ", DrivingSide: %q", t.DrivingSide)
+		}
 		if t.Voltage > 0 {
 			fmt.Fprintf(&buf, ", Voltage: %d", t.Voltage)
 		}
@@ -588,6 +593,12 @@ func emitTravel(path string, items []genTravel) error {
 		}
 		if len(t.PlugTypes) > 0 {
 			fmt.Fprintf(&buf, ", PlugTypes: %s", formatStringSlice("string", t.PlugTypes))
+		}
+		if len(t.EmergencyNumbers) > 0 {
+			fmt.Fprintf(&buf, ", EmergencyNumbers: %s", formatStringSlice("string", t.EmergencyNumbers))
+		}
+		if t.EmergencyPattern != "" {
+			fmt.Fprintf(&buf, ", EmergencyPattern: %q", t.EmergencyPattern)
 		}
 		buf.WriteString("},\n")
 		idxCountry[t.Country] = i

@@ -1,11 +1,14 @@
-// Package travel provides country-level physical travel and infrastructure metadata,
-// including road driving side ("left" or "right"), mains electrical voltage/frequency,
+// Package travel provides country-level physical travel, infrastructure, and safety
+// metadata, including emergency telephone numbers (from Google libphonenumber),
+// road driving side ("left" or "right"), mains electrical voltage/frequency,
 // and standard power plug types (IEC types A–O).
 package travel
 
 import (
+	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/cesarsl/choros"
 )
@@ -18,21 +21,25 @@ const (
 	DrivingRight DrivingSide = "right"
 )
 
-// Info holds driving side and electrical power standards for a country or territory.
+// Info holds emergency telephone numbers, driving side, and electrical power standards
+// for a country or territory.
 type Info struct {
-	Country     choros.Alpha2 `json:"country"`
-	DrivingSide DrivingSide   `json:"driving_side,omitempty"`
-	Voltage     int           `json:"voltage,omitempty"`
-	Frequency   int           `json:"frequency,omitempty"`
-	PlugTypes   []string      `json:"plug_types,omitempty"`
+	Country          choros.Alpha2 `json:"country"`
+	DrivingSide      DrivingSide   `json:"driving_side,omitempty"`
+	Voltage          int           `json:"voltage,omitempty"`
+	Frequency        int           `json:"frequency,omitempty"`
+	PlugTypes        []string      `json:"plug_types,omitempty"`
+	EmergencyNumbers []string      `json:"emergency_numbers,omitempty"`
+	EmergencyPattern string        `json:"emergency_pattern,omitempty"`
 }
 
 func cloneInfo(info Info) Info {
 	info.PlugTypes = slices.Clone(info.PlugTypes)
+	info.EmergencyNumbers = slices.Clone(info.EmergencyNumbers)
 	return info
 }
 
-// ByCountry returns travel and electrical standards for the given country in O(1) time.
+// ByCountry returns travel, emergency, and electrical standards for the given country in O(1) time.
 func ByCountry(country choros.Alpha2) (Info, bool) {
 	info, ok := byCountry[country]
 	if !ok {
@@ -75,4 +82,40 @@ func All() []Info {
 		out[i] = cloneInfo(info)
 	}
 	return out
+}
+
+var emergencyRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
+
+// IsEmergencyNumber reports whether number is a recognized emergency short number
+// in the given country according to Google libphonenumber's ShortNumberMetadata.
+func IsEmergencyNumber(country choros.Alpha2, number string) bool {
+	info, ok := byCountry[country]
+	if !ok || info.EmergencyPattern == "" {
+		return false
+	}
+	var cleaned strings.Builder
+	for i := 0; i < len(number); i++ {
+		c := number[i]
+		if c >= '0' && c <= '9' {
+			cleaned.WriteByte(c)
+		} else if c != ' ' && c != '-' {
+			return false
+		}
+	}
+	digits := cleaned.String()
+	if digits == "" {
+		return false
+	}
+	var re *regexp.Regexp
+	if cached, hit := emergencyRegexpCache.Load(country); hit {
+		re = cached.(*regexp.Regexp)
+	} else {
+		compiled, err := regexp.Compile("^(?:" + info.EmergencyPattern + ")$")
+		if err != nil {
+			return false
+		}
+		actual, _ := emergencyRegexpCache.LoadOrStore(country, compiled)
+		re = actual.(*regexp.Regexp)
+	}
+	return re.MatchString(digits)
 }

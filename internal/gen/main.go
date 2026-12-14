@@ -16,18 +16,19 @@ func main() {
 	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
 	isoCodesRef := flag.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
 	cldrRef := flag.String("cldr-ref", defaultCLDRRef, "git tag or ref for github.com/unicode-org/cldr-json")
+	libphoneRef := flag.String("libphonenumber-ref", defaultLibphonenumberRef, "git tag or ref for github.com/google/libphonenumber")
 	rootDir := flag.String("root", ".", "repository root directory")
 	flag.Parse()
 
 	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
 	if *fetch {
-		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef); err != nil {
+		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef); err != nil {
 			log.Fatalf("fetch failed: %v", err)
 		}
 	}
 	if *writeMan {
-		sources := buildUpstreamSources(*isoCodesRef, *cldrRef)
-		if err := writeManifest(dataDir, *isoCodesRef, *cldrRef, sources); err != nil {
+		sources := buildUpstreamSources(*isoCodesRef, *cldrRef, *libphoneRef)
+		if err := writeManifest(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, sources); err != nil {
 			log.Fatalf("write-manifest failed: %v", err)
 		}
 	}
@@ -389,18 +390,27 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 9. Travel & Electrical Standards
-	travelItems := make([]genTravel, 0, len(travelExtras))
+	// 9. Travel, Electrical & Emergency Standards
+	emergencyMap, err := parseLibphonenumberEmergency(dataDir)
+	if err != nil {
+		return err
+	}
+	travelItems := make([]genTravel, 0, len(countries))
 	for _, c := range countries {
-		if te, ok := travelExtras[c.Alpha2]; ok {
-			travelItems = append(travelItems, genTravel{
-				Country:     c.Alpha2,
-				DrivingSide: te.DrivingSide,
-				Voltage:     te.Voltage,
-				Frequency:   te.Frequency,
-				PlugTypes:   te.PlugTypes,
-			})
+		te, hasTE := travelExtras[c.Alpha2]
+		em, hasEM := emergencyMap[c.Alpha2]
+		if !hasTE && !hasEM {
+			continue
 		}
+		travelItems = append(travelItems, genTravel{
+			Country:          c.Alpha2,
+			DrivingSide:      te.DrivingSide,
+			Voltage:          te.Voltage,
+			Frequency:        te.Frequency,
+			PlugTypes:        te.PlugTypes,
+			EmergencyNumbers: em.Numbers,
+			EmergencyPattern: em.Pattern,
+		})
 	}
 	if err := emitTravel(filepath.Join(rootDir, "travel", "data_gen.go"), travelItems); err != nil {
 		return err

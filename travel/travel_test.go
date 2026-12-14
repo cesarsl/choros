@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/travel"
 )
 
@@ -12,22 +13,40 @@ func TestTravel(t *testing.T) {
 	if !ok || br.DrivingSide != travel.DrivingRight || br.Voltage != 127 || br.Frequency != 60 || !slices.Contains(br.PlugTypes, "N") {
 		t.Fatalf("unexpected BR travel info: %+v, ok=%v", br, ok)
 	}
+	for _, num := range []string{"190", "192", "193"} {
+		if !slices.Contains(br.EmergencyNumbers, num) || !travel.IsEmergencyNumber("BR", num) {
+			t.Errorf("expected %s to be emergency number in BR (got %v)", num, br.EmergencyNumbers)
+		}
+	}
+
+	us, ok := travel.ByCountry("US")
+	if !ok || !slices.Contains(us.EmergencyNumbers, "911") || !travel.IsEmergencyNumber("US", "911") {
+		t.Fatalf("unexpected US emergency numbers: %+v", us)
+	}
+	if travel.IsEmergencyNumber("US", "190") || travel.IsEmergencyNumber("XX", "911") {
+		t.Fatal("unexpected emergency match for non-emergency number or invalid country")
+	}
 
 	gb, ok := travel.ByCountry("GB")
 	if !ok || gb.DrivingSide != travel.DrivingLeft || gb.Voltage != 230 || gb.Frequency != 50 || !slices.Contains(gb.PlugTypes, "G") {
 		t.Fatalf("unexpected GB travel info: %+v, ok=%v", gb, ok)
 	}
+	if !slices.Contains(gb.EmergencyNumbers, "999") || !slices.Contains(gb.EmergencyNumbers, "112") {
+		t.Fatalf("expected 112 and 999 in GB emergency numbers: %v", gb.EmergencyNumbers)
+	}
 
 	jp, ok := travel.ByCountry("JP")
-	if !ok || jp.DrivingSide != travel.DrivingLeft || jp.Voltage != 100 {
+	if !ok || jp.DrivingSide != travel.DrivingLeft || jp.Voltage != 100 || !slices.Contains(jp.EmergencyNumbers, "110") || !slices.Contains(jp.EmergencyNumbers, "119") {
 		t.Fatalf("unexpected JP travel info: %+v, ok=%v", jp, ok)
 	}
 
-	// Defensive copy check.
-	orig := br.PlugTypes[0]
+	// Defensive copy check on both PlugTypes and EmergencyNumbers.
+	origPlug := br.PlugTypes[0]
+	origEm := br.EmergencyNumbers[0]
 	br.PlugTypes[0] = "Z"
+	br.EmergencyNumbers[0] = "000"
 	br2, _ := travel.ByCountry("BR")
-	if br2.PlugTypes[0] != orig {
+	if br2.PlugTypes[0] != origPlug || br2.EmergencyNumbers[0] != origEm {
 		t.Fatal("ByCountry mutated static catalog")
 	}
 
@@ -42,9 +61,19 @@ func TestTravel(t *testing.T) {
 	}
 
 	all := travel.All()
-	if len(all) < 230 {
-		t.Fatalf("expected >=230 travel entries, got %d", len(all))
+	if len(all) < 235 {
+		t.Fatalf("expected >=235 travel entries, got %d", len(all))
 	}
+}
+
+func FuzzIsEmergencyNumber(f *testing.F) {
+	f.Add("BR", "190")
+	f.Add("US", "911")
+	f.Add("GB", "999")
+	f.Add("XX", "112")
+	f.Fuzz(func(t *testing.T, country, number string) {
+		_ = travel.IsEmergencyNumber(choros.Alpha2(country), number)
+	})
 }
 
 func BenchmarkTravelByCountry(b *testing.B) {
