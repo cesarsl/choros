@@ -36,11 +36,6 @@
       "sha256": "e6d0da73b9e49dec3d9b94ed0bc16e7704b2efb769b7094c9c238cd654afb191",
       "size": 5836
     },
-    "cldr_postal_codes.xml": {
-      "url": "https://raw.githubusercontent.com/unicode-org/cldr/release-26/common/supplemental/postalCodeData.xml",
-      "sha256": "3ef755763d61b61a95bb32fd108360e58845d1e5e6ad49aa26e9eefaa13717f4",
-      "size": 12201
-    },
     "cldr_territories_ar.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ar/territories.json",
       "sha256": "b78c4a11a9ad8358048998bcda2eb49e205d5ab281f85991ed097af7b972c3d7",

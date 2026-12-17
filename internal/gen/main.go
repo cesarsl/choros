@@ -401,7 +401,7 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, dateFormats, numberFormats, postalCodeData, territoryInfo)
+	// 8. Regional Preferences (CLDR measurementData, weekData, timeData, dateFormats, numberFormats, calendarPreferenceData, territoryInfo + libaddressinput postal regexes)
 	cldrPrefs, err := parseCLDRPreferences(dataDir)
 	if err != nil {
 		return err
@@ -418,7 +418,7 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
-	postalCodes, err := parseCLDRPostalCodes(dataDir)
+	rawAddresses, err := parseLibaddressinput(dataDir)
 	if err != nil {
 		return err
 	}
@@ -459,7 +459,7 @@ func runGenerator(rootDir, dataDir string) error {
 			PaperSize:         paper,
 			DecimalSeparator:  numFmt.Decimal,
 			GroupSeparator:    numFmt.Group,
-			PostalCodePattern: postalCodes[c.Alpha2],
+			PostalCodePattern: rawAddresses[c.Alpha2].Zip,
 			HourCycle:         hc,
 			DateOrder:         deriveDateOrder(dateFmt),
 			DateFormat:        dateFmt,
@@ -588,10 +588,6 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 
 	// 12. Structured Postal Address Metadata (Google libaddressinput)
-	rawAddresses, err := parseLibaddressinput(dataDir)
-	if err != nil {
-		return err
-	}
 	zz := rawAddresses["ZZ"]
 	if zz.Format == "" {
 		zz.Format = "%N%n%O%n%A%n%C"

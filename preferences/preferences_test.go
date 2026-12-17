@@ -84,6 +84,7 @@ func TestPreferences(t *testing.T) {
 		{"US", "94105-1234", true},
 		{"US", "ABCDE", false},
 		{"GB", "SW1A 1AA", true},
+		{"IE", "D02 AF30", true},
 		{"CA", "K1A 0B1", true},
 		{"JP", "100-0001", true},
 		{"DE", "10115", true},

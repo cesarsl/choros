@@ -23,7 +23,7 @@
 - **ISO 13616 IBAN & VAT/Tax ID Validation**: 88 IBAN country specifications with Mod-97-10 checksum & print formatting, plus 51 country VAT/Tax ID validators including mathematical check digits for BR CPF/CNPJ, AU ABN, AR CUIT, CL RUT, BE, DK, FI, FR, JP, NL, PL, and PT (`choros/finance`)
 - **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), and `Render` from Google `libaddressinput` (`choros/address`)
 - **Unicode CLDR Localized Names**: Per-locale country display names and case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
-- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), postal code regex validation, date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, and weekend days (`choros/preferences`)
+- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, and weekend days (`choros/preferences`)
 - **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`)
 
 ## Installation
@@ -41,6 +41,7 @@ import (
 	"fmt"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/address"
 	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/finance"
 	"github.com/cesarsl/choros/geo"
@@ -98,11 +99,11 @@ func main() {
 	fmt.Printf("IBAN=%s SEPA=%v BR CNPJ valid=%v\n",
 		iban.Print, finance.IsSEPA(iban.Country), finance.ValidateVAT("BR", "11.222.333/0001-81"))
 
-	// Regional preferences (preferred language, units, numbers, postal, clock, week)
-	prefs, _ := preferences.ByCountry("BR")
-	fmt.Printf("BR: lang=%s units=%s dec=%q zipValid=%v\n",
+	// Regional preferences & structured postal address validation
+	prefs, _ := preferences.ByCountry(choros.BR)
+	fmt.Printf("BR: lang=%s units=%s dec=%q cal=%s zipValid=%v\n",
 		prefs.PreferredLanguage, prefs.MeasurementSystem, prefs.DecimalSeparator,
-		preferences.ValidatePostalCode("BR", "01310-100"))
+		prefs.Calendar, address.ValidatePostalCode(choros.BR, "01310-100"))
 
 	// Travel, emergency numbers & electrical standards
 	tr, _ := travel.ByCountry("BR")

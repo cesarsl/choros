@@ -1,18 +1,17 @@
 // Package preferences provides Unicode CLDR regional defaults per country,
 // including preferred language, measurement system, temperature unit, paper size,
-// number separators, postal code regexes, date order/format, clock hour cycle (12h/24h),
-// first day of week, and weekend days.
+// number separators, default calendar and numbering system, date order/format,
+// clock hour cycle (12h/24h), first day of week, and weekend days.
+// Postal code patterns are sourced from choros/address (Google libaddressinput).
 package preferences
 
 import (
 	"iter"
-	"regexp"
 	"slices"
-	"strings"
-	"sync"
 	"time"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/address"
 )
 
 // MeasurementSystem identifies the default measurement system for a country.
@@ -102,30 +101,10 @@ func AllSeq() iter.Seq[Preferences] {
 	}
 }
 
-var postalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
-
-// ValidatePostalCode validates code against the country's CLDR postal code regex.
-// Returns false if the country is unknown, has no postal code pattern, or the code does not match.
+// ValidatePostalCode validates code against the country's postal code regex
+// by delegating to address.ValidatePostalCode (Google libaddressinput).
+//
+// Deprecated: Use address.ValidatePostalCode instead.
 func ValidatePostalCode(country choros.Alpha2, code string) bool {
-	idx, ok := byCountry[country]
-	if !ok || allPreferences[idx].PostalCodePattern == "" {
-		return false
-	}
-	p := allPreferences[idx]
-	trimmed := strings.TrimSpace(code)
-	if trimmed == "" {
-		return false
-	}
-	var re *regexp.Regexp
-	if cached, hit := postalRegexpCache.Load(country); hit {
-		re = cached.(*regexp.Regexp)
-	} else {
-		compiled, err := regexp.Compile("^(?:" + p.PostalCodePattern + ")$")
-		if err != nil {
-			return false
-		}
-		actual, _ := postalRegexpCache.LoadOrStore(country, compiled)
-		re = actual.(*regexp.Regexp)
-	}
-	return re.MatchString(trimmed)
+	return address.ValidatePostalCode(country, code)
 }
