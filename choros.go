@@ -20,30 +20,30 @@ func cloneCountry(c Country) Country {
 // ByAlpha2 returns the Country matching the given ISO 3166-1 alpha-2 code in O(1) time.
 // Includes widely used user-assigned codes (such as "XK" for Kosovo, where Country.UserAssigned is true).
 func ByAlpha2(code Alpha2) (Country, bool) {
-	c, ok := byAlpha2[code]
+	idx, ok := byAlpha2[code]
 	if !ok {
 		return Country{}, false
 	}
-	return cloneCountry(c), true
+	return cloneCountry(allCountries[idx]), true
 }
 
 // ByAlpha3 returns the Country matching the given ISO 3166-1 alpha-3 code in O(1) time.
 func ByAlpha3(code Alpha3) (Country, bool) {
-	c, ok := byAlpha3[code]
+	idx, ok := byAlpha3[code]
 	if !ok {
 		return Country{}, false
 	}
-	return cloneCountry(c), true
+	return cloneCountry(allCountries[idx]), true
 }
 
 // ByNumeric returns the Country matching the given ISO 3166-1 numeric-3 code in O(1) time.
 // Leading zeros are significant (e.g. "076" for Brazil).
 func ByNumeric(code Numeric) (Country, bool) {
-	c, ok := byNumeric[code]
+	idx, ok := byNumeric[code]
 	if !ok {
 		return Country{}, false
 	}
-	return cloneCountry(c), true
+	return cloneCountry(allCountries[idx]), true
 }
 
 // ByIOC returns the Country matching the given International Olympic Committee (IOC)
@@ -53,11 +53,56 @@ func ByIOC(code string) (Country, bool) {
 	if key == "" {
 		return Country{}, false
 	}
-	c, ok := byIOC[key]
+	idx, ok := byIOC[key]
 	if !ok {
 		return Country{}, false
 	}
-	return cloneCountry(c), true
+	return cloneCountry(allCountries[idx]), true
+}
+
+// ByFIFA returns the Country matching the given FIFA 3-letter member association
+// code (case-insensitive, e.g. "GER" -> DE, "KVX" -> XK, "NED" -> NL) in O(1) time.
+func ByFIFA(code string) (Country, bool) {
+	key := strings.ToUpper(strings.TrimSpace(code))
+	if key == "" {
+		return Country{}, false
+	}
+	idx, ok := byFIFA[key]
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(allCountries[idx]), true
+}
+
+// ByTLD returns the Country matching the given IANA country-code top-level domain
+// (case-insensitive, with or without a leading '.', e.g. ".br", "uk", ".de") in O(1) time.
+func ByTLD(tld string) (Country, bool) {
+	key := strings.ToLower(strings.TrimSpace(tld))
+	if key == "" {
+		return Country{}, false
+	}
+	if key[0] != '.' {
+		key = "." + key
+	}
+	idx, ok := byTLD[key]
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(allCountries[idx]), true
+}
+
+// ByVehicleCode returns the Country matching the given UN/Vienna Convention
+// international vehicle registration code (case-insensitive, e.g. "D" -> DE, "UK" -> GB, "USA" -> US) in O(1) time.
+func ByVehicleCode(code string) (Country, bool) {
+	key := strings.ToUpper(strings.TrimSpace(code))
+	if key == "" {
+		return Country{}, false
+	}
+	idx, ok := byVehicle[key]
+	if !ok {
+		return Country{}, false
+	}
+	return cloneCountry(allCountries[idx]), true
 }
 
 // ByName returns the Country matching the given English/ISO-canonical name, official name,
@@ -69,12 +114,12 @@ func ByName(name string) (Country, bool) {
 		return Country{}, false
 	}
 	if a2, ok := byName[key]; ok {
-		return cloneCountry(byAlpha2[a2]), true
+		return cloneCountry(allCountries[byAlpha2[a2]]), true
 	}
 	folded := textfold.Fold(key)
 	if folded != key {
 		if a2, ok := byName[folded]; ok {
-			return cloneCountry(byAlpha2[a2]), true
+			return cloneCountry(allCountries[byAlpha2[a2]]), true
 		}
 	}
 	return Country{}, false
@@ -88,7 +133,7 @@ func ByRegionM49(code RegionCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneCountry(byAlpha2[a2])
+		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
 	}
 	return out
 }
@@ -103,7 +148,7 @@ func ByCallingCode(code CallingCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneCountry(byAlpha2[a2])
+		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
 	}
 	return out
 }
@@ -143,7 +188,7 @@ func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 		if codes := byCallingCode[cc]; len(codes) > 0 {
 			out := make([]Country, len(codes))
 			for i, a2 := range codes {
-				out[i] = cloneCountry(byAlpha2[a2])
+				out[i] = cloneCountry(allCountries[byAlpha2[a2]])
 			}
 			return out, cc, true
 		}
@@ -159,7 +204,7 @@ func ByCurrency(code CurrencyCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneCountry(byAlpha2[a2])
+		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
 	}
 	return out
 }
@@ -172,7 +217,7 @@ func ByLanguage(code LanguageCode) []Country {
 	}
 	out := make([]Country, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneCountry(byAlpha2[a2])
+		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
 	}
 	return out
 }

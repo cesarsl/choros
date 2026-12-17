@@ -70,6 +70,8 @@ type Preferences struct {
 	HourCycle         HourCycle           `json:"hour_cycle"`
 	DateOrder         DateOrder           `json:"date_order"`
 	DateFormat        string              `json:"date_format"`
+	Calendar          string              `json:"calendar"`
+	NumberingSystem   string              `json:"numbering_system"`
 	FirstDayOfWeek    time.Weekday        `json:"first_day_of_week"`
 	WeekendStart      time.Weekday        `json:"weekend_start"`
 	WeekendEnd        time.Weekday        `json:"weekend_end"`
@@ -77,8 +79,11 @@ type Preferences struct {
 
 // ByCountry returns the CLDR regional preferences for the given country in O(1) time.
 func ByCountry(country choros.Alpha2) (Preferences, bool) {
-	p, ok := byCountry[country]
-	return p, ok
+	idx, ok := byCountry[country]
+	if !ok {
+		return Preferences{}, false
+	}
+	return allPreferences[idx], true
 }
 
 // All returns a copy of all country regional preferences sorted by Country code.
@@ -102,10 +107,11 @@ var postalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
 // ValidatePostalCode validates code against the country's CLDR postal code regex.
 // Returns false if the country is unknown, has no postal code pattern, or the code does not match.
 func ValidatePostalCode(country choros.Alpha2, code string) bool {
-	p, ok := byCountry[country]
-	if !ok || p.PostalCodePattern == "" {
+	idx, ok := byCountry[country]
+	if !ok || allPreferences[idx].PostalCodePattern == "" {
 		return false
 	}
+	p := allPreferences[idx]
 	trimmed := strings.TrimSpace(code)
 	if trimmed == "" {
 		return false

@@ -104,6 +104,24 @@ func TestPreferences(t *testing.T) {
 	if len(all) != 250 {
 		t.Fatalf("All() len = %d, want 250", len(all))
 	}
+
+	// CLDR Calendar & NumberingSystem.
+	brPrefs, _ := preferences.ByCountry(choros.BR)
+	if brPrefs.Calendar != "gregorian" || brPrefs.NumberingSystem != "latn" {
+		t.Fatalf("unexpected BR calendar/numbering: %+v", brPrefs)
+	}
+	th, ok := preferences.ByCountry(choros.TH)
+	if !ok || th.Calendar != "buddhist" || th.NumberingSystem != "latn" {
+		t.Fatalf("unexpected TH calendar/numbering: %+v", th)
+	}
+	ir, ok := preferences.ByCountry(choros.IR)
+	if !ok || ir.Calendar != "persian" || ir.NumberingSystem != "arabext" {
+		t.Fatalf("unexpected IR calendar/numbering: %+v", ir)
+	}
+	eg, ok := preferences.ByCountry(choros.EG)
+	if !ok || eg.NumberingSystem != "arab" {
+		t.Fatalf("unexpected EG calendar/numbering: %+v", eg)
+	}
 }
 
 func FuzzValidatePostalCode(f *testing.F) {

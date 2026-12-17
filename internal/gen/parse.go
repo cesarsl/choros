@@ -210,23 +210,39 @@ func parseDMS(s string, isLat bool) (float64, error) {
 	return math.Round(val*10000) / 10000, nil
 }
 
+type genHistoricalCurrency struct {
+	Code string
+	From string
+	To   string
+}
+
+type genCountryLanguage struct {
+	Language          string
+	PopulationPercent float64
+	Status            string
+}
+
 type cldrData struct {
-	CountryCurrencies map[string][]string
-	CurrencyDigits    map[string]int
-	CountryLanguages  map[string][]string
-	PreferredLanguage map[string]string
-	CountrySubregion  map[string]string
-	TerritoryGroups   map[string][]string
+	CountryCurrencies      map[string][]string
+	HistoricalCurrencies   map[string][]genHistoricalCurrency
+	CurrencyDigits         map[string]int
+	CountryLanguages       map[string][]string
+	CountryLanguageDetails map[string][]genCountryLanguage
+	PreferredLanguage      map[string]string
+	CountrySubregion       map[string]string
+	TerritoryGroups        map[string][]string
 }
 
 func parseCLDR(dataDir string) (cldrData, error) {
 	out := cldrData{
-		CountryCurrencies: make(map[string][]string),
-		CurrencyDigits:    make(map[string]int),
-		CountryLanguages:  make(map[string][]string),
-		PreferredLanguage: make(map[string]string),
-		CountrySubregion:  make(map[string]string),
-		TerritoryGroups:   make(map[string][]string),
+		CountryCurrencies:      make(map[string][]string),
+		HistoricalCurrencies:   make(map[string][]genHistoricalCurrency),
+		CurrencyDigits:         make(map[string]int),
+		CountryLanguages:       make(map[string][]string),
+		CountryLanguageDetails: make(map[string][]genCountryLanguage),
+		PreferredLanguage:      make(map[string]string),
+		CountrySubregion:       make(map[string]string),
+		TerritoryGroups:        make(map[string][]string),
 	}
 
 	// 1. cldr_currency_data.json
@@ -239,6 +255,7 @@ func parseCLDR(dataDir string) (cldrData, error) {
 						Digits string `json:"_digits"`
 					} `json:"fractions"`
 					Region map[string][]map[string]struct {
+						From   string `json:"_from"`
 						To     string `json:"_to"`
 						Tender string `json:"_tender"`
 					} `json:"region"`
@@ -255,15 +272,39 @@ func parseCLDR(dataDir string) (cldrData, error) {
 		}
 		for a2, entries := range raw.Supplemental.CurrencyData.Region {
 			var active []string
+			var hist []genHistoricalCurrency
 			for _, entry := range entries {
 				for curCode, info := range entry {
-					if info.To == "" && info.Tender != "false" && !slices.Contains(active, curCode) {
-						active = append(active, curCode)
+					if info.Tender == "false" {
+						continue
+					}
+					if info.To == "" {
+						if !slices.Contains(active, curCode) {
+							active = append(active, curCode)
+						}
+					} else {
+						hist = append(hist, genHistoricalCurrency{
+							Code: curCode,
+							From: info.From,
+							To:   info.To,
+						})
 					}
 				}
 			}
 			if len(active) > 0 {
 				out.CountryCurrencies[a2] = active
+			}
+			if len(hist) > 0 {
+				slices.SortFunc(hist, func(a, b genHistoricalCurrency) int {
+					if a.From != b.From {
+						return strings.Compare(a.From, b.From)
+					}
+					if a.To != b.To {
+						return strings.Compare(a.To, b.To)
+					}
+					return strings.Compare(a.Code, b.Code)
+				})
+				out.HistoricalCurrencies[a2] = hist
 			}
 		}
 	}
@@ -290,12 +331,40 @@ func parseCLDR(dataDir string) (cldrData, error) {
 			bestOfficialPct := -1.0
 			bestAnyLang := ""
 			bestAnyPct := -1.0
+			byBase := make(map[string]genCountryLanguage, len(t.LanguagePopulation))
+			statusRank := func(s string) int {
+				switch s {
+				case "official":
+					return 3
+				case "de_facto_official":
+					return 2
+				case "official_regional":
+					return 1
+				default:
+					return 0
+				}
+			}
 			for langTag, lp := range t.LanguagePopulation {
 				base := langTag
 				if idx := strings.IndexByte(base, '_'); idx > 0 {
 					base = base[:idx]
 				}
 				pct, _ := strconv.ParseFloat(lp.PopulationPercent, 64)
+				if cur, exists := byBase[base]; exists {
+					if pct > cur.PopulationPercent {
+						cur.PopulationPercent = pct
+					}
+					if statusRank(lp.OfficialStatus) > statusRank(cur.Status) {
+						cur.Status = lp.OfficialStatus
+					}
+					byBase[base] = cur
+				} else {
+					byBase[base] = genCountryLanguage{
+						Language:          base,
+						PopulationPercent: pct,
+						Status:            lp.OfficialStatus,
+					}
+				}
 				if pct > bestAnyPct || (pct == bestAnyPct && base < bestAnyLang) {
 					bestAnyPct = pct
 					bestAnyLang = base
@@ -313,6 +382,22 @@ func parseCLDR(dataDir string) (cldrData, error) {
 			slices.Sort(langs)
 			if len(langs) > 0 {
 				out.CountryLanguages[a2] = langs
+			}
+			if len(byBase) > 0 {
+				details := make([]genCountryLanguage, 0, len(byBase))
+				for _, d := range byBase {
+					details = append(details, d)
+				}
+				slices.SortFunc(details, func(a, b genCountryLanguage) int {
+					if a.PopulationPercent != b.PopulationPercent {
+						if a.PopulationPercent > b.PopulationPercent {
+							return -1
+						}
+						return 1
+					}
+					return strings.Compare(a.Language, b.Language)
+				})
+				out.CountryLanguageDetails[a2] = details
 			}
 			if bestOfficialLang != "" {
 				out.PreferredLanguage[a2] = bestOfficialLang
@@ -422,6 +507,37 @@ func parseTZBackward(dataDir string, canonicalZones map[string]bool) (map[string
 		}
 	}
 	return resolved, nil
+}
+
+// parseCLDRCalendarPreferences parses internal/gen/data/cldr_calendar_preference.json
+// and returns a territory -> primary calendar map (with "001" default).
+func parseCLDRCalendarPreferences(dataDir string) (map[string]string, error) {
+	path := filepath.Join(dataDir, "cldr_calendar_preference.json")
+	var raw struct {
+		Supplemental struct {
+			CalendarPreferenceData map[string][]string `json:"calendarPreferenceData"`
+		} `json:"supplemental"`
+	}
+	if err := readJSONFile(path, &raw); err != nil {
+		return nil, err
+	}
+	out := make(map[string]string, len(raw.Supplemental.CalendarPreferenceData))
+	for terr, cals := range raw.Supplemental.CalendarPreferenceData {
+		if len(cals) > 0 && cals[0] != "" {
+			out[terr] = cals[0]
+		}
+	}
+	return out, nil
+}
+
+// parseLibaddressinput parses internal/gen/data/libaddressinput.json.
+func parseLibaddressinput(dataDir string) (map[string]rawAddressEntry, error) {
+	path := filepath.Join(dataDir, "libaddressinput.json")
+	var out map[string]rawAddressEntry
+	if err := readJSONFile(path, &out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 // parseCLDRLikelySubtags parses internal/gen/data/cldr_likely_subtags.json and returns

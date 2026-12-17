@@ -92,8 +92,11 @@ type Subdivision struct {
 
 // ByCode returns the Subdivision matching the given ISO 3166-2 code in O(1) time.
 func ByCode(code SubdivisionCode) (Subdivision, bool) {
-	sub, ok := byCode[code]
-	return sub, ok
+	idx, ok := byCode[code]
+	if !ok {
+		return Subdivision{}, false
+	}
+	return allSubdivisions[idx], true
 }
 
 // SubdivisionsOf returns all ISO 3166-2 subdivisions belonging to the given country.
@@ -104,7 +107,7 @@ func SubdivisionsOf(country choros.Alpha2) []Subdivision {
 	}
 	out := make([]Subdivision, len(codes))
 	for i, c := range codes {
-		out[i] = byCode[c]
+		out[i] = allSubdivisions[byCode[c]]
 	}
 	return out
 }
@@ -121,7 +124,7 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 		return Subdivision{}, false
 	}
 	for _, c := range byCountry[country] {
-		sub := byCode[c]
+		sub := allSubdivisions[byCode[c]]
 		if textfold.Fold(sub.Name) == key {
 			return sub, true
 		}
@@ -137,7 +140,7 @@ func TopLevel(country choros.Alpha2) []Subdivision {
 	}
 	var out []Subdivision
 	for _, c := range codes {
-		if sub := byCode[c]; sub.Parent == "" {
+		if sub := allSubdivisions[byCode[c]]; sub.Parent == "" {
 			out = append(out, sub)
 		}
 	}
@@ -152,7 +155,7 @@ func Children(parent SubdivisionCode) []Subdivision {
 	}
 	out := make([]Subdivision, len(codes))
 	for i, c := range codes {
-		out[i] = byCode[c]
+		out[i] = allSubdivisions[byCode[c]]
 	}
 	return out
 }
@@ -170,7 +173,7 @@ func ByCategory(country choros.Alpha2, category string) []Subdivision {
 	}
 	var out []Subdivision
 	for _, c := range codes {
-		if sub := byCode[c]; strings.ToLower(sub.Category) == cat {
+		if sub := allSubdivisions[byCode[c]]; strings.ToLower(sub.Category) == cat {
 			out = append(out, sub)
 		}
 	}

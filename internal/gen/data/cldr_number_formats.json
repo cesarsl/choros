@@ -1,402 +1,552 @@
 {
   "am": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "ar": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
+  },
+  "ar-AE": {
+    "decimal": ".",
+    "group": ",",
+    "system": "latn"
+  },
+  "ar-DZ": {
+    "decimal": ",",
+    "group": ".",
+    "system": "latn"
+  },
+  "ar-EG": {
+    "decimal": ".",
+    "group": ",",
+    "system": "arab"
+  },
+  "ar-IQ": {
+    "decimal": ".",
+    "group": ",",
+    "system": "arab"
+  },
+  "ar-LB": {
+    "decimal": ",",
+    "group": ".",
+    "system": "arab"
+  },
+  "ar-MA": {
+    "decimal": ",",
+    "group": ".",
+    "system": "latn"
+  },
+  "ar-SA": {
+    "decimal": ".",
+    "group": ",",
+    "system": "arab"
+  },
+  "ar-TN": {
+    "decimal": ",",
+    "group": ".",
+    "system": "latn"
   },
   "az": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "be": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "bg": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "bn": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "beng"
   },
   "bs": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "ca": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "cs": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "da": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "de": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "de-AT": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "de-CH": {
     "decimal": ".",
-    "group": "'"
+    "group": "'",
+    "system": "latn"
   },
   "el": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "en": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-001": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-AU": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-CA": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-GB": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-IE": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-IN": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-NZ": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-PH": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-SG": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "en-ZA": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "es": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "es-419": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "es-AR": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "es-CL": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "es-CO": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "es-MX": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "es-PE": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "es-PR": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "es-US": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "et": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "fa": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "arabext"
+  },
+  "fa-AF": {
+    "decimal": ".",
+    "group": ",",
+    "system": "arabext"
   },
   "fi": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "fil": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "fr": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "fr-BE": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "fr-CA": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "fr-CH": {
     "decimal": ",",
-    "group": "'"
+    "group": "'",
+    "system": "latn"
   },
   "ga": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "gu": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "he": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "hi": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "hr": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "hu": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "hy": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "id": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "is": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "it": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "it-CH": {
     "decimal": ".",
-    "group": "'"
+    "group": "'",
+    "system": "latn"
   },
   "ja": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "ka": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "kk": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "km": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "kn": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "ko": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "ky": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "lo": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "lt": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "lv": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "mk": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "ml": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "mn": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "mr": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "deva"
   },
   "ms": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "my": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "mymr"
   },
   "nb": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "ne": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "deva"
   },
   "nl": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "nl-BE": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "no": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "pa": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "pl": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
+  },
+  "ps": {
+    "decimal": ",",
+    "group": ".",
+    "system": "arabext"
   },
   "pt": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "pt-PT": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "ro": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "ru": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "si": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "sk": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "sl": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "sq": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "sr": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "sv": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "sw": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "ta": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "te": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "th": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "tk": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "tr": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "uk": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "ur": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "uz": {
     "decimal": ",",
-    "group": " "
+    "group": " ",
+    "system": "latn"
   },
   "vi": {
     "decimal": ",",
-    "group": "."
+    "group": ".",
+    "system": "latn"
   },
   "zh": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "zh-Hans-SG": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "zh-Hant": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   },
   "zh-Hant-HK": {
     "decimal": ".",
-    "group": ","
+    "group": ",",
+    "system": "latn"
   }
 }

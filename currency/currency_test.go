@@ -1,15 +1,25 @@
 package currency_test
 
 import (
+	"slices"
 	"testing"
 
+	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
 )
 
 func TestCurrencyLookups(t *testing.T) {
-	brl, ok := currency.ByCode("BRL")
+	brl, ok := currency.ByCode(currency.BRL)
 	if !ok || brl.Numeric != "986" || brl.MinorUnits != 2 || brl.Symbol != "R$" {
 		t.Fatalf("unexpected BRL: %+v, ok=%v", brl, ok)
+	}
+	deHist := currency.HistoricalByCountry(choros.DE)
+	if !slices.ContainsFunc(deHist, func(e currency.HistoricalEntry) bool { return e.Code == "DEM" && e.To != "" }) {
+		t.Fatalf("expected DEM in DE historical currencies: %+v", deHist)
+	}
+	brHist := currency.HistoricalByCountry(choros.BR)
+	if !slices.ContainsFunc(brHist, func(e currency.HistoricalEntry) bool { return e.Code == "BRR" }) {
+		t.Fatalf("expected BRR in BR historical currencies: %+v", brHist)
 	}
 
 	jpy, ok := currency.ByCode("JPY")

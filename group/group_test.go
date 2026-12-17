@@ -19,14 +19,14 @@ func TestGroups(t *testing.T) {
 		_ driver.Valuer         = group.Code("")
 	)
 
-	eu, ok := group.ByCode("EU")
+	eu, ok := group.ByCode(group.EU)
 	if !ok || len(eu.Members) != 27 {
 		t.Fatalf("ByCode(EU) = %+v (len=%d), ok=%v", eu, len(eu.Members), ok)
 	}
-	if !group.IsMember("DE", "EU") || !group.IsMember("FR", "eu") || group.IsMember("CH", "EU") || group.IsMember("GB", "EU") {
+	if !group.IsMember(choros.DE, group.EU) || !group.IsMember(choros.FR, "eu") || group.IsMember(choros.CH, group.EU) || group.IsMember(choros.GB, group.EU) {
 		t.Fatal("unexpected EU membership check")
 	}
-	if !group.IsMember("CH", "SCHENGEN") || !group.IsMember("NO", "EEA") || !group.IsMember("BR", "MERCOSUR") {
+	if !group.IsMember(choros.CH, group.SCHENGEN) || !group.IsMember(choros.NO, group.EEA) || !group.IsMember(choros.BR, group.MERCOSUR) {
 		t.Fatal("unexpected Schengen/EEA/Mercosur membership check")
 	}
 	if !group.IsMember("JP", "G7") || !group.IsMember("BR", "G20") || !group.IsMember("SG", "ASEAN") {

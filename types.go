@@ -25,8 +25,8 @@ func (a Alpha2) IsValid() bool {
 // IsUserAssigned reports whether a is a user-assigned code (such as "XK" for Kosovo)
 // rather than an officially assigned ISO 3166-1 alpha-2 code.
 func (a Alpha2) IsUserAssigned() bool {
-	c, ok := byAlpha2[a]
-	return ok && c.UserAssigned
+	idx, ok := byAlpha2[a]
+	return ok && allCountries[idx].UserAssigned
 }
 
 // Flag returns the Unicode regional indicator flag emoji for a (e.g. "BR" -> "🇧🇷"),
@@ -586,6 +586,9 @@ type Country struct {
 	Alpha3        Alpha3         `json:"alpha3"`
 	Numeric       Numeric        `json:"numeric"`
 	IOCCode       string         `json:"ioc,omitempty"`
+	FIFACode      string         `json:"fifa,omitempty"`
+	TLD           string         `json:"tld,omitempty"`
+	VehicleCode   string         `json:"vehicle_code,omitempty"`
 	Name          string         `json:"name"`
 	OfficialName  string         `json:"official_name,omitempty"`
 	Aliases       []string       `json:"aliases,omitempty"`

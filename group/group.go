@@ -88,15 +88,15 @@ func cloneGroup(g Group) Group {
 
 // ByCode returns the Group matching the given code (case-insensitive) in O(1) time.
 func ByCode(code GroupCode) (Group, bool) {
-	g, ok := byCode[code]
+	idx, ok := byCode[code]
 	if !ok {
 		norm := GroupCode(strings.ToUpper(strings.TrimSpace(string(code))))
-		g, ok = byCode[norm]
+		idx, ok = byCode[norm]
 		if !ok {
 			return Group{}, false
 		}
 	}
-	return cloneGroup(g), true
+	return cloneGroup(allGroups[idx]), true
 }
 
 // Members returns a copy of the ISO 3166-1 alpha-2 country codes belonging to the given group.
@@ -144,7 +144,7 @@ func Of(country choros.Alpha2) []Group {
 	}
 	out := make([]Group, len(codes))
 	for i, code := range codes {
-		out[i] = cloneGroup(byCode[code])
+		out[i] = cloneGroup(allGroups[byCode[code]])
 	}
 	return out
 }

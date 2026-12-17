@@ -94,11 +94,11 @@ func cloneZone(z Zone) Zone {
 
 // ByID returns the Zone matching the given canonical IANA timezone ID in O(1) time.
 func ByID(id ZoneID) (Zone, bool) {
-	z, ok := byID[id]
+	idx, ok := byID[id]
 	if !ok {
 		return Zone{}, false
 	}
-	return cloneZone(z), true
+	return cloneZone(allZones[idx]), true
 }
 
 // Canonical resolves an IANA timezone identifier (canonical or legacy alias from IANA
@@ -165,18 +165,18 @@ func ByCountry(country choros.Alpha2) []Zone {
 	}
 	out := make([]Zone, len(ids))
 	for i, id := range ids {
-		out[i] = cloneZone(byID[id])
+		out[i] = cloneZone(allZones[byID[id]])
 	}
 	return out
 }
 
 // CountriesFor returns a copy of the ISO 3166-1 alpha-2 country codes overlapping the given timezone.
 func CountriesFor(id ZoneID) []choros.Alpha2 {
-	z, ok := byID[id]
+	idx, ok := byID[id]
 	if !ok {
 		return nil
 	}
-	return slices.Clone(z.Countries)
+	return slices.Clone(allZones[idx].Countries)
 }
 
 // All returns a deep-copied slice of all canonical IANA timezones in the dataset.

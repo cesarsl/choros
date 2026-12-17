@@ -94,20 +94,20 @@ func cloneHistoric(h HistoricCountry) HistoricCountry {
 
 // ByCode returns the HistoricCountry matching the given ISO 3166-3 code in O(1) time.
 func ByCode(code HistoricCode) (HistoricCountry, bool) {
-	hc, ok := byCode[code]
+	idx, ok := byCode[code]
 	if !ok {
 		return HistoricCountry{}, false
 	}
-	return cloneHistoric(hc), true
+	return cloneHistoric(allHistoric[idx]), true
 }
 
 // ByFormerAlpha2 returns the HistoricCountry that formerly held the given alpha-2 code.
 func ByFormerAlpha2(code choros.Alpha2) (HistoricCountry, bool) {
-	hc, ok := byFormerAlpha2[code]
+	idx, ok := byFormerAlpha2[code]
 	if !ok {
 		return HistoricCountry{}, false
 	}
-	return cloneHistoric(hc), true
+	return cloneHistoric(allHistoric[idx]), true
 }
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.
@@ -118,7 +118,7 @@ func BySuccessor(code choros.Alpha2) []HistoricCountry {
 	}
 	out := make([]HistoricCountry, len(codes))
 	for i, c := range codes {
-		out[i] = cloneHistoric(byCode[c])
+		out[i] = cloneHistoric(allHistoric[byCode[c]])
 	}
 	return out
 }

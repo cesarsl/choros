@@ -21,17 +21,27 @@ func TestLocaleAndBCP47(t *testing.T) {
 		t.Fatalf("ByLanguage(por) = %+v, ok=%v", ptAlias, ok)
 	}
 
-	latn, ok := locale.ByScript("Latn")
+	latn, ok := locale.ByScript(locale.ScriptLatn)
 	if !ok || latn.Numeric != "215" || latn.Direction != locale.DirectionLTR || latn.IsRTL() {
 		t.Fatalf("ByScript(Latn) = %+v, ok=%v", latn, ok)
 	}
-	arab, ok := locale.ByScript("Arab")
+	arab, ok := locale.ByScript(locale.ScriptArab)
 	if !ok || arab.Direction != locale.DirectionRTL || !arab.IsRTL() {
 		t.Fatalf("ByScript(Arab) = %+v, ok=%v", arab, ok)
 	}
-	hebr, ok := locale.ByScript("Hebr")
+	hebr, ok := locale.ByScript(locale.ScriptHebr)
 	if !ok || !hebr.IsRTL() {
 		t.Fatalf("ByScript(Hebr) = %+v, ok=%v", hebr, ok)
+	}
+
+	// SpokenIn & OfficialIn (CLDR territoryInfo).
+	brSpoken := locale.SpokenIn("BR")
+	if len(brSpoken) == 0 || brSpoken[0].Language != "pt" || brSpoken[0].Status != locale.StatusOfficial || brSpoken[0].PopulationPercent < 90 {
+		t.Fatalf("unexpected SpokenIn(BR): %+v", brSpoken)
+	}
+	chOfficial := locale.OfficialIn("CH")
+	if len(chOfficial) < 3 {
+		t.Fatalf("expected >=3 official languages in CH, got %d: %+v", len(chOfficial), chOfficial)
 	}
 
 	// LikelySubtags Maximize / Minimize (UTS #35).

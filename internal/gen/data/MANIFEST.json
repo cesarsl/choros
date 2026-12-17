@@ -3,14 +3,19 @@
   "cldr_ref": "main",
   "libphonenumber_ref": "master",
   "files": {
+    "cldr_calendar_preference.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/calendarPreferenceData.json",
+      "sha256": "95d645a9754fa436551aa725e885a384abbec09004b13c54f357c7c9c4e9785e",
+      "size": 5369
+    },
     "cldr_currency_data.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/currencyData.json",
       "sha256": "c187138fb1a91508056924caa7e11a63d4d579c2f34176949afa817f7ed63715",
       "size": 71167
     },
     "cldr_date_formats.json": {
-      "sha256": "30c4f16ae52470538f9ae84a81f8d9ac166016208aec25c42b2415d161c69ef2",
-      "size": 2006
+      "sha256": "dd9a839d17f1080dce64935715cbbd0561993bbb27caaaff730765149643e6bb",
+      "size": 2251
     },
     "cldr_likely_subtags.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/likelySubtags.json",
@@ -23,8 +28,8 @@
       "size": 920
     },
     "cldr_number_formats.json": {
-      "sha256": "86da2a30fe31cdeb39c5f9ad6f3ca10b752187e75b7194b17eff4ebd98e3b793",
-      "size": 5335
+      "sha256": "4a8870d3426ac2d1c07cf85cb9f608160eea71ea84d2bb371456ef3404dac833",
+      "size": 8311
     },
     "cldr_parent_locales.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/parentLocales.json",
@@ -215,6 +220,10 @@
       "url": "https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/main/data/iso_639-3.json",
       "sha256": "2c61a9bb90a8c50c46bfbab484838863a12335bfdd0a92b4809f3faf1756b22d",
       "size": 876207
+    },
+    "libaddressinput.json": {
+      "sha256": "f81d9fafe153d3de52808593b25f19a09c4d2c4299cdbd98b731cfd897b41cd9",
+      "size": 27318
     },
     "libphonenumber_short_numbers.xml": {
       "url": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/ShortNumberMetadata.xml",

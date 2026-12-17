@@ -19,6 +19,25 @@ type LanguageCode = choros.LanguageCode
 // ScriptCode is an alias for choros.ScriptCode (ISO 15924).
 type ScriptCode = choros.ScriptCode
 
+// LanguageStatus describes the official status of a language within a country
+// according to Unicode CLDR territoryInfo.
+type LanguageStatus string
+
+const (
+	StatusOfficial         LanguageStatus = "official"
+	StatusDeFactoOfficial  LanguageStatus = "de_facto_official"
+	StatusOfficialRegional LanguageStatus = "official_regional"
+	StatusUnofficial       LanguageStatus = ""
+)
+
+// CountryLanguage pairs a language with its estimated speaker share and official
+// status in a specific country (from Unicode CLDR territoryInfo).
+type CountryLanguage struct {
+	Language          LanguageCode   `json:"language"`
+	PopulationPercent float64        `json:"population_percent"`
+	Status            LanguageStatus `json:"status,omitempty"`
+}
+
 // Language represents an ISO 639 language entry.
 type Language struct {
 	Code      LanguageCode    `json:"code"`
@@ -252,17 +271,20 @@ func ByLanguage(code LanguageCode) (Language, bool) {
 	if ok {
 		normalized = canonical
 	}
-	l, ok := byLanguage[normalized]
+	idx, ok := byLanguage[normalized]
 	if !ok {
 		return Language{}, false
 	}
-	return cloneLanguage(l), true
+	return cloneLanguage(allLanguages[idx]), true
 }
 
 // ByScript returns the Script matching the given ISO 15924 code in O(1) time.
 func ByScript(code ScriptCode) (Script, bool) {
-	s, ok := byScript[code]
-	return s, ok
+	idx, ok := byScript[code]
+	if !ok {
+		return Script{}, false
+	}
+	return allScripts[idx], true
 }
 
 // ByCountry returns all languages associated with the given country.
@@ -273,7 +295,32 @@ func ByCountry(country choros.Alpha2) []Language {
 	}
 	out := make([]Language, len(codes))
 	for i, c := range codes {
-		out[i] = cloneLanguage(byLanguage[c])
+		out[i] = cloneLanguage(allLanguages[byLanguage[c]])
+	}
+	return out
+}
+
+// SpokenIn returns per-language speaker share and official status entries for country
+// sorted by descending population share (from Unicode CLDR territoryInfo).
+func SpokenIn(country choros.Alpha2) []CountryLanguage {
+	return slices.Clone(spokenByCountry[country])
+}
+
+// OfficialIn returns languages that have official, de facto official, or official regional
+// status in country according to Unicode CLDR territoryInfo, ordered by descending speaker share.
+func OfficialIn(country choros.Alpha2) []Language {
+	entries := spokenByCountry[country]
+	if len(entries) == 0 {
+		return nil
+	}
+	var out []Language
+	for _, e := range entries {
+		if e.Status == StatusUnofficial {
+			continue
+		}
+		if l, ok := ByLanguage(e.Language); ok {
+			out = append(out, l)
+		}
 	}
 	return out
 }

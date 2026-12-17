@@ -42,11 +42,11 @@ func cloneInfo(info Info) Info {
 
 // ByCountry returns travel, emergency, and electrical standards for the given country in O(1) time.
 func ByCountry(country choros.Alpha2) (Info, bool) {
-	info, ok := byCountry[country]
+	idx, ok := byCountry[country]
 	if !ok {
 		return Info{}, false
 	}
-	return cloneInfo(info), true
+	return cloneInfo(allTravel[idx]), true
 }
 
 // ByDrivingSide returns all countries driving on the given side ("left" or "right").
@@ -57,7 +57,7 @@ func ByDrivingSide(side DrivingSide) []Info {
 	}
 	out := make([]Info, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneInfo(byCountry[a2])
+		out[i] = cloneInfo(allTravel[byCountry[a2]])
 	}
 	return out
 }
@@ -71,7 +71,7 @@ func ByPlugType(plug string) []Info {
 	}
 	out := make([]Info, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneInfo(byCountry[a2])
+		out[i] = cloneInfo(allTravel[byCountry[a2]])
 	}
 	return out
 }
@@ -101,10 +101,11 @@ var emergencyRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
 // IsEmergencyNumber reports whether number is a recognized emergency short number
 // in the given country according to Google libphonenumber's ShortNumberMetadata.
 func IsEmergencyNumber(country choros.Alpha2, number string) bool {
-	info, ok := byCountry[country]
-	if !ok || info.EmergencyPattern == "" {
+	idx, ok := byCountry[country]
+	if !ok || allTravel[idx].EmergencyPattern == "" {
 		return false
 	}
+	info := allTravel[idx]
 	var cleaned strings.Builder
 	for i := 0; i < len(number); i++ {
 		c := number[i]

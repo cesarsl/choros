@@ -54,11 +54,11 @@ func TestCountryLookups(t *testing.T) {
 			wantOK bool
 			alpha2 choros.Alpha2
 		}{
-			{"GER", true, "DE"},
-			{"sui", true, "CH"},
-			{"NED", true, "NL"},
-			{"TPE", true, "TW"},
-			{"KOS", true, "XK"},
+			{"GER", true, choros.DE},
+			{"sui", true, choros.CH},
+			{"NED", true, choros.NL},
+			{"TPE", true, choros.TW},
+			{"KOS", true, choros.XK},
 			{"", false, ""},
 			{"ZZZ", false, ""},
 		}
@@ -70,6 +70,41 @@ func TestCountryLookups(t *testing.T) {
 			if ok && (got.Alpha2 != tc.alpha2 || got.IOCCode == "") {
 				t.Errorf("ByIOC(%q) = (%s, ioc=%q), want %s", tc.ioc, got.Alpha2, got.IOCCode, tc.alpha2)
 			}
+		}
+	})
+
+	t.Run("ByFIFA_TLD_Vehicle", func(t *testing.T) {
+		if c, ok := choros.ByFIFA("ger"); !ok || c.Alpha2 != choros.DE || c.FIFACode != "GER" {
+			t.Fatalf("ByFIFA(ger) = (%+v, %v)", c, ok)
+		}
+		if c, ok := choros.ByFIFA("KVX"); !ok || c.Alpha2 != choros.XK {
+			t.Fatalf("ByFIFA(KVX) = (%+v, %v)", c, ok)
+		}
+		if _, ok := choros.ByFIFA("ZZZ"); ok {
+			t.Fatal("expected ByFIFA(ZZZ) to fail")
+		}
+
+		if c, ok := choros.ByTLD(".br"); !ok || c.Alpha2 != choros.BR || c.TLD != ".br" {
+			t.Fatalf("ByTLD(.br) = (%+v, %v)", c, ok)
+		}
+		if c, ok := choros.ByTLD("UK"); !ok || c.Alpha2 != choros.GB || c.TLD != ".uk" {
+			t.Fatalf("ByTLD(UK) = (%+v, %v)", c, ok)
+		}
+		if _, ok := choros.ByTLD(".zz"); ok {
+			t.Fatal("expected ByTLD(.zz) to fail")
+		}
+
+		if c, ok := choros.ByVehicleCode("d"); !ok || c.Alpha2 != choros.DE || c.VehicleCode != "D" {
+			t.Fatalf("ByVehicleCode(d) = (%+v, %v)", c, ok)
+		}
+		if c, ok := choros.ByVehicleCode("UK"); !ok || c.Alpha2 != choros.GB {
+			t.Fatalf("ByVehicleCode(UK) = (%+v, %v)", c, ok)
+		}
+		if c, ok := choros.ByVehicleCode("RA"); !ok || c.Alpha2 != choros.AR {
+			t.Fatalf("ByVehicleCode(RA) = (%+v, %v)", c, ok)
+		}
+		if _, ok := choros.ByVehicleCode("ZZZZ"); ok {
+			t.Fatal("expected ByVehicleCode(ZZZZ) to fail")
 		}
 	})
 

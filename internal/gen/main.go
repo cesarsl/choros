@@ -107,11 +107,19 @@ func runGenerator(rootDir, dataDir string) error {
 			langCountries[lang] = append(langCountries[lang], alpha2)
 		}
 
+		tld := "." + strings.ToLower(alpha2)
+		if override, hasOverride := tldOverrides[alpha2]; hasOverride {
+			tld = override
+		}
+
 		countries = append(countries, genCountry{
 			Alpha2:        alpha2,
 			Alpha3:        alpha3,
 			Numeric:       numeric,
 			IOCCode:       iocCodes[alpha2],
+			FIFACode:      fifaCodes[alpha2],
+			TLD:           tld,
+			VehicleCode:   vehicleCodes[alpha2],
 			Name:          name,
 			OfficialName:  officialName,
 			Aliases:       aliases,
@@ -140,6 +148,18 @@ func runGenerator(rootDir, dataDir string) error {
 		return cmp.Compare(a.Alpha2, b.Alpha2)
 	})
 	if err := emitCountries(filepath.Join(rootDir, "data_gen.go"), countries, m49Regions); err != nil {
+		return err
+	}
+	countryConsts := make([]constEntry, len(countries))
+	for i, c := range countries {
+		countryConsts[i] = constEntry{Ident: c.Alpha2, Value: c.Alpha2, Comment: c.Name}
+	}
+	if err := emitConstants(
+		filepath.Join(rootDir, "codes_gen.go"),
+		"choros", "Alpha2",
+		"ISO 3166-1 alpha-2 country and territory code constants.",
+		countryConsts,
+	); err != nil {
 		return err
 	}
 
@@ -197,7 +217,25 @@ func runGenerator(rootDir, dataDir string) error {
 	slices.SortFunc(currencies, func(a, b genCurrency) int {
 		return cmp.Compare(a.Code, b.Code)
 	})
-	if err := emitCurrencies(filepath.Join(rootDir, "currency", "data_gen.go"), currencies); err != nil {
+	histCur := make(map[string][]genHistoricalCurrency, len(cldr.HistoricalCurrencies))
+	for a2, entries := range cldr.HistoricalCurrencies {
+		if seenAlpha2[a2] {
+			histCur[a2] = entries
+		}
+	}
+	if err := emitCurrencies(filepath.Join(rootDir, "currency", "data_gen.go"), currencies, histCur); err != nil {
+		return err
+	}
+	curConsts := make([]constEntry, len(currencies))
+	for i, c := range currencies {
+		curConsts[i] = constEntry{Ident: c.Code, Value: c.Code, Comment: c.Name}
+	}
+	if err := emitConstants(
+		filepath.Join(rootDir, "currency", "codes_gen.go"),
+		"currency", "CurrencyCode",
+		"ISO 4217 currency code constants.",
+		curConsts,
+	); err != nil {
 		return err
 	}
 
@@ -291,7 +329,25 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
-	if err := emitLocale(filepath.Join(rootDir, "locale", "data_gen.go"), langs, aliases, scripts, likelySubtags); err != nil {
+	spokenByCountry := make(map[string][]genCountryLanguage, len(cldr.CountryLanguageDetails))
+	for a2, entries := range cldr.CountryLanguageDetails {
+		if seenAlpha2[a2] {
+			spokenByCountry[a2] = entries
+		}
+	}
+	if err := emitLocale(filepath.Join(rootDir, "locale", "data_gen.go"), langs, aliases, scripts, likelySubtags, spokenByCountry); err != nil {
+		return err
+	}
+	scriptConsts := make([]constEntry, len(scripts))
+	for i, s := range scripts {
+		scriptConsts[i] = constEntry{Ident: "Script" + s.Code, Value: s.Code, Comment: s.Name}
+	}
+	if err := emitConstants(
+		filepath.Join(rootDir, "locale", "codes_gen.go"),
+		"locale", "ScriptCode",
+		"ISO 15924 script code constants.",
+		scriptConsts,
+	); err != nil {
 		return err
 	}
 
@@ -358,6 +414,10 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
+	calPrefs, err := parseCLDRCalendarPreferences(dataDir)
+	if err != nil {
+		return err
+	}
 	postalCodes, err := parseCLDRPostalCodes(dataDir)
 	if err != nil {
 		return err
@@ -386,6 +446,11 @@ func runGenerator(rootDir, dataDir string) error {
 		}
 		dateFmt := resolveByLocale(prefLang, c.Alpha2, dateFormats, rawParents, "en-001")
 		numFmt := resolveByLocale(prefLang, c.Alpha2, numberFormats, rawParents, "en")
+		numSys := numFmt.System
+		if numSys == "" {
+			numSys = "latn"
+		}
+		cal := cldrFallback(calPrefs, c.Alpha2, "gregorian")
 		prefs = append(prefs, genPreferences{
 			Country:           c.Alpha2,
 			PreferredLanguage: prefLang,
@@ -398,6 +463,8 @@ func runGenerator(rootDir, dataDir string) error {
 			HourCycle:         hc,
 			DateOrder:         deriveDateOrder(dateFmt),
 			DateFormat:        dateFmt,
+			Calendar:          cal,
+			NumberingSystem:   numSys,
 			FirstDayOfWeek:    cldrWeekday(cldrFallback(cldrPrefs.FirstDay, c.Alpha2, "mon")),
 			WeekendStart:      cldrWeekday(cldrFallback(cldrPrefs.WeekendStart, c.Alpha2, "sat")),
 			WeekendEnd:        cldrWeekday(cldrFallback(cldrPrefs.WeekendEnd, c.Alpha2, "sun")),
@@ -463,6 +530,18 @@ func runGenerator(rootDir, dataDir string) error {
 	if err := emitGroups(filepath.Join(rootDir, "group", "data_gen.go"), groups); err != nil {
 		return err
 	}
+	groupConsts := make([]constEntry, len(groups))
+	for i, g := range groups {
+		groupConsts[i] = constEntry{Ident: g.Code, Value: g.Code, Comment: g.Name}
+	}
+	if err := emitConstants(
+		filepath.Join(rootDir, "group", "codes_gen.go"),
+		"group", "GroupCode",
+		"Geopolitical and economic grouping code constants.",
+		groupConsts,
+	); err != nil {
+		return err
+	}
 
 	// 11. Geographic Borders & Landlocked Topology
 	symBorders := make(map[string][]string, len(landBorders))
@@ -505,6 +584,95 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 	slices.Sort(landlocked)
 	if err := emitGeo(filepath.Join(rootDir, "geo", "data_gen.go"), symBorders, landlocked); err != nil {
+		return err
+	}
+
+	// 12. Structured Postal Address Metadata (Google libaddressinput)
+	rawAddresses, err := parseLibaddressinput(dataDir)
+	if err != nil {
+		return err
+	}
+	zz := rawAddresses["ZZ"]
+	if zz.Format == "" {
+		zz.Format = "%N%n%O%n%A%n%C"
+	}
+	if zz.Require == "" {
+		zz.Require = "AC"
+	}
+	if zz.Upper == "" {
+		zz.Upper = "C"
+	}
+	if zz.ZipNameType == "" {
+		zz.ZipNameType = "postal"
+	}
+	if zz.StateNameType == "" {
+		zz.StateNameType = "province"
+	}
+	if zz.LocalityNameType == "" {
+		zz.LocalityNameType = "city"
+	}
+	if zz.SublocalityNameType == "" {
+		zz.SublocalityNameType = "suburb"
+	}
+	splitFields := func(s string) []string {
+		if s == "" {
+			return nil
+		}
+		out := make([]string, 0, len(s))
+		for i := 0; i < len(s); i++ {
+			out = append(out, s[i:i+1])
+		}
+		return out
+	}
+	addrItems := make([]genAddress, 0, len(countries))
+	for _, c := range countries {
+		raw := rawAddresses[c.Alpha2]
+		tmpl := raw.Format
+		if tmpl == "" {
+			tmpl = zz.Format
+		}
+		req := raw.Require
+		if req == "" {
+			req = zz.Require
+		}
+		up := raw.Upper
+		if up == "" {
+			up = zz.Upper
+		}
+		zipType := raw.ZipNameType
+		if zipType == "" && raw.Zip != "" {
+			zipType = zz.ZipNameType
+		}
+		stateType := raw.StateNameType
+		if stateType == "" && strings.Contains(tmpl, "%S") {
+			stateType = zz.StateNameType
+		}
+		locType := raw.LocalityNameType
+		if locType == "" && strings.Contains(tmpl, "%C") {
+			locType = zz.LocalityNameType
+		}
+		sublocType := raw.SublocalityNameType
+		if sublocType == "" && strings.Contains(tmpl, "%D") {
+			sublocType = zz.SublocalityNameType
+		}
+		zipEx := raw.ZipEx
+		if first, _, ok := strings.Cut(zipEx, ","); ok {
+			zipEx = first
+		}
+		addrItems = append(addrItems, genAddress{
+			Country:           c.Alpha2,
+			Template:          tmpl,
+			Required:          splitFields(req),
+			Uppercase:         splitFields(up),
+			PostalCodePattern: raw.Zip,
+			PostalCodeExample: zipEx,
+			PostalCodeType:    zipType,
+			StateType:         stateType,
+			LocalityType:      locType,
+			SublocalityType:   sublocType,
+		})
+	}
+	if err := emitAddress(filepath.Join(rootDir, "address", "data_gen.go"), addrItems); err != nil {
 		return err
 	}
 

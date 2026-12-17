@@ -23,6 +23,14 @@ type Currency struct {
 	Countries  []choros.Alpha2 `json:"countries,omitempty"`
 }
 
+// HistoricalEntry records a formerly used legal-tender currency for a country
+// along with its ISO 8601 validity dates from Unicode CLDR currencyData.
+type HistoricalEntry struct {
+	Code CurrencyCode `json:"code"`
+	From string       `json:"from,omitempty"`
+	To   string       `json:"to,omitempty"`
+}
+
 // IsValid reports whether code is a recognized ISO 4217 currency code in the dataset.
 func IsValid(code CurrencyCode) bool {
 	_, ok := byCode[code]
@@ -36,11 +44,11 @@ func cloneCurrency(c Currency) Currency {
 
 // ByCode returns the Currency matching the given ISO 4217 alpha-3 code in O(1) time.
 func ByCode(code CurrencyCode) (Currency, bool) {
-	c, ok := byCode[code]
+	idx, ok := byCode[code]
 	if !ok {
 		return Currency{}, false
 	}
-	return cloneCurrency(c), true
+	return cloneCurrency(allCurrencies[idx]), true
 }
 
 // ByNumeric returns the Currency matching the given ISO 4217 3-digit numeric code in O(1) time.
@@ -49,7 +57,7 @@ func ByNumeric(numeric string) (Currency, bool) {
 	if !ok {
 		return Currency{}, false
 	}
-	return cloneCurrency(byCode[code]), true
+	return cloneCurrency(allCurrencies[byCode[code]]), true
 }
 
 // ByName returns the Currency matching the given English currency name (case-insensitive) in O(1) time.
@@ -62,7 +70,7 @@ func ByName(name string) (Currency, bool) {
 	if !ok {
 		return Currency{}, false
 	}
-	return cloneCurrency(byCode[code]), true
+	return cloneCurrency(allCurrencies[byCode[code]]), true
 }
 
 // ByCountry returns all currencies used in the given country.
@@ -73,18 +81,24 @@ func ByCountry(country choros.Alpha2) []Currency {
 	}
 	out := make([]Currency, len(codes))
 	for i, c := range codes {
-		out[i] = cloneCurrency(byCode[c])
+		out[i] = cloneCurrency(allCurrencies[byCode[c]])
 	}
 	return out
 }
 
 // CountriesFor returns a copy of the ISO 3166-1 alpha-2 country codes that use the given currency.
 func CountriesFor(code CurrencyCode) []choros.Alpha2 {
-	c, ok := byCode[code]
+	idx, ok := byCode[code]
 	if !ok {
 		return nil
 	}
-	return slices.Clone(c.Countries)
+	return slices.Clone(allCurrencies[idx].Countries)
+}
+
+// HistoricalByCountry returns formerly used currencies for country (with validity dates)
+// ordered chronologically from Unicode CLDR currencyData.
+func HistoricalByCountry(country choros.Alpha2) []HistoricalEntry {
+	return slices.Clone(historicalByCountry[country])
 }
 
 // All returns a deep-copied slice of all ISO 4217 currencies.

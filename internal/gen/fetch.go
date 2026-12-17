@@ -10,6 +10,8 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
+	"sync"
 	"time"
 )
 
@@ -28,14 +30,15 @@ var supportedNameLocales = []string{
 }
 
 var dateFormatLocales = []string{
-	"am", "ar", "az", "be", "bg", "bn", "bs", "ca", "cs", "da",
+	"am", "ar", "ar-AE", "ar-DZ", "ar-EG", "ar-IQ", "ar-LB", "ar-MA", "ar-SA", "ar-TN",
+	"az", "be", "bg", "bn", "bs", "ca", "cs", "da",
 	"de", "de-AT", "de-CH", "el", "en", "en-001", "en-AU", "en-CA", "en-GB", "en-IE", "en-IN", "en-NZ", "en-PH", "en-SG", "en-ZA",
 	"es", "es-419", "es-AR", "es-CL", "es-CO", "es-MX", "es-PE", "es-PR", "es-US",
-	"et", "fa", "fi", "fil", "fr", "fr-BE", "fr-CA", "fr-CH",
+	"et", "fa", "fa-AF", "fi", "fil", "fr", "fr-BE", "fr-CA", "fr-CH",
 	"ga", "gu", "he", "hi", "hr", "hu", "hy", "id", "is", "it", "it-CH",
 	"ja", "ka", "kk", "km", "kn", "ko", "ky", "lo", "lt", "lv",
 	"mk", "ml", "mn", "mr", "ms", "my", "nb", "ne", "nl", "nl-BE", "no",
-	"pa", "pl", "pt", "pt-PT", "ro", "ru", "si", "sk", "sl", "sq", "sr", "sv", "sw",
+	"pa", "pl", "ps", "pt", "pt-PT", "ro", "ru", "si", "sk", "sl", "sq", "sr", "sv", "sw",
 	"ta", "te", "th", "tk", "tr", "uk", "ur", "uz", "vi",
 	"zh", "zh-Hans-SG", "zh-Hant", "zh-Hant-HK", "zh-Hant-TW",
 }
@@ -70,6 +73,7 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef string) map[st
 		"cldr_territory_containment.json":  cldrCoreBase + "/territoryContainment.json",
 		"cldr_parent_locales.json":         cldrCoreBase + "/parentLocales.json",
 		"cldr_likely_subtags.json":         cldrCoreBase + "/likelySubtags.json",
+		"cldr_calendar_preference.json":    cldrCoreBase + "/calendarPreferenceData.json",
 		"cldr_measurement_data.json":       cldrCoreBase + "/measurementData.json",
 		"cldr_week_data.json":              cldrCoreBase + "/weekData.json",
 		"cldr_time_data.json":              cldrCoreBase + "/timeData.json",
@@ -125,12 +129,16 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef str
 	if err := fetchNumberFormats(dataDir, cldrRef, client); err != nil {
 		return err
 	}
+	if err := fetchAddressFormats(dataDir, client); err != nil {
+		return err
+	}
 	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, sources)
 }
 
 type numberSymbols struct {
 	Decimal string `json:"decimal"`
 	Group   string `json:"group"`
+	System  string `json:"system,omitempty"`
 }
 
 func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
@@ -170,7 +178,8 @@ func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
 		}
 		if entry, ok := raw.Main[loc]; ok {
 			sym := entry.Numbers.LatnSymbols
-			if sym.Decimal != "" || sym.Group != "" {
+			sym.System = entry.Numbers.DefaultSystem
+			if sym.Decimal != "" || sym.Group != "" || sym.System != "" {
 				formats[loc] = sym
 			}
 		}
@@ -237,6 +246,111 @@ func fetchDateFormats(dataDir, cldrRef string, client *http.Client) error {
 	dest := filepath.Join(dataDir, "cldr_date_formats.json")
 	fmt.Printf("wrote %d CLDR date formats -> %s\n", len(formats), dest)
 	return os.WriteFile(dest, b, 0o644)
+}
+
+type rawAddressEntry struct {
+	Format              string `json:"fmt,omitempty"`
+	Require             string `json:"require,omitempty"`
+	Upper               string `json:"upper,omitempty"`
+	Zip                 string `json:"zip,omitempty"`
+	ZipEx               string `json:"zipex,omitempty"`
+	ZipNameType         string `json:"zip_name_type,omitempty"`
+	StateNameType       string `json:"state_name_type,omitempty"`
+	LocalityNameType    string `json:"locality_name_type,omitempty"`
+	SublocalityNameType string `json:"sublocality_name_type,omitempty"`
+}
+
+func fetchAddressFormats(dataDir string, client *http.Client) error {
+	const base = "https://chromium-i18n.appspot.com/ssl-address/data"
+	resp, err := client.Get(base)
+	if err != nil {
+		return fmt.Errorf("fetch %s: %w", base, err)
+	}
+	body, err := io.ReadAll(resp.Body)
+	resp.Body.Close()
+	if err != nil {
+		return fmt.Errorf("read %s: %w", base, err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("fetch %s: unexpected status %s", base, resp.Status)
+	}
+	var root struct {
+		Countries string `json:"countries"`
+	}
+	if err := json.Unmarshal(body, &root); err != nil {
+		return fmt.Errorf("parse %s: %w", base, err)
+	}
+	keys := []string{"ZZ"}
+	for cc := range strings.SplitSeq(root.Countries, "~") {
+		cc = strings.TrimSpace(cc)
+		if len(cc) == 2 {
+			keys = append(keys, cc)
+		}
+	}
+
+	results := make(map[string]rawAddressEntry, len(keys))
+	var mu sync.Mutex
+	var firstErr error
+	sem := make(chan struct{}, 16)
+	var wg sync.WaitGroup
+
+	for _, key := range keys {
+		wg.Add(1)
+		go func(cc string) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+
+			url := base + "/" + cc
+			r, err := client.Get(url)
+			if err != nil {
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = fmt.Errorf("fetch %s: %w", url, err)
+				}
+				mu.Unlock()
+				return
+			}
+			b, readErr := io.ReadAll(r.Body)
+			r.Body.Close()
+			if readErr != nil {
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = fmt.Errorf("read %s: %w", url, readErr)
+				}
+				mu.Unlock()
+				return
+			}
+			if r.StatusCode != http.StatusOK {
+				return
+			}
+			var entry rawAddressEntry
+			if err := json.Unmarshal(b, &entry); err != nil {
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = fmt.Errorf("parse %s: %w", url, err)
+				}
+				mu.Unlock()
+				return
+			}
+			mu.Lock()
+			results[cc] = entry
+			mu.Unlock()
+		}(key)
+	}
+	wg.Wait()
+	if firstErr != nil {
+		return firstErr
+	}
+
+	out, err := json.MarshalIndent(results, "", "  ")
+	if err != nil {
+		return err
+	}
+	out = append(out, '\n')
+	dest := filepath.Join(dataDir, "libaddressinput.json")
+	fmt.Printf("wrote %d libaddressinput entries -> %s\n", len(results), dest)
+	return os.WriteFile(dest, out, 0o644)
 }
 
 func hashFile(path string) (string, int64, error) {
