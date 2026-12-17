@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/internal/textfold"
 )
 
@@ -148,6 +149,42 @@ func Short(code choros.Alpha2, lang choros.LanguageCode) (string, bool) {
 		return e.Short, true
 	}
 	return e.Name, e.Name != ""
+}
+
+// Region returns the localized CLDR display name for the given UN M.49 region code
+// (e.g. "005" in "pt" -> "América do Sul", "150" in "de" -> "Europa") using BCP 47 fallback.
+func Region(code choros.RegionCode, lang choros.LanguageCode) (string, bool) {
+	if entries, ok := regionsByLocale[lang]; ok {
+		if name, found := entries[code]; found {
+			return name, true
+		}
+	}
+	for _, cand := range fallbackChain(lang) {
+		if entries, ok := regionsByLocale[cand]; ok {
+			if name, found := entries[code]; found {
+				return name, true
+			}
+		}
+	}
+	return "", false
+}
+
+// Group returns the localized CLDR display name for CLDR-recognized grouping codes
+// ("EU", "EZ", "UN") in the given BCP 47 locale using BCP 47 fallback.
+func Group(code group.Code, lang choros.LanguageCode) (string, bool) {
+	if entries, ok := groupsByLocale[lang]; ok {
+		if name, found := entries[code]; found {
+			return name, true
+		}
+	}
+	for _, cand := range fallbackChain(lang) {
+		if entries, ok := groupsByLocale[cand]; ok {
+			if name, found := entries[code]; found {
+				return name, true
+			}
+		}
+	}
+	return "", false
 }
 
 // ByName looks up a choros.Country by its localized name, short name, or variant in the

@@ -559,15 +559,26 @@ func parseCLDRLikelySubtags(dataDir string) (map[string]string, error) {
 	return out, nil
 }
 
+type genLocalizedTerritories struct {
+	Countries map[string]map[string]genNameEntry
+	Regions   map[string]map[string]string
+	Groups    map[string]map[string]string
+}
+
 // parseCLDRTerritoryNames parses internal/gen/data/cldr_territories_<loc>.json for
-// each supported locale and returns locale -> alpha2 -> genNameEntry for known countries.
-func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2 map[string]bool) (map[string]map[string]genNameEntry, error) {
-	result := make(map[string]map[string]genNameEntry, len(locales))
+// each supported locale and returns localized country, UN M.49 region, and CLDR group names.
+func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2, validRegions map[string]bool) (genLocalizedTerritories, error) {
+	out := genLocalizedTerritories{
+		Countries: make(map[string]map[string]genNameEntry, len(locales)),
+		Regions:   make(map[string]map[string]string, len(locales)),
+		Groups:    make(map[string]map[string]string, len(locales)),
+	}
+	validGroups := map[string]bool{"EU": true, "EZ": true, "UN": true}
 	for _, loc := range locales {
 		path := filepath.Join(dataDir, fmt.Sprintf("cldr_territories_%s.json", loc))
 		b, err := os.ReadFile(path)
 		if err != nil {
-			return nil, fmt.Errorf("read %s: %w", path, err)
+			return out, fmt.Errorf("read %s: %w", path, err)
 		}
 		var raw struct {
 			Main map[string]struct {
@@ -577,18 +588,24 @@ func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2 map[s
 			} `json:"main"`
 		}
 		if err := json.Unmarshal(b, &raw); err != nil {
-			return nil, fmt.Errorf("parse %s: %w", path, err)
+			return out, fmt.Errorf("parse %s: %w", path, err)
 		}
 		entry, ok := raw.Main[loc]
 		if !ok {
-			return nil, fmt.Errorf("parse %s: missing main.%s", path, loc)
+			return out, fmt.Errorf("parse %s: missing main.%s", path, loc)
 		}
 		perCountry := make(map[string]genNameEntry, len(validAlpha2))
+		perRegion := make(map[string]string, len(validRegions))
+		perGroup := make(map[string]string, len(validGroups))
 		for key, val := range entry.LocaleDisplayNames.Territories {
 			if len(key) == 2 && validAlpha2[key] {
 				e := perCountry[key]
 				e.Name = val
 				perCountry[key] = e
+			} else if len(key) == 3 && validRegions[key] {
+				perRegion[key] = val
+			} else if validGroups[key] {
+				perGroup[key] = val
 			} else if code, ok := strings.CutSuffix(key, "-alt-short"); ok {
 				if len(code) == 2 && validAlpha2[code] {
 					e := perCountry[code]
@@ -603,9 +620,11 @@ func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2 map[s
 				}
 			}
 		}
-		result[loc] = perCountry
+		out.Countries[loc] = perCountry
+		out.Regions[loc] = perRegion
+		out.Groups[loc] = perGroup
 	}
-	return result, nil
+	return out, nil
 }
 
 // parseCLDRParentLocales parses internal/gen/data/cldr_parent_locales.json and maps
@@ -923,4 +942,136 @@ func deriveDateOrder(pattern string) string {
 		return string(order[:])
 	}
 	return "DMY"
+}
+
+type genPhone struct {
+	Country             string
+	CallingCode         string
+	MainCountry         bool
+	InternationalPrefix string
+	NationalPrefix      string
+	LeadingDigits       string
+	NationalPattern     string
+	NationalLengths     []int
+	ExampleNumber       string
+}
+
+func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([]genPhone, error) {
+	path := filepath.Join(dataDir, "libphonenumber_phone_metadata.xml")
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+	type phoneDesc struct {
+		PossibleLengths struct {
+			National string `xml:"national,attr"`
+		} `xml:"possibleLengths"`
+		ExampleNumber         string `xml:"exampleNumber"`
+		NationalNumberPattern string `xml:"nationalNumberPattern"`
+	}
+	var raw struct {
+		Territories struct {
+			List []struct {
+				ID                           string    `xml:"id,attr"`
+				CountryCode                  string    `xml:"countryCode,attr"`
+				MainCountryForCode           string    `xml:"mainCountryForCode,attr"`
+				InternationalPrefix          string    `xml:"internationalPrefix,attr"`
+				PreferredInternationalPrefix string    `xml:"preferredInternationalPrefix,attr"`
+				NationalPrefix               string    `xml:"nationalPrefix,attr"`
+				LeadingDigits                string    `xml:"leadingDigits,attr"`
+				GeneralDesc                  phoneDesc `xml:"generalDesc"`
+				FixedLine                    phoneDesc `xml:"fixedLine"`
+				Mobile                       phoneDesc `xml:"mobile"`
+				TollFree                     phoneDesc `xml:"tollFree"`
+				PremiumRate                  phoneDesc `xml:"premiumRate"`
+				SharedCost                   phoneDesc `xml:"sharedCost"`
+				PersonalNumber               phoneDesc `xml:"personalNumber"`
+				VoIP                         phoneDesc `xml:"voip"`
+				UAN                          phoneDesc `xml:"uan"`
+				Voicemail                    phoneDesc `xml:"voicemail"`
+			} `xml:"territory"`
+		} `xml:"territories"`
+	}
+	if err := xml.Unmarshal(b, &raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", path, err)
+	}
+
+	stripWS := func(s string) string {
+		var sb strings.Builder
+		for i := 0; i < len(s); i++ {
+			c := s[i]
+			if c != ' ' && c != '\t' && c != '\n' && c != '\r' {
+				sb.WriteByte(c)
+			}
+		}
+		return sb.String()
+	}
+	isDigits := func(s string) bool {
+		if s == "" {
+			return false
+		}
+		for i := 0; i < len(s); i++ {
+			if s[i] < '0' || s[i] > '9' {
+				return false
+			}
+		}
+		return true
+	}
+
+	out := make([]genPhone, 0, len(raw.Territories.List))
+	for _, t := range raw.Territories.List {
+		if len(t.ID) != 2 || !validAlpha2[t.ID] || t.CountryCode == "" {
+			continue
+		}
+		idd := strings.ReplaceAll(strings.TrimSpace(t.PreferredInternationalPrefix), "~", "")
+		if !isDigits(idd) {
+			rawIDD := strings.ReplaceAll(strings.TrimSpace(t.InternationalPrefix), "~", "")
+			if isDigits(rawIDD) {
+				idd = rawIDD
+			} else if strings.HasPrefix(rawIDD, "00") {
+				idd = "00"
+			} else {
+				idd = ""
+			}
+		}
+
+		lenSet := make(map[int]bool)
+		descs := []phoneDesc{
+			t.GeneralDesc, t.FixedLine, t.Mobile, t.TollFree, t.PremiumRate,
+			t.SharedCost, t.PersonalNumber, t.VoIP, t.UAN, t.Voicemail,
+		}
+		for _, d := range descs {
+			for _, l := range parsePossibleLengths(d.PossibleLengths.National) {
+				if l > 0 {
+					lenSet[l] = true
+				}
+			}
+		}
+		lengths := make([]int, 0, len(lenSet))
+		for l := range lenSet {
+			lengths = append(lengths, l)
+		}
+		slices.Sort(lengths)
+
+		example := stripWS(t.Mobile.ExampleNumber)
+		if example == "" {
+			example = stripWS(t.FixedLine.ExampleNumber)
+		}
+
+		out = append(out, genPhone{
+			Country:             t.ID,
+			CallingCode:         t.CountryCode,
+			MainCountry:         t.MainCountryForCode == "true",
+			InternationalPrefix: idd,
+			NationalPrefix:      strings.TrimSpace(t.NationalPrefix),
+			LeadingDigits:       stripWS(t.LeadingDigits),
+			NationalPattern:     stripWS(t.GeneralDesc.NationalNumberPattern),
+			NationalLengths:     lengths,
+			ExampleNumber:       example,
+		})
+	}
+	slices.SortFunc(out, func(a, b genPhone) int {
+		return strings.Compare(a.Country, b.Country)
+	})
+	return out, nil
 }

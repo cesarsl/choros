@@ -220,6 +220,11 @@
       "sha256": "f81d9fafe153d3de52808593b25f19a09c4d2c4299cdbd98b731cfd897b41cd9",
       "size": 27318
     },
+    "libphonenumber_phone_metadata.xml": {
+      "url": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/PhoneNumberMetadata.xml",
+      "sha256": "b6fc0945c4e1bf7c95e79ff3086c4a853bb5cd52d167283bdd9c5a18b82f82dd",
+      "size": 972330
+    },
     "libphonenumber_short_numbers.xml": {
       "url": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/ShortNumberMetadata.xml",
       "sha256": "4033a35f83ac06edb20974395c3bab1fda80bfd7c0539f9c9267844835494604",

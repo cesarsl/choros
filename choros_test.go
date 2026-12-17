@@ -108,6 +108,33 @@ func TestCountryLookups(t *testing.T) {
 		}
 	})
 
+	t.Run("ByDemonym", func(t *testing.T) {
+		tests := []struct {
+			in     string
+			wantOK bool
+			wantA2 choros.Alpha2
+		}{
+			{"Brazilian", true, choros.BR},
+			{"dutch", true, choros.NL},
+			{"Swiss", true, choros.CH},
+			{"Japanese", true, choros.JP},
+			{"Burkinabe", true, choros.BF},
+			{"Sao Tomean", true, choros.ST},
+			{"Kosovar", true, choros.XK},
+			{"", false, ""},
+			{"Martian", false, ""},
+		}
+		for _, tc := range tests {
+			got, ok := choros.ByDemonym(tc.in)
+			if ok != tc.wantOK {
+				t.Fatalf("ByDemonym(%q) ok = %v, want %v", tc.in, ok, tc.wantOK)
+			}
+			if ok && (got.Alpha2 != tc.wantA2 || got.Demonym == "") {
+				t.Errorf("ByDemonym(%q) = (%s, demonym=%q), want %s", tc.in, got.Alpha2, got.Demonym, tc.wantA2)
+			}
+		}
+	})
+
 	t.Run("ByNumericLeadingZeros", func(t *testing.T) {
 		tests := []struct {
 			num    choros.Numeric

@@ -591,6 +591,7 @@ type Country struct {
 	VehicleCode   string         `json:"vehicle_code,omitempty"`
 	Name          string         `json:"name"`
 	OfficialName  string         `json:"official_name,omitempty"`
+	Demonym       string         `json:"demonym,omitempty"`
 	Aliases       []string       `json:"aliases,omitempty"`
 	Region        RegionCode     `json:"region,omitempty"`
 	Subregion     RegionCode     `json:"subregion,omitempty"`

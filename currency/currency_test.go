@@ -1,6 +1,7 @@
 package currency_test
 
 import (
+	"math"
 	"slices"
 	"testing"
 
@@ -51,6 +52,36 @@ func TestCurrencyLookups(t *testing.T) {
 	eurCountries := currency.CountriesFor("EUR")
 	if len(eurCountries) < 20 {
 		t.Fatalf("expected >=20 EUR countries, got %d", len(eurCountries))
+	}
+
+	// FormatMinor tests.
+	fmtTests := []struct {
+		minor   int64
+		code    currency.Code
+		country choros.Alpha2
+		want    string
+	}{
+		{123456, currency.USD, choros.US, "$1,234.56"},
+		{123456, currency.BRL, choros.BR, "R$ 1.234,56"},
+		{123456, currency.JPY, choros.JP, "¥123,456"},
+		{123456, currency.EUR, choros.DE, "1.234,56 €"},
+		{123456, currency.EUR, choros.IE, "€1,234.56"},
+		{1234500, currency.BHD, choros.BH, ".د.ب 1,234.500"},
+		{-1234, currency.USD, choros.US, "-$12.34"},
+		{0, currency.USD, choros.US, "$0.00"},
+		{5, currency.USD, choros.US, "$0.05"},
+	}
+	for _, tc := range fmtTests {
+		got, ok := currency.FormatMinor(tc.minor, tc.code, tc.country)
+		if !ok || got != tc.want {
+			t.Errorf("FormatMinor(%d, %s, %s) = (%q, %v), want %q", tc.minor, tc.code, tc.country, got, ok, tc.want)
+		}
+	}
+	if _, ok := currency.FormatMinor(100, "ZZZ", choros.US); ok {
+		t.Fatal("expected unknown currency to fail")
+	}
+	if got, ok := currency.FormatMinor(math.MinInt64, currency.USD, choros.US); !ok || got == "" || got[0] != '-' {
+		t.Fatalf("FormatMinor(MinInt64) = (%q, %v)", got, ok)
 	}
 }
 

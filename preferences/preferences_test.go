@@ -123,6 +123,37 @@ func TestPreferences(t *testing.T) {
 	if !ok || eg.NumberingSystem != "arab" {
 		t.Fatalf("unexpected EG calendar/numbering: %+v", eg)
 	}
+
+	// Weekend & business-day helpers.
+	// 2026-12-18 is Friday, 2026-12-19 is Saturday, 2026-12-20 is Sunday, 2026-12-21 is Monday.
+	fri := time.Date(2026, 12, 18, 10, 30, 0, 0, time.UTC)
+	sat := time.Date(2026, 12, 19, 10, 30, 0, 0, time.UTC)
+	sun := time.Date(2026, 12, 20, 10, 30, 0, 0, time.UTC)
+	mon := time.Date(2026, 12, 21, 10, 30, 0, 0, time.UTC)
+
+	if preferences.IsWeekend(choros.BR, fri) || !preferences.IsWeekend(choros.BR, sat) || !preferences.IsWeekend(choros.BR, sun) {
+		t.Fatal("unexpected BR weekend detection")
+	}
+	if !preferences.IsWeekend(choros.SA, fri) || !preferences.IsWeekend(choros.SA, sat) || preferences.IsWeekend(choros.SA, sun) {
+		t.Fatal("unexpected SA (Fri-Sat) weekend detection")
+	}
+	if next := preferences.NextBusinessDay(choros.BR, fri); !next.Equal(mon) {
+		t.Fatalf("NextBusinessDay(BR, Fri) = %v, want %v", next, mon)
+	}
+	if next := preferences.NextBusinessDay(choros.SA, fri); !next.Equal(sun) {
+		t.Fatalf("NextBusinessDay(SA, Fri) = %v, want %v", next, sun)
+	}
+	if prev := preferences.AddBusinessDays(choros.BR, mon, -1); !prev.Equal(fri) {
+		t.Fatalf("AddBusinessDays(BR, Mon, -1) = %v, want %v", prev, fri)
+	}
+	// Skip Monday as a custom holiday -> Friday + 1 business day lands on Tuesday.
+	tue := time.Date(2026, 12, 22, 10, 30, 0, 0, time.UTC)
+	gotHol := preferences.AddBusinessDaysFunc(choros.BR, fri, 1, func(d time.Time) bool {
+		return d.Year() == 2026 && d.Month() == 12 && d.Day() == 21
+	})
+	if !gotHol.Equal(tue) {
+		t.Fatalf("AddBusinessDaysFunc skipping Mon = %v, want %v", gotHol, tue)
+	}
 }
 
 func FuzzValidatePostalCode(f *testing.F) {

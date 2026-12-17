@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/names"
 )
 
@@ -103,6 +104,23 @@ func TestLocalizedByName(t *testing.T) {
 	}
 	if _, ok := names.ByName("Brazil", "zz"); ok {
 		t.Fatal("expected unknown locale zz to fail")
+	}
+
+	// Localized UN M.49 regions & CLDR groups.
+	if r, ok := names.Region("005", "pt"); !ok || r != "América do Sul" {
+		t.Fatalf("Region(005, pt) = (%q, %v), want América do Sul", r, ok)
+	}
+	if r, ok := names.Region("150", "de"); !ok || r != "Europa" {
+		t.Fatalf("Region(150, de) = (%q, %v), want Europa", r, ok)
+	}
+	if g, ok := names.Group(group.EU, "pt"); !ok || g != "União Europeia" {
+		t.Fatalf("Group(EU, pt) = (%q, %v), want União Europeia", g, ok)
+	}
+	if g, ok := names.Group(group.EZ, "en"); !ok || g != "Eurozone" {
+		t.Fatalf("Group(EZ, en) = (%q, %v), want Eurozone", g, ok)
+	}
+	if _, ok := names.Group(group.G7, "en"); ok {
+		t.Fatal("expected non-CLDR group G7 to return ok=false")
 	}
 }
 

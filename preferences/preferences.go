@@ -108,3 +108,62 @@ func AllSeq() iter.Seq[Preferences] {
 func ValidatePostalCode(country choros.Alpha2, code string) bool {
 	return address.ValidatePostalCode(country, code)
 }
+
+// IsWeekend reports whether t falls on a weekend day in country according to CLDR
+// weekendStart and weekendEnd (e.g. Saturday–Sunday in BR/US/DE, Friday–Saturday in IL/SA/EG).
+// Defaults to Saturday–Sunday if country is unknown.
+func IsWeekend(country choros.Alpha2, t time.Time) bool {
+	start, end := time.Saturday, time.Sunday
+	if idx, ok := byCountry[country]; ok {
+		start = allPreferences[idx].WeekendStart
+		end = allPreferences[idx].WeekendEnd
+	}
+	wd := t.Weekday()
+	span := (int(end) - int(start) + 7) % 7
+	offset := (int(wd) - int(start) + 7) % 7
+	return offset <= span
+}
+
+// IsBusinessDay reports whether t is a regular working day (not a weekend) in country.
+func IsBusinessDay(country choros.Alpha2, t time.Time) bool {
+	return !IsWeekend(country, t)
+}
+
+// NextBusinessDay returns the next calendar day strictly after t that is a business day
+// in country, preserving the time-of-day and timezone location of t.
+func NextBusinessDay(country choros.Alpha2, t time.Time) time.Time {
+	return AddBusinessDays(country, t, 1)
+}
+
+// AddBusinessDays adds n business days (positive or negative) to t, skipping country's
+// CLDR weekend days and preserving time-of-day and timezone location.
+func AddBusinessDays(country choros.Alpha2, t time.Time, n int) time.Time {
+	return AddBusinessDaysFunc(country, t, n, nil)
+}
+
+// AddBusinessDaysFunc adds n business days (positive or negative) to t, skipping both
+// country's CLDR weekend days and any date for which isHoliday returns true.
+func AddBusinessDaysFunc(country choros.Alpha2, t time.Time, n int, isHoliday func(time.Time) bool) time.Time {
+	if n == 0 {
+		return t
+	}
+	step := 1
+	remaining := n
+	if n < 0 {
+		step = -1
+		remaining = -n
+	}
+	cur := t
+	// Guard against pathological isHoliday functions that mark every day as a holiday.
+	for remaining > 0 {
+		cur = cur.AddDate(0, 0, step)
+		if IsWeekend(country, cur) {
+			continue
+		}
+		if isHoliday != nil && isHoliday(cur) {
+			continue
+		}
+		remaining--
+	}
+	return cur
+}

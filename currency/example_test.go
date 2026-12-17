@@ -3,11 +3,12 @@ package currency_test
 import (
 	"fmt"
 
+	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
 )
 
 func ExampleByCode() {
-	brl, ok := currency.ByCode("BRL")
+	brl, ok := currency.ByCode(currency.BRL)
 	if ok {
 		fmt.Printf("%s (%s) minor_units=%d numeric=%s\n", brl.Name, brl.Symbol, brl.MinorUnits, brl.Numeric)
 	}
@@ -16,10 +17,19 @@ func ExampleByCode() {
 }
 
 func ExampleByCountry() {
-	curs := currency.ByCountry("JP")
+	curs := currency.ByCountry(choros.JP)
 	if len(curs) > 0 {
 		fmt.Printf("%s minor_units=%d\n", curs[0].Code, curs[0].MinorUnits)
 	}
 	// Output:
 	// JPY minor_units=0
+}
+
+func ExampleFormatMinor() {
+	br, _ := currency.FormatMinor(123456, currency.BRL, choros.BR)
+	us, _ := currency.FormatMinor(123456, currency.USD, choros.US)
+	de, _ := currency.FormatMinor(123456, currency.EUR, choros.DE)
+	fmt.Printf("%s | %s | %s\n", br, us, de)
+	// Output:
+	// R$ 1.234,56 | $1,234.56 | 1.234,56 €
 }

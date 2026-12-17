@@ -122,6 +122,7 @@ func runGenerator(rootDir, dataDir string) error {
 			VehicleCode:   vehicleCodes[alpha2],
 			Name:          name,
 			OfficialName:  officialName,
+			Demonym:       demonyms[alpha2],
 			Aliases:       aliases,
 			Region:        topReg,
 			Subregion:     subregion,
@@ -388,8 +389,12 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 7. Localized Country Names (CLDR localenames-full + parentLocales)
-	locNames, err := parseCLDRTerritoryNames(dataDir, supportedNameLocales, seenAlpha2)
+	// 7. Localized Country, Region & Group Names (CLDR localenames-full + parentLocales)
+	validRegions := make(map[string]bool, len(m49Regions))
+	for _, r := range m49Regions {
+		validRegions[r.Code] = true
+	}
+	locNames, err := parseCLDRTerritoryNames(dataDir, supportedNameLocales, seenAlpha2, validRegions)
 	if err != nil {
 		return err
 	}
@@ -669,6 +674,15 @@ func runGenerator(rootDir, dataDir string) error {
 		})
 	}
 	if err := emitAddress(filepath.Join(rootDir, "address", "data_gen.go"), addrItems); err != nil {
+		return err
+	}
+
+	// 13. Phone Dialing & E.164 Metadata (Google libphonenumber)
+	phoneItems, err := parseLibphonenumberMetadata(dataDir, seenAlpha2)
+	if err != nil {
+		return err
+	}
+	if err := emitPhone(filepath.Join(rootDir, "phone", "data_gen.go"), phoneItems); err != nil {
 		return err
 	}
 

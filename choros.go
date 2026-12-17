@@ -125,6 +125,24 @@ func ByName(name string) (Country, bool) {
 	return Country{}, false
 }
 
+// ByDemonym returns the Country matching the given English demonym / nationality
+// (case- and diacritic-insensitive, e.g. "Brazilian" -> BR, "Dutch" -> NL, "Swiss" -> CH) in O(1) time.
+func ByDemonym(demonym string) (Country, bool) {
+	key := strings.ToLower(strings.TrimSpace(demonym))
+	if key == "" {
+		return Country{}, false
+	}
+	if idx, ok := byDemonym[key]; ok {
+		return cloneCountry(allCountries[idx]), true
+	}
+	if folded := textfold.Fold(key); folded != key {
+		if idx, ok := byDemonym[folded]; ok {
+			return cloneCountry(allCountries[idx]), true
+		}
+	}
+	return Country{}, false
+}
+
 // ByRegionM49 returns all countries belonging to the given UN M.49 region or subregion code.
 func ByRegionM49(code RegionCode) []Country {
 	codes := byRegion[code]
