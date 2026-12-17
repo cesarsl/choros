@@ -7,7 +7,21 @@
 //
 // Widely used ISO 3166-1 user-assigned codes (such as "XK" for Kosovo) are included and
 // explicitly marked with Country.UserAssigned == true (and Alpha2.IsUserAssigned). Use
-// Official() when strictly official ISO 3166-1 entries are required.
+// Official() or OfficialSeq() when strictly official ISO 3166-1 entries are required.
+//
+// Subpackages cover specialized domains with zero external dependencies:
+//   - choros/address: Google libaddressinput postal address formats, regexes, and rendering
+//   - choros/currency: ISO 4217 currencies, minor units, symbols, and historical currencies
+//   - choros/finance: ISO 13616 IBAN (Mod-97) and country VAT/Tax ID validation
+//   - choros/geo: land borders, landlocked/island topology, distances, bearings, and Nearest
+//   - choros/group: geopolitical and economic blocs (EU, EZ, UN, EEA, Schengen, Mercosur, G7, ...)
+//   - choros/historic: ISO 3166-3 formerly used country codes and successors
+//   - choros/locale: ISO 639 languages, ISO 15924 scripts (LTR/RTL), BCP 47, LikelySubtags, Accept-Language
+//   - choros/names: Unicode CLDR localized country names across 24 locales
+//   - choros/preferences: CLDR regional defaults (units, clock, week, date, calendar, numbering)
+//   - choros/subdivision: ISO 3166-2 subdivisions with hierarchy and diacritic-insensitive search
+//   - choros/timezone: canonical IANA timezones, legacy backward aliases, and Nearest
+//   - choros/travel: emergency numbers (libphonenumber), driving side, and electrical standards
 package choros
 
 //go:generate go run ./internal/gen -verify

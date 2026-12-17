@@ -23,6 +23,6 @@ body:
     attributes:
       label: Environment
       description: Go version (`go version`) and choros version (`go.mod`).
-      placeholder: "go1.23.12, github.com/cesarsl/choros v1.20261208.11"
+      placeholder: "go1.24.0, github.com/cesarsl/choros v1.20261217.1"
     validations:
       required: true

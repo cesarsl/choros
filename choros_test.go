@@ -413,7 +413,7 @@ func TestJSONMarshalingAndValidation(t *testing.T) {
 }
 
 func TestAppendTextAndSQL(t *testing.T) {
-	// Compile-time interface assertions compatible with Go 1.23+.
+	// Compile-time interface assertions compatible with Go 1.24+.
 	var (
 		_ sql.Scanner   = (*choros.Alpha2)(nil)
 		_ driver.Valuer = choros.Alpha2("")

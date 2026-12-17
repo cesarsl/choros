@@ -4,7 +4,7 @@ Thank you for your interest in contributing to **choros**!
 
 ## Development Requirements
 
-- Go **1.23+** (tested in CI on Go 1.23 and 1.27)
+- Go **1.24+** (tested in CI on Go 1.24 and 1.27)
 - Zero external runtime dependencies (standard library only)
 
 ## Common Commands

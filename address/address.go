@@ -42,7 +42,7 @@ type Format struct {
 	SublocalityType   string        `json:"sublocality_type,omitempty"`
 }
 
-// Input provides structured address fields for FormatAddress.
+// Input provides structured address fields for Render.
 type Input struct {
 	Name              string
 	Organization      string
