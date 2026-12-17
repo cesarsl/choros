@@ -5,6 +5,7 @@
 package preferences
 
 import (
+	"iter"
 	"regexp"
 	"slices"
 	"strings"
@@ -83,6 +84,17 @@ func ByCountry(country choros.Alpha2) (Preferences, bool) {
 // All returns a copy of all country regional preferences sorted by Country code.
 func All() []Preferences {
 	return slices.Clone(allPreferences)
+}
+
+// AllSeq returns an iterator over all country regional preferences sorted by Country code.
+func AllSeq() iter.Seq[Preferences] {
+	return func(yield func(Preferences) bool) {
+		for _, p := range allPreferences {
+			if !yield(p) {
+				return
+			}
+		}
+	}
 }
 
 var postalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp

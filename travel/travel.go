@@ -5,6 +5,7 @@
 package travel
 
 import (
+	"iter"
 	"regexp"
 	"slices"
 	"strings"
@@ -82,6 +83,17 @@ func All() []Info {
 		out[i] = cloneInfo(info)
 	}
 	return out
+}
+
+// AllSeq returns an iterator over all country travel info entries.
+func AllSeq() iter.Seq[Info] {
+	return func(yield func(Info) bool) {
+		for _, info := range allTravel {
+			if !yield(cloneInfo(info)) {
+				return
+			}
+		}
+	}
 }
 
 var emergencyRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp

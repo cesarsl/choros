@@ -63,10 +63,17 @@ func TestLocalizedByName(t *testing.T) {
 		t.Fatalf("ByName(alemanha, pt) = (%+v, %v), want DE", c, ok)
 	}
 
-	// Script and regional overrides.
+	// Script and regional overrides (including diacritic-insensitive lookup).
 	pl, ok := names.ByName("Polónia", "pt-PT")
 	if !ok || pl.Alpha2 != "PL" {
 		t.Fatalf("ByName(Polónia, pt-PT) = (%+v, %v), want PL", pl, ok)
+	}
+	plFolded, ok := names.ByName("Polonia", "pt-PT")
+	if !ok || plFolded.Alpha2 != "PL" {
+		t.Fatalf("ByName(Polonia, pt-PT) = (%+v, %v), want PL", plFolded, ok)
+	}
+	if c, ok := names.ByAnyName("Aland"); !ok || c.Alpha2 != "AX" {
+		t.Fatalf("ByAnyName(Aland) = (%+v, %v), want AX", c, ok)
 	}
 	deHant, ok := names.ByName("德國", "zh-Hant-TW")
 	if !ok || deHant.Alpha2 != "DE" {
@@ -101,7 +108,7 @@ func TestLocalizedByName(t *testing.T) {
 
 func BenchmarkNamesGet(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := names.Get("BR", "pt"); !ok {
 			b.Fatal("expected BR/pt")
 		}

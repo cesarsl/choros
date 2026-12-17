@@ -3,7 +3,10 @@
 package timezone
 
 import (
+	"database/sql/driver"
 	"fmt"
+	"iter"
+	"math"
 	"slices"
 	"strings"
 	"time"
@@ -30,6 +33,11 @@ func (z ZoneID) LoadLocation() (*time.Location, error) {
 		return nil, fmt.Errorf("timezone: invalid IANA zone ID %q", string(z))
 	}
 	return time.LoadLocation(string(z))
+}
+
+// AppendText implements encoding.TextAppender.
+func (z ZoneID) AppendText(b []byte) ([]byte, error) {
+	return append(b, z...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -61,6 +69,16 @@ func (z *ZoneID) UnmarshalJSON(data []byte) error {
 	return z.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (z ZoneID) Value() (driver.Value, error) {
+	return string(z), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (z *ZoneID) Scan(src any) error {
+	return codec.ScanString(src, "timezone.ZoneID", z.UnmarshalText)
+}
+
 // Zone represents a canonical IANA Time Zone Database entry.
 type Zone struct {
 	ID          ZoneID             `json:"id"`
@@ -81,6 +99,61 @@ func ByID(id ZoneID) (Zone, bool) {
 		return Zone{}, false
 	}
 	return cloneZone(z), true
+}
+
+// Canonical resolves an IANA timezone identifier (canonical or legacy alias from IANA
+// backward, e.g. "Asia/Calcutta" -> "Asia/Kolkata", "US/Eastern" -> "America/New_York",
+// "Europe/Kiev" -> "Europe/Kyiv") to its canonical ZoneID in O(1) time.
+func Canonical(id string) (ZoneID, bool) {
+	trimmed := strings.TrimSpace(id)
+	if trimmed == "" {
+		return "", false
+	}
+	if _, ok := byID[ZoneID(trimmed)]; ok {
+		return ZoneID(trimmed), true
+	}
+	if canonical, ok := aliasToCanonical[trimmed]; ok {
+		return canonical, true
+	}
+	return "", false
+}
+
+// Resolve looks up a Zone by either its canonical IANA ID or a legacy IANA backward alias.
+func Resolve(id string) (Zone, bool) {
+	canonical, ok := Canonical(id)
+	if !ok {
+		return Zone{}, false
+	}
+	return ByID(canonical)
+}
+
+// IsAlias reports whether id is a recognized legacy IANA timezone alias (not a canonical ID).
+func IsAlias(id string) bool {
+	_, ok := aliasToCanonical[strings.TrimSpace(id)]
+	return ok
+}
+
+// Aliases returns a copy of all legacy IANA backward aliases that map to the given canonical ZoneID.
+func Aliases(id ZoneID) []string {
+	return slices.Clone(canonicalToAliases[id])
+}
+
+// Nearest returns the canonical IANA timezone whose reference coordinates are closest
+// to coords, along with the great-circle distance in kilometers.
+func Nearest(coords choros.Coordinates) (Zone, float64) {
+	if len(allZones) == 0 {
+		return Zone{}, 0
+	}
+	bestIdx := 0
+	bestDist := math.MaxFloat64
+	for i, z := range allZones {
+		d := coords.DistanceKm(z.Coordinates)
+		if d < bestDist {
+			bestDist = d
+			bestIdx = i
+		}
+	}
+	return cloneZone(allZones[bestIdx]), bestDist
 }
 
 // ByCountry returns all canonical IANA timezones overlapping the given country,
@@ -113,4 +186,15 @@ func All() []Zone {
 		out[i] = cloneZone(z)
 	}
 	return out
+}
+
+// AllSeq returns an iterator over all canonical IANA timezones in the dataset.
+func AllSeq() iter.Seq[Zone] {
+	return func(yield func(Zone) bool) {
+		for _, z := range allZones {
+			if !yield(cloneZone(z)) {
+				return
+			}
+		}
+	}
 }

@@ -12,6 +12,11 @@
       "sha256": "30c4f16ae52470538f9ae84a81f8d9ac166016208aec25c42b2415d161c69ef2",
       "size": 2006
     },
+    "cldr_likely_subtags.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/likelySubtags.json",
+      "sha256": "95447c75a7e54f7f9900f696ca96881aa2f6fab26d3c1f897f5f3c2a21e876fb",
+      "size": 222356
+    },
     "cldr_measurement_data.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/measurementData.json",
       "sha256": "63bb5907d0561f3026872a29f12098fb16021b6367ca70dbb5e3081e34cf879f",
@@ -215,6 +220,11 @@
       "url": "https://raw.githubusercontent.com/google/libphonenumber/master/resources/ShortNumberMetadata.xml",
       "sha256": "4033a35f83ac06edb20974395c3bab1fda80bfd7c0539f9c9267844835494604",
       "size": 416950
+    },
+    "tz_backward": {
+      "url": "https://raw.githubusercontent.com/eggert/tz/main/backward",
+      "sha256": "b8296b9ef1ece72d813878132c0f17e2c52b26af6004eeb9c37d049b64cd9401",
+      "size": 14051
     },
     "zone1970.tab": {
       "sha256": "5f23781702bf51408ff1581daa109ab3b9257fb433b1554e579d92172892c0cf",

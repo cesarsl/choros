@@ -273,16 +273,25 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 	scripts := make([]genScript, 0, len(rawScripts.Items))
 	for _, s := range rawScripts.Items {
+		dir := "LTR"
+		if rtlScripts[s.Alpha4] {
+			dir = "RTL"
+		}
 		scripts = append(scripts, genScript{
-			Code:    s.Alpha4,
-			Numeric: s.Numeric,
-			Name:    s.Name,
+			Code:      s.Alpha4,
+			Numeric:   s.Numeric,
+			Name:      s.Name,
+			Direction: dir,
 		})
 	}
 	slices.SortFunc(scripts, func(a, b genScript) int {
 		return cmp.Compare(a.Code, b.Code)
 	})
-	if err := emitLocale(filepath.Join(rootDir, "locale", "data_gen.go"), langs, aliases, scripts); err != nil {
+	likelySubtags, err := parseCLDRLikelySubtags(dataDir)
+	if err != nil {
+		return err
+	}
+	if err := emitLocale(filepath.Join(rootDir, "locale", "data_gen.go"), langs, aliases, scripts, likelySubtags); err != nil {
 		return err
 	}
 
@@ -310,8 +319,16 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 6. IANA Timezones (zone1970.tab)
-	if err := emitTimezones(filepath.Join(rootDir, "timezone", "data_gen.go"), zones); err != nil {
+	// 6. IANA Timezones (zone1970.tab + backward links)
+	canonicalZones := make(map[string]bool, len(zones))
+	for _, z := range zones {
+		canonicalZones[z.ID] = true
+	}
+	tzAliases, err := parseTZBackward(dataDir, canonicalZones)
+	if err != nil {
+		return err
+	}
+	if err := emitTimezones(filepath.Join(rootDir, "timezone", "data_gen.go"), zones, tzAliases); err != nil {
 		return err
 	}
 
@@ -413,6 +430,81 @@ func runGenerator(rootDir, dataDir string) error {
 		})
 	}
 	if err := emitTravel(filepath.Join(rootDir, "travel", "data_gen.go"), travelItems); err != nil {
+		return err
+	}
+
+	// 10. Geopolitical & Economic Groupings (CLDR territoryContainment + curated blocs)
+	groups := make([]genGroup, 0, len(curatedGroups))
+	for _, def := range curatedGroups {
+		rawMembers := def.Members
+		if cldrMembers, ok := cldr.TerritoryGroups[def.Code]; ok && len(cldrMembers) > 0 {
+			rawMembers = cldrMembers
+		}
+		members := make([]string, 0, len(rawMembers))
+		for _, a2 := range rawMembers {
+			if !seenAlpha2[a2] {
+				return fmt.Errorf("group %s references unknown alpha2 %q", def.Code, a2)
+			}
+			if !slices.Contains(members, a2) {
+				members = append(members, a2)
+			}
+		}
+		slices.Sort(members)
+		groups = append(groups, genGroup{
+			Code:     def.Code,
+			Name:     def.Name,
+			Category: def.Category,
+			Members:  members,
+		})
+	}
+	slices.SortFunc(groups, func(a, b genGroup) int {
+		return cmp.Compare(a.Code, b.Code)
+	})
+	if err := emitGroups(filepath.Join(rootDir, "group", "data_gen.go"), groups); err != nil {
+		return err
+	}
+
+	// 11. Geographic Borders & Landlocked Topology
+	symBorders := make(map[string][]string, len(landBorders))
+	addBorder := func(a, b string) error {
+		if !seenAlpha2[a] {
+			return fmt.Errorf("landBorders references unknown alpha2 %q", a)
+		}
+		if !seenAlpha2[b] {
+			return fmt.Errorf("landBorders references unknown alpha2 %q", b)
+		}
+		if a == b {
+			return nil
+		}
+		if !slices.Contains(symBorders[a], b) {
+			symBorders[a] = append(symBorders[a], b)
+		}
+		return nil
+	}
+	for a, neighbors := range landBorders {
+		for _, b := range neighbors {
+			if err := addBorder(a, b); err != nil {
+				return err
+			}
+			if err := addBorder(b, a); err != nil {
+				return err
+			}
+		}
+	}
+	for a := range symBorders {
+		slices.Sort(symBorders[a])
+	}
+	landlocked := make([]string, 0, len(landlockedCountries))
+	for _, a2 := range landlockedCountries {
+		if !seenAlpha2[a2] {
+			return fmt.Errorf("landlockedCountries references unknown alpha2 %q", a2)
+		}
+		if !slices.Contains(landlocked, a2) {
+			landlocked = append(landlocked, a2)
+		}
+	}
+	slices.Sort(landlocked)
+	if err := emitGeo(filepath.Join(rootDir, "geo", "data_gen.go"), symBorders, landlocked); err != nil {
 		return err
 	}
 

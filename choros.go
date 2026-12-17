@@ -1,8 +1,12 @@
 package choros
 
 import (
+	"iter"
+	"math"
 	"slices"
 	"strings"
+
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 func cloneCountry(c Country) Country {
@@ -57,18 +61,23 @@ func ByIOC(code string) (Country, bool) {
 }
 
 // ByName returns the Country matching the given English/ISO-canonical name, official name,
-// or common alias (case-insensitive, Unicode-aware) in O(1) time.
+// or common alias (case- and diacritic-insensitive, Unicode-aware) in O(1) time.
 // Note: names are English/ISO-canonical rather than per-locale translations.
 func ByName(name string) (Country, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return Country{}, false
 	}
-	a2, ok := byName[key]
-	if !ok {
-		return Country{}, false
+	if a2, ok := byName[key]; ok {
+		return cloneCountry(byAlpha2[a2]), true
 	}
-	return cloneCountry(byAlpha2[a2]), true
+	folded := textfold.Fold(key)
+	if folded != key {
+		if a2, ok := byName[folded]; ok {
+			return cloneCountry(byAlpha2[a2]), true
+		}
+	}
+	return Country{}, false
 }
 
 // ByRegionM49 returns all countries belonging to the given UN M.49 region or subregion code.
@@ -195,4 +204,52 @@ func Official() []Country {
 		}
 	}
 	return out
+}
+
+// AllSeq returns an iterator over all countries and territories sorted by Alpha2 code
+// without allocating a slice of the full dataset.
+func AllSeq() iter.Seq[Country] {
+	return func(yield func(Country) bool) {
+		for _, c := range allCountries {
+			if !yield(cloneCountry(c)) {
+				return
+			}
+		}
+	}
+}
+
+// OfficialSeq returns an iterator over only officially assigned ISO 3166-1 countries
+// and territories (excluding user-assigned entries such as "XK").
+func OfficialSeq() iter.Seq[Country] {
+	return func(yield func(Country) bool) {
+		for _, c := range allCountries {
+			if c.UserAssigned {
+				continue
+			}
+			if !yield(cloneCountry(c)) {
+				return
+			}
+		}
+	}
+}
+
+// Nearest returns the country or territory whose reference coordinates are closest
+// to coords, along with the great-circle distance in kilometers.
+func Nearest(coords Coordinates) (Country, float64) {
+	bestIdx := -1
+	bestDist := math.MaxFloat64
+	for i, c := range allCountries {
+		if c.Coordinates.Latitude == 0 && c.Coordinates.Longitude == 0 {
+			continue
+		}
+		d := coords.DistanceKm(c.Coordinates)
+		if d < bestDist {
+			bestDist = d
+			bestIdx = i
+		}
+	}
+	if bestIdx < 0 {
+		return Country{}, 0
+	}
+	return cloneCountry(allCountries[bestIdx]), bestDist
 }

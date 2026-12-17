@@ -1,6 +1,7 @@
 package choros
 
 import (
+	"database/sql/driver"
 	"fmt"
 	"math"
 	"strings"
@@ -40,6 +41,11 @@ func (a Alpha2) Flag() string {
 	return string([]rune{r1, r2})
 }
 
+// AppendText implements encoding.TextAppender.
+func (a Alpha2) AppendText(b []byte) ([]byte, error) {
+	return append(b, a...), nil
+}
+
 // MarshalText implements encoding.TextMarshaler.
 func (a Alpha2) MarshalText() ([]byte, error) {
 	return []byte(a), nil
@@ -69,6 +75,16 @@ func (a *Alpha2) UnmarshalJSON(data []byte) error {
 	return a.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (a Alpha2) Value() (driver.Value, error) {
+	return string(a), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (a *Alpha2) Scan(src any) error {
+	return codec.ScanString(src, "choros.Alpha2", a.UnmarshalText)
+}
+
 // Alpha3 represents an ISO 3166-1 alpha-3 country or territory code (e.g. "BRA", "USA").
 type Alpha3 string
 
@@ -79,6 +95,11 @@ func (a Alpha3) String() string { return string(a) }
 func (a Alpha3) IsValid() bool {
 	_, ok := byAlpha3[a]
 	return ok
+}
+
+// AppendText implements encoding.TextAppender.
+func (a Alpha3) AppendText(b []byte) ([]byte, error) {
+	return append(b, a...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -110,6 +131,16 @@ func (a *Alpha3) UnmarshalJSON(data []byte) error {
 	return a.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (a Alpha3) Value() (driver.Value, error) {
+	return string(a), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (a *Alpha3) Scan(src any) error {
+	return codec.ScanString(src, "choros.Alpha3", a.UnmarshalText)
+}
+
 // Numeric represents an ISO 3166-1 numeric-3 country code stored as a 3-character
 // string to preserve leading zeros (e.g. "076" for Brazil, "840" for United States).
 type Numeric string
@@ -121,6 +152,11 @@ func (n Numeric) String() string { return string(n) }
 func (n Numeric) IsValid() bool {
 	_, ok := byNumeric[n]
 	return ok
+}
+
+// AppendText implements encoding.TextAppender.
+func (n Numeric) AppendText(b []byte) ([]byte, error) {
+	return append(b, n...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -152,6 +188,16 @@ func (n *Numeric) UnmarshalJSON(data []byte) error {
 	return n.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (n Numeric) Value() (driver.Value, error) {
+	return string(n), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (n *Numeric) Scan(src any) error {
+	return codec.ScanString(src, "choros.Numeric", n.UnmarshalText)
+}
+
 // RegionCode represents a UN M.49 3-digit regional or continental code
 // stored as a string to preserve leading zeros (e.g. "005" for South America).
 type RegionCode string
@@ -163,6 +209,11 @@ func (r RegionCode) String() string { return string(r) }
 func (r RegionCode) IsValid() bool {
 	_, ok := regionsByCode[r]
 	return ok
+}
+
+// AppendText implements encoding.TextAppender.
+func (r RegionCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, r...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -194,6 +245,16 @@ func (r *RegionCode) UnmarshalJSON(data []byte) error {
 	return r.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (r RegionCode) Value() (driver.Value, error) {
+	return string(r), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (r *RegionCode) Scan(src any) error {
+	return codec.ScanString(src, "choros.RegionCode", r.UnmarshalText)
+}
+
 // CallingCode represents an ITU-T E.164 international telephone calling code
 // without a leading '+' (e.g. "55", "1", "44").
 type CallingCode string
@@ -205,6 +266,11 @@ func (c CallingCode) String() string { return string(c) }
 func (c CallingCode) IsValid() bool {
 	_, ok := byCallingCode[c]
 	return ok
+}
+
+// AppendText implements encoding.TextAppender.
+func (c CallingCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, c...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -237,6 +303,16 @@ func (c *CallingCode) UnmarshalJSON(data []byte) error {
 	return c.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (c CallingCode) Value() (driver.Value, error) {
+	return string(c), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (c *CallingCode) Scan(src any) error {
+	return codec.ScanString(src, "choros.CallingCode", c.UnmarshalText)
+}
+
 // CurrencyCode represents an ISO 4217 3-letter currency code (e.g. "BRL", "USD").
 type CurrencyCode string
 
@@ -249,12 +325,17 @@ func (c CurrencyCode) IsValidFormat() bool {
 	if len(c) != 3 {
 		return false
 	}
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if c[i] < 'A' || c[i] > 'Z' {
 			return false
 		}
 	}
 	return true
+}
+
+// AppendText implements encoding.TextAppender.
+func (c CurrencyCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, c...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -286,6 +367,16 @@ func (c *CurrencyCode) UnmarshalJSON(data []byte) error {
 	return c.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (c CurrencyCode) Value() (driver.Value, error) {
+	return string(c), nil
+}
+
+// Scan implements sql.Scanner with format validation.
+func (c *CurrencyCode) Scan(src any) error {
+	return codec.ScanString(src, "choros.CurrencyCode", c.UnmarshalText)
+}
+
 // LanguageCode represents an ISO 639-1, 639-2, or 639-3 language code (e.g. "pt", "en", "eng").
 type LanguageCode string
 
@@ -303,6 +394,11 @@ func (l LanguageCode) IsValidFormat() bool {
 		}
 	}
 	return true
+}
+
+// AppendText implements encoding.TextAppender.
+func (l LanguageCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, l...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -334,6 +430,16 @@ func (l *LanguageCode) UnmarshalJSON(data []byte) error {
 	return l.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (l LanguageCode) Value() (driver.Value, error) {
+	return string(l), nil
+}
+
+// Scan implements sql.Scanner with format validation.
+func (l *LanguageCode) Scan(src any) error {
+	return codec.ScanString(src, "choros.LanguageCode", l.UnmarshalText)
+}
+
 // ScriptCode represents an ISO 15924 4-letter script code in Title Case (e.g. "Latn", "Cyrl").
 type ScriptCode string
 
@@ -354,6 +460,11 @@ func (s ScriptCode) IsValidFormat() bool {
 		}
 	}
 	return true
+}
+
+// AppendText implements encoding.TextAppender.
+func (s ScriptCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, s...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -390,6 +501,16 @@ func (s *ScriptCode) UnmarshalJSON(data []byte) error {
 	return s.UnmarshalText([]byte(str))
 }
 
+// Value implements driver.Valuer.
+func (s ScriptCode) Value() (driver.Value, error) {
+	return string(s), nil
+}
+
+// Scan implements sql.Scanner with format validation.
+func (s *ScriptCode) Scan(src any) error {
+	return codec.ScanString(src, "choros.ScriptCode", s.UnmarshalText)
+}
+
 // Coordinates represents geographic latitude and longitude in decimal degrees (ISO 6709).
 type Coordinates struct {
 	Latitude  float64 `json:"latitude"`
@@ -412,6 +533,43 @@ func (c Coordinates) FormatISO6709() string {
 		lonSign = "-"
 	}
 	return fmt.Sprintf("%s%07.4f%s%08.4f/", latSign, math.Abs(c.Latitude), lonSign, math.Abs(c.Longitude))
+}
+
+// DistanceKm returns the great-circle distance in kilometers between c and other
+// using the Haversine formula (WGS-84 mean Earth radius 6371.0088 km).
+func (c Coordinates) DistanceKm(other Coordinates) float64 {
+	const earthRadiusKm = 6371.0088
+	const degToRad = math.Pi / 180.0
+	lat1 := c.Latitude * degToRad
+	lat2 := other.Latitude * degToRad
+	dLat := (other.Latitude - c.Latitude) * degToRad
+	dLon := (other.Longitude - c.Longitude) * degToRad
+
+	sinDLat := math.Sin(dLat / 2)
+	sinDLon := math.Sin(dLon / 2)
+	a := sinDLat*sinDLat + math.Cos(lat1)*math.Cos(lat2)*sinDLon*sinDLon
+	if a > 1 {
+		a = 1
+	}
+	return 2 * earthRadiusKm * math.Asin(math.Sqrt(a))
+}
+
+// DistanceMiles returns the great-circle distance in statute miles between c and other.
+func (c Coordinates) DistanceMiles(other Coordinates) float64 {
+	return c.DistanceKm(other) * 0.621371192237334
+}
+
+// Bearing returns the initial compass bearing in degrees [0, 360) from c to other.
+func (c Coordinates) Bearing(other Coordinates) float64 {
+	const degToRad = math.Pi / 180.0
+	lat1 := c.Latitude * degToRad
+	lat2 := other.Latitude * degToRad
+	dLon := (other.Longitude - c.Longitude) * degToRad
+
+	y := math.Sin(dLon) * math.Cos(lat2)
+	x := math.Cos(lat1)*math.Sin(lat2) - math.Sin(lat1)*math.Cos(lat2)*math.Cos(dLon)
+	brng := math.Atan2(y, x) * (180.0 / math.Pi)
+	return math.Mod(brng+360.0, 360.0)
 }
 
 // Region represents a UN M.49 geographic region or subregion.

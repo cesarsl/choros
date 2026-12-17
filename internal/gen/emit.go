@@ -7,6 +7,8 @@ import (
 	"os"
 	"slices"
 	"strings"
+
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 func writeFormattedGo(path string, src []byte) error {
@@ -156,12 +158,22 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 		if c.IOCCode != "" {
 			idxIOC[c.IOCCode] = i
 		}
-		byName[strings.ToLower(c.Name)] = c.Alpha2
-		if c.OfficialName != "" {
-			byName[strings.ToLower(c.OfficialName)] = c.Alpha2
+		addNameKey := func(raw string) {
+			if raw == "" {
+				return
+			}
+			lower := strings.ToLower(raw)
+			byName[lower] = c.Alpha2
+			if folded := textfold.Fold(raw); folded != "" && folded != lower {
+				if _, exists := byName[folded]; !exists {
+					byName[folded] = c.Alpha2
+				}
+			}
 		}
+		addNameKey(c.Name)
+		addNameKey(c.OfficialName)
 		for _, alias := range c.Aliases {
-			byName[strings.ToLower(alias)] = c.Alpha2
+			addNameKey(alias)
 		}
 		if c.Region != "" {
 			byRegion[c.Region] = append(byRegion[c.Region], c.Alpha2)
@@ -214,6 +226,7 @@ func emitSubdivisions(path string, subs []genSubdivision) error {
 
 	idxCode := make(map[string]int, len(subs))
 	byCountry := make(map[string][]string)
+	byParent := make(map[string][]string)
 
 	buf.WriteString("var allSubdivisions = []Subdivision{\n")
 	for i, s := range subs {
@@ -227,11 +240,15 @@ func emitSubdivisions(path string, subs []genSubdivision) error {
 		buf.WriteString("},\n")
 		idxCode[s.Code] = i
 		byCountry[s.Country] = append(byCountry[s.Country], s.Code)
+		if s.Parent != "" {
+			byParent[s.Parent] = append(byParent[s.Parent], s.Code)
+		}
 	}
 	buf.WriteString("}\n\n")
 
 	emitIndexRefMap(&buf, "byCode", "SubdivisionCode", "Subdivision", "allSubdivisions", sortedMapKeys(idxCode), idxCode)
 	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "SubdivisionCode", byCountry)
+	emitSliceMap(&buf, "byParent", "SubdivisionCode", "SubdivisionCode", byParent)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -303,12 +320,13 @@ type genLanguage struct {
 }
 
 type genScript struct {
-	Code    string
-	Numeric string
-	Name    string
+	Code      string
+	Numeric   string
+	Name      string
+	Direction string
 }
 
-func emitLocale(path string, langs []genLanguage, aliases map[string]string, scripts []genScript) error {
+func emitLocale(path string, langs []genLanguage, aliases map[string]string, scripts []genScript, likely map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "locale", "github.com/cesarsl/choros")
 
@@ -351,7 +369,11 @@ func emitLocale(path string, langs []genLanguage, aliases map[string]string, scr
 	idxScript := make(map[string]int, len(scripts))
 	buf.WriteString("var allScripts = []Script{\n")
 	for i, s := range scripts {
-		fmt.Fprintf(&buf, "\t{Code: %q, Numeric: %q, Name: %q},\n", s.Code, s.Numeric, s.Name)
+		dir := "DirectionLTR"
+		if s.Direction == "RTL" {
+			dir = "DirectionRTL"
+		}
+		fmt.Fprintf(&buf, "\t{Code: %q, Numeric: %q, Name: %q, Direction: %s},\n", s.Code, s.Numeric, s.Name, dir)
 		idxScript[s.Code] = i
 	}
 	buf.WriteString("}\n\n")
@@ -359,6 +381,12 @@ func emitLocale(path string, langs []genLanguage, aliases map[string]string, scr
 	emitIndexRefMap(&buf, "byLanguage", "LanguageCode", "Language", "allLanguages", sortedMapKeys(idxLang), idxLang)
 	emitIndexRefMap(&buf, "byScript", "ScriptCode", "Script", "allScripts", sortedMapKeys(idxScript), idxScript)
 	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "LanguageCode", byCountry)
+
+	buf.WriteString("var likelySubtags = map[string]string{\n")
+	for _, k := range sortedMapKeys(likely) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", k, likely[k])
+	}
+	buf.WriteString("}\n\n")
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -415,7 +443,7 @@ type genZone struct {
 	Comment   string
 }
 
-func emitTimezones(path string, zones []genZone) error {
+func emitTimezones(path string, zones []genZone, aliases map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "timezone", "github.com/cesarsl/choros")
 
@@ -439,6 +467,17 @@ func emitTimezones(path string, zones []genZone) error {
 
 	emitIndexRefMap(&buf, "byID", "ZoneID", "Zone", "allZones", sortedMapKeys(idxID), idxID)
 	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "ZoneID", byCountry)
+
+	canonicalToAliases := make(map[string][]string)
+	buf.WriteString("var aliasToCanonical = map[string]ZoneID{\n")
+	for _, alias := range sortedMapKeys(aliases) {
+		canon := aliases[alias]
+		fmt.Fprintf(&buf, "\t%q: %q,\n", alias, canon)
+		canonicalToAliases[canon] = append(canonicalToAliases[canon], alias)
+	}
+	buf.WriteString("}\n\n")
+
+	emitSliceMap(&buf, "canonicalToAliases", "ZoneID", "string", canonicalToAliases)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -489,6 +528,14 @@ func emitNames(path string, locales []string, data map[string]map[string]genName
 				}
 				if _, exists := byAnyName[k]; !exists {
 					byAnyName[k] = a2
+				}
+				if folded := textfold.Fold(candidate); folded != "" && folded != k {
+					if _, exists := idx[folded]; !exists {
+						idx[folded] = a2
+					}
+					if _, exists := byAnyName[folded]; !exists {
+						byAnyName[folded] = a2
+					}
 				}
 			}
 		}
@@ -614,6 +661,73 @@ func emitTravel(path string, items []genTravel) error {
 	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", "Info", "allTravel", sortedMapKeys(idxCountry), idxCountry)
 	emitSliceMap(&buf, "byDrivingSide", "DrivingSide", "choros.Alpha2", byDrivingSide)
 	emitSliceMap(&buf, "byPlugType", "string", "choros.Alpha2", byPlugType)
+
+	return writeFormattedGo(path, buf.Bytes())
+}
+
+type genGroup struct {
+	Code     string
+	Name     string
+	Category string
+	Members  []string
+}
+
+func emitGroups(path string, groups []genGroup) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "group", "github.com/cesarsl/choros")
+
+	idxCode := make(map[string]int, len(groups))
+	byCountry := make(map[string][]string)
+
+	buf.WriteString("var allGroups = []Group{\n")
+	for i, g := range groups {
+		fmt.Fprintf(&buf, "\t{Code: %q, Name: %q, Category: %q, Members: %s},\n",
+			g.Code, g.Name, g.Category, formatStringSlice("choros.Alpha2", g.Members))
+		idxCode[g.Code] = i
+		for _, a2 := range g.Members {
+			byCountry[a2] = append(byCountry[a2], g.Code)
+		}
+	}
+	buf.WriteString("}\n\n")
+
+	emitIndexRefMap(&buf, "byCode", "GroupCode", "Group", "allGroups", sortedMapKeys(idxCode), idxCode)
+
+	buf.WriteString("var memberSet = map[GroupCode]map[choros.Alpha2]bool{\n")
+	for _, g := range groups {
+		fmt.Fprintf(&buf, "\t%q: {", g.Code)
+		for i, a2 := range g.Members {
+			if i > 0 {
+				buf.WriteString(", ")
+			}
+			fmt.Fprintf(&buf, "%q: true", a2)
+		}
+		buf.WriteString("},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	for a2 := range byCountry {
+		slices.Sort(byCountry[a2])
+	}
+	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "GroupCode", byCountry)
+
+	return writeFormattedGo(path, buf.Bytes())
+}
+
+func emitGeo(path string, borders map[string][]string, landlocked []string) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "geo", "github.com/cesarsl/choros")
+
+	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "choros.Alpha2", borders)
+
+	buf.WriteString("var allLandlocked = ")
+	buf.WriteString(formatStringSlice("choros.Alpha2", landlocked))
+	buf.WriteString("\n\n")
+
+	buf.WriteString("var landlockedSet = map[choros.Alpha2]bool{\n")
+	for _, a2 := range landlocked {
+		fmt.Fprintf(&buf, "\t%q: true,\n", a2)
+	}
+	buf.WriteString("}\n\n")
 
 	return writeFormattedGo(path, buf.Bytes())
 }

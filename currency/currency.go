@@ -3,6 +3,7 @@
 package currency
 
 import (
+	"iter"
 	"slices"
 	"strings"
 
@@ -93,4 +94,15 @@ func All() []Currency {
 		out[i] = cloneCurrency(c)
 	}
 	return out
+}
+
+// AllSeq returns an iterator over all ISO 4217 currencies without allocating the full slice.
+func AllSeq() iter.Seq[Currency] {
+	return func(yield func(Currency) bool) {
+		for _, c := range allCurrencies {
+			if !yield(cloneCurrency(c)) {
+				return
+			}
+		}
+	}
 }

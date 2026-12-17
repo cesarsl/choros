@@ -1,0 +1,117 @@
+package geo_test
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/geo"
+)
+
+func TestBordersAndTopology(t *testing.T) {
+	br := geo.Neighbors("BR")
+	if len(br) != 10 {
+		t.Fatalf("expected 10 land neighbors for BR, got %d: %v", len(br), br)
+	}
+	for _, want := range []choros.Alpha2{"AR", "BO", "CO", "GF", "GY", "PE", "PY", "SR", "UY", "VE"} {
+		if !geo.SharesBorder("BR", want) || !geo.SharesBorder(want, "BR") {
+			t.Errorf("expected symmetric border BR <-> %s", want)
+		}
+	}
+	if geo.SharesBorder("BR", "CL") || geo.SharesBorder("BR", "EC") {
+		t.Fatal("BR does not share a land border with CL or EC")
+	}
+
+	// Full graph symmetry & validity invariant across all countries.
+	for c := range choros.AllSeq() {
+		for _, n := range geo.Neighbors(c.Alpha2) {
+			if !n.IsValid() {
+				t.Errorf("invalid neighbor %q for %s", n, c.Alpha2)
+			}
+			if !geo.SharesBorder(n, c.Alpha2) {
+				t.Errorf("asymmetric border: %s -> %s without reverse edge", c.Alpha2, n)
+			}
+		}
+	}
+
+	// Landlocked & Island checks.
+	for _, ll := range []choros.Alpha2{"CH", "AT", "BO", "PY", "NP", "ET", "KZ", "XK"} {
+		if !geo.IsLandlocked(ll) {
+			t.Errorf("expected %s to be landlocked", ll)
+		}
+	}
+	for _, coastal := range []choros.Alpha2{"BR", "US", "JP", "GB"} {
+		if geo.IsLandlocked(coastal) {
+			t.Errorf("did not expect %s to be landlocked", coastal)
+		}
+	}
+	for _, island := range []choros.Alpha2{"JP", "IS", "AU", "NZ", "MG", "CU"} {
+		if !geo.IsIsland(island) {
+			t.Errorf("expected %s to be an island (no land borders)", island)
+		}
+	}
+	if geo.IsIsland("GB") || geo.IsIsland("BR") || geo.IsIsland("XX") {
+		t.Fatal("unexpected IsIsland result for GB, BR, or XX")
+	}
+
+	// LandlockedSeq parity.
+	llAll := geo.Landlocked()
+	llSeq := slices.Collect(geo.LandlockedSeq())
+	if !slices.Equal(llAll, llSeq) || len(llAll) < 40 {
+		t.Fatalf("Landlocked/LandlockedSeq mismatch: len=%d vs %d", len(llAll), len(llSeq))
+	}
+
+	// Defensive copy check.
+	n1 := geo.Neighbors("US")
+	n1[0] = "ZZ"
+	if geo.Neighbors("US")[0] == "ZZ" {
+		t.Fatal("Neighbors mutated static catalog")
+	}
+
+	// NeighborCountries check.
+	usNeighbors := geo.NeighborCountries("US")
+	if len(usNeighbors) != 2 {
+		t.Fatalf("expected 2 NeighborCountries for US, got %d", len(usNeighbors))
+	}
+}
+
+func TestSpatialCalculations(t *testing.T) {
+	// Distance between London (GB) and Paris (FR) capitals/zone coords ~ 340 km.
+	km, ok := geo.DistanceKm("GB", "FR")
+	if !ok || km < 200 || km > 600 {
+		t.Fatalf("DistanceKm(GB, FR) = %.1f, ok=%v", km, ok)
+	}
+	mi, ok := geo.DistanceMiles("GB", "FR")
+	if !ok || mi < 120 || mi > 400 {
+		t.Fatalf("DistanceMiles(GB, FR) = %.1f, ok=%v", mi, ok)
+	}
+	if _, ok := geo.DistanceKm("XX", "BR"); ok {
+		t.Fatal("expected ok=false for invalid country")
+	}
+
+	// Bearing from equator/prime meridian due east -> 90 deg, due north -> 0 deg.
+	origin := choros.Coordinates{Latitude: 0, Longitude: 0}
+	north := choros.Coordinates{Latitude: 10, Longitude: 0}
+	east := choros.Coordinates{Latitude: 0, Longitude: 10}
+	if b := origin.Bearing(north); b > 0.1 && b < 359.9 {
+		t.Errorf("Bearing due north = %.2f, want ~0", b)
+	}
+	if b := origin.Bearing(east); b < 89.9 || b > 90.1 {
+		t.Errorf("Bearing due east = %.2f, want ~90", b)
+	}
+
+	// Nearest to Tokyo coordinates -> JP.
+	nearest, dist := geo.Nearest(choros.Coordinates{Latitude: 35.6762, Longitude: 139.6503})
+	if nearest.Alpha2 != "JP" || dist > 50 {
+		t.Fatalf("Nearest(Tokyo) = %s (%.1f km), want JP", nearest.Alpha2, dist)
+	}
+}
+
+func BenchmarkNeighbors(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		if len(geo.Neighbors("BR")) != 10 {
+			b.Fatal("expected 10 neighbors")
+		}
+	}
+}

@@ -69,12 +69,14 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef string) map[st
 		"cldr_currency_data.json":          cldrCoreBase + "/currencyData.json",
 		"cldr_territory_containment.json":  cldrCoreBase + "/territoryContainment.json",
 		"cldr_parent_locales.json":         cldrCoreBase + "/parentLocales.json",
+		"cldr_likely_subtags.json":         cldrCoreBase + "/likelySubtags.json",
 		"cldr_measurement_data.json":       cldrCoreBase + "/measurementData.json",
 		"cldr_week_data.json":              cldrCoreBase + "/weekData.json",
 		"cldr_time_data.json":              cldrCoreBase + "/timeData.json",
 		"cldr_postal_codes.xml":            "https://raw.githubusercontent.com/unicode-org/cldr/release-26/common/supplemental/postalCodeData.xml",
 		"libphonenumber_short_numbers.xml": fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/ShortNumberMetadata.xml", libphonenumberRef),
 		"iana_language_subtags.txt":        "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
+		"tz_backward":                      "https://raw.githubusercontent.com/eggert/tz/main/backward",
 	}
 	for _, loc := range supportedNameLocales {
 		sources[fmt.Sprintf("cldr_territories_%s.json", loc)] = fmt.Sprintf("%s/%s/territories.json", cldrNamesBase, loc)

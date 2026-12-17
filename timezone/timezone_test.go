@@ -1,6 +1,8 @@
 package timezone_test
 
 import (
+	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"slices"
 	"testing"
@@ -51,11 +53,85 @@ func TestTimezones(t *testing.T) {
 	if len(all) < 300 {
 		t.Fatalf("expected >=300 canonical IANA timezones, got %d", len(all))
 	}
+	seqCount := 0
+	for range timezone.AllSeq() {
+		seqCount++
+	}
+	if seqCount != len(all) {
+		t.Fatalf("AllSeq count = %d, want %d", seqCount, len(all))
+	}
+
+	// Legacy IANA backward aliases & canonicalization.
+	aliasTests := []struct {
+		alias string
+		want  timezone.ZoneID
+	}{
+		{"Asia/Calcutta", "Asia/Kolkata"},
+		{"US/Eastern", "America/New_York"},
+		{"Europe/Kiev", "Europe/Kyiv"},
+		{"America/Buenos_Aires", "America/Argentina/Buenos_Aires"},
+		{"Brazil/East", "America/Sao_Paulo"},
+	}
+	for _, tc := range aliasTests {
+		if !timezone.IsAlias(tc.alias) {
+			t.Errorf("expected IsAlias(%q) == true", tc.alias)
+		}
+		canon, ok := timezone.Canonical(tc.alias)
+		if !ok || canon != tc.want {
+			t.Errorf("Canonical(%q) = (%q, %v), want %q", tc.alias, canon, ok, tc.want)
+		}
+		resolved, ok := timezone.Resolve(tc.alias)
+		if !ok || resolved.ID != tc.want {
+			t.Errorf("Resolve(%q) = (%q, %v), want %q", tc.alias, resolved.ID, ok, tc.want)
+		}
+		if !slices.Contains(timezone.Aliases(tc.want), tc.alias) {
+			t.Errorf("Aliases(%q) missing %q", tc.want, tc.alias)
+		}
+	}
+	if timezone.IsAlias("America/Sao_Paulo") {
+		t.Fatal("canonical zone must not report IsAlias == true")
+	}
+	if canon, ok := timezone.Canonical("America/Sao_Paulo"); !ok || canon != "America/Sao_Paulo" {
+		t.Fatalf("Canonical(canonical) = (%q, %v)", canon, ok)
+	}
+
+	// Nearest timezone lookup (São Paulo coordinates).
+	nearest, dist := timezone.Nearest(choros.Coordinates{Latitude: -23.5505, Longitude: -46.6333})
+	if nearest.ID != "America/Sao_Paulo" || dist > 20 {
+		t.Fatalf("Nearest(SP) = %s (%.1f km), want America/Sao_Paulo", nearest.ID, dist)
+	}
+}
+
+func TestTimezoneAppendTextAndSQL(t *testing.T) {
+	var (
+		_ sql.Scanner   = (*timezone.ZoneID)(nil)
+		_ driver.Valuer = timezone.ZoneID("")
+	)
+	got, err := timezone.ZoneID("America/Sao_Paulo").AppendText([]byte("tz:"))
+	if err != nil || string(got) != "tz:America/Sao_Paulo" {
+		t.Fatalf("AppendText = %q, err=%v", got, err)
+	}
+	var z timezone.ZoneID
+	if err := z.Scan("America/New_York"); err != nil || z != "America/New_York" {
+		t.Fatalf("Scan(string) = %q, err=%v", z, err)
+	}
+	if err := z.Scan([]byte("Europe/Zurich")); err != nil || z != "Europe/Zurich" {
+		t.Fatalf("Scan([]byte) = %q, err=%v", z, err)
+	}
+	if v, err := z.Value(); err != nil || v != "Europe/Zurich" {
+		t.Fatalf("Value() = %v, err=%v", v, err)
+	}
+	if err := z.Scan(nil); err == nil {
+		t.Fatal("expected error scanning nil")
+	}
+	if err := z.Scan("Mars/Olympus_Mons"); err == nil {
+		t.Fatal("expected error scanning invalid zone")
+	}
 }
 
 func BenchmarkTimezoneByID(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := timezone.ByID("America/Sao_Paulo"); !ok {
 			b.Fatal("expected America/Sao_Paulo")
 		}

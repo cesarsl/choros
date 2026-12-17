@@ -78,7 +78,7 @@ func FuzzIsEmergencyNumber(f *testing.F) {
 
 func BenchmarkTravelByCountry(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := travel.ByCountry("BR"); !ok {
 			b.Fatal("expected BR")
 		}

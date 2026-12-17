@@ -3,12 +3,15 @@
 package subdivision
 
 import (
+	"database/sql/driver"
 	"fmt"
+	"iter"
 	"slices"
 	"strings"
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/internal/codec"
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 // SubdivisionCode represents an ISO 3166-2 subdivision code (e.g. "BR-SP", "US-CA").
@@ -32,6 +35,11 @@ func (s SubdivisionCode) Country() choros.Alpha2 {
 func (s SubdivisionCode) IsValid() bool {
 	_, ok := byCode[s]
 	return ok
+}
+
+// AppendText implements encoding.TextAppender.
+func (s SubdivisionCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, s...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -61,6 +69,16 @@ func (s *SubdivisionCode) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("subdivision: invalid JSON: %w", err)
 	}
 	return s.UnmarshalText([]byte(str))
+}
+
+// Value implements driver.Valuer.
+func (s SubdivisionCode) Value() (driver.Value, error) {
+	return string(s), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (s *SubdivisionCode) Scan(src any) error {
+	return codec.ScanString(src, "subdivision.SubdivisionCode", s.UnmarshalText)
 }
 
 // Subdivision represents an ISO 3166-2 administrative subdivision.
@@ -96,22 +114,81 @@ func Of(country choros.Alpha2) []Subdivision {
 	return SubdivisionsOf(country)
 }
 
-// ByName finds a subdivision within a country by name (case-insensitive).
+// ByName finds a subdivision within a country by name (case- and diacritic-insensitive).
 func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
-	key := strings.ToLower(strings.TrimSpace(name))
+	key := textfold.Fold(name)
 	if key == "" {
 		return Subdivision{}, false
 	}
 	for _, c := range byCountry[country] {
 		sub := byCode[c]
-		if strings.ToLower(sub.Name) == key {
+		if textfold.Fold(sub.Name) == key {
 			return sub, true
 		}
 	}
 	return Subdivision{}, false
 }
 
+// TopLevel returns all top-level subdivisions (those without a Parent) for the given country.
+func TopLevel(country choros.Alpha2) []Subdivision {
+	codes := byCountry[country]
+	if len(codes) == 0 {
+		return nil
+	}
+	var out []Subdivision
+	for _, c := range codes {
+		if sub := byCode[c]; sub.Parent == "" {
+			out = append(out, sub)
+		}
+	}
+	return out
+}
+
+// Children returns all direct child subdivisions whose Parent matches parent.
+func Children(parent SubdivisionCode) []Subdivision {
+	codes := byParent[parent]
+	if len(codes) == 0 {
+		return nil
+	}
+	out := make([]Subdivision, len(codes))
+	for i, c := range codes {
+		out[i] = byCode[c]
+	}
+	return out
+}
+
+// ByCategory returns all subdivisions in country matching the given category (case-insensitive,
+// e.g. "State", "Province", "Department", "Region").
+func ByCategory(country choros.Alpha2, category string) []Subdivision {
+	cat := strings.ToLower(strings.TrimSpace(category))
+	if cat == "" {
+		return nil
+	}
+	codes := byCountry[country]
+	if len(codes) == 0 {
+		return nil
+	}
+	var out []Subdivision
+	for _, c := range codes {
+		if sub := byCode[c]; strings.ToLower(sub.Category) == cat {
+			out = append(out, sub)
+		}
+	}
+	return out
+}
+
 // All returns a copy of all ISO 3166-2 subdivisions.
 func All() []Subdivision {
 	return slices.Clone(allSubdivisions)
+}
+
+// AllSeq returns an iterator over all ISO 3166-2 subdivisions without allocating the full slice.
+func AllSeq() iter.Seq[Subdivision] {
+	return func(yield func(Subdivision) bool) {
+		for _, sub := range allSubdivisions {
+			if !yield(sub) {
+				return
+			}
+		}
+	}
 }

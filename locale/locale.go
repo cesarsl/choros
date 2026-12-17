@@ -3,7 +3,9 @@
 package locale
 
 import (
+	"database/sql/driver"
 	"fmt"
+	"iter"
 	"slices"
 	"strings"
 
@@ -29,11 +31,25 @@ type Language struct {
 	Countries []choros.Alpha2 `json:"countries,omitempty"`
 }
 
+// Direction identifies the primary text layout direction of a writing script.
+type Direction string
+
+const (
+	DirectionLTR Direction = "LTR"
+	DirectionRTL Direction = "RTL"
+)
+
 // Script represents an ISO 15924 writing script entry.
 type Script struct {
-	Code    ScriptCode `json:"code"`
-	Numeric string     `json:"numeric"`
-	Name    string     `json:"name"`
+	Code      ScriptCode `json:"code"`
+	Numeric   string     `json:"numeric"`
+	Name      string     `json:"name"`
+	Direction Direction  `json:"direction"`
+}
+
+// IsRTL reports whether the script is written right-to-left.
+func (s Script) IsRTL() bool {
+	return s.Direction == DirectionRTL
 }
 
 // Tag represents a parsed BCP 47 language tag (e.g. "pt-Latn-BR").
@@ -47,33 +63,50 @@ type Tag struct {
 
 // String formats Tag in canonical BCP 47 form (e.g. "pt-Latn-BR").
 func (t Tag) String() string {
-	var parts []string
+	b, _ := t.AppendText(nil)
+	return string(b)
+}
+
+// AppendText implements encoding.TextAppender.
+func (t Tag) AppendText(b []byte) ([]byte, error) {
+	wrote := false
+	appendPart := func(s string) {
+		if wrote {
+			b = append(b, '-')
+		}
+		b = append(b, s...)
+		wrote = true
+	}
 	if t.Language != "" {
-		parts = append(parts, strings.ToLower(string(t.Language)))
+		appendPart(strings.ToLower(string(t.Language)))
 	}
 	if t.Script != "" {
 		s := string(t.Script)
 		if len(s) == 4 {
 			s = strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
 		}
-		parts = append(parts, s)
+		appendPart(s)
 	}
 	if t.Region != "" {
-		parts = append(parts, strings.ToUpper(string(t.Region)))
+		appendPart(strings.ToUpper(string(t.Region)))
 	} else if t.RegionM49 != "" {
-		parts = append(parts, string(t.RegionM49))
+		appendPart(string(t.RegionM49))
 	}
 	for _, v := range t.Variants {
 		if v != "" {
-			parts = append(parts, strings.ToLower(v))
+			appendPart(strings.ToLower(v))
 		}
 	}
-	return strings.Join(parts, "-")
+	return b, nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
 func (t Tag) MarshalText() ([]byte, error) {
-	return []byte(t.String()), nil
+	b, err := t.AppendText(nil)
+	if b == nil {
+		return []byte{}, err
+	}
+	return b, err
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
@@ -100,6 +133,16 @@ func (t *Tag) UnmarshalJSON(data []byte) error {
 	return t.UnmarshalText([]byte(s))
 }
 
+// Value implements driver.Valuer.
+func (t Tag) Value() (driver.Value, error) {
+	return t.String(), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (t *Tag) Scan(src any) error {
+	return codec.ScanString(src, "locale.Tag", t.UnmarshalText)
+}
+
 // ParseBCP47 parses and validates a BCP 47 language tag (supporting '-' or '_' separators,
 // e.g. "pt-Latn-BR", "en_US", "es-419").
 func ParseBCP47(tag string) (Tag, error) {
@@ -108,57 +151,70 @@ func ParseBCP47(tag string) (Tag, error) {
 		return Tag{}, fmt.Errorf("locale: empty BCP 47 tag")
 	}
 	normalized := strings.ReplaceAll(raw, "_", "-")
-	subtags := strings.Split(normalized, "-")
-	for _, st := range subtags {
-		if st == "" {
-			return Tag{}, fmt.Errorf("locale: empty subtag in BCP 47 tag %q", tag)
-		}
-	}
 
 	var out Tag
-	idx := 0
-
-	// Primary language subtag: 2 or 3 ASCII letters.
-	langStr := strings.ToLower(subtags[idx])
-	lang := LanguageCode(langStr)
-	if !lang.IsValidFormat() {
-		return Tag{}, fmt.Errorf("locale: invalid language subtag %q in %q", subtags[idx], tag)
-	}
-	out.Language = lang
-	idx++
-
-	// Optional script subtag: 4 ASCII letters.
-	if idx < len(subtags) && len(subtags[idx]) == 4 && isAllASCIIAlpha(subtags[idx]) {
-		sc := ScriptCode(strings.ToUpper(subtags[idx][:1]) + strings.ToLower(subtags[idx][1:]))
-		out.Script = sc
-		idx++
-	}
-
-	// Optional region subtag: 2 ASCII letters (ISO 3166-1) or 3 digits (UN M.49).
-	if idx < len(subtags) {
-		part := subtags[idx]
-		if len(part) == 2 && isAllASCIIAlpha(part) {
-			a2 := choros.Alpha2(strings.ToUpper(part))
-			if !a2.IsValid() {
-				return Tag{}, fmt.Errorf("locale: unknown region subtag %q in %q", part, tag)
-			}
-			out.Region = a2
-			idx++
-		} else if len(part) == 3 && isAllASCIIDigit(part) {
-			m49 := choros.RegionCode(part)
-			if !m49.IsValid() {
-				return Tag{}, fmt.Errorf("locale: unknown UN M.49 region %q in %q", part, tag)
-			}
-			out.RegionM49 = m49
-			idx++
+	stage := 0 // 0=lang, 1=script/region/variant, 2=region/variant, 3=variant
+	for part := range strings.SplitSeq(normalized, "-") {
+		if part == "" {
+			return Tag{}, fmt.Errorf("locale: empty subtag in BCP 47 tag %q", tag)
 		}
-	}
-
-	// Remaining subtags are variants/extensions.
-	if idx < len(subtags) {
-		out.Variants = make([]string, len(subtags)-idx)
-		for i, v := range subtags[idx:] {
-			out.Variants[i] = strings.ToLower(v)
+		switch stage {
+		case 0:
+			// Primary language subtag: 2 or 3 ASCII letters.
+			lang := LanguageCode(strings.ToLower(part))
+			if !lang.IsValidFormat() {
+				return Tag{}, fmt.Errorf("locale: invalid language subtag %q in %q", part, tag)
+			}
+			out.Language = lang
+			stage = 1
+		case 1:
+			// Optional script subtag: 4 ASCII letters.
+			if len(part) == 4 && isAllASCIIAlpha(part) {
+				out.Script = ScriptCode(strings.ToUpper(part[:1]) + strings.ToLower(part[1:]))
+				stage = 2
+				continue
+			}
+			// Otherwise try region subtag, else variant.
+			if len(part) == 2 && isAllASCIIAlpha(part) {
+				a2 := choros.Alpha2(strings.ToUpper(part))
+				if !a2.IsValid() {
+					return Tag{}, fmt.Errorf("locale: unknown region subtag %q in %q", part, tag)
+				}
+				out.Region = a2
+				stage = 3
+			} else if len(part) == 3 && isAllASCIIDigit(part) {
+				m49 := choros.RegionCode(part)
+				if !m49.IsValid() {
+					return Tag{}, fmt.Errorf("locale: unknown UN M.49 region %q in %q", part, tag)
+				}
+				out.RegionM49 = m49
+				stage = 3
+			} else {
+				out.Variants = append(out.Variants, strings.ToLower(part))
+				stage = 3
+			}
+		case 2:
+			// Optional region subtag after script, else variant.
+			if len(part) == 2 && isAllASCIIAlpha(part) {
+				a2 := choros.Alpha2(strings.ToUpper(part))
+				if !a2.IsValid() {
+					return Tag{}, fmt.Errorf("locale: unknown region subtag %q in %q", part, tag)
+				}
+				out.Region = a2
+				stage = 3
+			} else if len(part) == 3 && isAllASCIIDigit(part) {
+				m49 := choros.RegionCode(part)
+				if !m49.IsValid() {
+					return Tag{}, fmt.Errorf("locale: unknown UN M.49 region %q in %q", part, tag)
+				}
+				out.RegionM49 = m49
+				stage = 3
+			} else {
+				out.Variants = append(out.Variants, strings.ToLower(part))
+				stage = 3
+			}
+		default:
+			out.Variants = append(out.Variants, strings.ToLower(part))
 		}
 	}
 
@@ -234,4 +290,26 @@ func AllLanguages() []Language {
 // AllScripts returns a copy of all ISO 15924 scripts in the dataset.
 func AllScripts() []Script {
 	return slices.Clone(allScripts)
+}
+
+// AllLanguagesSeq returns an iterator over all ISO 639 languages without allocating the full slice.
+func AllLanguagesSeq() iter.Seq[Language] {
+	return func(yield func(Language) bool) {
+		for _, l := range allLanguages {
+			if !yield(cloneLanguage(l)) {
+				return
+			}
+		}
+	}
+}
+
+// AllScriptsSeq returns an iterator over all ISO 15924 scripts.
+func AllScriptsSeq() iter.Seq[Script] {
+	return func(yield func(Script) bool) {
+		for _, s := range allScripts {
+			if !yield(s) {
+				return
+			}
+		}
+	}
 }

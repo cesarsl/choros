@@ -1,0 +1,101 @@
+package group_test
+
+import (
+	"database/sql"
+	"database/sql/driver"
+	"encoding"
+	"encoding/json"
+	"slices"
+	"testing"
+
+	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/group"
+)
+
+func TestGroups(t *testing.T) {
+	var (
+		_ encoding.TextAppender = group.Code("")
+		_ sql.Scanner           = (*group.Code)(nil)
+		_ driver.Valuer         = group.Code("")
+	)
+
+	eu, ok := group.ByCode("EU")
+	if !ok || len(eu.Members) != 27 {
+		t.Fatalf("ByCode(EU) = %+v (len=%d), ok=%v", eu, len(eu.Members), ok)
+	}
+	if !group.IsMember("DE", "EU") || !group.IsMember("FR", "eu") || group.IsMember("CH", "EU") || group.IsMember("GB", "EU") {
+		t.Fatal("unexpected EU membership check")
+	}
+	if !group.IsMember("CH", "SCHENGEN") || !group.IsMember("NO", "EEA") || !group.IsMember("BR", "MERCOSUR") {
+		t.Fatal("unexpected Schengen/EEA/Mercosur membership check")
+	}
+	if !group.IsMember("JP", "G7") || !group.IsMember("BR", "G20") || !group.IsMember("SG", "ASEAN") {
+		t.Fatal("unexpected G7/G20/ASEAN membership check")
+	}
+
+	brGroups := group.Of("BR")
+	if !slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "MERCOSUR" }) ||
+		!slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "G20" }) ||
+		!slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "BRICS" }) ||
+		!slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "UN" }) {
+		t.Fatalf("unexpected groups for BR: %+v", brGroups)
+	}
+
+	// Defensive copy check.
+	m1 := group.Members("G7")
+	orig := m1[0]
+	m1[0] = "ZZ"
+	if group.Members("G7")[0] != orig {
+		t.Fatal("Members() mutated static catalog")
+	}
+
+	// MemberCountries check.
+	g7Countries := group.MemberCountries("G7")
+	if len(g7Countries) != 7 || !slices.ContainsFunc(g7Countries, func(c choros.Country) bool { return c.Alpha2 == "JP" }) {
+		t.Fatalf("unexpected MemberCountries(G7): len=%d", len(g7Countries))
+	}
+
+	// AllSeq parity with All.
+	all := group.All()
+	count := 0
+	for g := range group.AllSeq() {
+		if g.Code != all[count].Code {
+			t.Fatalf("AllSeq mismatch at %d: %s vs %s", count, g.Code, all[count].Code)
+		}
+		count++
+	}
+	if count != len(all) || count < 20 {
+		t.Fatalf("AllSeq count = %d, All len = %d", count, len(all))
+	}
+
+	// Text/JSON/SQL codecs.
+	got, err := group.Code("EU").AppendText([]byte("g:"))
+	if err != nil || string(got) != "g:EU" {
+		t.Fatalf("AppendText = %q, err=%v", got, err)
+	}
+	var gc group.Code
+	if err := json.Unmarshal([]byte(`"schengen"`), &gc); err != nil || gc != "SCHENGEN" {
+		t.Fatalf("json.Unmarshal = %q, err=%v", gc, err)
+	}
+	if err := gc.Scan([]byte("mercosur")); err != nil || gc != "MERCOSUR" {
+		t.Fatalf("Scan = %q, err=%v", gc, err)
+	}
+	if v, err := gc.Value(); err != nil || v != "MERCOSUR" {
+		t.Fatalf("Value = %v, err=%v", v, err)
+	}
+	if err := gc.Scan(nil); err == nil {
+		t.Fatal("expected error scanning nil")
+	}
+	if err := gc.Scan("UNKNOWN_BLOC"); err == nil {
+		t.Fatal("expected error scanning invalid group")
+	}
+}
+
+func BenchmarkIsMember(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		if !group.IsMember("DE", "EU") {
+			b.Fatal("expected DE in EU")
+		}
+	}
+}

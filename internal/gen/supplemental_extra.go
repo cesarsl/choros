@@ -293,3 +293,15 @@ var travelExtras = map[string]travelExtra{
 	"ZM": {"left", 230, 50, []string{"C", "D", "G"}},
 	"ZW": {"left", 240, 50, []string{"D", "G"}},
 }
+
+// rtlScripts lists ISO 15924 script codes whose primary writing direction is right-to-left.
+var rtlScripts = map[string]bool{
+	"Adlm": true, "Arab": true, "Aran": true, "Armi": true, "Avst": true,
+	"Chrs": true, "Cprt": true, "Elym": true, "Gara": true, "Hatr": true,
+	"Hebr": true, "Hung": true, "Khar": true, "Lydi": true, "Mand": true,
+	"Mani": true, "Mend": true, "Merc": true, "Mero": true, "Narb": true,
+	"Nbat": true, "Nkoo": true, "Orkh": true, "Palm": true, "Phli": true,
+	"Phlp": true, "Phlv": true, "Phnx": true, "Prti": true, "Rohg": true,
+	"Samr": true, "Sarb": true, "Sogd": true, "Sogo": true, "Syrc": true,
+	"Syrj": true, "Syrn": true, "Thaa": true, "Yezi": true,
+}

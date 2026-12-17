@@ -1,6 +1,8 @@
 package historic_test
 
 import (
+	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"slices"
 	"testing"
@@ -39,9 +41,36 @@ func TestHistoricCountries(t *testing.T) {
 	}
 }
 
+func TestHistoricAppendTextAndSQL(t *testing.T) {
+	var (
+		_ sql.Scanner   = (*historic.Code)(nil)
+		_ driver.Valuer = historic.Code("")
+	)
+	got, err := historic.Code("SUHH").AppendText([]byte("hist:"))
+	if err != nil || string(got) != "hist:SUHH" {
+		t.Fatalf("AppendText = %q, err=%v", got, err)
+	}
+	var c historic.Code
+	if err := c.Scan("yucs"); err != nil || c != "YUCS" {
+		t.Fatalf("Scan(string) = %q, err=%v", c, err)
+	}
+	if err := c.Scan([]byte("suhh")); err != nil || c != "SUHH" {
+		t.Fatalf("Scan([]byte) = %q, err=%v", c, err)
+	}
+	if v, err := c.Value(); err != nil || v != "SUHH" {
+		t.Fatalf("Value() = %v, err=%v", v, err)
+	}
+	if err := c.Scan(nil); err == nil {
+		t.Fatal("expected error scanning nil")
+	}
+	if err := c.Scan("XXXX"); err == nil {
+		t.Fatal("expected error scanning invalid code")
+	}
+}
+
 func BenchmarkHistoricByCode(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := historic.ByCode("SUHH"); !ok {
 			b.Fatal("expected SUHH")
 		}

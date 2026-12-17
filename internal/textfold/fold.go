@@ -1,0 +1,89 @@
+// Package textfold provides zero-dependency Unicode lowercasing and Latin
+// diacritic folding for case- and accent-insensitive name lookups.
+package textfold
+
+import (
+	"strings"
+	"unicode"
+)
+
+// Fold trims whitespace, lowercases s, strips combining diacritical marks,
+// normalizes typographic apostrophes, and folds common Latin diacritics and
+// ligatures to plain ASCII equivalents (e.g. "São Paulo" -> "sao paulo",
+// "Türkiye" -> "turkiye", "Åland" -> "aland", "Côte d’Ivoire" -> "cote d'ivoire").
+func Fold(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return ""
+	}
+	// Fast path for pure ASCII.
+	ascii := true
+	for i := 0; i < len(s); i++ {
+		if s[i] >= 0x80 {
+			ascii = false
+			break
+		}
+	}
+	if ascii {
+		return strings.ToLower(s)
+	}
+
+	var b strings.Builder
+	b.Grow(len(s))
+	for _, r := range strings.ToLower(s) {
+		if unicode.Is(unicode.Mn, r) {
+			// Skip combining diacritical marks (handles NFD input and Turkish İ -> i + combining dot).
+			continue
+		}
+		if rep, ok := latinFold[r]; ok {
+			b.WriteString(rep)
+			continue
+		}
+		b.WriteRune(r)
+	}
+	return b.String()
+}
+
+var latinFold = map[rune]string{
+	// Typographic apostrophes/quotes
+	'\u2018': "'", '\u2019': "'", '\u02bc': "'",
+	// Latin-1 Supplement
+	'à': "a", 'á': "a", 'â': "a", 'ã': "a", 'ä': "a", 'å': "a", 'æ': "ae",
+	'ç': "c",
+	'è': "e", 'é': "e", 'ê': "e", 'ë': "e",
+	'ì': "i", 'í': "i", 'î': "i", 'ï': "i",
+	'ð': "d", 'ñ': "n",
+	'ò': "o", 'ó': "o", 'ô': "o", 'õ': "o", 'ö': "o", 'ø': "o",
+	'ù': "u", 'ú': "u", 'û': "u", 'ü': "u",
+	'ý': "y", 'ÿ': "y", 'þ': "th", 'ß': "ss",
+	// Latin Extended-A
+	'ā': "a", 'ă': "a", 'ą': "a",
+	'ć': "c", 'ĉ': "c", 'ċ': "c", 'č': "c",
+	'ď': "d", 'đ': "d",
+	'ē': "e", 'ĕ': "e", 'ė': "e", 'ę': "e", 'ě': "e",
+	'ĝ': "g", 'ğ': "g", 'ġ': "g", 'ģ': "g",
+	'ĥ': "h", 'ħ': "h",
+	'ĩ': "i", 'ī': "i", 'ĭ': "i", 'į': "i", 'ı': "i",
+	'ĳ': "ij", 'ĵ': "j", 'ķ': "k", 'ĸ': "k",
+	'ĺ': "l", 'ļ': "l", 'ľ': "l", 'ŀ': "l", 'ł': "l",
+	'ń': "n", 'ņ': "n", 'ň': "n", 'ŉ': "n", 'ŋ': "n",
+	'ō': "o", 'ŏ': "o", 'ő': "o", 'œ': "oe",
+	'ŕ': "r", 'ŗ': "r", 'ř': "r",
+	'ś': "s", 'ŝ': "s", 'ş': "s", 'š': "s",
+	'ţ': "t", 'ť': "t", 'ŧ': "t",
+	'ũ': "u", 'ū': "u", 'ŭ': "u", 'ů': "u", 'ű': "u", 'ų': "u",
+	'ŵ': "w", 'ŷ': "y",
+	'ź': "z", 'ż': "z", 'ž': "z",
+	// Latin Extended-B (selected country/subdivision characters: Romanian ș/ț, Vietnamese ơ/ư, etc.)
+	'ơ': "o", 'ư': "u", 'ș': "s", 'ț': "t",
+	// Latin Extended Additional (Vietnamese & Welsh/African transliterations)
+	'ạ': "a", 'ả': "a", 'ấ': "a", 'ầ': "a", 'ẩ': "a", 'ẫ': "a", 'ậ': "a",
+	'ắ': "a", 'ằ': "a", 'ẳ': "a", 'ẵ': "a", 'ặ': "a",
+	'ẹ': "e", 'ẻ': "e", 'ẽ': "e", 'ế': "e", 'ề': "e", 'ể': "e", 'ễ': "e", 'ệ': "e",
+	'ỉ': "i", 'ị': "i",
+	'ọ': "o", 'ỏ': "o", 'ố': "o", 'ồ': "o", 'ổ': "o", 'ỗ': "o", 'ộ': "o",
+	'ớ': "o", 'ờ': "o", 'ở': "o", 'ỡ': "o", 'ợ': "o",
+	'ụ': "u", 'ủ': "u", 'ứ': "u", 'ừ': "u", 'ử': "u", 'ữ': "u", 'ự': "u",
+	'ỳ': "y", 'ỵ': "y", 'ỷ': "y", 'ỹ': "y",
+	'ḉ': "c", 'ḍ': "d", 'ḥ': "h", 'ṇ': "n", 'ṛ': "r", 'ṣ': "s", 'ṭ': "t", 'ẓ': "z",
+}

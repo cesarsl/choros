@@ -1,6 +1,9 @@
 package locale_test
 
 import (
+	"bytes"
+	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"testing"
 
@@ -19,8 +22,100 @@ func TestLocaleAndBCP47(t *testing.T) {
 	}
 
 	latn, ok := locale.ByScript("Latn")
-	if !ok || latn.Numeric != "215" {
+	if !ok || latn.Numeric != "215" || latn.Direction != locale.DirectionLTR || latn.IsRTL() {
 		t.Fatalf("ByScript(Latn) = %+v, ok=%v", latn, ok)
+	}
+	arab, ok := locale.ByScript("Arab")
+	if !ok || arab.Direction != locale.DirectionRTL || !arab.IsRTL() {
+		t.Fatalf("ByScript(Arab) = %+v, ok=%v", arab, ok)
+	}
+	hebr, ok := locale.ByScript("Hebr")
+	if !ok || !hebr.IsRTL() {
+		t.Fatalf("ByScript(Hebr) = %+v, ok=%v", hebr, ok)
+	}
+
+	// LikelySubtags Maximize / Minimize (UTS #35).
+	maxTests := []struct {
+		in   string
+		want string
+	}{
+		{"pt", "pt-Latn-BR"},
+		{"zh-TW", "zh-Hant-TW"},
+		{"zh", "zh-Hans-CN"},
+		{"sr-ME", "sr-Latn-ME"},
+		{"en", "en-Latn-US"},
+	}
+	for _, tc := range maxTests {
+		parsed, err := locale.ParseBCP47(tc.in)
+		if err != nil {
+			t.Fatalf("ParseBCP47(%q): %v", tc.in, err)
+		}
+		if got := parsed.Maximize().String(); got != tc.want {
+			t.Errorf("Maximize(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+	minTests := []struct {
+		in   string
+		want string
+	}{
+		{"pt-Latn-BR", "pt"},
+		{"pt-Latn-PT", "pt-PT"},
+		{"zh-Hant-TW", "zh-TW"},
+		{"zh-Hans-CN", "zh"},
+		{"sr-Latn-RS", "sr-Latn"},
+	}
+	for _, tc := range minTests {
+		parsed, err := locale.ParseBCP47(tc.in)
+		if err != nil {
+			t.Fatalf("ParseBCP47(%q): %v", tc.in, err)
+		}
+		if got := parsed.Minimize().String(); got != tc.want {
+			t.Errorf("Minimize(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+
+	// Accept-Language parsing & negotiation.
+	parsedAL := locale.ParseAcceptLanguage("fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5")
+	if len(parsedAL) != 5 || parsedAL[0].Tag.String() != "fr-CH" || parsedAL[0].Quality != 1.0 || !parsedAL[4].Wildcard {
+		t.Fatalf("unexpected ParseAcceptLanguage result: %+v", parsedAL)
+	}
+
+	mustTag := func(s string) locale.Tag {
+		tg, err := locale.ParseBCP47(s)
+		if err != nil {
+			t.Fatalf("ParseBCP47(%q): %v", s, err)
+		}
+		return tg
+	}
+	supported := []locale.Tag{mustTag("en-US"), mustTag("pt-BR"), mustTag("zh-Hans-CN"), mustTag("zh-Hant-TW"), mustTag("es-419")}
+	if matched, ok := locale.MatchAcceptLanguage("zh-TW, en;q=0.8", supported); !ok || matched.String() != "zh-Hant-TW" {
+		t.Fatalf("MatchAcceptLanguage(zh-TW) = (%q, %v), want zh-Hant-TW", matched.String(), ok)
+	}
+	if matched, ok := locale.MatchAcceptLanguage("pt;q=0.9, en-US;q=0.5", supported); !ok || matched.String() != "pt-BR" {
+		t.Fatalf("MatchAcceptLanguage(pt) = (%q, %v), want pt-BR", matched.String(), ok)
+	}
+	if matched, ok := locale.MatchAcceptLanguage("es-CO, en;q=0.5", supported); !ok || matched.String() != "es-419" {
+		t.Fatalf("MatchAcceptLanguage(es-CO) = (%q, %v), want es-419", matched.String(), ok)
+	}
+	// Exclusion via q=0.
+	if matched, ok := locale.MatchAcceptLanguage("en-US;q=0, *;q=0.5", supported); !ok || matched.String() == "en-US" {
+		t.Fatalf("MatchAcceptLanguage(en-US;q=0, *) = (%q, %v), must exclude en-US", matched.String(), ok)
+	}
+
+	// iter.Seq parity.
+	lCount := 0
+	for range locale.AllLanguagesSeq() {
+		lCount++
+	}
+	if lCount != len(locale.AllLanguages()) {
+		t.Fatalf("AllLanguagesSeq = %d, want %d", lCount, len(locale.AllLanguages()))
+	}
+	sCount := 0
+	for range locale.AllScriptsSeq() {
+		sCount++
+	}
+	if sCount != len(locale.AllScripts()) {
+		t.Fatalf("AllScriptsSeq = %d, want %d", sCount, len(locale.AllScripts()))
 	}
 
 	chLangs := locale.ByCountry("CH")
@@ -56,9 +151,49 @@ func TestLocaleAndBCP47(t *testing.T) {
 	}
 }
 
+func TestTagAppendTextAndSQL(t *testing.T) {
+	var (
+		_ sql.Scanner   = (*locale.Tag)(nil)
+		_ driver.Valuer = locale.Tag{}
+	)
+	tag, err := locale.ParseBCP47("pt_latn_br")
+	if err != nil {
+		t.Fatalf("ParseBCP47: %v", err)
+	}
+	got, err := tag.AppendText([]byte("tag:"))
+	if err != nil || string(got) != "tag:pt-Latn-BR" {
+		t.Fatalf("AppendText = %q, err=%v", got, err)
+	}
+	mt, err := tag.MarshalText()
+	if err != nil {
+		t.Fatalf("MarshalText: %v", err)
+	}
+	at, err := tag.AppendText(nil)
+	if err != nil || !bytes.Equal(at, mt) {
+		t.Fatalf("AppendText(nil) = %q, MarshalText = %q, err=%v", at, mt, err)
+	}
+
+	var scanned locale.Tag
+	if err := scanned.Scan("es-419"); err != nil || scanned.String() != "es-419" {
+		t.Fatalf("Scan(string) = %q, err=%v", scanned.String(), err)
+	}
+	if err := scanned.Scan([]byte("pt_latn_br")); err != nil || scanned.String() != "pt-Latn-BR" {
+		t.Fatalf("Scan([]byte) = %q, err=%v", scanned.String(), err)
+	}
+	if v, err := scanned.Value(); err != nil || v != "pt-Latn-BR" {
+		t.Fatalf("Value() = %v, err=%v", v, err)
+	}
+	if err := scanned.Scan(nil); err == nil {
+		t.Fatal("expected error scanning nil into Tag")
+	}
+	if err := scanned.Scan("en-XX"); err == nil {
+		t.Fatal("expected error scanning invalid Tag")
+	}
+}
+
 func BenchmarkByLanguage(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := locale.ByLanguage("pt"); !ok {
 			b.Fatal("expected pt")
 		}
@@ -67,7 +202,7 @@ func BenchmarkByLanguage(b *testing.B) {
 
 func BenchmarkByScript(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := locale.ByScript("Latn"); !ok {
 			b.Fatal("expected Latn")
 		}

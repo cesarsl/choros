@@ -3,7 +3,9 @@
 package historic
 
 import (
+	"database/sql/driver"
 	"fmt"
+	"iter"
 	"slices"
 	"strings"
 
@@ -24,6 +26,11 @@ func (h HistoricCode) String() string { return string(h) }
 func (h HistoricCode) IsValid() bool {
 	_, ok := byCode[h]
 	return ok
+}
+
+// AppendText implements encoding.TextAppender.
+func (h HistoricCode) AppendText(b []byte) ([]byte, error) {
+	return append(b, h...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
@@ -53,6 +60,16 @@ func (h *HistoricCode) UnmarshalJSON(data []byte) error {
 		return fmt.Errorf("historic: invalid JSON: %w", err)
 	}
 	return h.UnmarshalText([]byte(s))
+}
+
+// Value implements driver.Valuer.
+func (h HistoricCode) Value() (driver.Value, error) {
+	return string(h), nil
+}
+
+// Scan implements sql.Scanner with validation.
+func (h *HistoricCode) Scan(src any) error {
+	return codec.ScanString(src, "historic.HistoricCode", h.UnmarshalText)
 }
 
 // HistoricCountry represents an ISO 3166-3 formerly used country entry.
@@ -113,4 +130,15 @@ func All() []HistoricCountry {
 		out[i] = cloneHistoric(h)
 	}
 	return out
+}
+
+// AllSeq returns an iterator over all ISO 3166-3 historic countries.
+func AllSeq() iter.Seq[HistoricCountry] {
+	return func(yield func(HistoricCountry) bool) {
+		for _, h := range allHistoric {
+			if !yield(cloneHistoric(h)) {
+				return
+			}
+		}
+	}
 }

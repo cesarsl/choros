@@ -46,7 +46,7 @@ func TestCurrencyLookups(t *testing.T) {
 
 func BenchmarkCurrencyByCode(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := currency.ByCode("BRL"); !ok {
 			b.Fatal("expected BRL")
 		}

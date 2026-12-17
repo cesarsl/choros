@@ -1,7 +1,10 @@
-// Package codec provides shared JSON string marshaling helpers for choros domain types.
+// Package codec provides shared JSON and SQL marshaling helpers for choros domain types.
 package codec
 
-import "encoding/json"
+import (
+	"encoding/json"
+	"fmt"
+)
 
 // MarshalString encodes a string value as a JSON string.
 func MarshalString(s string) ([]byte, error) {
@@ -15,4 +18,18 @@ func UnmarshalString(data []byte) (string, error) {
 		return "", err
 	}
 	return s, nil
+}
+
+// ScanString scans a database/sql value (string or []byte) and validates it via unmarshal.
+func ScanString(src any, typeName string, unmarshal func([]byte) error) error {
+	switch v := src.(type) {
+	case string:
+		return unmarshal([]byte(v))
+	case []byte:
+		return unmarshal(v)
+	case nil:
+		return fmt.Errorf("%s: cannot scan NULL", typeName)
+	default:
+		return fmt.Errorf("%s: cannot scan %T", typeName, src)
+	}
 }

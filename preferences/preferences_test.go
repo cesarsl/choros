@@ -118,7 +118,7 @@ func FuzzValidatePostalCode(f *testing.F) {
 
 func BenchmarkPreferencesByCountry(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := preferences.ByCountry("BR"); !ok {
 			b.Fatal("expected BR")
 		}

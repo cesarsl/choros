@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 // Entry holds the localized CLDR display names for a country or territory in a given locale.
@@ -25,14 +26,17 @@ func fallbackChain(tag choros.LanguageCode) []choros.LanguageCode {
 	if raw == "" {
 		return nil
 	}
-	parts := strings.Split(strings.ReplaceAll(raw, "_", "-"), "-")
-	lang := strings.ToLower(parts[0])
-	if lang == "" {
-		return nil
-	}
-
-	var script, region string
-	for _, p := range parts[1:] {
+	var lang, script, region string
+	first := true
+	for p := range strings.SplitSeq(strings.ReplaceAll(raw, "_", "-"), "-") {
+		if first {
+			lang = strings.ToLower(p)
+			first = false
+			if lang == "" {
+				return nil
+			}
+			continue
+		}
 		if script == "" && len(p) == 4 && isAllAlpha(p) {
 			script = strings.ToUpper(p[:1]) + strings.ToLower(p[1:])
 			continue
@@ -147,21 +151,33 @@ func Short(code choros.Alpha2, lang choros.LanguageCode) (string, bool) {
 }
 
 // ByName looks up a choros.Country by its localized name, short name, or variant in the
-// given BCP 47 locale (resolving via the fallback chain, case-insensitive, Unicode-aware).
+// given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func ByName(name string, lang choros.LanguageCode) (choros.Country, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return choros.Country{}, false
 	}
-	if idx, ok := byLocaleName[lang]; ok {
+	folded := textfold.Fold(key)
+	lookup := func(idx map[string]choros.Alpha2) (choros.Country, bool) {
 		if a2, found := idx[key]; found {
 			return choros.ByAlpha2(a2)
+		}
+		if folded != key {
+			if a2, found := idx[folded]; found {
+				return choros.ByAlpha2(a2)
+			}
+		}
+		return choros.Country{}, false
+	}
+	if idx, ok := byLocaleName[lang]; ok {
+		if c, found := lookup(idx); found {
+			return c, true
 		}
 	}
 	for _, cand := range fallbackChain(lang) {
 		if idx, ok := byLocaleName[cand]; ok {
-			if a2, found := idx[key]; found {
-				return choros.ByAlpha2(a2)
+			if c, found := lookup(idx); found {
+				return c, true
 			}
 		}
 	}
@@ -169,15 +185,19 @@ func ByName(name string, lang choros.LanguageCode) (choros.Country, bool) {
 }
 
 // ByAnyName looks up a choros.Country by its localized name across all supported locales
-// (case-insensitive, Unicode-aware) in O(1) time.
+// (case- and diacritic-insensitive, Unicode-aware) in O(1) time.
 func ByAnyName(name string) (choros.Country, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return choros.Country{}, false
 	}
-	a2, ok := byAnyName[key]
-	if !ok {
-		return choros.Country{}, false
+	if a2, ok := byAnyName[key]; ok {
+		return choros.ByAlpha2(a2)
 	}
-	return choros.ByAlpha2(a2)
+	if folded := textfold.Fold(key); folded != key {
+		if a2, ok := byAnyName[folded]; ok {
+			return choros.ByAlpha2(a2)
+		}
+	}
+	return choros.Country{}, false
 }

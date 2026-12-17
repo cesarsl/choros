@@ -1,6 +1,10 @@
 package choros_test
 
 import (
+	"bytes"
+	"database/sql"
+	"database/sql/driver"
+	"encoding"
 	"encoding/json"
 	"slices"
 	"testing"
@@ -109,9 +113,12 @@ func TestCountryLookups(t *testing.T) {
 			{"South Korea", true, "KR"},
 			{"Türkiye", true, "TR"},
 			{"TÜRKIYE", true, "TR"},
+			{"Turkiye", true, "TR"},
 			{"Åland Islands", true, "AX"},
 			{"åland islands", true, "AX"},
+			{"Aland Islands", true, "AX"},
 			{"CÔTE D'IVOIRE", true, "CI"},
+			{"Cote d'Ivoire", true, "CI"},
 			{"Kosovo", true, "XK"},
 			{"", false, ""},
 			{"Atlantis", false, ""},
@@ -289,6 +296,37 @@ func TestCoordinatesISO6709(t *testing.T) {
 	if iso == "" || iso[len(iso)-1] != '/' {
 		t.Fatalf("unexpected ISO 6709 format: %q", iso)
 	}
+
+	// Haversine distance (São Paulo <-> Lisbon ~ 7940 km) & Nearest.
+	spCoord := choros.Coordinates{Latitude: -23.5505, Longitude: -46.6333}
+	lisCoord := choros.Coordinates{Latitude: 38.7223, Longitude: -9.1393}
+	km := spCoord.DistanceKm(lisCoord)
+	if km < 7900 || km > 7980 {
+		t.Fatalf("São Paulo <-> Lisbon distance = %.1f km, expected ~7940", km)
+	}
+	nearest, dist := choros.Nearest(br.Coordinates)
+	if nearest.Alpha2 != "BR" || dist > 0.01 {
+		t.Fatalf("Nearest(BR.Coordinates) = %s (%.4f km)", nearest.Alpha2, dist)
+	}
+
+	// AllSeq / OfficialSeq parity & early break.
+	allCount := 0
+	for range choros.AllSeq() {
+		allCount++
+	}
+	if allCount != len(choros.All()) {
+		t.Fatalf("AllSeq count = %d, want %d", allCount, len(choros.All()))
+	}
+	offCount := 0
+	for c := range choros.OfficialSeq() {
+		if c.UserAssigned {
+			t.Fatalf("OfficialSeq yielded user-assigned %s", c.Alpha2)
+		}
+		offCount++
+	}
+	if offCount != len(choros.Official()) {
+		t.Fatalf("OfficialSeq count = %d, want %d", offCount, len(choros.Official()))
+	}
 }
 
 func TestJSONMarshalingAndValidation(t *testing.T) {
@@ -339,9 +377,153 @@ func TestJSONMarshalingAndValidation(t *testing.T) {
 	}
 }
 
+func TestAppendTextAndSQL(t *testing.T) {
+	// Compile-time interface assertions compatible with Go 1.23+.
+	var (
+		_ sql.Scanner   = (*choros.Alpha2)(nil)
+		_ driver.Valuer = choros.Alpha2("")
+		_ sql.Scanner   = (*choros.Alpha3)(nil)
+		_ driver.Valuer = choros.Alpha3("")
+		_ sql.Scanner   = (*choros.Numeric)(nil)
+		_ driver.Valuer = choros.Numeric("")
+		_ sql.Scanner   = (*choros.RegionCode)(nil)
+		_ driver.Valuer = choros.RegionCode("")
+		_ sql.Scanner   = (*choros.CallingCode)(nil)
+		_ driver.Valuer = choros.CallingCode("")
+		_ sql.Scanner   = (*choros.CurrencyCode)(nil)
+		_ driver.Valuer = choros.CurrencyCode("")
+		_ sql.Scanner   = (*choros.LanguageCode)(nil)
+		_ driver.Valuer = choros.LanguageCode("")
+		_ sql.Scanner   = (*choros.ScriptCode)(nil)
+		_ driver.Valuer = choros.ScriptCode("")
+	)
+
+	type textAppender interface {
+		encoding.TextMarshaler
+		AppendText([]byte) ([]byte, error)
+	}
+	appendCases := []struct {
+		val  textAppender
+		want string
+	}{
+		{choros.Alpha2("BR"), "BR"},
+		{choros.Alpha3("BRA"), "BRA"},
+		{choros.Numeric("076"), "076"},
+		{choros.RegionCode("005"), "005"},
+		{choros.CallingCode("55"), "55"},
+		{choros.CurrencyCode("BRL"), "BRL"},
+		{choros.LanguageCode("pt"), "pt"},
+		{choros.ScriptCode("Latn"), "Latn"},
+	}
+	for _, tc := range appendCases {
+		mt, err := tc.val.MarshalText()
+		if err != nil {
+			t.Fatalf("MarshalText(%T) error: %v", tc.val, err)
+		}
+		at, err := tc.val.AppendText([]byte("prefix:"))
+		if err != nil {
+			t.Fatalf("AppendText(%T) error: %v", tc.val, err)
+		}
+		if string(at) != "prefix:"+tc.want {
+			t.Errorf("AppendText(%T) = %q, want %q", tc.val, at, "prefix:"+tc.want)
+		}
+		atNil, err := tc.val.AppendText(nil)
+		if err != nil || !bytes.Equal(atNil, mt) {
+			t.Errorf("AppendText(nil) = %q (err=%v), MarshalText = %q", atNil, err, mt)
+		}
+	}
+
+	t.Run("ScanAndValue", func(t *testing.T) {
+		var a2 choros.Alpha2
+		if err := a2.Scan("br"); err != nil || a2 != "BR" {
+			t.Fatalf("Alpha2.Scan(string) = %q, err=%v", a2, err)
+		}
+		if err := a2.Scan([]byte("us")); err != nil || a2 != "US" {
+			t.Fatalf("Alpha2.Scan([]byte) = %q, err=%v", a2, err)
+		}
+		if v, err := a2.Value(); err != nil || v != "US" {
+			t.Fatalf("Alpha2.Value() = %v, err=%v", v, err)
+		}
+		if err := a2.Scan(nil); err == nil {
+			t.Fatal("expected error scanning nil into Alpha2")
+		}
+		if err := a2.Scan(123); err == nil {
+			t.Fatal("expected error scanning int into Alpha2")
+		}
+		if err := a2.Scan("XX"); err == nil {
+			t.Fatal("expected error scanning invalid Alpha2")
+		}
+
+		// sql.Null[T] handles SQL NULL without invoking Alpha2.Scan(nil).
+		var nullable sql.Null[choros.Alpha2]
+		if err := nullable.Scan(nil); err != nil || nullable.Valid {
+			t.Fatalf("Null[Alpha2].Scan(nil) = %+v, err=%v", nullable, err)
+		}
+		if err := nullable.Scan("br"); err != nil || !nullable.Valid || nullable.V != "BR" {
+			t.Fatalf("Null[Alpha2].Scan(br) = %+v, err=%v", nullable, err)
+		}
+
+		var a3 choros.Alpha3
+		if err := a3.Scan("bra"); err != nil || a3 != "BRA" {
+			t.Fatalf("Alpha3.Scan = %q, err=%v", a3, err)
+		}
+		if v, err := a3.Value(); err != nil || v != "BRA" {
+			t.Fatalf("Alpha3.Value = %v, err=%v", v, err)
+		}
+
+		var num choros.Numeric
+		if err := num.Scan([]byte("076")); err != nil || num != "076" {
+			t.Fatalf("Numeric.Scan = %q, err=%v", num, err)
+		}
+		if v, err := num.Value(); err != nil || v != "076" {
+			t.Fatalf("Numeric.Value = %v, err=%v", v, err)
+		}
+
+		var reg choros.RegionCode
+		if err := reg.Scan("005"); err != nil || reg != "005" {
+			t.Fatalf("RegionCode.Scan = %q, err=%v", reg, err)
+		}
+		if v, err := reg.Value(); err != nil || v != "005" {
+			t.Fatalf("RegionCode.Value = %v, err=%v", v, err)
+		}
+
+		var cc choros.CallingCode
+		if err := cc.Scan("+55"); err != nil || cc != "55" {
+			t.Fatalf("CallingCode.Scan = %q, err=%v", cc, err)
+		}
+		if v, err := cc.Value(); err != nil || v != "55" {
+			t.Fatalf("CallingCode.Value = %v, err=%v", v, err)
+		}
+
+		var cur choros.CurrencyCode
+		if err := cur.Scan("brl"); err != nil || cur != "BRL" {
+			t.Fatalf("CurrencyCode.Scan = %q, err=%v", cur, err)
+		}
+		if v, err := cur.Value(); err != nil || v != "BRL" {
+			t.Fatalf("CurrencyCode.Value = %v, err=%v", v, err)
+		}
+
+		var lng choros.LanguageCode
+		if err := lng.Scan("PT"); err != nil || lng != "pt" {
+			t.Fatalf("LanguageCode.Scan = %q, err=%v", lng, err)
+		}
+		if v, err := lng.Value(); err != nil || v != "pt" {
+			t.Fatalf("LanguageCode.Value = %v, err=%v", v, err)
+		}
+
+		var scr choros.ScriptCode
+		if err := scr.Scan("latn"); err != nil || scr != "Latn" {
+			t.Fatalf("ScriptCode.Scan = %q, err=%v", scr, err)
+		}
+		if v, err := scr.Value(); err != nil || v != "Latn" {
+			t.Fatalf("ScriptCode.Value = %v, err=%v", v, err)
+		}
+	})
+}
+
 func BenchmarkByAlpha2(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := choros.ByAlpha2("BR"); !ok {
 			b.Fatal("expected BR")
 		}
@@ -350,7 +532,7 @@ func BenchmarkByAlpha2(b *testing.B) {
 
 func BenchmarkByAlpha3(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := choros.ByAlpha3("BRA"); !ok {
 			b.Fatal("expected BRA")
 		}
@@ -359,7 +541,7 @@ func BenchmarkByAlpha3(b *testing.B) {
 
 func BenchmarkByNumeric(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := choros.ByNumeric("076"); !ok {
 			b.Fatal("expected 076")
 		}
@@ -368,7 +550,7 @@ func BenchmarkByNumeric(b *testing.B) {
 
 func BenchmarkByNameLower(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := choros.ByName("brazil"); !ok {
 			b.Fatal("expected brazil")
 		}

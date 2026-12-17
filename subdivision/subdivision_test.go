@@ -1,6 +1,8 @@
 package subdivision_test
 
 import (
+	"database/sql"
+	"database/sql/driver"
 	"encoding/json"
 	"testing"
 
@@ -26,6 +28,37 @@ func TestSubdivisions(t *testing.T) {
 	if !ok || byName.Code != "BR-SP" {
 		t.Fatalf("ByName(BR, %q) = %+v, ok=%v", sp.Name, byName, ok)
 	}
+	// Diacritic-insensitive subdivision lookup.
+	byFolded, ok := subdivision.ByName("BR", "Sao Paulo")
+	if !ok || byFolded.Code != "BR-SP" {
+		t.Fatalf("ByName(BR, Sao Paulo) = %+v, ok=%v", byFolded, ok)
+	}
+
+	// Hierarchy helpers: TopLevel, Children, ByCategory, AllSeq.
+	frTop := subdivision.TopLevel("FR")
+	if len(frTop) == 0 {
+		t.Fatal("expected top-level subdivisions for FR")
+	}
+	frKids := subdivision.Children("FR-IDF")
+	if len(frKids) == 0 {
+		t.Fatal("expected child departments under FR-IDF")
+	}
+	for _, kid := range frKids {
+		if kid.Parent != "FR-IDF" {
+			t.Fatalf("unexpected parent %q for %s", kid.Parent, kid.Code)
+		}
+	}
+	brStates := subdivision.ByCategory("BR", "state")
+	if len(brStates) != 26 {
+		t.Fatalf("expected 26 states in BR, got %d", len(brStates))
+	}
+	seqCount := 0
+	for range subdivision.AllSeq() {
+		seqCount++
+	}
+	if seqCount != len(subdivision.All()) {
+		t.Fatalf("AllSeq count = %d, want %d", seqCount, len(subdivision.All()))
+	}
 
 	var code subdivision.SubdivisionCode
 	if err := json.Unmarshal([]byte(`"us-ca"`), &code); err != nil {
@@ -39,9 +72,39 @@ func TestSubdivisions(t *testing.T) {
 	}
 }
 
+func TestSubdivisionAppendTextAndSQL(t *testing.T) {
+	var (
+		_ sql.Scanner   = (*subdivision.Code)(nil)
+		_ driver.Valuer = subdivision.Code("")
+	)
+	got, err := subdivision.Code("BR-SP").AppendText([]byte("sub:"))
+	if err != nil || string(got) != "sub:BR-SP" {
+		t.Fatalf("AppendText = %q, err=%v", got, err)
+	}
+	var c subdivision.Code
+	if err := c.Scan("us-ca"); err != nil || c != "US-CA" {
+		t.Fatalf("Scan(string) = %q, err=%v", c, err)
+	}
+	if err := c.Scan([]byte("br-sp")); err != nil || c != "BR-SP" {
+		t.Fatalf("Scan([]byte) = %q, err=%v", c, err)
+	}
+	if v, err := c.Value(); err != nil || v != "BR-SP" {
+		t.Fatalf("Value() = %v, err=%v", v, err)
+	}
+	if err := c.Scan(nil); err == nil {
+		t.Fatal("expected error scanning nil")
+	}
+	if err := c.Scan(42); err == nil {
+		t.Fatal("expected error scanning int")
+	}
+	if err := c.Scan("XX-99"); err == nil {
+		t.Fatal("expected error scanning invalid code")
+	}
+}
+
 func BenchmarkSubdivisionByCode(b *testing.B) {
 	b.ReportAllocs()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		if _, ok := subdivision.ByCode("BR-SP"); !ok {
 			b.Fatal("expected BR-SP")
 		}

@@ -216,6 +216,7 @@ type cldrData struct {
 	CountryLanguages  map[string][]string
 	PreferredLanguage map[string]string
 	CountrySubregion  map[string]string
+	TerritoryGroups   map[string][]string
 }
 
 func parseCLDR(dataDir string) (cldrData, error) {
@@ -225,6 +226,7 @@ func parseCLDR(dataDir string) (cldrData, error) {
 		CountryLanguages:  make(map[string][]string),
 		PreferredLanguage: make(map[string]string),
 		CountrySubregion:  make(map[string]string),
+		TerritoryGroups:   make(map[string][]string),
 	}
 
 	// 1. cldr_currency_data.json
@@ -334,7 +336,21 @@ func parseCLDR(dataDir string) (cldrData, error) {
 			return out, fmt.Errorf("parse %s: %w", contPath, err)
 		}
 		for regCode, tc := range raw.Supplemental.TerritoryContainment {
-			if strings.Contains(regCode, "-") || len(regCode) != 3 {
+			if strings.Contains(regCode, "-") {
+				continue
+			}
+			if regCode == "EU" || regCode == "EZ" || regCode == "UN" {
+				members := make([]string, 0, len(tc.Contains))
+				for _, child := range tc.Contains {
+					if len(child) == 2 {
+						members = append(members, child)
+					}
+				}
+				slices.Sort(members)
+				out.TerritoryGroups[regCode] = members
+				continue
+			}
+			if len(regCode) != 3 {
 				continue
 			}
 			for _, child := range tc.Contains {
@@ -352,6 +368,79 @@ type genNameEntry struct {
 	Name    string
 	Short   string
 	Variant string
+}
+
+// parseTZBackward parses IANA tzdb's backward file and returns a map of legacy alias
+// names to canonical zone1970.tab zone IDs.
+func parseTZBackward(dataDir string, canonicalZones map[string]bool) (map[string]string, error) {
+	path := filepath.Join(dataDir, "tz_backward")
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, fmt.Errorf("open %s: %w", path, err)
+	}
+	defer f.Close()
+
+	rawLinks := make(map[string]string)
+	scanner := bufio.NewScanner(f)
+	for scanner.Scan() {
+		line := strings.TrimSpace(scanner.Text())
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if idx := strings.IndexByte(line, '#'); idx >= 0 {
+			line = strings.TrimSpace(line[:idx])
+		}
+		fields := strings.Fields(line)
+		if len(fields) < 3 || fields[0] != "Link" {
+			continue
+		}
+		target, linkName := fields[1], fields[2]
+		if target != "" && linkName != "" && target != linkName {
+			rawLinks[linkName] = target
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		return nil, fmt.Errorf("scan %s: %w", path, err)
+	}
+
+	resolved := make(map[string]string, len(rawLinks))
+	for linkName := range rawLinks {
+		if canonicalZones[linkName] {
+			continue
+		}
+		cur := linkName
+		for range 8 {
+			next, ok := rawLinks[cur]
+			if !ok {
+				break
+			}
+			cur = next
+			if canonicalZones[cur] {
+				resolved[linkName] = cur
+				break
+			}
+		}
+	}
+	return resolved, nil
+}
+
+// parseCLDRLikelySubtags parses internal/gen/data/cldr_likely_subtags.json and returns
+// the CLDR supplemental likelySubtags map.
+func parseCLDRLikelySubtags(dataDir string) (map[string]string, error) {
+	path := filepath.Join(dataDir, "cldr_likely_subtags.json")
+	var raw struct {
+		Supplemental struct {
+			LikelySubtags map[string]string `json:"likelySubtags"`
+		} `json:"supplemental"`
+	}
+	if err := readJSONFile(path, &raw); err != nil {
+		return nil, err
+	}
+	out := make(map[string]string, len(raw.Supplemental.LikelySubtags))
+	for k, v := range raw.Supplemental.LikelySubtags {
+		out[strings.ReplaceAll(k, "_", "-")] = strings.ReplaceAll(v, "_", "-")
+	}
+	return out, nil
 }
 
 // parseCLDRTerritoryNames parses internal/gen/data/cldr_territories_<loc>.json for
@@ -384,15 +473,13 @@ func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2 map[s
 				e := perCountry[key]
 				e.Name = val
 				perCountry[key] = e
-			} else if strings.HasSuffix(key, "-alt-short") {
-				code := strings.TrimSuffix(key, "-alt-short")
+			} else if code, ok := strings.CutSuffix(key, "-alt-short"); ok {
 				if len(code) == 2 && validAlpha2[code] {
 					e := perCountry[code]
 					e.Short = val
 					perCountry[code] = e
 				}
-			} else if strings.HasSuffix(key, "-alt-variant") {
-				code := strings.TrimSuffix(key, "-alt-variant")
+			} else if code, ok := strings.CutSuffix(key, "-alt-variant"); ok {
 				if len(code) == 2 && validAlpha2[code] {
 					e := perCountry[code]
 					e.Variant = val
@@ -663,7 +750,7 @@ func stripAllWhitespace(s string) string {
 
 func parsePossibleLengths(spec string) []int {
 	var out []int
-	for _, part := range strings.Split(spec, ",") {
+	for part := range strings.SplitSeq(spec, ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {
 			continue
