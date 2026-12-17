@@ -232,7 +232,7 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 	if err := emitConstants(
 		filepath.Join(rootDir, "currency", "codes_gen.go"),
-		"currency", "CurrencyCode",
+		"currency", "Code",
 		"ISO 4217 currency code constants.",
 		curConsts,
 	); err != nil {
@@ -536,7 +536,7 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 	if err := emitConstants(
 		filepath.Join(rootDir, "group", "codes_gen.go"),
-		"group", "GroupCode",
+		"group", "Code",
 		"Geopolitical and economic grouping code constants.",
 		groupConsts,
 	); err != nil {

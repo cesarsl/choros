@@ -38,12 +38,12 @@ func TestTimezones(t *testing.T) {
 		t.Fatalf("unexpected Europe/Zurich countries: %v", zurichCountries)
 	}
 
-	var id timezone.ZoneID
+	var id timezone.ID
 	if err := json.Unmarshal([]byte(`"America/New_York"`), &id); err != nil {
 		t.Fatalf("unmarshal failed: %v", err)
 	}
 	if id != "America/New_York" || !id.IsValid() {
-		t.Fatalf("unexpected ZoneID %q", id)
+		t.Fatalf("unexpected ID %q", id)
 	}
 	if err := json.Unmarshal([]byte(`"Mars/Olympus_Mons"`), &id); err == nil {
 		t.Fatal("expected error for invalid ZoneID")
@@ -64,7 +64,7 @@ func TestTimezones(t *testing.T) {
 	// Legacy IANA backward aliases & canonicalization.
 	aliasTests := []struct {
 		alias string
-		want  timezone.ZoneID
+		want  timezone.ID
 	}{
 		{"Asia/Calcutta", "Asia/Kolkata"},
 		{"US/Eastern", "America/New_York"},
@@ -104,14 +104,14 @@ func TestTimezones(t *testing.T) {
 
 func TestTimezoneAppendTextAndSQL(t *testing.T) {
 	var (
-		_ sql.Scanner   = (*timezone.ZoneID)(nil)
-		_ driver.Valuer = timezone.ZoneID("")
+		_ sql.Scanner   = (*timezone.ID)(nil)
+		_ driver.Valuer = timezone.ID("")
 	)
-	got, err := timezone.ZoneID("America/Sao_Paulo").AppendText([]byte("tz:"))
+	got, err := timezone.ID("America/Sao_Paulo").AppendText([]byte("tz:"))
 	if err != nil || string(got) != "tz:America/Sao_Paulo" {
 		t.Fatalf("AppendText = %q, err=%v", got, err)
 	}
-	var z timezone.ZoneID
+	var z timezone.ID
 	if err := z.Scan("America/New_York"); err != nil || z != "America/New_York" {
 		t.Fatalf("Scan(string) = %q, err=%v", z, err)
 	}

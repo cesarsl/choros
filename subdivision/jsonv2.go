@@ -10,12 +10,12 @@ import (
 )
 
 // MarshalJSONTo implements encoding/json/v2.MarshalerTo.
-func (s SubdivisionCode) MarshalJSONTo(enc *jsontext.Encoder) error {
+func (s Code) MarshalJSONTo(enc *jsontext.Encoder) error {
 	return codec.MarshalStringTo(enc, string(s))
 }
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
-func (s *SubdivisionCode) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+func (s *Code) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	str, err := codec.UnmarshalStringFrom(dec)
 	if err != nil {
 		return fmt.Errorf("subdivision: invalid JSON: %w", err)

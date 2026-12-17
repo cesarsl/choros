@@ -125,9 +125,9 @@ func ValidatePostalCode(country choros.Alpha2, code string) bool {
 	return re.MatchString(trimmed)
 }
 
-// FormatAddress formats a structured Input into display lines following country's
+// Render formats a structured Input into display lines following country's
 // libaddressinput template, applying uppercase rules and omitting empty lines.
-func FormatAddress(country choros.Alpha2, in Input) []string {
+func Render(country choros.Alpha2, in Input) []string {
 	var f Format
 	if idx, ok := byCountry[country]; ok {
 		f = allFormats[idx]
@@ -179,6 +179,14 @@ func FormatAddress(country choros.Alpha2, in Input) []string {
 		}
 	}
 	return out
+}
+
+// FormatAddress formats a structured Input into display lines following country's
+// libaddressinput template.
+//
+// Deprecated: Use Render instead.
+func FormatAddress(country choros.Alpha2, in Input) []string {
+	return Render(country, in)
 }
 
 func renderTemplateLine(tmpl string, values map[Field]string, streetJoined string) string {

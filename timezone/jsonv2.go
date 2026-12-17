@@ -10,12 +10,12 @@ import (
 )
 
 // MarshalJSONTo implements encoding/json/v2.MarshalerTo.
-func (z ZoneID) MarshalJSONTo(enc *jsontext.Encoder) error {
+func (z ID) MarshalJSONTo(enc *jsontext.Encoder) error {
 	return codec.MarshalStringTo(enc, string(z))
 }
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
-func (z *ZoneID) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+func (z *ID) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	s, err := codec.UnmarshalStringFrom(dec)
 	if err != nil {
 		return fmt.Errorf("timezone: invalid JSON: %w", err)

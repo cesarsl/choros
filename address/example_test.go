@@ -17,8 +17,8 @@ func ExampleByCountry() {
 	// postal_type=zip state_type=state requires_zip=true
 }
 
-func ExampleFormatAddress() {
-	lines := address.FormatAddress(choros.BR, address.Input{
+func ExampleRender() {
+	lines := address.Render(choros.BR, address.Input{
 		Name:              "Maria Silva",
 		StreetLines:       []string{"Av. Paulista, 1578"},
 		DependentLocality: "Bela Vista",

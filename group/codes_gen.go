@@ -4,28 +4,28 @@ package group
 
 // Geopolitical and economic grouping code constants.
 const (
-	APEC         GroupCode = "APEC"         // Asia-Pacific Economic Cooperation
-	ASEAN        GroupCode = "ASEAN"        // Association of Southeast Asian Nations
-	AU           GroupCode = "AU"           // African Union
-	BENELUX      GroupCode = "BENELUX"      // Benelux Union
-	BRICS        GroupCode = "BRICS"        // BRICS
-	CARICOM      GroupCode = "CARICOM"      // Caribbean Community
-	COMMONWEALTH GroupCode = "COMMONWEALTH" // Commonwealth of Nations
-	EEA          GroupCode = "EEA"          // European Economic Area
-	EFTA         GroupCode = "EFTA"         // European Free Trade Association
-	EU           GroupCode = "EU"           // European Union
-	EZ           GroupCode = "EZ"           // Eurozone
-	G20          GroupCode = "G20"          // Group of Twenty
-	G7           GroupCode = "G7"           // Group of Seven
-	GCC          GroupCode = "GCC"          // Gulf Cooperation Council
-	MERCOSUR     GroupCode = "MERCOSUR"     // Southern Common Market (Mercosur)
-	NATO         GroupCode = "NATO"         // North Atlantic Treaty Organization
-	NORDIC       GroupCode = "NORDIC"       // Nordic Council
-	OECD         GroupCode = "OECD"         // Organisation for Economic Co-operation and Development
-	OPEC         GroupCode = "OPEC"         // Organization of the Petroleum Exporting Countries
-	SCHENGEN     GroupCode = "SCHENGEN"     // Schengen Area
-	SEPA         GroupCode = "SEPA"         // Single Euro Payments Area
-	UN           GroupCode = "UN"           // United Nations
-	USMCA        GroupCode = "USMCA"        // United States–Mexico–Canada Agreement
-	V4           GroupCode = "V4"           // Visegrád Group
+	APEC         Code = "APEC"         // Asia-Pacific Economic Cooperation
+	ASEAN        Code = "ASEAN"        // Association of Southeast Asian Nations
+	AU           Code = "AU"           // African Union
+	BENELUX      Code = "BENELUX"      // Benelux Union
+	BRICS        Code = "BRICS"        // BRICS
+	CARICOM      Code = "CARICOM"      // Caribbean Community
+	COMMONWEALTH Code = "COMMONWEALTH" // Commonwealth of Nations
+	EEA          Code = "EEA"          // European Economic Area
+	EFTA         Code = "EFTA"         // European Free Trade Association
+	EU           Code = "EU"           // European Union
+	EZ           Code = "EZ"           // Eurozone
+	G20          Code = "G20"          // Group of Twenty
+	G7           Code = "G7"           // Group of Seven
+	GCC          Code = "GCC"          // Gulf Cooperation Council
+	MERCOSUR     Code = "MERCOSUR"     // Southern Common Market (Mercosur)
+	NATO         Code = "NATO"         // North Atlantic Treaty Organization
+	NORDIC       Code = "NORDIC"       // Nordic Council
+	OECD         Code = "OECD"         // Organisation for Economic Co-operation and Development
+	OPEC         Code = "OPEC"         // Organization of the Petroleum Exporting Countries
+	SCHENGEN     Code = "SCHENGEN"     // Schengen Area
+	SEPA         Code = "SEPA"         // Single Euro Payments Area
+	UN           Code = "UN"           // United Nations
+	USMCA        Code = "USMCA"        // United States–Mexico–Canada Agreement
+	V4           Code = "V4"           // Visegrád Group
 )

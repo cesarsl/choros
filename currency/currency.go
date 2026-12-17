@@ -10,12 +10,17 @@ import (
 	"github.com/cesarsl/choros"
 )
 
-// CurrencyCode is an alias for choros.CurrencyCode representing an ISO 4217 3-letter currency code.
-type CurrencyCode = choros.CurrencyCode
+// Code is an alias for choros.CurrencyCode representing an ISO 4217 3-letter currency code.
+type Code = choros.CurrencyCode
+
+// CurrencyCode is a deprecated alias for Code.
+//
+// Deprecated: Use Code instead.
+type CurrencyCode = Code
 
 // Currency represents an ISO 4217 currency.
 type Currency struct {
-	Code       CurrencyCode    `json:"code"`
+	Code       Code            `json:"code"`
 	Numeric    string          `json:"numeric"`
 	Name       string          `json:"name"`
 	Symbol     string          `json:"symbol"`
@@ -26,13 +31,13 @@ type Currency struct {
 // HistoricalEntry records a formerly used legal-tender currency for a country
 // along with its ISO 8601 validity dates from Unicode CLDR currencyData.
 type HistoricalEntry struct {
-	Code CurrencyCode `json:"code"`
-	From string       `json:"from,omitempty"`
-	To   string       `json:"to,omitempty"`
+	Code Code   `json:"code"`
+	From string `json:"from,omitempty"`
+	To   string `json:"to,omitempty"`
 }
 
 // IsValid reports whether code is a recognized ISO 4217 currency code in the dataset.
-func IsValid(code CurrencyCode) bool {
+func IsValid(code Code) bool {
 	_, ok := byCode[code]
 	return ok
 }
@@ -43,7 +48,7 @@ func cloneCurrency(c Currency) Currency {
 }
 
 // ByCode returns the Currency matching the given ISO 4217 alpha-3 code in O(1) time.
-func ByCode(code CurrencyCode) (Currency, bool) {
+func ByCode(code Code) (Currency, bool) {
 	idx, ok := byCode[code]
 	if !ok {
 		return Currency{}, false
@@ -87,7 +92,7 @@ func ByCountry(country choros.Alpha2) []Currency {
 }
 
 // CountriesFor returns a copy of the ISO 3166-1 alpha-2 country codes that use the given currency.
-func CountriesFor(code CurrencyCode) []choros.Alpha2 {
+func CountriesFor(code Code) []choros.Alpha2 {
 	idx, ok := byCode[code]
 	if !ok {
 		return nil

@@ -15,20 +15,25 @@ import (
 	"github.com/cesarsl/choros/internal/codec"
 )
 
-// ZoneID represents a canonical IANA timezone identifier (e.g. "America/Sao_Paulo", "Europe/Zurich").
-type ZoneID string
+// ID represents a canonical IANA timezone identifier (e.g. "America/Sao_Paulo", "Europe/Zurich").
+type ID string
 
-// String returns the string representation of the ZoneID.
-func (z ZoneID) String() string { return string(z) }
+// ZoneID is a deprecated alias for ID.
+//
+// Deprecated: Use ID instead.
+type ZoneID = ID
+
+// String returns the string representation of the ID.
+func (z ID) String() string { return string(z) }
 
 // IsValid reports whether z is a recognized canonical IANA timezone identifier in the dataset.
-func (z ZoneID) IsValid() bool {
+func (z ID) IsValid() bool {
 	_, ok := byID[z]
 	return ok
 }
 
-// LoadLocation loads the standard library *time.Location for this ZoneID.
-func (z ZoneID) LoadLocation() (*time.Location, error) {
+// LoadLocation loads the standard library *time.Location for this ID.
+func (z ID) LoadLocation() (*time.Location, error) {
 	if !z.IsValid() {
 		return nil, fmt.Errorf("timezone: invalid IANA zone ID %q", string(z))
 	}
@@ -36,18 +41,18 @@ func (z ZoneID) LoadLocation() (*time.Location, error) {
 }
 
 // AppendText implements encoding.TextAppender.
-func (z ZoneID) AppendText(b []byte) ([]byte, error) {
+func (z ID) AppendText(b []byte) ([]byte, error) {
 	return append(b, z...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (z ZoneID) MarshalText() ([]byte, error) {
+func (z ID) MarshalText() ([]byte, error) {
 	return []byte(z), nil
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
-func (z *ZoneID) UnmarshalText(text []byte) error {
-	candidate := ZoneID(strings.TrimSpace(string(text)))
+func (z *ID) UnmarshalText(text []byte) error {
+	candidate := ID(strings.TrimSpace(string(text)))
 	if !candidate.IsValid() {
 		return fmt.Errorf("timezone: invalid IANA zone ID %q", string(text))
 	}
@@ -56,12 +61,12 @@ func (z *ZoneID) UnmarshalText(text []byte) error {
 }
 
 // MarshalJSON implements json.Marshaler.
-func (z ZoneID) MarshalJSON() ([]byte, error) {
+func (z ID) MarshalJSON() ([]byte, error) {
 	return codec.MarshalString(string(z))
 }
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
-func (z *ZoneID) UnmarshalJSON(data []byte) error {
+func (z *ID) UnmarshalJSON(data []byte) error {
 	s, err := codec.UnmarshalString(data)
 	if err != nil {
 		return fmt.Errorf("timezone: invalid JSON: %w", err)
@@ -70,18 +75,18 @@ func (z *ZoneID) UnmarshalJSON(data []byte) error {
 }
 
 // Value implements driver.Valuer.
-func (z ZoneID) Value() (driver.Value, error) {
+func (z ID) Value() (driver.Value, error) {
 	return string(z), nil
 }
 
 // Scan implements sql.Scanner with validation.
-func (z *ZoneID) Scan(src any) error {
-	return codec.ScanString(src, "timezone.ZoneID", z.UnmarshalText)
+func (z *ID) Scan(src any) error {
+	return codec.ScanString(src, "timezone.ID", z.UnmarshalText)
 }
 
 // Zone represents a canonical IANA Time Zone Database entry.
 type Zone struct {
-	ID          ZoneID             `json:"id"`
+	ID          ID                 `json:"id"`
 	Countries   []choros.Alpha2    `json:"countries"`
 	Coordinates choros.Coordinates `json:"coordinates"`
 	Comment     string             `json:"comment,omitempty"`
@@ -93,7 +98,7 @@ func cloneZone(z Zone) Zone {
 }
 
 // ByID returns the Zone matching the given canonical IANA timezone ID in O(1) time.
-func ByID(id ZoneID) (Zone, bool) {
+func ByID(id ID) (Zone, bool) {
 	idx, ok := byID[id]
 	if !ok {
 		return Zone{}, false
@@ -103,14 +108,14 @@ func ByID(id ZoneID) (Zone, bool) {
 
 // Canonical resolves an IANA timezone identifier (canonical or legacy alias from IANA
 // backward, e.g. "Asia/Calcutta" -> "Asia/Kolkata", "US/Eastern" -> "America/New_York",
-// "Europe/Kiev" -> "Europe/Kyiv") to its canonical ZoneID in O(1) time.
-func Canonical(id string) (ZoneID, bool) {
+// "Europe/Kiev" -> "Europe/Kyiv") to its canonical ID in O(1) time.
+func Canonical(id string) (ID, bool) {
 	trimmed := strings.TrimSpace(id)
 	if trimmed == "" {
 		return "", false
 	}
-	if _, ok := byID[ZoneID(trimmed)]; ok {
-		return ZoneID(trimmed), true
+	if _, ok := byID[ID(trimmed)]; ok {
+		return ID(trimmed), true
 	}
 	if canonical, ok := aliasToCanonical[trimmed]; ok {
 		return canonical, true
@@ -133,8 +138,8 @@ func IsAlias(id string) bool {
 	return ok
 }
 
-// Aliases returns a copy of all legacy IANA backward aliases that map to the given canonical ZoneID.
-func Aliases(id ZoneID) []string {
+// Aliases returns a copy of all legacy IANA backward aliases that map to the given canonical ID.
+func Aliases(id ID) []string {
 	return slices.Clone(canonicalToAliases[id])
 }
 
@@ -171,7 +176,7 @@ func ByCountry(country choros.Alpha2) []Zone {
 }
 
 // CountriesFor returns a copy of the ISO 3166-1 alpha-2 country codes overlapping the given timezone.
-func CountriesFor(id ZoneID) []choros.Alpha2 {
+func CountriesFor(id ID) []choros.Alpha2 {
 	idx, ok := byID[id]
 	if !ok {
 		return nil

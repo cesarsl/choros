@@ -29,12 +29,12 @@ func TestHistoricCountries(t *testing.T) {
 		t.Fatalf("expected >=2 historic predecessors for RS (YUCS, CSXX), got %d", len(rsPreds))
 	}
 
-	var hc historic.HistoricCode
+	var hc historic.Code
 	if err := json.Unmarshal([]byte(`"yucs"`), &hc); err != nil {
 		t.Fatalf("unmarshal failed: %v", err)
 	}
 	if hc != "YUCS" || !hc.IsValid() {
-		t.Fatalf("unexpected HistoricCode %q", hc)
+		t.Fatalf("unexpected Code %q", hc)
 	}
 	if err := json.Unmarshal([]byte(`"XXXX"`), &hc); err == nil {
 		t.Fatal("expected error for invalid historic code")

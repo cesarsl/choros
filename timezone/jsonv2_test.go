@@ -12,12 +12,12 @@ import (
 
 func TestTimezoneJSONv2(t *testing.T) {
 	var (
-		_ encoding.TextAppender  = timezone.ZoneID("")
-		_ jsonv2.MarshalerTo     = timezone.ZoneID("")
-		_ jsonv2.UnmarshalerFrom = (*timezone.ZoneID)(nil)
+		_ encoding.TextAppender  = timezone.ID("")
+		_ jsonv2.MarshalerTo     = timezone.ID("")
+		_ jsonv2.UnmarshalerFrom = (*timezone.ID)(nil)
 	)
 
-	var z timezone.ZoneID
+	var z timezone.ID
 	if err := jsonv2.Unmarshal([]byte(`"America/Sao_Paulo"`), &z); err != nil || z != "America/Sao_Paulo" {
 		t.Fatalf("json/v2 unmarshal = %q, err=%v", z, err)
 	}
@@ -26,7 +26,7 @@ func TestTimezoneJSONv2(t *testing.T) {
 		t.Fatalf("json/v2 marshal = %s, err=%v", out, err)
 	}
 	for _, raw := range []string{`"Mars/Olympus_Mons"`, `null`, `123`, `[]`} {
-		var bad timezone.ZoneID
+		var bad timezone.ID
 		if err := jsonv2.Unmarshal([]byte(raw), &bad); err == nil {
 			t.Errorf("expected error for %s", raw)
 		}

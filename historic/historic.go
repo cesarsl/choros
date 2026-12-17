@@ -13,34 +13,36 @@ import (
 	"github.com/cesarsl/choros/internal/codec"
 )
 
-// HistoricCode represents an ISO 3166-3 4-letter formerly used country code (e.g. "SUHH", "YUCS").
-type HistoricCode string
+// Code represents an ISO 3166-3 4-letter formerly used country code (e.g. "SUHH", "YUCS").
+type Code string
 
-// Code is a non-stuttering alias for HistoricCode.
-type Code = HistoricCode
+// HistoricCode is a deprecated alias for Code.
+//
+// Deprecated: Use Code instead.
+type HistoricCode = Code
 
-// String returns the string representation of the HistoricCode.
-func (h HistoricCode) String() string { return string(h) }
+// String returns the string representation of the Code.
+func (h Code) String() string { return string(h) }
 
 // IsValid reports whether h is a recognized ISO 3166-3 code.
-func (h HistoricCode) IsValid() bool {
+func (h Code) IsValid() bool {
 	_, ok := byCode[h]
 	return ok
 }
 
 // AppendText implements encoding.TextAppender.
-func (h HistoricCode) AppendText(b []byte) ([]byte, error) {
+func (h Code) AppendText(b []byte) ([]byte, error) {
 	return append(b, h...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (h HistoricCode) MarshalText() ([]byte, error) {
+func (h Code) MarshalText() ([]byte, error) {
 	return []byte(h), nil
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
-func (h *HistoricCode) UnmarshalText(text []byte) error {
-	candidate := HistoricCode(strings.ToUpper(strings.TrimSpace(string(text))))
+func (h *Code) UnmarshalText(text []byte) error {
+	candidate := Code(strings.ToUpper(strings.TrimSpace(string(text))))
 	if !candidate.IsValid() {
 		return fmt.Errorf("historic: invalid ISO 3166-3 code %q", string(text))
 	}
@@ -49,12 +51,12 @@ func (h *HistoricCode) UnmarshalText(text []byte) error {
 }
 
 // MarshalJSON implements json.Marshaler.
-func (h HistoricCode) MarshalJSON() ([]byte, error) {
+func (h Code) MarshalJSON() ([]byte, error) {
 	return codec.MarshalString(string(h))
 }
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
-func (h *HistoricCode) UnmarshalJSON(data []byte) error {
+func (h *Code) UnmarshalJSON(data []byte) error {
 	s, err := codec.UnmarshalString(data)
 	if err != nil {
 		return fmt.Errorf("historic: invalid JSON: %w", err)
@@ -63,18 +65,18 @@ func (h *HistoricCode) UnmarshalJSON(data []byte) error {
 }
 
 // Value implements driver.Valuer.
-func (h HistoricCode) Value() (driver.Value, error) {
+func (h Code) Value() (driver.Value, error) {
 	return string(h), nil
 }
 
 // Scan implements sql.Scanner with validation.
-func (h *HistoricCode) Scan(src any) error {
-	return codec.ScanString(src, "historic.HistoricCode", h.UnmarshalText)
+func (h *Code) Scan(src any) error {
+	return codec.ScanString(src, "historic.Code", h.UnmarshalText)
 }
 
-// HistoricCountry represents an ISO 3166-3 formerly used country entry.
-type HistoricCountry struct {
-	Code       HistoricCode    `json:"code"`
+// Country represents an ISO 3166-3 formerly used country entry.
+type Country struct {
+	Code       Code            `json:"code"`
 	Alpha2     choros.Alpha2   `json:"alpha2"`
 	Alpha3     choros.Alpha3   `json:"alpha3"`
 	Numeric    choros.Numeric  `json:"numeric"`
@@ -84,39 +86,41 @@ type HistoricCountry struct {
 	Successors []choros.Alpha2 `json:"successors,omitempty"`
 }
 
-// Country is a non-stuttering alias for HistoricCountry.
-type Country = HistoricCountry
+// HistoricCountry is a deprecated alias for Country.
+//
+// Deprecated: Use Country instead.
+type HistoricCountry = Country
 
-func cloneHistoric(h HistoricCountry) HistoricCountry {
+func cloneHistoric(h Country) Country {
 	h.Successors = slices.Clone(h.Successors)
 	return h
 }
 
-// ByCode returns the HistoricCountry matching the given ISO 3166-3 code in O(1) time.
-func ByCode(code HistoricCode) (HistoricCountry, bool) {
+// ByCode returns the Country matching the given ISO 3166-3 code in O(1) time.
+func ByCode(code Code) (Country, bool) {
 	idx, ok := byCode[code]
 	if !ok {
-		return HistoricCountry{}, false
+		return Country{}, false
 	}
 	return cloneHistoric(allHistoric[idx]), true
 }
 
-// ByFormerAlpha2 returns the HistoricCountry that formerly held the given alpha-2 code.
-func ByFormerAlpha2(code choros.Alpha2) (HistoricCountry, bool) {
+// ByFormerAlpha2 returns the Country that formerly held the given alpha-2 code.
+func ByFormerAlpha2(code choros.Alpha2) (Country, bool) {
 	idx, ok := byFormerAlpha2[code]
 	if !ok {
-		return HistoricCountry{}, false
+		return Country{}, false
 	}
 	return cloneHistoric(allHistoric[idx]), true
 }
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.
-func BySuccessor(code choros.Alpha2) []HistoricCountry {
+func BySuccessor(code choros.Alpha2) []Country {
 	codes := bySuccessor[code]
 	if len(codes) == 0 {
 		return nil
 	}
-	out := make([]HistoricCountry, len(codes))
+	out := make([]Country, len(codes))
 	for i, c := range codes {
 		out[i] = cloneHistoric(allHistoric[byCode[c]])
 	}
@@ -124,8 +128,8 @@ func BySuccessor(code choros.Alpha2) []HistoricCountry {
 }
 
 // All returns a deep-copied slice of all ISO 3166-3 historic countries.
-func All() []HistoricCountry {
-	out := make([]HistoricCountry, len(allHistoric))
+func All() []Country {
+	out := make([]Country, len(allHistoric))
 	for i, h := range allHistoric {
 		out[i] = cloneHistoric(h)
 	}
@@ -133,8 +137,8 @@ func All() []HistoricCountry {
 }
 
 // AllSeq returns an iterator over all ISO 3166-3 historic countries.
-func AllSeq() iter.Seq[HistoricCountry] {
-	return func(yield func(HistoricCountry) bool) {
+func AllSeq() iter.Seq[Country] {
+	return func(yield func(Country) bool) {
 		for _, h := range allHistoric {
 			if !yield(cloneHistoric(h)) {
 				return

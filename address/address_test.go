@@ -69,8 +69,8 @@ func TestAddressFormats(t *testing.T) {
 	}
 }
 
-func TestFormatAddress(t *testing.T) {
-	usLines := address.FormatAddress(choros.US, address.Input{
+func TestRender(t *testing.T) {
+	usLines := address.Render(choros.US, address.Input{
 		Name:        "Jane Doe",
 		StreetLines: []string{"1600 Amphitheatre Pkwy"},
 		City:        "Mountain View",
@@ -83,10 +83,10 @@ func TestFormatAddress(t *testing.T) {
 		"MOUNTAIN VIEW, CA 94043",
 	}
 	if !slices.Equal(usLines, wantUS) {
-		t.Fatalf("FormatAddress(US) = %#v, want %#v", usLines, wantUS)
+		t.Fatalf("Render(US) = %#v, want %#v", usLines, wantUS)
 	}
 
-	brLines := address.FormatAddress(choros.BR, address.Input{
+	brLines := address.Render(choros.BR, address.Input{
 		Name:              "Maria Silva",
 		StreetLines:       []string{"Av. Paulista, 1578"},
 		DependentLocality: "Bela Vista",
@@ -102,10 +102,10 @@ func TestFormatAddress(t *testing.T) {
 		"01310-200",
 	}
 	if !slices.Equal(brLines, wantBR) {
-		t.Fatalf("FormatAddress(BR) = %#v, want %#v", brLines, wantBR)
+		t.Fatalf("Render(BR) = %#v, want %#v", brLines, wantBR)
 	}
 
-	deLines := address.FormatAddress(choros.DE, address.Input{
+	deLines := address.Render(choros.DE, address.Input{
 		Name:        "Max Mustermann",
 		StreetLines: []string{"Unter den Linden 1"},
 		PostalCode:  "10117",
@@ -117,7 +117,7 @@ func TestFormatAddress(t *testing.T) {
 		"10117 BERLIN",
 	}
 	if !slices.Equal(deLines, wantDE) {
-		t.Fatalf("FormatAddress(DE) = %#v, want %#v", deLines, wantDE)
+		t.Fatalf("Render(DE) = %#v, want %#v", deLines, wantDE)
 	}
 }
 

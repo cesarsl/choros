@@ -14,34 +14,36 @@ import (
 	"github.com/cesarsl/choros/internal/codec"
 )
 
-// GroupCode identifies a geopolitical or economic country grouping (e.g. "EU", "EZ", "SCHENGEN").
-type GroupCode string
+// Code identifies a geopolitical or economic country grouping (e.g. "EU", "EZ", "SCHENGEN").
+type Code string
 
-// Code is a non-stuttering alias for GroupCode.
-type Code = GroupCode
+// GroupCode is a deprecated alias for Code.
+//
+// Deprecated: Use Code instead.
+type GroupCode = Code
 
-// String returns the string representation of the GroupCode.
-func (g GroupCode) String() string { return string(g) }
+// String returns the string representation of the Code.
+func (g Code) String() string { return string(g) }
 
 // IsValid reports whether g is a recognized grouping code in the dataset.
-func (g GroupCode) IsValid() bool {
+func (g Code) IsValid() bool {
 	_, ok := byCode[g]
 	return ok
 }
 
 // AppendText implements encoding.TextAppender.
-func (g GroupCode) AppendText(b []byte) ([]byte, error) {
+func (g Code) AppendText(b []byte) ([]byte, error) {
 	return append(b, g...), nil
 }
 
 // MarshalText implements encoding.TextMarshaler.
-func (g GroupCode) MarshalText() ([]byte, error) {
+func (g Code) MarshalText() ([]byte, error) {
 	return []byte(g), nil
 }
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
-func (g *GroupCode) UnmarshalText(text []byte) error {
-	candidate := GroupCode(strings.ToUpper(strings.TrimSpace(string(text))))
+func (g *Code) UnmarshalText(text []byte) error {
+	candidate := Code(strings.ToUpper(strings.TrimSpace(string(text))))
 	if !candidate.IsValid() {
 		return fmt.Errorf("group: invalid group code %q", string(text))
 	}
@@ -50,12 +52,12 @@ func (g *GroupCode) UnmarshalText(text []byte) error {
 }
 
 // MarshalJSON implements json.Marshaler.
-func (g GroupCode) MarshalJSON() ([]byte, error) {
+func (g Code) MarshalJSON() ([]byte, error) {
 	return codec.MarshalString(string(g))
 }
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
-func (g *GroupCode) UnmarshalJSON(data []byte) error {
+func (g *Code) UnmarshalJSON(data []byte) error {
 	s, err := codec.UnmarshalString(data)
 	if err != nil {
 		return fmt.Errorf("group: invalid JSON: %w", err)
@@ -64,18 +66,18 @@ func (g *GroupCode) UnmarshalJSON(data []byte) error {
 }
 
 // Value implements driver.Valuer.
-func (g GroupCode) Value() (driver.Value, error) {
+func (g Code) Value() (driver.Value, error) {
 	return string(g), nil
 }
 
 // Scan implements sql.Scanner with validation.
-func (g *GroupCode) Scan(src any) error {
-	return codec.ScanString(src, "group.GroupCode", g.UnmarshalText)
+func (g *Code) Scan(src any) error {
+	return codec.ScanString(src, "group.Code", g.UnmarshalText)
 }
 
 // Group represents a geopolitical, economic, customs, or regional bloc.
 type Group struct {
-	Code     GroupCode       `json:"code"`
+	Code     Code            `json:"code"`
 	Name     string          `json:"name"`
 	Category string          `json:"category,omitempty"`
 	Members  []choros.Alpha2 `json:"members"`
@@ -87,10 +89,10 @@ func cloneGroup(g Group) Group {
 }
 
 // ByCode returns the Group matching the given code (case-insensitive) in O(1) time.
-func ByCode(code GroupCode) (Group, bool) {
+func ByCode(code Code) (Group, bool) {
 	idx, ok := byCode[code]
 	if !ok {
-		norm := GroupCode(strings.ToUpper(strings.TrimSpace(string(code))))
+		norm := Code(strings.ToUpper(strings.TrimSpace(string(code))))
 		idx, ok = byCode[norm]
 		if !ok {
 			return Group{}, false
@@ -100,7 +102,7 @@ func ByCode(code GroupCode) (Group, bool) {
 }
 
 // Members returns a copy of the ISO 3166-1 alpha-2 country codes belonging to the given group.
-func Members(code GroupCode) []choros.Alpha2 {
+func Members(code Code) []choros.Alpha2 {
 	g, ok := ByCode(code)
 	if !ok {
 		return nil
@@ -109,7 +111,7 @@ func Members(code GroupCode) []choros.Alpha2 {
 }
 
 // MemberCountries returns full choros.Country entries for all members of the given group.
-func MemberCountries(code GroupCode) []choros.Country {
+func MemberCountries(code Code) []choros.Country {
 	members := Members(code)
 	if len(members) == 0 {
 		return nil
@@ -124,10 +126,10 @@ func MemberCountries(code GroupCode) []choros.Country {
 }
 
 // IsMember reports whether country belongs to the given group in O(1) time.
-func IsMember(country choros.Alpha2, code GroupCode) bool {
+func IsMember(country choros.Alpha2, code Code) bool {
 	set, ok := memberSet[code]
 	if !ok {
-		norm := GroupCode(strings.ToUpper(strings.TrimSpace(string(code))))
+		norm := Code(strings.ToUpper(strings.TrimSpace(string(code))))
 		set, ok = memberSet[norm]
 		if !ok {
 			return false

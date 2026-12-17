@@ -10,12 +10,12 @@ import (
 )
 
 // MarshalJSONTo implements encoding/json/v2.MarshalerTo.
-func (h HistoricCode) MarshalJSONTo(enc *jsontext.Encoder) error {
+func (h Code) MarshalJSONTo(enc *jsontext.Encoder) error {
 	return codec.MarshalStringTo(enc, string(h))
 }
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
-func (h *HistoricCode) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
+func (h *Code) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
 	s, err := codec.UnmarshalStringFrom(dec)
 	if err != nil {
 		return fmt.Errorf("historic: invalid JSON: %w", err)

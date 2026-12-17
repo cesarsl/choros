@@ -19,7 +19,7 @@ func TestSubdivisions(t *testing.T) {
 		t.Fatalf("unexpected country for BR-SP: %+v", sp)
 	}
 
-	brSubs := subdivision.SubdivisionsOf(choros.Alpha2("BR"))
+	brSubs := subdivision.Of(choros.BR)
 	if len(brSubs) < 27 {
 		t.Fatalf("expected >=27 BR subdivisions, got %d", len(brSubs))
 	}
@@ -60,7 +60,7 @@ func TestSubdivisions(t *testing.T) {
 		t.Fatalf("AllSeq count = %d, want %d", seqCount, len(subdivision.All()))
 	}
 
-	var code subdivision.SubdivisionCode
+	var code subdivision.Code
 	if err := json.Unmarshal([]byte(`"us-ca"`), &code); err != nil {
 		t.Fatalf("unmarshal failed: %v", err)
 	}

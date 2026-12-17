@@ -273,9 +273,9 @@ func emitSubdivisions(path string, subs []genSubdivision) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "SubdivisionCode", sortedMapKeys(idxCode), idxCode)
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "SubdivisionCode", byCountry)
-	emitSliceMap(&buf, "byParent", "SubdivisionCode", "SubdivisionCode", byParent)
+	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
+	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
+	emitSliceMap(&buf, "byParent", "Code", "Code", byParent)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -317,21 +317,21 @@ func emitCurrencies(path string, currencies []genCurrency, historical map[string
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "CurrencyCode", sortedMapKeys(idxCode), idxCode)
+	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
 
-	buf.WriteString("var byNumeric = map[string]CurrencyCode{\n")
+	buf.WriteString("var byNumeric = map[string]Code{\n")
 	for _, k := range sortedMapKeys(byNumeric) {
 		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byNumeric[k])
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var byName = map[string]CurrencyCode{\n")
+	buf.WriteString("var byName = map[string]Code{\n")
 	for _, k := range sortedMapKeys(byName) {
 		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byName[k])
 	}
 	buf.WriteString("}\n\n")
 
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "CurrencyCode", byCountry)
+	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
 
 	buf.WriteString("var historicalByCountry = map[choros.Alpha2][]HistoricalEntry{\n")
 	for _, a2 := range sortedMapKeys(historical) {
@@ -484,7 +484,7 @@ func emitHistoric(path string, items []genHistoric) error {
 	idxFormer := make(map[string]int, len(items))
 	bySuccessor := make(map[string][]string)
 
-	buf.WriteString("var allHistoric = []HistoricCountry{\n")
+	buf.WriteString("var allHistoric = []Country{\n")
 	for i, h := range items {
 		fmt.Fprintf(&buf, "\t{Code: %q, Alpha2: %q, Alpha3: %q, Numeric: %q, Name: %q",
 			h.Code, h.Alpha2, h.Alpha3, h.Numeric, h.Name)
@@ -503,9 +503,9 @@ func emitHistoric(path string, items []genHistoric) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "HistoricCode", sortedMapKeys(idxCode), idxCode)
+	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
 	emitIndexRefMap(&buf, "byFormerAlpha2", "choros.Alpha2", sortedMapKeys(idxFormer), idxFormer)
-	emitSliceMap(&buf, "bySuccessor", "choros.Alpha2", "HistoricCode", bySuccessor)
+	emitSliceMap(&buf, "bySuccessor", "choros.Alpha2", "Code", bySuccessor)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -540,11 +540,11 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string) erro
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byID", "ZoneID", sortedMapKeys(idxID), idxID)
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "ZoneID", byCountry)
+	emitIndexRefMap(&buf, "byID", "ID", sortedMapKeys(idxID), idxID)
+	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "ID", byCountry)
 
 	canonicalToAliases := make(map[string][]string)
-	buf.WriteString("var aliasToCanonical = map[string]ZoneID{\n")
+	buf.WriteString("var aliasToCanonical = map[string]ID{\n")
 	for _, alias := range sortedMapKeys(aliases) {
 		canon := aliases[alias]
 		fmt.Fprintf(&buf, "\t%q: %q,\n", alias, canon)
@@ -552,7 +552,7 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string) erro
 	}
 	buf.WriteString("}\n\n")
 
-	emitSliceMap(&buf, "canonicalToAliases", "ZoneID", "string", canonicalToAliases)
+	emitSliceMap(&buf, "canonicalToAliases", "ID", "string", canonicalToAliases)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -767,9 +767,9 @@ func emitGroups(path string, groups []genGroup) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "GroupCode", sortedMapKeys(idxCode), idxCode)
+	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
 
-	buf.WriteString("var memberSet = map[GroupCode]map[choros.Alpha2]bool{\n")
+	buf.WriteString("var memberSet = map[Code]map[choros.Alpha2]bool{\n")
 	for _, g := range groups {
 		fmt.Fprintf(&buf, "\t%q: {", g.Code)
 		for i, a2 := range g.Members {
@@ -785,7 +785,7 @@ func emitGroups(path string, groups []genGroup) error {
 	for a2 := range byCountry {
 		slices.Sort(byCountry[a2])
 	}
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "GroupCode", byCountry)
+	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
