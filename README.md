@@ -2,7 +2,7 @@
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/cesarsl/choros.svg)](https://pkg.go.dev/github.com/cesarsl/choros)
 [![CI](https://github.com/cesarsl/choros/actions/workflows/ci.yml/badge.svg)](https://github.com/cesarsl/choros/actions/workflows/ci.yml)
-[![Go Version](https://img.shields.io/badge/go-1.23%2B-00ADD8.svg)](https://go.dev/)
+[![Go Version](https://img.shields.io/badge/go-1.24%2B-00ADD8.svg)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 
@@ -11,17 +11,17 @@
 ## Standards Covered
 
 - **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros), plus widely used user-assigned codes such as `XK` (Kosovo) flagged with `Country.UserAssigned == true` so strict official-only callers can filter `!c.UserAssigned`
-- **ISO 3166-2**: Country subdivisions (`choros/subdivision`)
+- **ISO 3166-2**: Country subdivisions with parent/child hierarchy (`TopLevel`, `Children`, `ByCategory`) and diacritic-insensitive search (`choros/subdivision`)
 - **ISO 3166-3**: Formerly used country codes (`choros/historic`)
 - **ISO 4217**: Currencies, numeric codes, symbols, and minor units (`choros/currency`)
-- **ISO 639-1 / 639-2 / 639-3**: Languages (`choros/locale`)
-- **ISO 15924**: Scripts (`choros/locale`)
-- **BCP 47**: Language tag parsing and formatting (`choros/locale`)
+- **ISO 639-1 / 639-2 / 639-3 & ISO 15924**: Languages, scripts with `LTR`/`RTL` text direction, BCP 47 parsing, UTS #35 `Maximize`/`Minimize` via CLDR `likelySubtags`, and HTTP `Accept-Language` negotiation (`choros/locale`)
 - **UN M.49**: Regional & continental codes (`RegionCode`)
 - **ITU-T E.164**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`) and flag emojis (`Alpha2.Flag`)
-- **ISO 6709**: Capital / centroid geographic coordinates (`Coordinates`)
-- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates (`choros/timezone`)
-- **Unicode CLDR Localized Names**: Per-locale country display names and reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
+- **ISO 6709 & Geographic Topology**: Capital/centroid coordinates with Haversine `DistanceKm`/`DistanceMiles`/`Bearing` and `Nearest`, plus land borders (`Neighbors`, `SharesBorder`), `IsLandlocked`, and `IsIsland` (`choros/geo`)
+- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), and `Nearest` lookup (`choros/timezone`)
+- **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more (`choros/group`)
+- **ISO 13616 IBAN & VAT/Tax ID Validation**: 88 IBAN country specifications with Mod-97-10 checksum & print formatting, plus 51 country VAT/Tax ID validators including mathematical check digits for BR CPF/CNPJ, AU ABN, AR CUIT, CL RUT, BE, DK, FI, FR, JP, NL, PL, and PT (`choros/finance`)
+- **Unicode CLDR Localized Names**: Per-locale country display names and case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, postal code regex validation, date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, and weekend days (`choros/preferences`)
 - **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`), plus International Olympic Committee (`IOCCode` / `ByIOC`) codes
 
@@ -41,6 +41,9 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
+	"github.com/cesarsl/choros/finance"
+	"github.com/cesarsl/choros/geo"
+	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/historic"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
@@ -66,21 +69,33 @@ func main() {
 	matches, cc, _ := choros.ByPhoneNumber("+1-809-555-0100")
 	fmt.Printf("+%s -> %s\n", cc, matches[0].Alpha2) // +1809 -> DO
 
-	// Subdivisions
-	states := subdivision.Of("BR")
-	fmt.Printf("Brazil subdivisions: %d\n", len(states))
+	// Subdivisions (diacritic-insensitive search + parent/child hierarchy)
+	sp, _ := subdivision.ByName("BR", "Sao Paulo")
+	fmt.Printf("Subdivision: %s (%s)\n", sp.Code, sp.Name) // BR-SP (São Paulo)
 
 	// Currencies
 	brl, _ := currency.ByCode("BRL")
 	fmt.Printf("%s (%s, minor units=%d)\n", brl.Name, brl.Symbol, brl.MinorUnits)
 
-	// BCP 47 parsing
+	// BCP 47 parsing, LikelySubtags & Accept-Language negotiation
 	tag, _ := locale.ParseBCP47("pt-Latn-BR")
-	fmt.Printf("lang=%s script=%s region=%s\n", tag.Language, tag.Script, tag.Region)
+	fmt.Printf("tag=%s minimized=%s\n", tag, tag.Minimize()) // pt-Latn-BR, pt
 
 	// Localized names with CLDR parentLocales fallback
 	sa, _ := names.Country("SA", "es-CO")
 	fmt.Println(sa) // Arabia Saudita
+
+	// Geopolitical & economic groupings
+	fmt.Printf("DE in EU=%v, CH in Schengen=%v, BR in Mercosur=%v\n",
+		group.IsMember("DE", "EU"), group.IsMember("CH", "SCHENGEN"), group.IsMember("BR", "MERCOSUR"))
+
+	// Geography & land borders
+	fmt.Printf("US neighbors=%v CH landlocked=%v\n", geo.Neighbors("US"), geo.IsLandlocked("CH"))
+
+	// IBAN & VAT/Tax ID validation
+	iban, _ := finance.ParseIBAN("de89-3704 0044 0532 0130 00")
+	fmt.Printf("IBAN=%s SEPA=%v BR CNPJ valid=%v\n",
+		iban.Print, finance.IsSEPA(iban.Country), finance.ValidateVAT("BR", "11.222.333/0001-81"))
 
 	// Regional preferences (preferred language, units, numbers, postal, clock, week)
 	prefs, _ := preferences.ByCountry("BR")
@@ -93,9 +108,9 @@ func main() {
 	fmt.Printf("BR travel: drive=%s %dV/%dHz plugs=%v emergency=%v\n",
 		tr.DrivingSide, tr.Voltage, tr.Frequency, tr.PlugTypes, tr.EmergencyNumbers)
 
-	// IANA timezones
-	zones := timezone.ByCountry("BR")
-	fmt.Printf("Brazil timezones: %d (primary: %s)\n", len(zones), zones[0].ID)
+	// IANA timezones (with legacy alias resolution)
+	tz, _ := timezone.Resolve("Asia/Calcutta")
+	fmt.Printf("Resolved timezone: %s\n", tz.ID) // Asia/Kolkata
 
 	// Historic ISO 3166-3 codes
 	su, _ := historic.ByCode("SUHH")
@@ -108,6 +123,7 @@ func main() {
 - **Immutable static catalog:** All lookup and query functions return defensive copies of slice fields (`Aliases`, `CallingCodes`, `Currencies`, `Languages`, `Countries`, `Successors`), so mutating returned values never corrupts package state.
 - **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` in the root package use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`). For per-locale display names and localized `ByName` / `ByAnyName` lookups across 24 CLDR locales with BCP 47 + CLDR parentLocales fallback (`zh-Hant-TW` → `zh-Hant` → `zh`, `es-CO` → `es-419` → `es`, `es-ES` → `es`, `pt-PT` → `pt`), import `github.com/cesarsl/choros/names`.
 - **Explicit user-assigned codes:** Widely used ISO 3166-1 user-assigned entries such as `XK` (Kosovo) are included with `Country.UserAssigned == true` and `Alpha2("XK").IsUserAssigned() == true`. Call `choros.Official()` to get strictly official ISO 3166-1 entries only.
+- **Standard library codecs & SQL integration:** All validated domain code types (`Alpha2`, `Alpha3`, `Numeric`, `RegionCode`, `CallingCode`, `CurrencyCode`, `LanguageCode`, `ScriptCode`, `subdivision.Code`, `historic.Code`, `timezone.ZoneID`, `locale.Tag`, and `group.Code`) implement `encoding.TextMarshaler`/`TextUnmarshaler`, `encoding.TextAppender` (`AppendText`), `encoding/json` (`Marshaler`/`Unmarshaler`), Go 1.27 `encoding/json/v2` streaming (`MarshalerTo`/`UnmarshalerFrom`, build-tagged for Go 1.27+ while keeping Go 1.24 compatibility), and `database/sql` (`Scanner` + `driver.Valuer`, compatible with `sql.Null[T]`). All collection packages also expose zero-slice-allocation `iter.Seq` iterators (`AllSeq`, `OfficialSeq`, etc.).
 
 ## Code Generation
 

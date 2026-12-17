@@ -5,6 +5,9 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
+	"github.com/cesarsl/choros/finance"
+	"github.com/cesarsl/choros/geo"
+	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/historic"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
@@ -40,16 +43,18 @@ func ExampleByNumeric() {
 }
 
 func Example_subpackages() {
-	sp, _ := subdivision.ByCode("BR-SP")
+	sp, _ := subdivision.ByName("BR", "Sao Paulo")
 	brl, _ := currency.ByCode("BRL")
 	tag, _ := locale.ParseBCP47("pt-Latn-BR")
 	su, _ := historic.ByCode("SUHH")
-	tz, _ := timezone.ByID("America/Sao_Paulo")
+	tz, _ := timezone.Resolve("Brazil/East")
 	ptName, _ := names.Country("DE", "pt")
-	latAmName, _ := names.Country("SA", "es-CO")
+	inEU := group.IsMember("DE", "EU")
+	brBordersAR := geo.SharesBorder("BR", "AR")
+	ibanOK := finance.ValidateIBAN("DE89 3704 0044 0532 0130 00")
 
-	fmt.Printf("sub=%s cur=%s(%s) tag=%s hist=%s tz=%s de_pt=%s sa_esCO=%s\n",
-		sp.Name, brl.Code, brl.Symbol, tag, su.Alpha2, tz.ID, ptName, latAmName)
+	fmt.Printf("sub=%s cur=%s(%s) tag=%s hist=%s tz=%s de_pt=%s eu=%v border=%v iban=%v\n",
+		sp.Name, brl.Code, brl.Symbol, tag, su.Alpha2, tz.ID, ptName, inEU, brBordersAR, ibanOK)
 	// Output:
-	// sub=São Paulo cur=BRL(R$) tag=pt-Latn-BR hist=SU tz=America/Sao_Paulo de_pt=Alemanha sa_esCO=Arabia Saudita
+	// sub=São Paulo cur=BRL(R$) tag=pt-Latn-BR hist=SU tz=America/Sao_Paulo de_pt=Alemanha eu=true border=true iban=true
 }
