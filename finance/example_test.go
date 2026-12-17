@@ -24,3 +24,12 @@ func ExampleValidateVAT() {
 	// AU ABN: true
 	// BE VAT: true
 }
+
+func ExampleParseBIC() {
+	bic, err := finance.ParseBIC("DEUTDEFF500")
+	if err == nil {
+		fmt.Printf("bank=%s country=%s location=%s branch=%s\n", bic.Bank, bic.Country, bic.Location, bic.Branch)
+	}
+	// Output:
+	// bank=DEUT country=DE location=FF branch=500
+}

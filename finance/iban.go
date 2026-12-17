@@ -92,6 +92,43 @@ func FormatIBAN(raw string) (string, error) {
 	return parsed.Print, nil
 }
 
+// ComputeIBAN computes the ISO 7064 Mod-97-10 check digits for country and bban,
+// validates the BBAN structure, and returns the resulting IBAN.
+func ComputeIBAN(country choros.Alpha2, bban string) (IBAN, error) {
+	spec, ok := ibanByCountry[country]
+	if !ok {
+		return IBAN{}, fmt.Errorf("finance: unsupported IBAN country %q", country)
+	}
+	var clean strings.Builder
+	clean.Grow(len(bban))
+	for i := 0; i < len(bban); i++ {
+		c := bban[i]
+		switch {
+		case c >= 'A' && c <= 'Z', c >= '0' && c <= '9':
+			clean.WriteByte(c)
+		case c >= 'a' && c <= 'z':
+			clean.WriteByte(c - ('a' - 'A'))
+		case c == ' ' || c == '-' || c == '\t':
+			continue
+		default:
+			return IBAN{}, fmt.Errorf("finance: invalid character %q in BBAN", c)
+		}
+	}
+	normBBAN := clean.String()
+	if len(normBBAN)+4 != spec.Length {
+		return IBAN{}, fmt.Errorf("finance: invalid BBAN length for %s: got %d, want %d", country, len(normBBAN), spec.Length-4)
+	}
+	re, err := compileIBANRegexp(country, spec.BBANPattern)
+	if err != nil {
+		return IBAN{}, err
+	}
+	if !re.MatchString(normBBAN) {
+		return IBAN{}, fmt.Errorf("finance: BBAN does not match %s structure", country)
+	}
+	chk := 98 - mod97IBAN(string(country)+"00"+normBBAN)
+	return ParseIBAN(fmt.Sprintf("%s%02d%s", country, chk, normBBAN))
+}
+
 // ParseIBAN normalizes, validates, and parses an ISO 13616 IBAN.
 func ParseIBAN(raw string) (IBAN, error) {
 	var clean strings.Builder

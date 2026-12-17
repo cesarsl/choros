@@ -58,6 +58,33 @@ func TestIBANFormattingAndEdgeCases(t *testing.T) {
 		t.Fatal("expected BR IBAN spec")
 	}
 
+	// ComputeIBAN round-trip across every IBAN country spec.
+	for _, spec := range finance.AllIBANSpecs() {
+		computed, err := finance.ComputeIBAN(spec.Country, spec.Example[4:])
+		if err != nil {
+			t.Errorf("ComputeIBAN(%s) error: %v", spec.Country, err)
+			continue
+		}
+		if computed.Electronic != spec.Example {
+			t.Errorf("ComputeIBAN(%s) = %q, want %q", spec.Country, computed.Electronic, spec.Example)
+		}
+	}
+
+	// ISO 9362 BIC/SWIFT tests.
+	bic8, err := finance.ParseBIC("deutdeff")
+	if err != nil || bic8.Bank != "DEUT" || bic8.Country != choros.DE || bic8.Location != "FF" || !bic8.IsPrimaryOffice() {
+		t.Fatalf("ParseBIC(deutdeff) = %+v, err=%v", bic8, err)
+	}
+	bic11, err := finance.ParseBIC("DEUTDEFF500")
+	if err != nil || bic11.Branch != "500" || bic11.IsPrimaryOffice() {
+		t.Fatalf("ParseBIC(DEUTDEFF500) = %+v, err=%v", bic11, err)
+	}
+	for _, badBIC := range []string{"", "DEUTDE", "DEUTXXFF", "DEUTDE0F", "DEUTDEFO", "1234DEFF", "DEUTDEFF50"} {
+		if finance.ValidateBIC(badBIC) {
+			t.Errorf("expected ValidateBIC(%q) == false", badBIC)
+		}
+	}
+
 	invalids := []string{
 		"",
 		"DE89",
@@ -101,13 +128,16 @@ func TestValidateVAT(t *testing.T) {
 		{"NL", "NL000099998B57"},       // valid Dutch BTW (Mod-97)
 		{"PL", "PL 123-456-32-18"},     // valid Polish NIP (Mod-11)
 		{"PT", "PT 501964843"},         // valid Portuguese NIF (Mod-11)
-		{"DE", "DE123456789"},          // German USt-IdNr.
-		{"AT", "ATU12345678"},          // Austrian UID
+		{"DE", "DE136695976"},          // valid German USt-IdNr. (ISO 7064 Mod 11,10)
+		{"IT", "IT00743110157"},        // valid Italian P.IVA (Luhn)
+		{"AT", "ATU13585627"},          // valid Austrian UID (Luhn)
+		{"CH", "CHE-116.281.710 MWST"}, // valid Swiss UID (Mod-11)
+		{"ES", "ESX1234567L"},          // valid Spanish NIE (Mod-23)
+		{"ES", "ESB12345674"},          // valid Spanish CIF
+		{"GB", "GB 999 9999 73"},       // valid UK VAT (Mod-97)
+		{"IN", "27AAPFU0939F1ZV"},      // valid Indian GSTIN (Mod-36)
 		{"GR", "EL123456789"},          // Greek AFM with EL prefix
-		{"GB", "GB 999 9999 73"},       // UK VAT
-		{"CH", "CHE-123.456.789 MWST"}, // Swiss UID/MWST
 		{"US", "12-3456789"},           // US EIN
-		{"IN", "27AAPFU0939F1ZV"},      // Indian GSTIN
 	}
 	for _, tc := range validCases {
 		if !finance.ValidateVAT(tc.country, tc.id) {
@@ -133,7 +163,14 @@ func TestValidateVAT(t *testing.T) {
 		{"NL", "NL000099998B58"},     // bad NL checksum
 		{"PL", "PL 123-456-32-19"},   // bad PL checksum
 		{"PT", "PT 501964844"},       // bad PT checksum
+		{"DE", "DE136695977"},        // bad DE checksum
 		{"DE", "DE012345678"},        // DE cannot start with 0
+		{"IT", "IT00743110158"},      // bad IT checksum
+		{"AT", "ATU13585628"},        // bad AT checksum
+		{"CH", "CHE-116.281.711"},    // bad CH checksum
+		{"ES", "ESX1234567A"},        // bad ES NIE checksum
+		{"GB", "GB 999 9999 74"},     // bad GB checksum
+		{"IN", "27AAPFU0939F1ZA"},    // bad IN GSTIN checksum
 		{"US", "12-345678"},          // too short
 		{"XX", "123456789"},          // unknown country
 		{"DE", ""},                   // empty

@@ -111,13 +111,20 @@ func compileVATRegexp(country choros.Alpha2, pattern string) (*regexp.Regexp, er
 // Country-specific mathematical check-digit validators (input is normalized uppercase alphanumeric).
 var vatChecksums = map[choros.Alpha2]func(string) bool{
 	"AR": validateARCUIT,
+	"AT": validateATUID,
 	"AU": validateAUABN,
 	"BE": validateBEVAT,
 	"BR": validateBRTaxID,
+	"CH": validateCHUID,
 	"CL": validateCLRUT,
+	"DE": validateDEUStID,
 	"DK": validateDKCVR,
+	"ES": validateESNIF,
 	"FI": validateFIALV,
 	"FR": validateFRTVA,
+	"GB": validateGBVAT,
+	"IN": validateINGSTIN,
+	"IT": validateITPIVA,
 	"JP": validateJPCorporate,
 	"NL": validateNLBTW,
 	"PL": validatePLNIP,
@@ -427,36 +434,218 @@ func validatePTNIF(s string) bool {
 	return rem == int(s[8]-'0')
 }
 
+// validateATUID validates Austrian UID (ATU + 8 digits, weighted Luhn-style Mod-10).
+func validateATUID(s string) bool {
+	s = stripOptionalPrefix(s, "AT")
+	s = stripOptionalPrefix(s, "U")
+	if len(s) != 8 {
+		return false
+	}
+	sum := 0
+	for i := range 7 {
+		d := int(s[i] - '0')
+		if i%2 == 1 {
+			d *= 2
+			if d > 9 {
+				d = d/10 + d%10
+			}
+		}
+		sum += d
+	}
+	check := (10 - (sum+4)%10) % 10
+	return check == int(s[7]-'0')
+}
+
+// validateCHUID validates Swiss UID (CHE + 9 digits + optional MWST/TVA/IVA, Mod-11).
+func validateCHUID(s string) bool {
+	s = stripOptionalPrefix(s, "CHE")
+	if len(s) < 9 {
+		return false
+	}
+	digits := s[:9]
+	weights := [8]int{5, 4, 3, 2, 7, 6, 5, 4}
+	sum := 0
+	for i := range 8 {
+		sum += int(digits[i]-'0') * weights[i]
+	}
+	rem := 11 - (sum % 11)
+	if rem == 11 {
+		rem = 0
+	} else if rem == 10 {
+		return false
+	}
+	return rem == int(digits[8]-'0')
+}
+
+// validateDEUStID validates German USt-IdNr. (9 digits, ISO 7064 Mod 11,10).
+func validateDEUStID(s string) bool {
+	s = stripOptionalPrefix(s, "DE")
+	if len(s) != 9 {
+		return false
+	}
+	prod := 10
+	for i := range 8 {
+		sum := (int(s[i]-'0') + prod) % 10
+		if sum == 0 {
+			sum = 10
+		}
+		prod = (2 * sum) % 11
+	}
+	check := 11 - prod
+	if check == 10 {
+		check = 0
+	}
+	return check == int(s[8]-'0')
+}
+
+// validateESNIF validates Spanish NIF/DNI, NIE, and CIF check character.
+func validateESNIF(s string) bool {
+	s = stripOptionalPrefix(s, "ES")
+	if len(s) != 9 {
+		return false
+	}
+	const dniLetters = "TRWAGMYFPDXBNJZSQVHLCKE"
+	first := s[0]
+	last := s[8]
+
+	// DNI (8 digits + letter) or NIE (X/Y/Z + 7 digits + letter).
+	if (first >= '0' && first <= '9') || first == 'X' || first == 'Y' || first == 'Z' {
+		num := 0
+		switch first {
+		case 'X':
+			num = 0
+		case 'Y':
+			num = 1
+		case 'Z':
+			num = 2
+		default:
+			num = int(first - '0')
+		}
+		for i := 1; i < 8; i++ {
+			num = num*10 + int(s[i]-'0')
+		}
+		return last == dniLetters[num%23]
+	}
+
+	// CIF (org letter + 7 digits + control digit or letter J..I).
+	evenSum := 0
+	oddSum := 0
+	for i := 1; i < 8; i++ {
+		d := int(s[i] - '0')
+		if i%2 == 0 {
+			evenSum += d
+		} else {
+			p := d * 2
+			oddSum += p/10 + p%10
+		}
+	}
+	unit := (evenSum + oddSum) % 10
+	ctrl := (10 - unit) % 10
+	const cifLetters = "JABCDEFGHI"
+	switch first {
+	case 'K', 'P', 'Q', 'S', 'N', 'W':
+		return last == cifLetters[ctrl]
+	case 'A', 'B', 'E', 'H':
+		return last == byte('0'+ctrl)
+	default:
+		return last == byte('0'+ctrl) || last == cifLetters[ctrl]
+	}
+}
+
+// validateGBVAT validates UK 9-digit (and 12-digit branch) VAT numbers via Mod-97.
+// Government department (GD) and health authority (HA) codes have no checksum.
+func validateGBVAT(s string) bool {
+	s = stripOptionalPrefix(s, "GB")
+	if strings.HasPrefix(s, "GD") || strings.HasPrefix(s, "HA") {
+		return true
+	}
+	if len(s) != 9 && len(s) != 12 {
+		return false
+	}
+	digits := s[:9]
+	sum := 0
+	for i := range 7 {
+		sum += int(digits[i]-'0') * (8 - i)
+	}
+	check := int(digits[7]-'0')*10 + int(digits[8]-'0')
+	// Standard Mod-97: (sum + check) % 97 == 0, or modern 9797 series: (sum + check + 55) % 97 == 0.
+	return (sum+check)%97 == 0 || (sum+check+55)%97 == 0
+}
+
+// validateINGSTIN validates Indian 15-character GSTIN using Luhn Mod-36.
+func validateINGSTIN(s string) bool {
+	if len(s) != 15 {
+		return false
+	}
+	const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	sum := 0
+	for i := range 14 {
+		idx := strings.IndexByte(alphabet, s[i])
+		if idx < 0 {
+			return false
+		}
+		factor := 1
+		if i%2 == 1 {
+			factor = 2
+		}
+		p := idx * factor
+		sum += p/36 + p%36
+	}
+	check := (36 - (sum % 36)) % 36
+	return s[14] == alphabet[check]
+}
+
+// validateITPIVA validates Italian 11-digit Partita IVA via Luhn-variant Mod-10.
+func validateITPIVA(s string) bool {
+	s = stripOptionalPrefix(s, "IT")
+	if len(s) != 11 {
+		return false
+	}
+	sum := 0
+	for i := range 10 {
+		d := int(s[i] - '0')
+		if i%2 == 1 {
+			d *= 2
+			if d > 9 {
+				d -= 9
+			}
+		}
+		sum += d
+	}
+	check := (10 - (sum % 10)) % 10
+	return check == int(s[10]-'0')
+}
+
 // allVATSpecs is sorted by Country code and covers all 27 EU member states plus major global economies.
 var allVATSpecs = []VATSpec{
 	{Country: "AE", Name: "TRN", Pattern: `[0-9]{15}`, HasChecksum: false},
 	{Country: "AR", Name: "CUIT", Prefix: "AR", Pattern: `(?:AR)?[0-9]{11}`, HasChecksum: true},
-	{Country: "AT", Name: "UID", Prefix: "ATU", Pattern: `(?:AT)?U[0-9]{8}`, HasChecksum: false},
+	{Country: "AT", Name: "UID", Prefix: "ATU", Pattern: `(?:AT)?U[0-9]{8}`, HasChecksum: true},
 	{Country: "AU", Name: "ABN", Prefix: "AU", Pattern: `(?:AU)?[0-9]{11}`, HasChecksum: true},
 	{Country: "BE", Name: "BTW/TVA", Prefix: "BE", Pattern: `(?:BE)?[01][0-9]{9}`, HasChecksum: true},
 	{Country: "BG", Name: "VAT", Prefix: "BG", Pattern: `(?:BG)?[0-9]{9,10}`, HasChecksum: false},
 	{Country: "BR", Name: "CPF/CNPJ", Prefix: "BR", Pattern: `(?:BR)?(?:[0-9]{11}|[0-9]{14})`, HasChecksum: true},
 	{Country: "CA", Name: "BN/GST", Pattern: `[0-9]{9}(?:RT[0-9]{4})?`, HasChecksum: false},
-	{Country: "CH", Name: "UID/MWST", Prefix: "CHE", Pattern: `CHE[0-9]{9}(?:MWST|TVA|IVA)?`, HasChecksum: false},
+	{Country: "CH", Name: "UID/MWST", Prefix: "CHE", Pattern: `CHE[0-9]{9}(?:MWST|TVA|IVA)?`, HasChecksum: true},
 	{Country: "CL", Name: "RUT", Prefix: "CL", Pattern: `(?:CL)?[0-9]{7,8}[0-9K]`, HasChecksum: true},
 	{Country: "CO", Name: "NIT", Pattern: `[0-9]{9,10}`, HasChecksum: false},
 	{Country: "CY", Name: "VAT", Prefix: "CY", Pattern: `(?:CY)?[0-9]{8}[A-Z]`, HasChecksum: false},
 	{Country: "CZ", Name: "DIČ", Prefix: "CZ", Pattern: `(?:CZ)?[0-9]{8,10}`, HasChecksum: false},
-	{Country: "DE", Name: "USt-IdNr.", Prefix: "DE", Pattern: `(?:DE)?[1-9][0-9]{8}`, HasChecksum: false},
+	{Country: "DE", Name: "USt-IdNr.", Prefix: "DE", Pattern: `(?:DE)?[1-9][0-9]{8}`, HasChecksum: true},
 	{Country: "DK", Name: "CVR/SE", Prefix: "DK", Pattern: `(?:DK)?[0-9]{8}`, HasChecksum: true},
 	{Country: "EE", Name: "KMKR", Prefix: "EE", Pattern: `(?:EE)?[0-9]{9}`, HasChecksum: false},
-	{Country: "ES", Name: "NIF/CIF", Prefix: "ES", Pattern: `(?:ES)?(?:[A-Z0-9][0-9]{7}[A-Z0-9])`, HasChecksum: false},
+	{Country: "ES", Name: "NIF/CIF", Prefix: "ES", Pattern: `(?:ES)?(?:[A-Z0-9][0-9]{7}[A-Z0-9])`, HasChecksum: true},
 	{Country: "FI", Name: "ALV", Prefix: "FI", Pattern: `(?:FI)?[0-9]{8}`, HasChecksum: true},
 	{Country: "FR", Name: "TVA", Prefix: "FR", Pattern: `(?:FR)?[0-9A-HJ-NP-Z]{2}[0-9]{9}`, HasChecksum: true},
-	{Country: "GB", Name: "VAT", Prefix: "GB", Pattern: `(?:GB)?(?:[0-9]{9}|[0-9]{12}|GD[0-4][0-9]{2}|HA[5-9][0-9]{2})`, HasChecksum: false},
+	{Country: "GB", Name: "VAT", Prefix: "GB", Pattern: `(?:GB)?(?:[0-9]{9}|[0-9]{12}|GD[0-4][0-9]{2}|HA[5-9][0-9]{2})`, HasChecksum: true},
 	{Country: "GR", Name: "AFM", Prefix: "EL", Pattern: `(?:EL|GR)?[0-9]{9}`, HasChecksum: false},
 	{Country: "HR", Name: "OIB", Prefix: "HR", Pattern: `(?:HR)?[0-9]{11}`, HasChecksum: false},
 	{Country: "HU", Name: "ANUM", Prefix: "HU", Pattern: `(?:HU)?[0-9]{8}`, HasChecksum: false},
 	{Country: "IE", Name: "VAT", Prefix: "IE", Pattern: `(?:IE)?(?:[0-9][A-Z0-9+*][0-9]{5}[A-Z]{1,2}|[0-9]{7}[A-W]I?)`, HasChecksum: false},
 	{Country: "IL", Name: "VAT", Pattern: `[0-9]{9}`, HasChecksum: false},
-	{Country: "IN", Name: "GSTIN", Pattern: `[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]`, HasChecksum: false},
+	{Country: "IN", Name: "GSTIN", Pattern: `[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]`, HasChecksum: true},
 	{Country: "IS", Name: "VSK", Prefix: "IS", Pattern: `(?:IS)?[0-9]{5,6}`, HasChecksum: false},
-	{Country: "IT", Name: "P.IVA", Prefix: "IT", Pattern: `(?:IT)?[0-9]{11}`, HasChecksum: false},
+	{Country: "IT", Name: "P.IVA", Prefix: "IT", Pattern: `(?:IT)?[0-9]{11}`, HasChecksum: true},
 	{Country: "JP", Name: "Corporate Number", Prefix: "T", Pattern: `(?:JP)?T?[0-9]{13}`, HasChecksum: true},
 	{Country: "KR", Name: "BRN", Pattern: `[0-9]{10}`, HasChecksum: false},
 	{Country: "LT", Name: "PVM", Prefix: "LT", Pattern: `(?:LT)?(?:[0-9]{9}|[0-9]{12})`, HasChecksum: false},
