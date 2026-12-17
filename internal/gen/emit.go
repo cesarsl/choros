@@ -56,6 +56,22 @@ func formatStringSlice(typeName string, items []string) string {
 	return b.String()
 }
 
+func formatUntypedStringSlice(items []string) string {
+	if len(items) == 0 {
+		return "nil"
+	}
+	var b strings.Builder
+	b.WriteByte('{')
+	for i, it := range items {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprintf(&b, "%q", it)
+	}
+	b.WriteByte('}')
+	return b.String()
+}
+
 func emitIndexRefMap(buf *bytes.Buffer, varName, keyType string, keys []string, idxByKey map[string]int) {
 	fmt.Fprintf(buf, "var %s = map[%s]int{\n", varName, keyType)
 	for _, k := range keys {
@@ -67,7 +83,7 @@ func emitIndexRefMap(buf *bytes.Buffer, varName, keyType string, keys []string, 
 func emitSliceMap(buf *bytes.Buffer, varName, keyType, elemType string, m map[string][]string) {
 	fmt.Fprintf(buf, "var %s = map[%s][]%s{\n", varName, keyType, elemType)
 	for _, k := range sortedMapKeys(m) {
-		fmt.Fprintf(buf, "\t%q: %s,\n", k, formatStringSlice(elemType, m[k]))
+		fmt.Fprintf(buf, "\t%q: %s,\n", k, formatUntypedStringSlice(m[k]))
 	}
 	buf.WriteString("}\n\n")
 }
