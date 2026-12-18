@@ -24,7 +24,8 @@
 - **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`), and `Render` from Google `libaddressinput` (`choros/address`)
 - **Unicode CLDR Localized Names**: Per-locale country, UN M.49 region (`Region`), and CLDR group (`Group`) display names plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
-- **Public holidays** — Official calendars for Brazil, metropolitan France, the United Kingdom and the United States, with coverage, source URLs, observed dates and UK subdivisions (`choros/holidays`).
+- **Public holidays** — Published and calculated calendars for Brazil, France, Germany, Portugal, the UK and the US, with holiday-aware business days and source URLs (`choros/holidays`).
+- **Country search** — Ranked multilingual search by names, codes, demonyms, flags and calling codes (`choros/search`).
 - **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`)
 
 ## Installation
@@ -54,6 +55,7 @@ import (
 	"github.com/cesarsl/choros/names"
 	"github.com/cesarsl/choros/phone"
 	"github.com/cesarsl/choros/preferences"
+	"github.com/cesarsl/choros/search"
 	"github.com/cesarsl/choros/subdivision"
 	"github.com/cesarsl/choros/timezone"
 	"github.com/cesarsl/choros/travel"
@@ -79,6 +81,10 @@ func main() {
 	candidates, _ := phone.ParseE164Candidates("+61 412 345 678")
 	for _, n := range candidates {
 		fmt.Println(n.Country) // AU, CC, CX
+	}
+
+	if results := search.Countries("Brazli"); len(results) > 0 {
+		fmt.Println(results[0].Alpha2) // BR
 	}
 
 	// Subdivisions (diacritic-insensitive search + parent/child hierarchy)
@@ -127,10 +133,12 @@ func main() {
 
 	// Skip Brazilian federal holidays as well as weekends.
 	start := time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC)
-	next := preferences.AddBusinessDaysFunc(choros.BR, start, 1, func(d time.Time) bool {
-		return holidays.IsHoliday(choros.BR, d)
-	})
-	fmt.Println(next.Format(time.DateOnly)) // 2026-12-28
+	next, err := holidays.AddBusinessDays(choros.BR, start, 1)
+	if err != nil {
+		fmt.Println(err)
+	} else {
+		fmt.Println(next.Format(time.DateOnly)) // 2026-12-28
+	}
 
 	// Travel, emergency numbers & electrical standards
 	tr, _ := travel.ByCountry("BR")
@@ -155,22 +163,33 @@ func main() {
 }
 ```
 
+## Country search
+
+`search.Countries` returns a ranked slice of countries. Exact ISO identifiers (`BR`, `BRA`, `076`), flags (`🇯🇵`) and calling codes (`+55`) take precedence. Shared calling codes return all matching countries.
+
+Text queries use English and localized names, aliases and demonyms across the supported CLDR locales. Try `Deutschland`, `sao tome` or `Brazilian`. Exact names rank first, followed by prefixes, word prefixes and substrings. Queries of four or more characters also allow one insertion, deletion, substitution or adjacent transposition. Ties sort by alpha-2 code. The first text lookup builds the index.
+
 ## Holiday coverage
 
 | Calendar | Initial years | Publisher and scope |
 |---|---|---|
 | BR | 2026 | [MGI federal calendar](https://www.gov.br/gestao/pt-br/assuntos/noticias/2025/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2026/) with the [October amendment](https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/outubro/ponto-facultativo-do-dia-do-servidor-publico-sera-transferido-para-30-de-outubro). Optional days include partial-day notes. |
+| BR-SP and BR-BA | 2026 | National holidays plus [São Paulo’s July 9 holiday](https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html) or [Bahia’s July 2 holiday](https://www.feiradesantana.ba.gov.br/servico.asp?id=20&link=segov%2Fferiados.asp). Excludes municipal holidays and federal optional leave. |
+| DE | 2026–2027 | Bundesbank nationwide schedules for [2026](https://www.bundesbank.de/resource/blob/764518/84d26dc9e3e0cc1e6e3042290df060ff/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf) and [2027](https://www.bundesbank.de/resource/blob/764518/3629a4cd43381209f860d4e5a190fede/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf). Excludes additional state closures. |
+| PT | 2026–2030 | Calculated from [Labour Code article 234](https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209) using Gregorian Easter. |
 | FR | 2006–2031 | [DINUM](https://www.data.gouv.fr/dataservices/jours-feries) metropolitan baseline, without regional extras. A date shared by two celebrations has the feed's single label. |
 | GB | 2021–2029 | [GOV.UK bank holidays](https://www.gov.uk/bank-holidays.json). Country lookups return dates common to all divisions. Use `BySubdivision` for full GB-ENG, GB-WLS, GB-SCT or GB-NIR calendars. |
 | US | 2026–2030 | [OPM](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) nationwide federal employee observances for a Monday–Friday schedule. Excludes local inauguration holidays. |
 
 Check `holidays.Coverage(country)` for the exact years in your build and `holidays.Sources(country)` for provenance. Published schedules can change. `Confirmed` means the publisher listed the date. These calendars do not determine whether a particular workplace closes.
 
-`ByCountry` and `BySubdivision` return nil for unsupported requests. Entries use original-language names and midnight UTC to represent civil dates. Compare date components directly. `IsHoliday` and `NextHoliday` use the input's local date, skip optional days and return false outside coverage. `NextHoliday` is strictly after the input date. Check all years an interval may cross before using these helpers for business-day calculations.
+`ByCountry` and `BySubdivision` return nil for unsupported requests. Use `Holiday.EnglishName()` for an English label with fallback to the local name. Entries use local-language names and midnight UTC to represent civil dates. Compare date components directly. `IsHoliday` and `NextHoliday` use the input's local date, skip optional days and return false outside coverage. `NextHoliday` is strictly after the input date. `Calculated` indicates a date derived from a rule.
+
+For country-wide working dates use `holidays.IsBusinessDay`, `holidays.AddBusinessDays` or `holidays.BusinessDaysBetween`. These skip weekends and non-optional holidays. Check `errors.Is(err, holidays.ErrNoCoverage)` if a required year is unavailable, or preflight a year with `holidays.HasCoverage(country, year)`. Addition requires the start year and all years visited. Counting uses the half-open interval from the earlier date up to the later date, with a negative result for reversed dates.
 
 ### Refreshing holiday snapshots
 
-Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured documents, validate and normalize them into CSV, update the SHA-256 manifest and regenerate the offline catalog. The holiday workflow checks daily and prepares a review PR on Mondays or manual dispatch. New Brazilian annual ordinances and amendments require adding the official URLs and reviewing the parser in `internal/gen/holidays.go`. No future Brazilian calendar is inferred from earlier years.
+Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured documents, validate and normalize them into CSV, update the SHA-256 manifest and regenerate the offline catalog. The holiday workflow checks daily and prepares a review PR on Mondays or manual dispatch. The workflow also runs `go run ./internal/gen -check-holiday-notices` to flag new holiday ordinances on the current and previous years’ MGI indexes for review. Incorporating new documents requires updating the adapter. Germany, Portugal and Brazilian state rules are maintained separately in `internal/gen/holiday_rules.go`. No future Brazilian calendar is inferred from earlier years.
 
 ## Business days and timezones
 

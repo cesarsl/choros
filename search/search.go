@@ -1,0 +1,171 @@
+// Package search finds countries by identifier, flag, calling code or name
+// across all locales available in choros/names.
+package search
+
+import (
+	"cmp"
+	"slices"
+	"strings"
+	"sync"
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/cesarsl/choros/names"
+)
+
+type countryNames struct {
+	code   choros.Alpha2
+	labels []string
+}
+
+func normalize(text string) string {
+	return strings.Join(strings.FieldsFunc(textfold.Fold(text), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	}), " ")
+}
+
+// Build once on the first text query. Identifier lookups use the root indexes.
+var index = sync.OnceValue(func() []countryNames {
+	locales := names.SupportedLocales()
+	var out []countryNames
+	for c := range choros.AllSeq() {
+		item := countryNames{code: c.Alpha2}
+		add := func(label string) {
+			if s := normalize(label); s != "" && !slices.Contains(item.labels, s) {
+				item.labels = append(item.labels, s)
+			}
+		}
+		add(c.Name)
+		add(c.OfficialName)
+		add(c.Demonym)
+		for _, alias := range c.Aliases {
+			add(alias)
+		}
+		for _, lang := range locales {
+			if entry, ok := names.Get(c.Alpha2, lang); ok {
+				add(entry.Name)
+				add(entry.Short)
+				add(entry.Variant)
+			}
+		}
+		out = append(out, item)
+	}
+	return out
+})
+
+func exact(s string) (choros.Country, bool) {
+	switch len(s) {
+	case 2:
+		return choros.ByAlpha2(choros.Alpha2(strings.ToUpper(s)))
+	case 3:
+		if s[0] >= '0' && s[0] <= '9' {
+			return choros.ByNumeric(choros.Numeric(s))
+		}
+		return choros.ByAlpha3(choros.Alpha3(strings.ToUpper(s)))
+	case 8:
+		a, n := utf8.DecodeRuneInString(s)
+		b, _ := utf8.DecodeRuneInString(s[n:])
+		const regionalA = '🇦'
+		if a >= regionalA && a < regionalA+26 && b >= regionalA && b < regionalA+26 {
+			return choros.ByAlpha2(choros.Alpha2(string([]rune{'A' + a - regionalA, 'A' + b - regionalA})))
+		}
+	}
+	return choros.Country{}, false
+}
+
+// Countries returns a fresh, deduplicated slice. Exact ISO alpha and numeric
+// codes, flags and +calling codes take precedence over text. Text matches
+// rank by exact label, prefix, word prefix, substring and finally one edit
+// (including adjacent transpositions) for queries of at least four letters.
+// Ties sort by alpha-2 code. Empty or unmatched queries return nil.
+func Countries(query string) []choros.Country {
+	raw := strings.TrimSpace(query)
+	if raw == "" {
+		return nil
+	}
+	if strings.HasPrefix(raw, "+") {
+		matches := choros.ByCallingCode(choros.CallingCode(raw))
+		slices.SortFunc(matches, func(a, b choros.Country) int { return cmp.Compare(a.Alpha2, b.Alpha2) })
+		return matches
+	}
+	if country, ok := exact(raw); ok {
+		return []choros.Country{country}
+	}
+	q := normalize(raw)
+	if q == "" {
+		return nil
+	}
+	type hit struct {
+		code choros.Alpha2
+		rank int
+	}
+	var hits []hit
+	length := utf8.RuneCountInString(q)
+	word := " " + q
+	for _, item := range index() {
+		best := noMatch
+		for _, label := range item.labels {
+			best = min(best, rank(q, word, label, length))
+			if best == 0 {
+				break
+			}
+		}
+		if best != noMatch {
+			hits = append(hits, hit{item.code, best})
+		}
+	}
+	slices.SortFunc(hits, func(a, b hit) int {
+		return cmp.Or(cmp.Compare(a.rank, b.rank), cmp.Compare(a.code, b.code))
+	})
+	if len(hits) == 0 {
+		return nil
+	}
+	out := make([]choros.Country, 0, len(hits))
+	for _, h := range hits {
+		c, _ := choros.ByAlpha2(h.code)
+		out = append(out, c)
+	}
+	return out
+}
+
+const noMatch = 5
+
+func rank(q, word, label string, length int) int {
+	switch {
+	case label == q:
+		return 0
+	case strings.HasPrefix(label, q):
+		return 1
+	case length >= 2 && strings.Contains(label, word):
+		return 2
+	case length >= 3 && strings.Contains(label, q):
+		return 3
+	case length >= 4 && oneEdit(q, label):
+		return 4
+	}
+	return noMatch
+}
+
+// oneEdit compares UTF-8 strings in linear time without a distance matrix.
+// Skip the common prefix, try each possible edit and compare the suffix.
+func oneEdit(a, b string) bool {
+	if len(a) > len(b)+utf8.UTFMax || len(b) > len(a)+utf8.UTFMax {
+		return false
+	}
+	for a != "" && b != "" {
+		x, i := utf8.DecodeRuneInString(a)
+		y, j := utf8.DecodeRuneInString(b)
+		if x != y {
+			if a[i:] == b[j:] || a[i:] == b || a == b[j:] {
+				return true
+			}
+			u, k := utf8.DecodeRuneInString(a[i:])
+			v, l := utf8.DecodeRuneInString(b[j:])
+			return k > 0 && l > 0 && x == v && y == u && a[i+k:] == b[j+l:]
+		}
+		a, b = a[i:], b[j:]
+	}
+	return utf8.RuneCountInString(a)+utf8.RuneCountInString(b) == 1
+}
