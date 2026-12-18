@@ -3,6 +3,8 @@ package currency
 import (
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/preferences"
@@ -10,7 +12,8 @@ import (
 
 // FormatMinor formats an integer amount in the currency's minor units (e.g. cents for USD/BRL,
 // yen for JPY, fils for BHD) using the currency's ISO 4217 MinorUnits & Symbol and the
-// country's CLDR decimal and group separators from choros/preferences.
+// country's CLDR standard currency pattern and separators for Latin digits.
+// Pattern spacing uses ordinary spaces. Unknown countries use English defaults.
 //
 // Examples:
 //   - FormatMinor(123456, currency.USD, choros.US) -> "$1,234.56", true
@@ -24,8 +27,11 @@ func FormatMinor(amountMinor int64, code Code, country choros.Alpha2) (string, b
 	}
 	cur := allCurrencies[idx]
 
-	decSep, grpSep := ".", ","
+	decSep, grpSep, pattern := ".", ",", "¤#,##0.00"
 	if p, ok := preferences.ByCountry(country); ok {
+		if p.CurrencyPattern != "" {
+			pattern = p.CurrencyPattern
+		}
 		if p.DecimalSeparator != "" {
 			decSep = p.DecimalSeparator
 		}
@@ -50,7 +56,27 @@ func FormatMinor(amountMinor int64, code Code, country choros.Alpha2) (string, b
 	whole := mag / scale
 	frac := mag % scale
 
-	wholeStr := insertGroupSep(strconv.FormatUint(whole, 10), grpSep)
+	positive, negative, explicit := strings.Cut(pattern, ";")
+	pattern = positive
+	if neg {
+		if explicit {
+			pattern = negative
+		} else {
+			pattern = "-" + positive
+		}
+	}
+	// CLDR uses the final group width for the least significant digits,
+	// and repeats the preceding width for the rest (e.g. #,##,##0).
+	prefix, suffix, found := strings.Cut(pattern, "#,##,##0.00")
+	secondary := 2
+	if !found {
+		prefix, suffix, found = strings.Cut(pattern, "#,##0.00")
+		if !found {
+			return "", false
+		}
+		secondary = 3
+	}
+	wholeStr := insertGroupSep(strconv.FormatUint(whole, 10), grpSep, secondary)
 	var numBuf strings.Builder
 	numBuf.WriteString(wholeStr)
 	if minorUnits > 0 {
@@ -68,65 +94,36 @@ func FormatMinor(amountMinor int64, code Code, country choros.Alpha2) (string, b
 		sym = string(cur.Code)
 	}
 
-	var out strings.Builder
-	if neg {
-		out.WriteByte('-')
+	affix := func(s string) string {
+		s = strings.ReplaceAll(s, "\u00a0", " ")
+		return strings.ReplaceAll(s, "¤", sym)
 	}
-	if useSuffixSymbol(cur.Code, country) {
-		out.WriteString(num)
-		out.WriteByte(' ')
-		out.WriteString(sym)
-	} else {
-		out.WriteString(sym)
-		if needsPrefixSpace(sym) {
-			out.WriteByte(' ')
-		}
-		out.WriteString(num)
+	// Separate alphabetic currency codes from adjacent digits.
+	first, _ := utf8.DecodeRuneInString(sym)
+	last, _ := utf8.DecodeLastRuneInString(sym)
+	if strings.HasSuffix(prefix, "¤") && unicode.IsLetter(last) {
+		prefix += " "
 	}
-	return out.String(), true
+	if strings.HasPrefix(suffix, "¤") && unicode.IsLetter(first) {
+		suffix = " " + suffix
+	}
+	return affix(prefix) + num + affix(suffix), true
 }
 
-func insertGroupSep(digits, sep string) string {
+func insertGroupSep(digits, sep string, secondary int) string {
 	n := len(digits)
 	if n <= 3 || sep == "" {
 		return digits
 	}
 	var b strings.Builder
-	b.Grow(n + (n-1)/3*len(sep))
-	rem := n % 3
-	if rem > 0 {
-		b.WriteString(digits[:rem])
+	b.Grow(n + (1+(n-4)/secondary)*len(sep))
+	first := (n-4)%secondary + 1
+	b.WriteString(digits[:first])
+	for i := first; i < n-3; i += secondary {
+		b.WriteString(sep)
+		b.WriteString(digits[i : i+secondary])
 	}
-	for i := rem; i < n; i += 3 {
-		if i > 0 {
-			b.WriteString(sep)
-		}
-		b.WriteString(digits[i : i+3])
-	}
+	b.WriteString(sep)
+	b.WriteString(digits[n-3:])
 	return b.String()
-}
-
-func useSuffixSymbol(code Code, country choros.Alpha2) bool {
-	if code == EUR {
-		// Ireland, Malta, Netherlands, and English-speaking regions commonly prefix €;
-		// most continental Eurozone locales suffix €.
-		switch country {
-		case choros.IE, choros.MT, choros.NL, choros.GB, choros.US:
-			return false
-		default:
-			return true
-		}
-	}
-	switch code {
-	case CZK, DKK, HUF, ISK, NOK, PLN, RON, RSD, RUB, SEK, UAH:
-		return true
-	default:
-		return false
-	}
-}
-
-func needsPrefixSpace(sym string) bool {
-	// Single-glyph currency signs attach directly ("$100", "£100", "¥100", "€100", "₹100");
-	// multi-character symbols like "R$", "US$", "CHF", "kr" separate with a space.
-	return len([]rune(sym)) > 1
 }

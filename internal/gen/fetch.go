@@ -136,9 +136,10 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef str
 }
 
 type numberSymbols struct {
-	Decimal string `json:"decimal"`
-	Group   string `json:"group"`
-	System  string `json:"system,omitempty"`
+	Decimal         string `json:"decimal"`
+	Group           string `json:"group"`
+	System          string `json:"system,omitempty"`
+	CurrencyPattern string `json:"currencyPattern"`
 }
 
 func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
@@ -168,6 +169,9 @@ func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
 		var raw struct {
 			Main map[string]struct {
 				Numbers struct {
+					CurrencyFormats struct {
+						Standard string `json:"standard"`
+					} `json:"currencyFormats-numberSystem-latn"`
 					DefaultSystem string        `json:"defaultNumberingSystem"`
 					LatnSymbols   numberSymbols `json:"symbols-numberSystem-latn"`
 				} `json:"numbers"`
@@ -179,6 +183,7 @@ func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
 		if entry, ok := raw.Main[loc]; ok {
 			sym := entry.Numbers.LatnSymbols
 			sym.System = entry.Numbers.DefaultSystem
+			sym.CurrencyPattern = entry.Numbers.CurrencyFormats.Standard
 			if sym.Decimal != "" || sym.Group != "" || sym.System != "" {
 				formats[loc] = sym
 			}

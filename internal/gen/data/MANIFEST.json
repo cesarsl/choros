@@ -28,8 +28,8 @@
       "size": 920
     },
     "cldr_number_formats.json": {
-      "sha256": "4a8870d3426ac2d1c07cf85cb9f608160eea71ea84d2bb371456ef3404dac833",
-      "size": 8311
+      "sha256": "d5e0a66e869d370a9360a1c21340342851b641a047f5dcc7584e8717279f3d38",
+      "size": 12825
     },
     "cldr_parent_locales.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/parentLocales.json",

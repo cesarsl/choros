@@ -763,6 +763,16 @@ func parseCLDRNumberFormats(dataDir string) (map[string]numberSymbols, error) {
 	if err := readJSONFile(path, &out); err != nil {
 		return nil, err
 	}
+	// Reject new CLDR skeletons until FormatMinor supports them.
+	supported := regexp.MustCompile(`^[^#0,;.]*#,(?:##,)?##0\.00[^#0,;.]*$`)
+	for locale, symbols := range out {
+		pattern := symbols.CurrencyPattern
+		for part := range strings.SplitSeq(pattern, ";") {
+			if strings.Count(part, "¤") != 1 || !supported.MatchString(part) {
+				return nil, fmt.Errorf("unsupported currency pattern for %s: %q", locale, pattern)
+			}
+		}
+	}
 	return out, nil
 }
 
@@ -945,6 +955,7 @@ func deriveDateOrder(pattern string) string {
 }
 
 type genPhone struct {
+	SpecificPattern     string
 	Country             string
 	CallingCode         string
 	MainCountry         bool
@@ -1047,6 +1058,12 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 				}
 			}
 		}
+		var patterns []string
+		for _, d := range descs[1:] {
+			if pattern := stripWS(d.NationalNumberPattern); pattern != "" && !slices.Contains(patterns, pattern) {
+				patterns = append(patterns, pattern)
+			}
+		}
 		lengths := make([]int, 0, len(lenSet))
 		for l := range lenSet {
 			lengths = append(lengths, l)
@@ -1059,6 +1076,7 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 		}
 
 		out = append(out, genPhone{
+			SpecificPattern:     strings.Join(patterns, "|"),
 			Country:             t.ID,
 			CallingCode:         t.CountryCode,
 			MainCountry:         t.MainCountryForCode == "true",

@@ -63,6 +63,7 @@ type Preferences struct {
 	MeasurementSystem MeasurementSystem   `json:"measurement_system"`
 	TemperatureUnit   TemperatureUnit     `json:"temperature_unit"`
 	PaperSize         PaperSize           `json:"paper_size"`
+	CurrencyPattern   string              `json:"currency_pattern"` // CLDR standard currency pattern for Latin digits.
 	DecimalSeparator  string              `json:"decimal_separator"`
 	GroupSeparator    string              `json:"group_separator"`
 	PostalCodePattern string              `json:"postal_code_pattern,omitempty"`

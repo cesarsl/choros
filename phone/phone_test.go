@@ -1,6 +1,7 @@
 package phone_test
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/cesarsl/choros"
@@ -29,6 +30,10 @@ func TestPhoneMetadataAndExamples(t *testing.T) {
 			t.Errorf("%s example %q failed ValidateNational (lengths=%v)", m.Country, m.ExampleNumber, m.NationalLengths)
 		}
 		e164 := "+" + string(m.CallingCode) + m.ExampleNumber
+		candidates, err := phone.ParseE164Candidates(e164)
+		if err != nil || !slices.ContainsFunc(candidates, func(n phone.Number) bool { return n.Country == m.Country && n.E164 == e164 }) {
+			t.Errorf("%s missing from %q candidates: %v", m.Country, e164, err)
+		}
 		if !phone.ValidateE164(e164) {
 			t.Errorf("%s example E.164 %q failed ValidateE164", m.Country, e164)
 		}
@@ -55,6 +60,7 @@ func TestParseE164AndDisambiguation(t *testing.T) {
 		wantE164    string
 	}{
 		{"+55 11 96123-4567", choros.BR, "55", "+5511961234567"},
+		{"+1 506 234 5678", choros.CA, "1", "+15062345678"},
 		{"+1 (650) 253-0000", choros.US, "1", "+16502530000"},
 		{"+1 (809) 234-5678", choros.DO, "1", "+18092345678"},
 		{"+44 20 7946 0958", choros.GB, "44", "+442079460958"},
@@ -138,4 +144,25 @@ func FuzzParseE164(f *testing.F) {
 			t.Fatalf("ParseE164(%q) returned invalid Number: %+v", raw, n)
 		}
 	})
+}
+
+func TestSharedMobileNumber(t *testing.T) {
+	const raw = "+61412345678"
+	got, err := phone.ParseE164Candidates(raw)
+	if err != nil || len(got) != 3 || got[0].Country != choros.AU || got[1].Country != choros.CC || got[2].Country != choros.CX {
+		t.Fatalf("unexpected candidates: %#v, %v", got, err)
+	}
+	if n, err := phone.ParseE164(raw); err != nil || n != got[0] {
+		t.Fatal("inconsistent first candidate")
+	}
+}
+
+func TestInvalidDialing(t *testing.T) {
+	for _, from := range []choros.Alpha2{choros.US, choros.BR} {
+		for _, raw := range []string{"123", "0123", "0"} {
+			if got, ok := phone.FormatDialing(from, choros.BR, raw); ok || got != "" {
+				t.Errorf("accepted %q from %s", raw, from)
+			}
+		}
+	}
 }

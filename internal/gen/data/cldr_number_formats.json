@@ -2,551 +2,661 @@
   "am": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "ar": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-AE": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-DZ": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-EG": {
     "decimal": ".",
     "group": ",",
-    "system": "arab"
+    "system": "arab",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-IQ": {
     "decimal": ".",
     "group": ",",
-    "system": "arab"
+    "system": "arab",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-LB": {
     "decimal": ",",
     "group": ".",
-    "system": "arab"
+    "system": "arab",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-MA": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-SA": {
     "decimal": ".",
     "group": ",",
-    "system": "arab"
+    "system": "arab",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "ar-TN": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "‏#,##0.00 ¤;‏-#,##0.00 ¤"
   },
   "az": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "be": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "bg": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "bn": {
     "decimal": ".",
     "group": ",",
-    "system": "beng"
+    "system": "beng",
+    "currencyPattern": "#,##,##0.00¤"
   },
   "bs": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ca": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "cs": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "da": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "de": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "de-AT": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "de-CH": {
     "decimal": ".",
     "group": "'",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00;¤-#,##0.00"
   },
   "el": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "en": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-001": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-AU": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-CA": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-GB": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-IE": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-IN": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##,##0.00"
   },
   "en-NZ": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-PH": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-SG": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "en-ZA": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "es": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "es-419": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "es-AR": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "es-CL": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00;¤-#,##0.00"
   },
   "es-CO": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "es-MX": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "es-PE": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "es-PR": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "es-US": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "et": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "fa": {
     "decimal": ".",
     "group": ",",
-    "system": "arabext"
+    "system": "arabext",
+    "currencyPattern": "‎¤ #,##0.00"
   },
   "fa-AF": {
     "decimal": ".",
     "group": ",",
-    "system": "arabext"
+    "system": "arabext",
+    "currencyPattern": "¤ #,##0.00"
   },
   "fi": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "fil": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "fr": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "fr-BE": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "fr-CA": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "fr-CH": {
     "decimal": ",",
     "group": "'",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ga": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "gu": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##,##0.00"
   },
   "he": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "‏#,##0.00 ‏¤;‏-#,##0.00 ‏¤"
   },
   "hi": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##,##0.00"
   },
   "hr": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "hu": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "hy": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "id": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "is": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "it": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "it-CH": {
     "decimal": ".",
     "group": "'",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00;¤-#,##0.00"
   },
   "ja": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "ka": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "kk": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "km": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00¤"
   },
   "kn": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "ko": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "ky": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "lo": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00;¤-#,##0.00"
   },
   "lt": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "lv": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "mk": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ml": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "mn": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "mr": {
     "decimal": ".",
     "group": ",",
-    "system": "deva"
+    "system": "deva",
+    "currencyPattern": "¤#,##0.00"
   },
   "ms": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "my": {
     "decimal": ".",
     "group": ",",
-    "system": "mymr"
+    "system": "mymr",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "nb": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ne": {
     "decimal": ".",
     "group": ",",
-    "system": "deva"
+    "system": "deva",
+    "currencyPattern": "¤ #,##,##0.00"
   },
   "nl": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00;¤ -#,##0.00"
   },
   "nl-BE": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00;¤ -#,##0.00"
   },
   "no": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "pa": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##,##0.00"
   },
   "pl": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ps": {
     "decimal": ",",
     "group": ".",
-    "system": "arabext"
+    "system": "arabext",
+    "currencyPattern": "¤ #,##0.00"
   },
   "pt": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "pt-PT": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ro": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ru": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "si": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "sk": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "sl": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "sq": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "sr": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "sv": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "sw": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "ta": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤ #,##0.00"
   },
   "te": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##,##0.00"
   },
   "th": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "tk": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "tr": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "uk": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "ur": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "uz": {
     "decimal": ",",
     "group": " ",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "vi": {
     "decimal": ",",
     "group": ".",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "#,##0.00 ¤"
   },
   "zh": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "zh-Hans-SG": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "zh-Hant": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   },
   "zh-Hant-HK": {
     "decimal": ".",
     "group": ",",
-    "system": "latn"
+    "system": "latn",
+    "currencyPattern": "¤#,##0.00"
   }
 }

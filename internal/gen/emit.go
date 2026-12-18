@@ -706,6 +706,7 @@ type genPreferences struct {
 	Measurement       string
 	Temperature       string
 	PaperSize         string
+	CurrencyPattern   string
 	DecimalSeparator  string
 	GroupSeparator    string
 	PostalCodePattern string
@@ -732,6 +733,7 @@ func emitPreferences(path string, prefs []genPreferences) error {
 		}
 		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, DecimalSeparator: %q, GroupSeparator: %q",
 			p.Measurement, p.Temperature, p.PaperSize, p.DecimalSeparator, p.GroupSeparator)
+		fmt.Fprintf(&buf, ", CurrencyPattern: %q", p.CurrencyPattern)
 		if p.PostalCodePattern != "" {
 			fmt.Fprintf(&buf, ", PostalCodePattern: %q", p.PostalCodePattern)
 		}
@@ -1009,6 +1011,16 @@ func emitPhone(path string, items []genPhone) error {
 		byCC[cc] = append(byCC[cc], list...)
 	}
 	emitSliceMap(&buf, "byCallingCode", "choros.CallingCode", "choros.Alpha2", byCC)
+
+	// General patterns overlap within shared calling codes. Keep type-specific
+	// patterns only for these territories.
+	buf.WriteString("var specificPatterns = map[choros.Alpha2]string{\n")
+	for _, p := range items {
+		if len(byCC[p.CallingCode]) > 1 && p.SpecificPattern != "" {
+			fmt.Fprintf(&buf, "\t%q: %q,\n", p.Country, p.SpecificPattern)
+		}
+	}
+	buf.WriteString("}\n")
 
 	return writeFormattedGo(path, buf.Bytes())
 }

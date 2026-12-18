@@ -462,6 +462,7 @@ func runGenerator(rootDir, dataDir string) error {
 			Measurement:       meas,
 			Temperature:       tempUnit,
 			PaperSize:         paper,
+			CurrencyPattern:   numFmt.CurrencyPattern,
 			DecimalSeparator:  numFmt.Decimal,
 			GroupSeparator:    numFmt.Group,
 			PostalCodePattern: rawAddresses[c.Alpha2].Zip,

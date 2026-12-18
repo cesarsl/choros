@@ -73,6 +73,7 @@ func AllSeq() iter.Seq[Metadata] {
 }
 
 var (
+	specificRegexpCache sync.Map
 	nationalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
 	leadingRegexpCache  sync.Map // map[choros.Alpha2]*regexp.Regexp
 )
@@ -84,36 +85,19 @@ func matchNational(m Metadata, national string) bool {
 	if m.NationalPattern == "" {
 		return len(national) > 0
 	}
-	var re *regexp.Regexp
-	if cached, hit := nationalRegexpCache.Load(m.Country); hit {
-		re = cached.(*regexp.Regexp)
-	} else {
-		compiled, err := regexp.Compile("^(?:" + m.NationalPattern + ")$")
-		if err != nil {
-			return false
-		}
-		actual, _ := nationalRegexpCache.LoadOrStore(m.Country, compiled)
-		re = actual.(*regexp.Regexp)
-	}
-	return re.MatchString(national)
+	return matchPattern(&nationalRegexpCache, m.Country, m.NationalPattern, national, "$")
 }
 
-func matchLeading(m Metadata, national string) bool {
-	if m.LeadingDigits == "" {
+func matchPattern(cache *sync.Map, country choros.Alpha2, pattern, national, end string) bool {
+	if cached, ok := cache.Load(country); ok {
+		return cached.(*regexp.Regexp).MatchString(national)
+	}
+	re, err := regexp.Compile("^(?:" + pattern + ")" + end)
+	if err != nil {
 		return false
 	}
-	var re *regexp.Regexp
-	if cached, hit := leadingRegexpCache.Load(m.Country); hit {
-		re = cached.(*regexp.Regexp)
-	} else {
-		compiled, err := regexp.Compile("^(?:" + m.LeadingDigits + ")")
-		if err != nil {
-			return false
-		}
-		actual, _ := leadingRegexpCache.LoadOrStore(m.Country, compiled)
-		re = actual.(*regexp.Regexp)
-	}
-	return re.MatchString(national)
+	actual, _ := cache.LoadOrStore(country, re)
+	return actual.(*regexp.Regexp).MatchString(national)
 }
 
 // ValidateNational reports whether national is a valid national significant number
@@ -135,13 +119,24 @@ func ValidateNational(country choros.Alpha2, national string) bool {
 // Shared calling codes (such as +1 NANP, +44, +7) are disambiguated using each territory's
 // leading-digit rules and national number patterns.
 func ParseE164(raw string) (Number, error) {
+	matches, err := ParseE164Candidates(raw)
+	if err != nil {
+		return Number{}, err
+	}
+	return matches[0], nil
+}
+
+// ParseE164Candidates returns plausible territories in preference order.
+// Explicit leading digits rank first, then number-type patterns. When neither
+// matches, general patterns provide a fallback. The main territory wins ties.
+func ParseE164Candidates(raw string) ([]Number, error) {
 	s := strings.TrimSpace(raw)
 	if !strings.HasPrefix(s, "+") {
-		return Number{}, fmt.Errorf("phone: E.164 number must start with '+'")
+		return nil, fmt.Errorf("phone: E.164 number must start with '+'")
 	}
 	digits, ok := cleanDigits(s[1:])
 	if !ok || len(digits) < 4 || len(digits) > 15 {
-		return Number{}, fmt.Errorf("phone: invalid E.164 digits in %q", raw)
+		return nil, fmt.Errorf("phone: invalid E.164 digits in %q", raw)
 	}
 
 	// E.164 country calling codes are 1 to 3 digits and prefix-free.
@@ -156,35 +151,38 @@ func ParseE164(raw string) (Number, error) {
 		}
 	}
 	if len(candidates) == 0 {
-		return Number{}, fmt.Errorf("phone: unknown calling code in %q", raw)
+		return nil, fmt.Errorf("phone: unknown calling code in %q", raw)
 	}
 	national := digits[len(cc):]
 
-	// Pass 1: territories with explicit LeadingDigits rules matching the national prefix.
+	var leading, specific, general []Number
+	canonical := "+" + digits
 	for _, a2 := range candidates {
 		m := allPhone[byCountry[a2]]
-		if m.LeadingDigits != "" && matchLeading(m, national) && matchNational(m, national) {
-			return Number{
-				Country:     a2,
-				CallingCode: cc,
-				National:    national,
-				E164:        "+" + string(cc) + national,
-			}, nil
+		if !matchNational(m, national) {
+			continue
+		}
+		n := Number{Country: a2, CallingCode: cc, National: national, E164: canonical}
+		pattern := specificPatterns[a2]
+		switch {
+		case m.LeadingDigits != "" && matchPattern(&leadingRegexpCache, a2, m.LeadingDigits, national, ""):
+			leading = append(leading, n)
+		case pattern != "" && matchPattern(&specificRegexpCache, a2, pattern, national, "$"):
+			specific = append(specific, n)
+		default:
+			general = append(general, n)
 		}
 	}
-	// Pass 2: mainCountryForCode (ordered first in candidates) or any matching territory.
-	for _, a2 := range candidates {
-		m := allPhone[byCountry[a2]]
-		if matchNational(m, national) {
-			return Number{
-				Country:     a2,
-				CallingCode: cc,
-				National:    national,
-				E164:        "+" + string(cc) + national,
-			}, nil
-		}
+	if len(leading) > 0 {
+		return append(leading, specific...), nil
 	}
-	return Number{}, fmt.Errorf("phone: national number %q is invalid for calling code +%s", national, cc)
+	if len(specific) > 0 {
+		return specific, nil
+	}
+	if len(general) > 0 {
+		return general, nil
+	}
+	return nil, fmt.Errorf("phone: national number %q is invalid for calling code +%s", national, cc)
 }
 
 // ValidateE164 reports whether raw is a valid international E.164 telephone number.
@@ -193,9 +191,9 @@ func ValidateE164(raw string) bool {
 	return err == nil
 }
 
-// FormatDialing builds the dialable digit sequence when dialing national in country to
-// from country from (using from's NationalPrefix for domestic calls or from's
-// InternationalPrefix + to's CallingCode for international calls).
+// FormatDialing formats a call from the origin country to the destination.
+// It checks the destination's general number pattern and lengths, accepting
+// national numbers with or without a trunk prefix.
 func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 	fromIdx, okFrom := byCountry[from]
 	toIdx, okTo := byCountry[to]
@@ -209,18 +207,19 @@ func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 	fromMeta := allPhone[fromIdx]
 	toMeta := allPhone[toIdx]
 
-	if from == to {
-		if fromMeta.NationalPrefix != "" && !strings.HasPrefix(digits, fromMeta.NationalPrefix) {
-			return fromMeta.NationalPrefix + digits, true
+	// Only strip a trunk prefix if the input is not already a significant number.
+	if !matchNational(toMeta, digits) {
+		var found bool
+		digits, found = strings.CutPrefix(digits, toMeta.NationalPrefix)
+		if !found || toMeta.NationalPrefix == "" || !matchNational(toMeta, digits) {
+			return "", false
 		}
-		return digits, true
 	}
-
+	if from == to {
+		return fromMeta.NationalPrefix + digits, true
+	}
 	if fromMeta.InternationalPrefix == "" || toMeta.CallingCode == "" {
 		return "", false
-	}
-	if toMeta.NationalPrefix != "" && strings.HasPrefix(digits, toMeta.NationalPrefix) && !matchNational(toMeta, digits) {
-		digits = strings.TrimPrefix(digits, toMeta.NationalPrefix)
 	}
 	return fromMeta.InternationalPrefix + string(toMeta.CallingCode) + digits, true
 }

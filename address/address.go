@@ -42,7 +42,7 @@ type Format struct {
 	SublocalityType   string        `json:"sublocality_type,omitempty"`
 }
 
-// Input provides structured address fields for Render.
+// Input provides structured address fields for Render and Validate.
 type Input struct {
 	Name              string
 	Organization      string
@@ -52,6 +52,19 @@ type Input struct {
 	State             string
 	PostalCode        string
 	SortingCode       string
+}
+
+// Single-line fields shared by rendering and validation.
+func (in Input) values() map[Field]string {
+	return map[Field]string{
+		FieldName:              in.Name,
+		FieldOrganization:      in.Organization,
+		FieldDependentLocality: in.DependentLocality,
+		FieldCity:              in.City,
+		FieldState:             in.State,
+		FieldPostalCode:        in.PostalCode,
+		FieldSortingCode:       in.SortingCode,
+	}
 }
 
 func cloneFormat(f Format) Format {
@@ -156,14 +169,9 @@ func Render(country choros.Alpha2, in Input) []string {
 		}
 	}
 
-	values := map[Field]string{
-		FieldName:              val(FieldName, in.Name),
-		FieldOrganization:      val(FieldOrganization, in.Organization),
-		FieldDependentLocality: val(FieldDependentLocality, in.DependentLocality),
-		FieldCity:              val(FieldCity, in.City),
-		FieldState:             val(FieldState, in.State),
-		FieldPostalCode:        val(FieldPostalCode, in.PostalCode),
-		FieldSortingCode:       val(FieldSortingCode, in.SortingCode),
+	values := in.values()
+	for field, value := range values {
+		values[field] = val(field, value)
 	}
 
 	var out []string

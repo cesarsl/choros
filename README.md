@@ -13,15 +13,15 @@
 - **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros, typed constants like `choros.BR`/`choros.US`), demonyms (`Demonym`/`ByDemonym`), IANA ccTLDs (`TLD`/`ByTLD`), IOC (`IOCCode`/`ByIOC`), FIFA (`FIFACode`/`ByFIFA`), Vienna Convention vehicle oval codes (`VehicleCode`/`ByVehicleCode`), plus user-assigned codes such as `XK` (Kosovo) flagged with `Country.UserAssigned == true`
 - **ISO 3166-2**: Country subdivisions with parent/child hierarchy (`TopLevel`, `Children`, `ByCategory`) and diacritic-insensitive search (`choros/subdivision`)
 - **ISO 3166-3**: Formerly used country codes (`choros/historic`)
-- **ISO 4217**: Currencies, numeric codes, symbols, minor units, typed constants (`currency.USD`, `currency.BRL`), zero-dep minor-unit formatting (`FormatMinor`), and historical currencies per country (`HistoricalByCountry`) (`choros/currency`)
+- **ISO 4217**: Currencies, numeric codes, symbols, minor units, typed constants (`currency.USD`, `currency.BRL`), CLDR minor-unit formatting (`FormatMinor`), and historical currencies per country (`HistoricalByCountry`) (`choros/currency`)
 - **ISO 639-1 / 639-2 / 639-3 & ISO 15924**: Languages, per-country speaker shares & official status (`SpokenIn`, `OfficialIn`), scripts with `LTR`/`RTL` text direction & typed constants (`locale.ScriptLatn`), BCP 47 parsing, UTS #35 `Maximize`/`Minimize` via CLDR `likelySubtags`, and HTTP `Accept-Language` negotiation (`choros/locale`)
 - **UN M.49**: Regional & continental codes (`RegionCode`)
-- **ITU-T E.164 & Dialing Rules**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`), flag emojis (`Alpha2.Flag`), plus lightweight E.164 parsing/validation (`ParseE164`, `ValidateE164`) and domestic/international dialing rules (`FormatDialing`) from Google `libphonenumber` (`choros/phone`)
+- **ITU-T E.164 & Dialing Rules**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`), flag emojis (`Alpha2.Flag`), plus lightweight E.164 parsing/validation (`ParseE164`, `ParseE164Candidates`, `ValidateE164`) and domestic/international dialing rules (`FormatDialing`) from Google `libphonenumber` (`choros/phone`)
 - **ISO 6709 & Geographic Topology**: Capital/centroid coordinates with Haversine `DistanceKm`/`DistanceMiles`/`Bearing` and `Nearest`, plus land borders (`Neighbors`, `SharesBorder`), `IsLandlocked`, and `IsIsland` (`choros/geo`)
 - **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), and `Nearest` lookup (`choros/timezone`)
 - **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more with typed constants (`group.EU`, `group.SCHENGEN`) (`choros/group`)
 - **ISO 13616 IBAN, ISO 9362 BIC/SWIFT & VAT/Tax ID Validation**: 88 IBAN country specifications with Mod-97-10 validation, `ComputeIBAN`, & print formatting, BIC/SWIFT parsing (`ParseBIC`/`ValidateBIC`), plus 51 country VAT/Tax ID validators including mathematical check digits for 19 countries (`choros/finance`)
-- **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), and `Render` from Google `libaddressinput` (`choros/address`)
+- **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`), and `Render` from Google `libaddressinput` (`choros/address`)
 - **Unicode CLDR Localized Names**: Per-locale country, UN M.49 region (`Region`), and CLDR group (`Group`) display names plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`) (`choros/preferences`)
 - **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`)
@@ -49,6 +49,7 @@ import (
 	"github.com/cesarsl/choros/historic"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
+	"github.com/cesarsl/choros/phone"
 	"github.com/cesarsl/choros/preferences"
 	"github.com/cesarsl/choros/subdivision"
 	"github.com/cesarsl/choros/timezone"
@@ -71,6 +72,12 @@ func main() {
 	matches, cc, _ := choros.ByPhoneNumber("+1-809-555-0100")
 	fmt.Printf("+%s -> %s\n", cc, matches[0].Alpha2) // +1809 -> DO
 
+	// Shared calling codes can have several plausible territories.
+	candidates, _ := phone.ParseE164Candidates("+61 412 345 678")
+	for _, n := range candidates {
+		fmt.Println(n.Country) // AU, CC, CX
+	}
+
 	// Subdivisions (diacritic-insensitive search + parent/child hierarchy)
 	sp, _ := subdivision.ByName("BR", "Sao Paulo")
 	fmt.Printf("Subdivision: %s (%s)\n", sp.Code, sp.Name) // BR-SP (São Paulo)
@@ -78,6 +85,9 @@ func main() {
 	// Currencies
 	brl, _ := currency.ByCode("BRL")
 	fmt.Printf("%s (%s, minor units=%d)\n", brl.Name, brl.Symbol, brl.MinorUnits)
+
+	amount, _ := currency.FormatMinor(123456789, currency.INR, choros.IN)
+	fmt.Println(amount) // ₹12,34,567.89
 
 	// BCP 47 parsing, LikelySubtags & Accept-Language negotiation
 	tag, _ := locale.ParseBCP47("pt-Latn-BR")
@@ -105,6 +115,13 @@ func main() {
 		prefs.PreferredLanguage, prefs.MeasurementSystem, prefs.DecimalSeparator,
 		prefs.Calendar, address.ValidatePostalCode(choros.BR, "01310-100"))
 
+	issues := address.Validate(choros.BR, address.Input{
+		StreetLines: []string{"Av. Paulista, 1000"}, City: "São Paulo", State: "SP",
+	})
+	for _, issue := range issues {
+		fmt.Println(issue.Field, issue.Code) // Z missing_required
+	}
+
 	// Travel, emergency numbers & electrical standards
 	tr, _ := travel.ByCountry("BR")
 	fmt.Printf("BR travel: drive=%s %dV/%dHz plugs=%v emergency=%v\n",
@@ -119,6 +136,12 @@ func main() {
 	fmt.Printf("%s (%s) -> %v\n", su.Name, su.Withdrawn, su.Successors)
 }
 ```
+
+## Validation and formatting
+
+- `phone.ParseE164` returns the first result from `ParseE164Candidates`. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
+- `currency.FormatMinor` uses the destination country's CLDR standard pattern for grouping, symbol placement and negative amounts. It keeps the catalog symbol, Latin digits and ordinary spaces between the amount and symbol. Output can change across locales, including right-to-left marks and a trailing symbol in Bahrain.
+- `address.Validate` returns all missing required fields and checks supplied postal codes where a pattern exists. A nil result means these checks passed. Delivery and street existence are outside its scope.
 
 ## Design Notes
 

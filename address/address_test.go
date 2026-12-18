@@ -129,3 +129,36 @@ func BenchmarkAddressByCountry(b *testing.B) {
 		}
 	}
 }
+
+func TestValidate(t *testing.T) {
+	in := address.Input{StreetLines: []string{" ", "\t"}, City: "  ", PostalCode: "123"}
+	want := []address.Issue{
+		{Field: address.FieldStreet, Code: address.MissingRequired},
+		{Field: address.FieldCity, Code: address.MissingRequired},
+		{Field: address.FieldState, Code: address.MissingRequired},
+		{Field: address.FieldPostalCode, Code: address.InvalidPostalCode},
+	}
+	if got := address.Validate(choros.US, in); !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+	in = address.Input{StreetLines: []string{"", "Main St"}, City: "Boston", State: "MA", PostalCode: " "}
+	if got := address.Validate(choros.US, in); !slices.Equal(got, []address.Issue{{Field: address.FieldPostalCode, Code: address.MissingRequired}}) {
+		t.Errorf("blank ZIP: %v", got)
+	}
+	if got := address.Validate(choros.IE, in); got != nil {
+		t.Errorf("optional postal code: %v", got)
+	}
+	in.PostalCode = "02108"
+	if got := address.Validate(choros.US, in); got != nil {
+		t.Errorf("valid US address: %v", got)
+	}
+	if got := address.Validate(choros.HK, in); got != nil {
+		t.Errorf("no postal pattern: %v", got)
+	}
+	if got := address.Validate(choros.IE, in); !slices.Equal(got, []address.Issue{{Field: address.FieldPostalCode, Code: address.InvalidPostalCode}}) {
+		t.Errorf("invalid optional code: %v", got)
+	}
+	if got := address.Validate("XX", in); !slices.Equal(got, []address.Issue{{Code: address.UnknownCountry}}) {
+		t.Errorf("unknown country: %v", got)
+	}
+}
