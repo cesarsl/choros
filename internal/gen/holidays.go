@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -345,8 +346,10 @@ func emitHolidays(root, dir string) error {
 	var b bytes.Buffer
 	emitHeader(&b, "holidays")
 	b.WriteString("var sources = map[string]Source{\n")
-	for _, id := range sortedMapKeys(calendarSources) {
-		s := calendarSources[id]
+	allSources := maps.Clone(calendarSources)
+	maps.Copy(allSources, reviewedSources)
+	for _, id := range sortedMapKeys(allSources) {
+		s := allSources[id]
 		fmt.Fprintf(&b, "%q: {Country:%q, URL:%q, Published:%q},\n", id, s.country, s.url, s.published)
 	}
 	b.WriteString("}\n\nvar calendars = map[string]map[int][]entry{\n")
@@ -375,6 +378,7 @@ func emitHolidays(root, dir string) error {
 			byArea[area][year] = append(byArea[area][year], e)
 		}
 	}
+	maps.Copy(byArea, reviewedCalendars(byArea["BR"][2026]))
 	for _, area := range sortedMapKeys(byArea) {
 		fmt.Fprintf(&b, "%q:{\n", area)
 		var years []int
@@ -386,8 +390,11 @@ func emitHolidays(root, dir string) error {
 			fmt.Fprintf(&b, "%d:{\n", year)
 			entries := byArea[area][year]
 			slices.SortFunc(entries, func(a, b event) int { return strings.Compare(a.date, b.date) })
-			for _, e := range entries {
-				d, _ := time.Parse(time.DateOnly, e.date)
+			for i, e := range entries {
+				d, err := time.Parse(time.DateOnly, e.date)
+				if err != nil || d.Year() != year || allSources[e.source].country != area[:2] || i > 0 && entries[i-1].date == e.date {
+					return fmt.Errorf("invalid or duplicate holiday in %s %d: %+v", area, year, e)
+				}
 				fmt.Fprintf(&b, "{%d,%d,%q,%s,%q,%q,%t},\n", d.Month(), d.Day(), e.name, e.kind, e.note, e.source, e.observed)
 			}
 			b.WriteString("},\n")

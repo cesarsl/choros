@@ -89,3 +89,17 @@ func TestBrazilAdapter(t *testing.T) {
 		t.Fatal(events[17:])
 	}
 }
+
+func TestHolidayNotices(t *testing.T) {
+	page := `<p><a href="https://www.in.gov.br/web/dou/-/portaria-mgi-n-123">Portaria</a></p>
+ <p>Outro assunto</p><p>Feriados nacionais e ponto facultativo</p>
+ <p><a href="https://www.in.gov.br/web/dou/-/portaria-mgi-n-456">Portaria</a></p>
+ <p><span>Feriados nacionais e ponto facultativo</span></p>`
+	urls, err := holidayNotices([]byte(page))
+	if err != nil || len(urls) != 1 || !strings.HasSuffix(urls[0], "-456") {
+		t.Fatal(urls, err)
+	}
+	if _, err := holidayNotices(nil); err == nil {
+		t.Fatal("missing index")
+	}
+}

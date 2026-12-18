@@ -18,13 +18,13 @@ type Type string
 
 const (
 	National   Type = "national"
+	Regional   Type = "regional"
 	Bank       Type = "bank"
 	Government Type = "government"
 	Optional   Type = "optional"
 )
 
-// Status distinguishes published dates from projections. The catalog
-// currently includes only dates published by the listed authorities.
+// Status distinguishes published dates from dates computed from rules.
 type Status string
 
 const (
@@ -42,7 +42,7 @@ type Source struct {
 }
 
 // Holiday is a civil date represented by midnight UTC, not a local instant.
-// Name is the publisher's original label. Observed marks a substitute date.
+// Name is the local-language label. Observed marks a substitute date.
 // Note preserves qualifications such as partial-day hours in the source language.
 type Holiday struct {
 	Date        time.Time        `json:"date"`
@@ -67,7 +67,11 @@ type entry struct {
 
 func (e entry) holiday(year int, region subdivision.Code) Holiday {
 	s := sources[e.source]
-	return Holiday{Date: time.Date(year, e.month, e.day, 0, 0, 0, 0, time.UTC), Name: e.name, Country: s.Country, Subdivision: region, Type: e.kind, Observed: e.observed, Note: e.note, Source: s.URL, Status: Confirmed}
+	status := Confirmed
+	if e.source == "PT-234" || e.kind == Regional {
+		status = Calculated
+	}
+	return Holiday{Date: time.Date(year, e.month, e.day, 0, 0, 0, 0, time.UTC), Name: e.name, Country: s.Country, Subdivision: region, Type: e.kind, Observed: e.observed, Note: e.note, Source: s.URL, Status: status}
 }
 
 // Coverage returns the supported years in ascending order, or nil for an
@@ -108,7 +112,7 @@ func list(area string, year int, region subdivision.Code) []Holiday {
 	return out
 }
 
-// ByCountry returns all published entries in date order, including optional
+// ByCountry returns all available entries in date order, including optional
 // days. For GB only dates common to all divisions are included. It returns
 // nil for an unsupported country or year.
 func ByCountry(country choros.Alpha2, year int) []Holiday {
@@ -118,8 +122,9 @@ func ByCountry(country choros.Alpha2, year int) []Holiday {
 	return list(string(country), year, "")
 }
 
-// BySubdivision returns the full published calendar for GB-ENG, GB-WLS,
-// GB-SCT or GB-NIR, or nil for an unsupported subdivision or year.
+// BySubdivision returns UK bank holidays for GB-ENG, GB-WLS, GB-SCT and
+// GB-NIR, or national and state holidays for BR-SP and BR-BA. Unsupported
+// subdivisions and years return nil.
 func BySubdivision(region subdivision.Code, year int) []Holiday {
 	if !region.IsValid() {
 		return nil

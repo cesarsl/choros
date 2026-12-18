@@ -8,9 +8,11 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"time"
 )
 
 func main() {
+	notices := flag.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
 	refresh := flag.Bool("fetch-holidays", false, "refresh BR, FR, GB and US holiday snapshots")
 	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
 	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
@@ -20,6 +22,12 @@ func main() {
 	libphoneRef := flag.String("libphonenumber-ref", defaultLibphonenumberRef, "git tag or ref for github.com/google/libphonenumber")
 	rootDir := flag.String("root", ".", "repository root directory")
 	flag.Parse()
+	if *notices {
+		if err := checkHolidayNotices(time.Now().UTC().Year()); err != nil {
+			log.Fatal(err)
+		}
+		return
+	}
 
 	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
 	if *refresh {

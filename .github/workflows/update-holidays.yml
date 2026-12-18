@@ -22,6 +22,14 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.27"
+      - name: Check for new Brazilian holiday ordinances
+        continue-on-error: true
+        run: |
+          go run ./internal/gen -check-holiday-notices > "$RUNNER_TEMP/notices.txt"
+          if [ -s "$RUNNER_TEMP/notices.txt" ]; then
+            echo "::warning::New MGI holiday ordinances need review. See job summary."
+            cat "$RUNNER_TEMP/notices.txt" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Refresh official calendars and validate snapshots
         run: |
           go run ./internal/gen -fetch-holidays -verify

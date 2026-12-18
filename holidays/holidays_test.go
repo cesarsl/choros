@@ -10,6 +10,7 @@ import (
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/holidays"
 	"github.com/cesarsl/choros/preferences"
+	"github.com/cesarsl/choros/subdivision"
 )
 
 func TestCatalog(t *testing.T) {
@@ -39,7 +40,7 @@ func TestCatalog(t *testing.T) {
 			}
 		}
 	}
-	if holidays.Coverage("XX") != nil || holidays.ByCountry("XX", 2026) != nil || holidays.BySubdivision("BR-SP", 2026) != nil || holidays.ByCountry(choros.BR, 1900) != nil {
+	if holidays.Coverage("XX") != nil || holidays.ByCountry("XX", 2026) != nil || holidays.BySubdivision("BR-RJ", 2026) != nil || holidays.ByCountry(choros.BR, 1900) != nil {
 		t.Fatal("unsupported coverage")
 	}
 }
@@ -110,4 +111,43 @@ func ExampleIsHoliday() {
 	next := preferences.AddBusinessDaysFunc(choros.BR, start, 1, func(t time.Time) bool { return holidays.IsHoliday(choros.BR, t) })
 	fmt.Println(next.Format(time.DateOnly))
 	// Output: 2026-12-28
+}
+
+func TestExpandedCoverage(t *testing.T) {
+	for year, easter := range map[int]string{2026: "04-05", 2027: "03-28", 2028: "04-16", 2029: "04-01", 2030: "04-21"} {
+		entries := holidays.ByCountry(choros.PT, year)
+		if len(entries) != 13 {
+			t.Fatalf("PT %d: %d dates", year, len(entries))
+		}
+		if !slices.ContainsFunc(entries, func(h holidays.Holiday) bool {
+			return h.EnglishName() == "Easter Sunday" && h.Date.Format("01-02") == easter && h.Status == holidays.Calculated
+		}) {
+			t.Fatal(year, easter)
+		}
+	}
+	for year, ascension := range map[int]string{2026: "05-14", 2027: "05-06"} {
+		entries := holidays.ByCountry(choros.DE, year)
+		if len(entries) != 9 || !slices.ContainsFunc(entries, func(h holidays.Holiday) bool {
+			return h.EnglishName() == "Ascension Day" && h.Date.Format("01-02") == ascension && h.Status == holidays.Confirmed
+		}) {
+			t.Fatal(year, entries)
+		}
+	}
+	for _, tc := range []struct {
+		region subdivision.Code
+		day    int
+	}{{"BR-BA", 2}, {"BR-SP", 9}} {
+		entries := holidays.BySubdivision(tc.region, 2026)
+		if len(entries) != 11 {
+			t.Fatal(tc.region, entries)
+		}
+		for _, h := range entries {
+			if h.Country != choros.BR || h.Subdivision != tc.region || h.Type == holidays.Optional {
+				t.Fatal(h)
+			}
+			if h.Type == holidays.Regional && (h.Date.Month() != 7 || h.Date.Day() != tc.day || holidays.IsHoliday(choros.BR, h.Date) || h.EnglishName() == h.Name) {
+				t.Fatal(h)
+			}
+		}
+	}
 }
