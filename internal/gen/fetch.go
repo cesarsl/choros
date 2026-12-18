@@ -373,6 +373,10 @@ func hashFile(path string) (string, int64, error) {
 }
 
 func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef string, sources map[string]string) error {
+	for _, id := range []string{"MGI", "OPM", "DINUM", "GOV.UK"} {
+		source := calendarSources[id]
+		sources[calendarFile(source.country)] = source.url
+	}
 	entries, err := os.ReadDir(dataDir)
 	if err != nil {
 		return err

@@ -1,0 +1,56 @@
+date,division,type,name,note,source,observed
+2026-01-01,,Government,New Year’s Day,,OPM,false
+2026-01-19,,Government,"Birthday of Martin Luther King, Jr.",,OPM,false
+2026-02-16,,Government,Washington’s Birthday,,OPM,false
+2026-05-25,,Government,Memorial Day,,OPM,false
+2026-06-19,,Government,Juneteenth National Independence Day,,OPM,false
+2026-07-03,,Government,Independence Day,,OPM,true
+2026-09-07,,Government,Labor Day,,OPM,false
+2026-10-12,,Government,Columbus Day,,OPM,false
+2026-11-11,,Government,Veterans Day,,OPM,false
+2026-11-26,,Government,Thanksgiving Day,,OPM,false
+2026-12-25,,Government,Christmas Day,,OPM,false
+2027-01-01,,Government,New Year’s Day,,OPM,false
+2027-01-18,,Government,"Birthday of Martin Luther King, Jr.",,OPM,false
+2027-02-15,,Government,Washington’s Birthday,,OPM,false
+2027-05-31,,Government,Memorial Day,,OPM,false
+2027-06-18,,Government,Juneteenth National Independence Day,,OPM,true
+2027-07-05,,Government,Independence Day,,OPM,true
+2027-09-06,,Government,Labor Day,,OPM,false
+2027-10-11,,Government,Columbus Day,,OPM,false
+2027-11-11,,Government,Veterans Day,,OPM,false
+2027-11-25,,Government,Thanksgiving Day,,OPM,false
+2027-12-24,,Government,Christmas Day,,OPM,true
+2027-12-31,,Government,New Year’s Day,,OPM,true
+2028-01-17,,Government,"Birthday of Martin Luther King, Jr.",,OPM,false
+2028-02-21,,Government,Washington’s Birthday,,OPM,false
+2028-05-29,,Government,Memorial Day,,OPM,false
+2028-06-19,,Government,Juneteenth National Independence Day,,OPM,false
+2028-07-04,,Government,Independence Day,,OPM,false
+2028-09-04,,Government,Labor Day,,OPM,false
+2028-10-09,,Government,Columbus Day,,OPM,false
+2028-11-10,,Government,Veterans Day,,OPM,true
+2028-11-23,,Government,Thanksgiving Day,,OPM,false
+2028-12-25,,Government,Christmas Day,,OPM,false
+2029-01-01,,Government,New Year’s Day,,OPM,false
+2029-01-15,,Government,"Birthday of Martin Luther King, Jr.",,OPM,false
+2029-02-19,,Government,Washington’s Birthday,,OPM,false
+2029-05-28,,Government,Memorial Day,,OPM,false
+2029-06-19,,Government,Juneteenth National Independence Day,,OPM,false
+2029-07-04,,Government,Independence Day,,OPM,false
+2029-09-03,,Government,Labor Day,,OPM,false
+2029-10-08,,Government,Columbus Day,,OPM,false
+2029-11-12,,Government,Veterans Day,,OPM,true
+2029-11-22,,Government,Thanksgiving Day,,OPM,false
+2029-12-25,,Government,Christmas Day,,OPM,false
+2030-01-01,,Government,New Year’s Day,,OPM,false
+2030-01-21,,Government,"Birthday of Martin Luther King, Jr.",,OPM,false
+2030-02-18,,Government,Washington’s Birthday,,OPM,false
+2030-05-27,,Government,Memorial Day,,OPM,false
+2030-06-19,,Government,Juneteenth National Independence Day,,OPM,false
+2030-07-04,,Government,Independence Day,,OPM,false
+2030-09-02,,Government,Labor Day,,OPM,false
+2030-10-14,,Government,Columbus Day,,OPM,false
+2030-11-11,,Government,Veterans Day,,OPM,false
+2030-11-28,,Government,Thanksgiving Day,,OPM,false
+2030-12-25,,Government,Christmas Day,,OPM,false

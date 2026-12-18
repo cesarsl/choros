@@ -1,0 +1,44 @@
+package timezone
+
+import (
+	"fmt"
+	"strings"
+	"time"
+)
+
+// Convert returns the same instant in a canonical zone, legacy alias or UTC.
+// It uses the timezone rules available to time.LoadLocation.
+func Convert(t time.Time, id string) (time.Time, error) {
+	switch strings.TrimSpace(id) {
+	case "UTC", "Etc/UTC":
+		return t.UTC(), nil
+	}
+	canonical, ok := Canonical(id)
+	if !ok {
+		return time.Time{}, fmt.Errorf("timezone: unknown zone %q", id)
+	}
+	loc, err := canonical.LoadLocation()
+	if err != nil {
+		return time.Time{}, err
+	}
+	return t.In(loc), nil
+}
+
+// OffsetAt returns the zone's signed offset east of UTC at instant t.
+func OffsetAt(id string, t time.Time) (time.Duration, error) {
+	local, err := Convert(t, id)
+	if err != nil {
+		return 0, err
+	}
+	_, seconds := local.Zone()
+	return time.Duration(seconds) * time.Second, nil
+}
+
+// IsDST reports whether daylight saving time is in effect in id at instant t.
+func IsDST(id string, t time.Time) (bool, error) {
+	local, err := Convert(t, id)
+	if err != nil {
+		return false, err
+	}
+	return local.IsDST(), nil
+}

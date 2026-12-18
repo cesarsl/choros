@@ -18,12 +18,13 @@
 - **UN M.49**: Regional & continental codes (`RegionCode`)
 - **ITU-T E.164 & Dialing Rules**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`), flag emojis (`Alpha2.Flag`), plus lightweight E.164 parsing/validation (`ParseE164`, `ParseE164Candidates`, `ValidateE164`) and domestic/international dialing rules (`FormatDialing`) from Google `libphonenumber` (`choros/phone`)
 - **ISO 6709 & Geographic Topology**: Capital/centroid coordinates with Haversine `DistanceKm`/`DistanceMiles`/`Bearing` and `Nearest`, plus land borders (`Neighbors`, `SharesBorder`), `IsLandlocked`, and `IsIsland` (`choros/geo`)
-- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), and `Nearest` lookup (`choros/timezone`)
+- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), instant conversion (`Convert`, `OffsetAt`, `IsDST`), and `Nearest` lookup (`choros/timezone`)
 - **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more with typed constants (`group.EU`, `group.SCHENGEN`) (`choros/group`)
 - **ISO 13616 IBAN, ISO 9362 BIC/SWIFT & VAT/Tax ID Validation**: 88 IBAN country specifications with Mod-97-10 validation, `ComputeIBAN`, & print formatting, BIC/SWIFT parsing (`ParseBIC`/`ValidateBIC`), plus 51 country VAT/Tax ID validators including mathematical check digits for 19 countries (`choros/finance`)
 - **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`), and `Render` from Google `libaddressinput` (`choros/address`)
 - **Unicode CLDR Localized Names**: Per-locale country, UN M.49 region (`Region`), and CLDR group (`Group`) display names plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
-- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`) (`choros/preferences`)
+- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
+- **Public holidays** — Official calendars for Brazil, metropolitan France, the United Kingdom and the United States, with coverage, source URLs, observed dates and UK subdivisions (`choros/holidays`).
 - **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`)
 
 ## Installation
@@ -39,6 +40,7 @@ package main
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/address"
@@ -47,6 +49,7 @@ import (
 	"github.com/cesarsl/choros/geo"
 	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/historic"
+	"github.com/cesarsl/choros/holidays"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
 	"github.com/cesarsl/choros/phone"
@@ -122,6 +125,13 @@ func main() {
 		fmt.Println(issue.Field, issue.Code) // Z missing_required
 	}
 
+	// Skip Brazilian federal holidays as well as weekends.
+	start := time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC)
+	next := preferences.AddBusinessDaysFunc(choros.BR, start, 1, func(d time.Time) bool {
+		return holidays.IsHoliday(choros.BR, d)
+	})
+	fmt.Println(next.Format(time.DateOnly)) // 2026-12-28
+
 	// Travel, emergency numbers & electrical standards
 	tr, _ := travel.ByCountry("BR")
 	fmt.Printf("BR travel: drive=%s %dV/%dHz plugs=%v emergency=%v\n",
@@ -131,11 +141,44 @@ func main() {
 	tz, _ := timezone.Resolve("Asia/Calcutta")
 	fmt.Printf("Resolved timezone: %s\n", tz.ID) // Asia/Kolkata
 
+	friday := time.Date(2024, 3, 8, 15, 0, 0, 0, time.UTC)
+	monday := preferences.AddBusinessDays(choros.US, friday, 1)
+	fmt.Println(preferences.BusinessDaysBetween(choros.US, friday, monday)) // 1
+	local, err := timezone.Convert(monday, "US/Eastern")
+	if err == nil {
+		fmt.Println(local.Format(time.RFC3339)) // 2024-03-11T11:00:00-04:00
+	}
+
 	// Historic ISO 3166-3 codes
 	su, _ := historic.ByCode("SUHH")
 	fmt.Printf("%s (%s) -> %v\n", su.Name, su.Withdrawn, su.Successors)
 }
 ```
+
+## Holiday coverage
+
+| Calendar | Initial years | Publisher and scope |
+|---|---|---|
+| BR | 2026 | [MGI federal calendar](https://www.gov.br/gestao/pt-br/assuntos/noticias/2025/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2026/) with the [October amendment](https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/outubro/ponto-facultativo-do-dia-do-servidor-publico-sera-transferido-para-30-de-outubro). Optional days include partial-day notes. |
+| FR | 2006–2031 | [DINUM](https://www.data.gouv.fr/dataservices/jours-feries) metropolitan baseline, without regional extras. A date shared by two celebrations has the feed's single label. |
+| GB | 2021–2029 | [GOV.UK bank holidays](https://www.gov.uk/bank-holidays.json). Country lookups return dates common to all divisions. Use `BySubdivision` for full GB-ENG, GB-WLS, GB-SCT or GB-NIR calendars. |
+| US | 2026–2030 | [OPM](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/) nationwide federal employee observances for a Monday–Friday schedule. Excludes local inauguration holidays. |
+
+Check `holidays.Coverage(country)` for the exact years in your build and `holidays.Sources(country)` for provenance. Published schedules can change. `Confirmed` means the publisher listed the date. These calendars do not determine whether a particular workplace closes.
+
+`ByCountry` and `BySubdivision` return nil for unsupported requests. Entries use original-language names and midnight UTC to represent civil dates. Compare date components directly. `IsHoliday` and `NextHoliday` use the input's local date, skip optional days and return false outside coverage. `NextHoliday` is strictly after the input date. Check all years an interval may cross before using these helpers for business-day calculations.
+
+### Refreshing holiday snapshots
+
+Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured documents, validate and normalize them into CSV, update the SHA-256 manifest and regenerate the offline catalog. The holiday workflow checks daily and prepares a review PR on Mondays or manual dispatch. New Brazilian annual ordinances and amendments require adding the official URLs and reviewing the parser in `internal/gen/holidays.go`. No future Brazilian calendar is inferred from earlier years.
+
+## Business days and timezones
+
+`BusinessDaysBetween` includes the start date and excludes the end date. Reversing the dates negates the count. Each date uses its own location. Convert both instants to the same zone first when counting days for one office. Both counting and addition skip whole weeks using the country's CLDR weekend rules. Unknown countries default to Saturday and Sunday.
+
+`AddBusinessDaysFunc` checks a caller-supplied holiday function on working days only. It returns the zero time after 3,660 consecutive rejected working days. Check `IsZero()` when using a custom holiday calendar.
+
+`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC`. They return errors for unknown zones or unavailable zone data. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
 
 ## Validation and formatting
 

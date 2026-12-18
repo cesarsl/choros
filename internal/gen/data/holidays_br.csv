@@ -1,0 +1,20 @@
+date,division,type,name,note,source,observed
+2026-01-01,,National,Confraternização Universal,,MGI,false
+2026-02-16,,Optional,Carnaval,,MGI,false
+2026-02-17,,Optional,Carnaval,,MGI,false
+2026-02-18,,Optional,Quarta-Feira de Cinzas,até as 14 horas,MGI,false
+2026-04-03,,National,Paixão de Cristo,,MGI,false
+2026-04-20,,Optional,ponto facultativo,,MGI,false
+2026-04-21,,National,Tiradentes,,MGI,false
+2026-05-01,,National,Dia Mundial do Trabalho,,MGI,false
+2026-06-04,,Optional,Corpus Christi,,MGI,false
+2026-06-05,,Optional,ponto facultativo,,MGI,false
+2026-09-07,,National,Independência do Brasil,,MGI,false
+2026-10-12,,National,Nossa Senhora Aparecida,,MGI,false
+2026-10-30,,Optional,Dia do Servidor Público federal,,MGI-Oct,true
+2026-11-02,,National,Finados,,MGI,false
+2026-11-15,,National,Proclamação da República,,MGI,false
+2026-11-20,,National,Dia Nacional de Zumbi e da Consciência Negra,,MGI,false
+2026-12-24,,Optional,Véspera do Natal,após as 13 horas,MGI,false
+2026-12-25,,National,Natal,,MGI,false
+2026-12-31,,Optional,Véspera do Ano Novo,após as 13 horas,MGI,false

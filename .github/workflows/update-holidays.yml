@@ -1,0 +1,55 @@
+name: Refresh holiday calendars
+
+on:
+  schedule:
+    # Check daily, update the review branch on Mondays.
+    - cron: "30 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency: refresh-holiday-calendars
+
+jobs:
+  holidays:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.27"
+      - name: Refresh official calendars and validate snapshots
+        run: |
+          go run ./internal/gen -fetch-holidays -verify
+          go test ./holidays ./internal/gen ./internal/consistency
+          git diff --stat -- 'internal/gen/data/holidays_*.csv' >> "$GITHUB_STEP_SUMMARY"
+      - name: Prepare weekly review
+        id: review
+        run: |
+          if [ "$(date -u +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          {
+            echo "Review official holiday additions, removals and changed observances."
+            echo
+            echo ' ```diff'
+            git diff --unified=0 -- 'internal/gen/data/holidays_*.csv'
+            echo ' ```'
+          } > "$RUNNER_TEMP/holiday-changes.md"
+      - name: Create or update holiday pull request
+        if: steps.review.outputs.publish == 'true'
+        uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
+        with:
+          branch: chore/update-holidays
+          commit-message: "chore(holidays): refresh official calendar snapshots"
+          title: "chore(holidays): refresh official calendar snapshots"
+          body-path: ${{ runner.temp }}/holiday-changes.md
+          add-paths: |
+            internal/gen/data/holidays_*.csv
+            internal/gen/data/MANIFEST.json
+            holidays/data_gen.go
+          delete-branch: true

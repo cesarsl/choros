@@ -11,6 +11,7 @@ import (
 )
 
 func main() {
+	refresh := flag.Bool("fetch-holidays", false, "refresh BR, FR, GB and US holiday snapshots")
 	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
 	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
 	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
@@ -21,6 +22,15 @@ func main() {
 	flag.Parse()
 
 	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
+	if *refresh {
+		if err := verifyManifest(dataDir); err != nil {
+			log.Fatal(err)
+		}
+		if err := fetchCalendars(dataDir); err != nil {
+			log.Fatal(err)
+		}
+		*writeMan = true
+	}
 	if *fetch {
 		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef); err != nil {
 			log.Fatalf("fetch failed: %v", err)
@@ -687,7 +697,7 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	return nil
+	return emitHolidays(rootDir, dataDir)
 }
 
 func resolveByLocale[V any](prefLang, alpha2 string, table map[string]V, rawParents map[string]string, fallbackKey string) V {

@@ -176,6 +176,26 @@
       "sha256": "41f6cf7ae9b1123375f08a074e4a869406ea6b33a51ac51bd3d4b9f9581e1701",
       "size": 11204
     },
+    "holidays_br.csv": {
+      "url": "https://www.gov.br/gestao/pt-br/assuntos/noticias/2025/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2026/",
+      "sha256": "90f8e06658564c133fb39b2ddf9e904d4a9d27ce82ecb878ff54e1207820a7ee",
+      "size": 1089
+    },
+    "holidays_fr.csv": {
+      "url": "https://calendrier.api.gouv.fr/jours-feries/metropole.json",
+      "sha256": "afd2845104f67fb1dc9c942128a31b289f4fc660cbd758e84296eace5b86f322",
+      "size": 13133
+    },
+    "holidays_gb.csv": {
+      "url": "https://www.gov.uk/bank-holidays.json",
+      "sha256": "880b2e478cc3e44901dc3bdedb274dd67230181e436e52cfd3defdc2feba8545",
+      "size": 16477
+    },
+    "holidays_us.csv": {
+      "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+      "sha256": "ed1ab3f1b6f7b785d4fe139266168f832aca6d121f20b053aad6165bec6cf8b0",
+      "size": 2973
+    },
     "iana_language_subtags.txt": {
       "url": "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
       "sha256": "8e63b8727190f7cf5749eab38213958292d08d81da84efadf252ad2186aad113",
