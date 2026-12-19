@@ -1,10 +1,13 @@
 // Package holidays provides offline snapshots of official holiday calendars.
 // Coverage is specific to each country's publishing authority. In particular,
 // US dates are federal employee observances, GB dates are bank holidays,
-// FR covers metropolitan France and BR follows the federal administration.
+// FR covers metropolitan France, DE covers nationwide and Land statutory
+// holidays, PT follows the Labour Code, and BR covers federal and state
+// statutory calendars.
 package holidays
 
 import (
+	"cmp"
 	"slices"
 	"strings"
 	"time"
@@ -63,83 +66,137 @@ type entry struct {
 	kind         Type
 	note, source string
 	observed     bool
+	status       Status
 }
 
 func (e entry) holiday(year int, region subdivision.Code) Holiday {
 	s := sources[e.source]
-	status := Confirmed
-	if e.source == "PT-234" || e.kind == Regional {
-		status = Calculated
+	status := e.status
+	if status == "" {
+		status = Confirmed
 	}
-	return Holiday{Date: time.Date(year, e.month, e.day, 0, 0, 0, 0, time.UTC), Name: e.name, Country: s.Country, Subdivision: region, Type: e.kind, Observed: e.observed, Note: e.note, Source: s.URL, Status: status}
+	return Holiday{
+		Date:        time.Date(year, e.month, e.day, 0, 0, 0, 0, time.UTC),
+		Name:        e.name,
+		Country:     s.Country,
+		Subdivision: region,
+		Type:        e.kind,
+		Observed:    e.observed,
+		Note:        e.note,
+		Source:      s.URL,
+		Status:      status,
+	}
 }
 
-// Coverage returns the supported years in ascending order, or nil for an
-// unsupported country.
-func Coverage(country choros.Alpha2) []int {
-	if !country.IsValid() {
+// Calendar represents a national (ISO 3166-1) or regional (ISO 3166-2)
+// holiday calendar. A zero or unknown Calendar has no coverage.
+type Calendar struct {
+	area    string
+	label   string
+	country choros.Alpha2
+	region  subdivision.Code
+}
+
+// ForCountry returns the national holiday calendar for country.
+// An unrecognized country returns a Calendar with no coverage.
+func ForCountry(country choros.Alpha2) Calendar {
+	c := country
+	if !c.IsValid() {
+		c = choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+		if !c.IsValid() {
+			return Calendar{label: strings.TrimSpace(string(country))}
+		}
+	}
+	return Calendar{area: string(c), label: string(c), country: c}
+}
+
+// ForSubdivision returns the regional holiday calendar for an ISO 3166-2
+// subdivision. An unrecognized subdivision returns a Calendar with no coverage.
+func ForSubdivision(region subdivision.Code) Calendar {
+	r := region
+	if !r.IsValid() {
+		r = subdivision.Code(strings.ToUpper(strings.TrimSpace(string(region))))
+		if !r.IsValid() {
+			return Calendar{label: strings.TrimSpace(string(region))}
+		}
+	}
+	return Calendar{area: string(r), label: string(r), country: r.Country(), region: r}
+}
+
+// String returns the canonical ISO 3166-1 or ISO 3166-2 identifier for c
+// (e.g. "BR", "DE-BY"), or "" if c is invalid.
+func (c Calendar) String() string { return c.area }
+
+// Country returns the ISO 3166-1 alpha-2 country code for c, or "" if invalid.
+func (c Calendar) Country() choros.Alpha2 { return c.country }
+
+// Subdivision returns the ISO 3166-2 subdivision code for a regional calendar,
+// or "" for a national or invalid calendar.
+func (c Calendar) Subdivision() subdivision.Code { return c.region }
+
+// Coverage returns the supported years for c in ascending order, or nil when
+// c has no calendar coverage.
+func (c Calendar) Coverage() []int {
+	if c.area == "" {
 		return nil
 	}
-	var years []int
-	for year := range calendars[string(country)] {
+	byYear := calendars[c.area]
+	if len(byYear) == 0 {
+		return nil
+	}
+	years := make([]int, 0, len(byYear))
+	for year := range byYear {
 		years = append(years, year)
 	}
 	slices.Sort(years)
 	return years
 }
 
-// Sources returns the official source documents for country, sorted by URL.
-func Sources(country choros.Alpha2) []Source {
+// Sources returns the distinct official source documents referenced by c across
+// all covered years, sorted by URL.
+func (c Calendar) Sources() []Source {
+	if c.area == "" {
+		return nil
+	}
+	seen := map[Source]bool{}
 	var out []Source
-	for _, s := range sources {
-		if s.Country == country {
-			out = append(out, s)
+	for _, entries := range calendars[c.area] {
+		for _, e := range entries {
+			if s, ok := sources[e.source]; ok && !seen[s] {
+				seen[s] = true
+				out = append(out, s)
+			}
 		}
 	}
-	slices.SortFunc(out, func(a, b Source) int { return strings.Compare(a.URL, b.URL) })
+	sortSources(out)
 	return out
 }
 
-func list(area string, year int, region subdivision.Code) []Holiday {
-	entries := calendars[area][year]
+// Holidays returns all available entries for year in date order, including
+// optional days where present. It returns nil outside Coverage.
+func (c Calendar) Holidays(year int) []Holiday {
+	if c.area == "" {
+		return nil
+	}
+	entries := calendars[c.area][year]
 	if len(entries) == 0 {
 		return nil
 	}
 	out := make([]Holiday, len(entries))
 	for i, e := range entries {
-		out[i] = e.holiday(year, region)
+		out[i] = e.holiday(year, c.region)
 	}
 	return out
 }
 
-// ByCountry returns all available entries in date order, including optional
-// days. For GB only dates common to all divisions are included. It returns
-// nil for an unsupported country or year.
-func ByCountry(country choros.Alpha2, year int) []Holiday {
-	if !country.IsValid() {
-		return nil
-	}
-	return list(string(country), year, "")
-}
-
-// BySubdivision returns UK bank holidays for GB-ENG, GB-WLS, GB-SCT and
-// GB-NIR, or national and state holidays for BR-SP and BR-BA. Unsupported
-// subdivisions and years return nil.
-func BySubdivision(region subdivision.Code, year int) []Holiday {
-	if !region.IsValid() {
-		return nil
-	}
-	return list(string(region), year, region)
-}
-
-// IsHoliday reports whether the local date of t is a non-optional holiday.
-// It returns false outside Coverage. It does not add weekends automatically.
-func IsHoliday(country choros.Alpha2, t time.Time) bool {
-	if !country.IsValid() {
+// IsHoliday reports whether the local date of t is a non-optional holiday in c.
+// It returns false outside Coverage and does not include weekends automatically.
+func (c Calendar) IsHoliday(t time.Time) bool {
+	if c.area == "" {
 		return false
 	}
 	year, month, day := t.Date()
-	for _, e := range calendars[string(country)][year] {
+	for _, e := range calendars[c.area][year] {
 		if e.month == month && e.day == day && e.kind != Optional {
 			return true
 		}
@@ -147,24 +204,80 @@ func IsHoliday(country choros.Alpha2, t time.Time) bool {
 	return false
 }
 
-// NextHoliday returns the first non-optional holiday strictly after t's
-// local date. It stops at the first year without published coverage.
-func NextHoliday(country choros.Alpha2, t time.Time) (Holiday, bool) {
-	if !country.IsValid() {
+// NextHoliday returns the first non-optional holiday in c strictly after t's
+// local date. It stops at the first year without coverage.
+func (c Calendar) NextHoliday(t time.Time) (Holiday, bool) {
+	if c.area == "" {
 		return Holiday{}, false
 	}
 	year, month, day := t.Date()
 	for {
-		entries := calendars[string(country)][year]
+		entries := calendars[c.area][year]
 		if len(entries) == 0 {
 			return Holiday{}, false
 		}
 		for _, e := range entries {
 			if e.kind != Optional && (e.month > month || e.month == month && e.day > day) {
-				return e.holiday(year, ""), true
+				return e.holiday(year, c.region), true
 			}
 		}
 		year++
 		month, day = 0, 0
 	}
+}
+
+func sortSources(out []Source) {
+	slices.SortFunc(out, func(a, b Source) int {
+		return cmp.Or(cmp.Compare(a.URL, b.URL), cmp.Compare(a.Published, b.Published))
+	})
+}
+
+// Coverage returns the supported national calendar years in ascending order,
+// or nil for an unsupported country.
+func Coverage(country choros.Alpha2) []int {
+	return ForCountry(country).Coverage()
+}
+
+// Sources returns the official source documents for country, sorted by URL.
+func Sources(country choros.Alpha2) []Source {
+	c := ForCountry(country).Country()
+	if c == "" {
+		return nil
+	}
+	seen := map[Source]bool{}
+	var out []Source
+	for _, s := range sources {
+		if s.Country == c && !seen[s] {
+			seen[s] = true
+			out = append(out, s)
+		}
+	}
+	sortSources(out)
+	return out
+}
+
+// ByCountry returns all available national entries in date order, including
+// optional days. For GB only dates common to all divisions are included.
+// It returns nil for an unsupported country or year.
+func ByCountry(country choros.Alpha2, year int) []Holiday {
+	return ForCountry(country).Holidays(year)
+}
+
+// BySubdivision returns regional and national holidays for supported ISO 3166-2
+// subdivisions (GB divisions, German Länder, and Brazilian federative units).
+// Unsupported subdivisions and years return nil.
+func BySubdivision(region subdivision.Code, year int) []Holiday {
+	return ForSubdivision(region).Holidays(year)
+}
+
+// IsHoliday reports whether the local date of t is a non-optional national
+// holiday. It returns false outside Coverage and does not add weekends.
+func IsHoliday(country choros.Alpha2, t time.Time) bool {
+	return ForCountry(country).IsHoliday(t)
+}
+
+// NextHoliday returns the first non-optional national holiday strictly after
+// t's local date. It stops at the first year without published coverage.
+func NextHoliday(country choros.Alpha2, t time.Time) (Holiday, bool) {
+	return ForCountry(country).NextHoliday(t)
 }

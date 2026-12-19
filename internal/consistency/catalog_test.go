@@ -7,6 +7,7 @@ import (
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/address"
 	"github.com/cesarsl/choros/currency"
+	"github.com/cesarsl/choros/holidays"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/phone"
 	"github.com/cesarsl/choros/preferences"
@@ -60,6 +61,34 @@ func TestTerritoryReferences(t *testing.T) {
 	for m := range phone.AllSeq() {
 		if !m.Country.IsValid() {
 			t.Errorf("phone: unknown country %s", m.Country)
+		}
+	}
+	for c := range choros.AllSeq() {
+		checkHolidayCalendar(t, holidays.ForCountry(c.Alpha2))
+	}
+	for s := range subdivision.AllSeq() {
+		checkHolidayCalendar(t, holidays.ForSubdivision(s.Code))
+	}
+}
+
+func checkHolidayCalendar(t *testing.T, cal holidays.Calendar) {
+	t.Helper()
+	years := cal.Coverage()
+	if len(years) == 0 {
+		return
+	}
+	sources := cal.Sources()
+	if len(sources) == 0 {
+		t.Errorf("holiday calendar (%s/%s): missing sources", cal.Country(), cal.Subdivision())
+	}
+	for _, year := range years {
+		for _, h := range cal.Holidays(year) {
+			if h.Country != cal.Country() || h.Subdivision != cal.Subdivision() || h.EnglishName() == "" {
+				t.Errorf("inconsistent holiday entry %+v", h)
+			}
+			if !slices.ContainsFunc(sources, func(s holidays.Source) bool { return s.URL == h.Source }) {
+				t.Errorf("holiday source %q missing from cal.Sources()", h.Source)
+			}
 		}
 	}
 }

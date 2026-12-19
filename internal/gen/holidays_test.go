@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestHolidaySnapshots(t *testing.T) {
@@ -101,5 +102,40 @@ func TestHolidayNotices(t *testing.T) {
 	}
 	if _, err := holidayNotices(nil); err == nil {
 		t.Fatal("missing index")
+	}
+}
+
+func TestRegionalRuleHelpers(t *testing.T) {
+	wantBuss := map[int]string{
+		2026: "2026-11-18",
+		2027: "2027-11-17",
+		2028: "2028-11-22",
+		2029: "2029-11-21",
+		2030: "2030-11-20",
+	}
+	for year, want := range wantBuss {
+		if got := bussUndBettag(year); got != want {
+			t.Errorf("bussUndBettag(%d) = %s, want %s", year, got, want)
+		}
+	}
+
+	// 2026-08-11 is Tuesday -> shifts to Sunday 2026-08-16 (observed=true).
+	scWeekday := santaCatarinaSunday(2026, time.August, 11, "Data Magna de Santa Catarina")
+	if scWeekday.date != "2026-08-16" || !scWeekday.observed {
+		t.Fatalf("unexpected weekday SC shift: %+v", scWeekday)
+	}
+	// 2029-08-11 is Saturday -> stays on 2029-08-11 (observed=false).
+	scWeekend := santaCatarinaSunday(2029, time.August, 11, "Data Magna de Santa Catarina")
+	if scWeekend.date != "2029-08-11" || scWeekend.observed {
+		t.Fatalf("unexpected weekend SC shift: %+v", scWeekend)
+	}
+
+	// mergeRegional keeps the national holiday when a regional holiday falls on the same date.
+	merged := mergeRegional(
+		[]event{{date: "2026-04-21", name: "Tiradentes", kind: "National"}},
+		[]event{{date: "2026-04-21", name: "Data Magna", kind: "Regional"}, {date: "2026-03-06", name: "Revolução", kind: "Regional"}},
+	)
+	if len(merged) != 2 || merged[0].date != "2026-03-06" || merged[1].name != "Tiradentes" {
+		t.Fatalf("unexpected mergeRegional result: %+v", merged)
 	}
 }

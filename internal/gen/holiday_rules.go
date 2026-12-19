@@ -2,6 +2,8 @@ package main
 
 import (
 	"fmt"
+	"slices"
+	"strings"
 	"time"
 )
 
@@ -11,8 +13,31 @@ var reviewedSources = map[string]calendarSource{
 	"PT-234":  {"PT", "https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209", "2016-04-01"},
 	"DE-2026": {"DE", "https://www.bundesbank.de/resource/blob/764518/84d26dc9e3e0cc1e6e3042290df060ff/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
 	"DE-2027": {"DE", "https://www.bundesbank.de/resource/blob/764518/3629a4cd43381209f860d4e5a190fede/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
-	"BR-SP":   {"BR", "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html", "1997-03-05"},
+	"DE-BMI":  {"DE", "https://www.bmi.bund.de/DE/themen/verfassung/staatliche-symbole/nationale-feiertage/nationale-feiertage-node.html", ""},
+	"BR-9093": {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l9093.htm", "1995-09-12"},
+	"BR-AC":   {"BR", "https://legis.ac.gov.br/", ""},
+	"BR-AL":   {"BR", "https://sapl.al.al.leg.br/", ""},
+	"BR-AM":   {"BR", "https://sapl.al.am.leg.br/", ""},
+	"BR-AP":   {"BR", "https://al.ap.gov.br/", ""},
 	"BR-BA":   {"BR", "https://www.feiradesantana.ba.gov.br/servico.asp?id=20&link=segov%2Fferiados.asp", ""},
+	"BR-CE":   {"BR", "https://www.al.ce.gov.br/", ""},
+	"BR-DF":   {"BR", "https://www.sinj.df.gov.br/sinj/Norma/48692/Lei_963_12_12_1995.html", "1995-12-12"},
+	"BR-ES":   {"BR", "https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI110102019.html", "2019-07-04"},
+	"BR-MA":   {"BR", "https://legislacao.al.ma.leg.br/", ""},
+	"BR-MS":   {"BR", "https://aacpdappls.net.ms.gov.br/appls/legislacao/", ""},
+	"BR-PA":   {"BR", "https://sapl.alepa.pa.gov.br/", ""},
+	"BR-PB":   {"BR", "https://sapl.al.pb.leg.br/", ""},
+	"BR-PE":   {"BR", "https://legis.alepe.pe.gov.br/texto.aspx?id=27164", "2017-06-08"},
+	"BR-PI":   {"BR", "https://sapl.al.pi.leg.br/", ""},
+	"BR-RJ":   {"BR", "https://www.alerj.rj.gov.br/", ""},
+	"BR-RN":   {"BR", "https://www.al.rn.leg.br/", ""},
+	"BR-RO":   {"BR", "https://sapl.al.ro.leg.br/", ""},
+	"BR-RR":   {"BR", "https://al.rr.leg.br/", ""},
+	"BR-RS":   {"BR", "https://www.al.rs.gov.br/legis/", ""},
+	"BR-SC":   {"BR", "https://leis.alesc.sc.gov.br/html/2004/12906_2004_lei.html", "2004-01-22"},
+	"BR-SE":   {"BR", "https://aleselegis.al.se.leg.br/", ""},
+	"BR-SP":   {"BR", "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html", "1997-03-05"},
+	"BR-TO":   {"BR", "https://www.al.to.leg.br/", ""},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -32,7 +57,7 @@ func easterSunday(year int) time.Time {
 func portugal(year int) []event {
 	easter := easterSunday(year)
 	fixed := func(md, name string) event {
-		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "PT-234", name: name}
+		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "PT-234", name: name, status: "Calculated"}
 	}
 	movable := func(offset int, name string) event { return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name) }
 	return []event{
@@ -44,45 +69,249 @@ func portugal(year int) []event {
 	}
 }
 
-func reviewedCalendars(br []event) map[string]map[int][]event {
+// Wednesday strictly before November 23 (falling on Nov 16–22).
+func bussUndBettag(year int) string {
+	nov22 := time.Date(year, time.November, 22, 0, 0, 0, 0, time.UTC)
+	offset := (int(nov22.Weekday()) - int(time.Wednesday) + 7) % 7
+	return nov22.AddDate(0, 0, -offset).Format(time.DateOnly)
+}
+
+func germanyNational(year int) []event {
+	easter := easterSunday(year)
+	source, status := "DE-BMI", "Calculated"
+	if year == 2026 || year == 2027 {
+		source, status = fmt.Sprintf("DE-%d", year), "Confirmed"
+	}
+	makeEvent := func(md, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, md), name: name, source: source, kind: "National", status: status}
+	}
+	movable := func(offset int, name string) event {
+		return makeEvent(easter.AddDate(0, 0, offset).Format("01-02"), name)
+	}
+	return []event{
+		makeEvent("01-01", "Neujahr"),
+		movable(-2, "Karfreitag"),
+		movable(1, "Ostermontag"),
+		makeEvent("05-01", "Tag der Arbeit"),
+		movable(39, "Christi Himmelfahrt"),
+		movable(50, "Pfingstmontag"),
+		makeEvent("10-03", "Tag der Deutschen Einheit"),
+		makeEvent("12-25", "Erster Weihnachtstag"),
+		makeEvent("12-26", "Zweiter Weihnachtstag"),
+	}
+}
+
+// Statewide statutory holidays per Land Feiertagsgesetz. Municipality-only
+// observances (such as Mariä Himmelfahrt in parts of Bavaria or Fronleichnam
+// in parts of Saxony and Thuringia) are excluded from statewide calendars.
+func germanyLandExtras(land string, year int) []event {
+	easter := easterSunday(year)
+	fixed := func(md, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, md), name: name, source: "DE-BMI", kind: "Regional", status: "Calculated"}
+	}
+	movable := func(offset int, name string) event {
+		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name)
+	}
+	var out []event
+	switch land {
+	case "DE-BB":
+		out = append(out, movable(0, "Ostersonntag"), movable(49, "Pfingstsonntag"), fixed("10-31", "Reformationstag"))
+	case "DE-BE":
+		out = append(out, fixed("03-08", "Internationaler Frauentag"))
+		if year == 2028 {
+			out = append(out, fixed("06-17", "75. Jahrestag des Volksaufstandes in der DDR"))
+		}
+	case "DE-BW", "DE-BY":
+		out = append(out, fixed("01-06", "Heilige Drei Könige"), movable(60, "Fronleichnam"), fixed("11-01", "Allerheiligen"))
+	case "DE-HB", "DE-HH", "DE-NI", "DE-SH":
+		out = append(out, fixed("10-31", "Reformationstag"))
+	case "DE-HE":
+		out = append(out, movable(60, "Fronleichnam"))
+	case "DE-MV":
+		out = append(out, fixed("03-08", "Internationaler Frauentag"), fixed("10-31", "Reformationstag"))
+	case "DE-NW", "DE-RP":
+		out = append(out, movable(60, "Fronleichnam"), fixed("11-01", "Allerheiligen"))
+	case "DE-SL":
+		out = append(out, movable(60, "Fronleichnam"), fixed("08-15", "Mariä Himmelfahrt"), fixed("11-01", "Allerheiligen"))
+	case "DE-SN":
+		out = append(out, fixed("10-31", "Reformationstag"), event{date: bussUndBettag(year), name: "Buß- und Bettag", source: "DE-BMI", kind: "Regional", status: "Calculated"})
+	case "DE-ST":
+		out = append(out, fixed("01-06", "Heilige Drei Könige"), fixed("10-31", "Reformationstag"))
+	case "DE-TH":
+		out = append(out, fixed("09-20", "Weltkindertag"), fixed("10-31", "Reformationstag"))
+	}
+	return out
+}
+
+var germanLaender = []string{
+	"DE-BB", "DE-BE", "DE-BW", "DE-BY", "DE-HB", "DE-HE", "DE-HH", "DE-MV",
+	"DE-NI", "DE-NW", "DE-RP", "DE-SH", "DE-SL", "DE-SN", "DE-ST", "DE-TH",
+}
+
+var brazilianUFs = []string{
+	"BR-AC", "BR-AL", "BR-AM", "BR-AP", "BR-BA", "BR-CE", "BR-DF", "BR-ES", "BR-GO",
+	"BR-MA", "BR-MG", "BR-MS", "BR-MT", "BR-PA", "BR-PB", "BR-PE", "BR-PI", "BR-PR",
+	"BR-RJ", "BR-RN", "BR-RO", "BR-RR", "BR-RS", "BR-SC", "BR-SE", "BR-SP", "BR-TO",
+}
+
+// Santa Catarina Lei nº 10.306/1996 (as amended by Leis nº 12.906/2004 and
+// nº 13.408/2005) transfers Aug 11 and Nov 25 to the following Sunday when
+// they fall on a weekday (Monday–Friday).
+func santaCatarinaSunday(year int, month time.Month, day int, name string) event {
+	d := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+	observed := false
+	if wd := d.Weekday(); wd >= time.Monday && wd <= time.Friday {
+		d = d.AddDate(0, 0, int(7-wd))
+		observed = true
+	}
+	return event{date: d.Format(time.DateOnly), name: name, source: "BR-SC", kind: "Regional", observed: observed, status: "Calculated"}
+}
+
+// Statewide statutory holidays per Brazilian federative unit (Federal Law
+// 9.093/1995 and state legislation). Municipal holidays and federal/state
+// executive optional leave (ponto facultativo) are excluded.
+func brazilStateExtras(uf string, year int) []event {
+	easter := easterSunday(year)
+	fixed := func(md, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, md), name: name, source: uf, kind: "Regional", status: "Calculated"}
+	}
+	movable := func(offset int, name string) event {
+		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name)
+	}
+	switch uf {
+	case "BR-AC":
+		return []event{
+			fixed("01-20", "Dia do Católico"),
+			fixed("01-23", "Dia do Evangélico"),
+			fixed("03-08", "Dia Internacional da Mulher"),
+			fixed("06-15", "Aniversário do Estado do Acre"),
+			fixed("09-05", "Dia da Amazônia"),
+			fixed("11-17", "Assinatura do Tratado de Petrópolis"),
+		}
+	case "BR-AL":
+		return []event{
+			fixed("06-24", "São João"),
+			fixed("06-29", "São Pedro"),
+			fixed("09-16", "Emancipação Política de Alagoas"),
+		}
+	case "BR-AM":
+		return []event{
+			fixed("09-05", "Elevação do Amazonas à Categoria de Província"),
+			fixed("12-08", "Nossa Senhora da Conceição"),
+		}
+	case "BR-AP":
+		return []event{
+			fixed("03-19", "Dia de São José"),
+			fixed("05-15", "Dia de Cabralzinho"),
+			fixed("07-25", "Dia de São Tiago"),
+			fixed("09-13", "Criação do Território Federal do Amapá"),
+		}
+	case "BR-BA":
+		return []event{fixed("07-02", "Independência da Bahia")}
+	case "BR-CE":
+		return []event{
+			fixed("03-19", "Dia de São José"),
+			fixed("03-25", "Data Magna do Ceará"),
+		}
+	case "BR-DF":
+		return []event{fixed("11-30", "Dia do Evangélico")}
+	case "BR-ES":
+		return []event{movable(8, "Nossa Senhora da Penha")}
+	case "BR-MA":
+		return []event{fixed("07-28", "Adesão do Maranhão à Independência do Brasil")}
+	case "BR-MS":
+		return []event{fixed("10-11", "Criação do Estado de Mato Grosso do Sul")}
+	case "BR-PA":
+		return []event{fixed("08-15", "Adesão do Grão-Pará à Independência do Brasil")}
+	case "BR-PB":
+		return []event{fixed("08-05", "Fundação do Estado da Paraíba")}
+	case "BR-PE":
+		return []event{fixed("03-06", "Data Magna de Pernambuco")}
+	case "BR-PI":
+		return []event{fixed("10-19", "Dia do Piauí")}
+	case "BR-RJ":
+		return []event{
+			movable(-47, "Terça-feira de Carnaval"),
+			fixed("04-23", "Dia de São Jorge"),
+			movable(60, "Corpus Christi"),
+		}
+	case "BR-RN":
+		return []event{fixed("10-03", "Mártires de Cunhaú e Uruaçu")}
+	case "BR-RO":
+		return []event{fixed("01-04", "Criação do Estado de Rondônia")}
+	case "BR-RR":
+		return []event{fixed("10-05", "Criação do Estado de Roraima")}
+	case "BR-RS":
+		return []event{fixed("09-20", "Revolução Farroupilha")}
+	case "BR-SC":
+		return []event{
+			santaCatarinaSunday(year, time.August, 11, "Data Magna de Santa Catarina"),
+			santaCatarinaSunday(year, time.November, 25, "Dia de Santa Catarina de Alexandria"),
+		}
+	case "BR-SE":
+		return []event{fixed("07-08", "Emancipação Política de Sergipe")}
+	case "BR-SP":
+		return []event{fixed("07-09", "Revolução Constitucionalista")}
+	case "BR-TO":
+		return []event{
+			fixed("08-15", "Dia do Senhor do Bonfim"),
+			fixed("09-08", "Nossa Senhora da Natividade"),
+			fixed("10-05", "Criação do Estado do Tocantins"),
+		}
+	default:
+		// BR-GO, BR-MG, BR-MT, BR-PR have no separate general statewide statutory
+		// holidays beyond the federal national calendar.
+		return nil
+	}
+}
+
+// mergeRegional combines national holidays with regional extras, keeping the
+// national entry if a movable feast ever coincides with a regional date.
+func mergeRegional(national, regional []event) []event {
+	occupied := make(map[string]bool, len(national))
+	out := make([]event, 0, len(national)+len(regional))
+	for _, e := range national {
+		occupied[e.date] = true
+		out = append(out, e)
+	}
+	for _, e := range regional {
+		if !occupied[e.date] {
+			occupied[e.date] = true
+			out = append(out, e)
+		}
+	}
+	slices.SortFunc(out, func(a, b event) int { return strings.Compare(a.date, b.date) })
+	return out
+}
+
+func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	areas := map[string]map[int][]event{"PT": {}, "DE": {}}
+	for _, land := range germanLaender {
+		areas[land] = map[int][]event{}
+	}
 	for year := 2026; year <= 2030; year++ {
 		areas["PT"][year] = portugal(year)
-	}
-	// Nationwide public holidays only. TARGET and individual Land closures
-	// have separate tables in the Bundesbank publications.
-	for year, movable := range map[int][4]string{
-		2026: {"04-03", "04-06", "05-14", "05-25"},
-		2027: {"03-26", "03-29", "05-06", "05-17"},
-	} {
-		dates := map[string]string{
-			"01-01":    "Neujahr",
-			movable[0]: "Karfreitag",
-			movable[1]: "Ostermontag",
-			"05-01":    "Tag der Arbeit",
-			movable[2]: "Christi Himmelfahrt",
-			movable[3]: "Pfingstmontag",
-			"10-03":    "Tag der Deutschen Einheit",
-			"12-25":    "Erster Weihnachtstag",
-			"12-26":    "Zweiter Weihnachtstag",
-		}
-		for md, name := range dates {
-			areas["DE"][year] = append(areas["DE"][year], event{date: fmt.Sprintf("%d-%s", year, md), name: name, source: fmt.Sprintf("DE-%d", year), kind: "National"})
+		natDE := germanyNational(year)
+		areas["DE"][year] = natDE
+		for _, land := range germanLaender {
+			areas[land][year] = mergeRegional(natDE, germanyLandExtras(land, year))
 		}
 	}
+
 	// Federal optional leave does not transfer to state calendars.
-	for region, extra := range map[string]event{
-		"BR-SP": {date: "2026-07-09", name: "Revolução Constitucionalista"},
-		"BR-BA": {date: "2026-07-02", name: "Independência da Bahia"},
-	} {
-		extra.source, extra.kind = region, "Regional"
-		events := []event{extra}
-		for _, e := range br {
-			if e.kind == "National" && e.date[:4] == "2026" {
-				events = append(events, e)
+	for _, uf := range brazilianUFs {
+		areas[uf] = map[int][]event{}
+	}
+	for year, brEvents := range brByYear {
+		var national []event
+		for _, e := range brEvents {
+			if e.kind == "National" {
+				national = append(national, e)
 			}
 		}
-		areas[region] = map[int][]event{2026: events}
+		for _, uf := range brazilianUFs {
+			areas[uf][year] = mergeRegional(national, brazilStateExtras(uf, year))
+		}
 	}
 	return areas
 }

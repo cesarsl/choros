@@ -8,6 +8,7 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/holidays"
+	"github.com/cesarsl/choros/subdivision"
 )
 
 func TestCoverageBoundaries(t *testing.T) {
@@ -78,5 +79,72 @@ func TestHolidayArithmetic(t *testing.T) {
 		if got, err := holidays.BusinessDaysBetween(country, a, b); err != nil || got != count {
 			t.Fatal(country, got, count, err)
 		}
+	}
+}
+
+func TestSubdivisionBusinessDayArithmetic(t *testing.T) {
+	var cals []holidays.Calendar
+	for _, code := range []subdivision.Code{"GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR"} {
+		cals = append(cals, holidays.ForSubdivision(code))
+	}
+	for _, s := range subdivision.Of(choros.DE) {
+		cals = append(cals, holidays.ForSubdivision(s.Code))
+	}
+	for _, s := range subdivision.Of(choros.BR) {
+		cals = append(cals, holidays.ForSubdivision(s.Code))
+	}
+
+	a := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	b := a.AddDate(1, 0, 0)
+	for _, cal := range cals {
+		count := 0
+		for d := a; d.Before(b); d = d.AddDate(0, 0, 1) {
+			ok, err := cal.IsBusinessDay(d)
+			if err != nil {
+				t.Fatalf("%s: %v", cal.Subdivision(), err)
+			}
+			if ok {
+				count++
+			}
+		}
+		got, err := cal.BusinessDaysBetween(a, b)
+		if err != nil || got != count {
+			t.Fatalf("%s: BusinessDaysBetween=%d, want %d (err=%v)", cal.Subdivision(), got, count, err)
+		}
+		rev, err := cal.BusinessDaysBetween(b, a)
+		if err != nil || rev != -count {
+			t.Fatalf("%s: reverse BusinessDaysBetween=%d, want %d", cal.Subdivision(), rev, -count)
+		}
+	}
+
+	// Regional divergence checks:
+	// 1. July 9, 2026 (Thu) is a holiday in BR-SP, but a business day in BR-RJ.
+	wedJul8 := time.Date(2026, 7, 8, 10, 0, 0, 0, time.UTC)
+	spNext, err := holidays.ForSubdivision("BR-SP").AddBusinessDays(wedJul8, 1)
+	if err != nil || spNext.Format(time.DateOnly) != "2026-07-10" {
+		t.Fatalf("BR-SP next business day = %v, %v", spNext, err)
+	}
+	rjNext, err := holidays.ForSubdivision("BR-RJ").AddBusinessDays(wedJul8, 1)
+	if err != nil || rjNext.Format(time.DateOnly) != "2026-07-09" {
+		t.Fatalf("BR-RJ next business day = %v, %v", rjNext, err)
+	}
+
+	// 2. Jan 6, 2026 (Tue, Epiphany) is a holiday in DE-BY, but a business day in DE-BE.
+	monJan5 := time.Date(2026, 1, 5, 9, 0, 0, 0, time.UTC)
+	byNext, err := holidays.ForSubdivision("DE-BY").AddBusinessDays(monJan5, 1)
+	if err != nil || byNext.Format(time.DateOnly) != "2026-01-07" {
+		t.Fatalf("DE-BY next business day = %v, %v", byNext, err)
+	}
+	beNext, err := holidays.ForSubdivision("DE-BE").AddBusinessDays(monJan5, 1)
+	if err != nil || beNext.Format(time.DateOnly) != "2026-01-06" {
+		t.Fatalf("DE-BE next business day = %v, %v", beNext, err)
+	}
+
+	// Unsupported subdivision returns ErrNoCoverage.
+	if _, err := holidays.ForSubdivision("US-CA").IsBusinessDay(a); !errors.Is(err, holidays.ErrNoCoverage) {
+		t.Fatalf("expected ErrNoCoverage for US-CA, got %v", err)
+	}
+	if _, err := holidays.ForSubdivision("BR-ZZ").AddBusinessDays(a, 1); !errors.Is(err, holidays.ErrNoCoverage) {
+		t.Fatalf("expected ErrNoCoverage for BR-ZZ, got %v", err)
 	}
 }

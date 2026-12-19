@@ -54,3 +54,15 @@ func ExampleBySubdivision() {
 	// Output:
 	// 2026-07-09 Revolução Constitucionalista (Constitutionalist Revolution Day)
 }
+
+func ExampleForSubdivision() {
+	bavaria := holidays.ForSubdivision("DE-BY")
+	berlin := holidays.ForSubdivision("DE-BE")
+	mon := time.Date(2026, time.January, 5, 9, 0, 0, 0, time.UTC)
+
+	nextBY, _ := bavaria.AddBusinessDays(mon, 1) // skips Jan 6 (Epiphany)
+	nextBE, _ := berlin.AddBusinessDays(mon, 1)
+	fmt.Printf("DE-BY=%s DE-BE=%s\n", nextBY.Format(time.DateOnly), nextBE.Format(time.DateOnly))
+	// Output:
+	// DE-BY=2026-01-07 DE-BE=2026-01-06
+}

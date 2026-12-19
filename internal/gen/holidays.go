@@ -31,6 +31,7 @@ var calendarSources = map[string]calendarSource{
 type event struct {
 	date, region, kind, name, note, source string
 	observed                               bool
+	status                                 string
 }
 
 func parseFrance(data []byte) ([]event, error) {
@@ -60,7 +61,7 @@ func parseBritain(data []byte) ([]event, error) {
 			return nil, fmt.Errorf("unexpected division %q", region)
 		}
 		for _, d := range v.Events {
-			out = append(out, event{d.Date, region, "Bank", d.Title, d.Notes, "GOV.UK", strings.EqualFold(d.Notes, "Substitute day")})
+			out = append(out, event{date: d.Date, region: region, kind: "Bank", name: d.Title, note: d.Notes, source: "GOV.UK", observed: strings.EqualFold(d.Notes, "Substitute day")})
 		}
 	}
 	return out, nil
@@ -207,7 +208,7 @@ func decodeCalendar(country string, data []byte) ([]event, error) {
 	kinds := map[string][]string{"BR": {"Optional", "National"}, "FR": {"National"}, "US": {"Government"}, "GB": {"Bank"}}
 	for _, r := range rows[1:] {
 		observed, err := strconv.ParseBool(r[6])
-		e := event{r[0], r[1], r[2], r[3], r[4], r[5], observed}
+		e := event{date: r[0], region: r[1], kind: r[2], name: r[3], note: r[4], source: r[5], observed: observed}
 		_, dateErr := time.Parse(time.DateOnly, e.date)
 		_, division := divisions[e.region]
 		validRegion := country == "GB" && division || country != "GB" && e.region == ""
@@ -378,7 +379,7 @@ func emitHolidays(root, dir string) error {
 			byArea[area][year] = append(byArea[area][year], e)
 		}
 	}
-	maps.Copy(byArea, reviewedCalendars(byArea["BR"][2026]))
+	maps.Copy(byArea, reviewedCalendars(byArea["BR"]))
 	for _, area := range sortedMapKeys(byArea) {
 		fmt.Fprintf(&b, "%q:{\n", area)
 		var years []int
@@ -395,7 +396,11 @@ func emitHolidays(root, dir string) error {
 				if err != nil || d.Year() != year || allSources[e.source].country != area[:2] || i > 0 && entries[i-1].date == e.date {
 					return fmt.Errorf("invalid or duplicate holiday in %s %d: %+v", area, year, e)
 				}
-				fmt.Fprintf(&b, "{%d,%d,%q,%s,%q,%q,%t},\n", d.Month(), d.Day(), e.name, e.kind, e.note, e.source, e.observed)
+				status := e.status
+				if status == "" {
+					status = "Confirmed"
+				}
+				fmt.Fprintf(&b, "{%d,%d,%q,%s,%q,%q,%t,%s},\n", d.Month(), d.Day(), e.name, e.kind, e.note, e.source, e.observed, status)
 			}
 			b.WriteString("},\n")
 		}

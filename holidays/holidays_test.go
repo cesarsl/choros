@@ -38,7 +38,7 @@ func TestCatalog(t *testing.T) {
 			}
 		}
 	}
-	if holidays.Coverage("XX") != nil || holidays.ByCountry("XX", 2026) != nil || holidays.BySubdivision("BR-RJ", 2026) != nil || holidays.ByCountry(choros.BR, 1900) != nil {
+	if holidays.Coverage("XX") != nil || holidays.ByCountry("XX", 2026) != nil || holidays.BySubdivision("US-CA", 2026) != nil || holidays.BySubdivision("BR-ZZ", 2026) != nil || holidays.ByCountry(choros.BR, 1900) != nil {
 		t.Fatal("unsupported coverage")
 	}
 }
@@ -116,10 +116,14 @@ func TestExpandedCoverage(t *testing.T) {
 			t.Fatal(year, easter)
 		}
 	}
-	for year, ascension := range map[int]string{2026: "05-14", 2027: "05-06"} {
+	for year, ascension := range map[int]string{2026: "05-14", 2027: "05-06", 2028: "05-25", 2029: "05-10", 2030: "05-30"} {
+		wantStatus := holidays.Calculated
+		if year <= 2027 {
+			wantStatus = holidays.Confirmed
+		}
 		entries := holidays.ByCountry(choros.DE, year)
 		if len(entries) != 9 || !slices.ContainsFunc(entries, func(h holidays.Holiday) bool {
-			return h.EnglishName() == "Ascension Day" && h.Date.Format("01-02") == ascension && h.Status == holidays.Confirmed
+			return h.EnglishName() == "Ascension Day" && h.Date.Format("01-02") == ascension && h.Status == wantStatus
 		}) {
 			t.Fatal(year, entries)
 		}
@@ -140,5 +144,113 @@ func TestExpandedCoverage(t *testing.T) {
 				t.Fatal(h)
 			}
 		}
+	}
+}
+
+func TestGermanLaenderAndBrazilianUFs(t *testing.T) {
+	var zero holidays.Calendar
+	if zero.String() != "" || zero.Country() != "" || zero.Subdivision() != "" || zero.Coverage() != nil || zero.Sources() != nil || zero.Holidays(2026) != nil || zero.IsHoliday(time.Now()) {
+		t.Fatal("non-empty zero Calendar")
+	}
+	if holidays.ForCountry("br").String() != "BR" || holidays.ForSubdivision("de-by").String() != "DE-BY" {
+		t.Fatal("unexpected Calendar.String() normalization")
+	}
+	if _, ok := zero.NextHoliday(time.Now()); ok {
+		t.Fatal("zero NextHoliday")
+	}
+	if unsupported := holidays.ForSubdivision("US-CA"); unsupported.Country() != choros.US || unsupported.Subdivision() != "US-CA" || unsupported.Coverage() != nil || unsupported.Sources() != nil {
+		t.Fatalf("unexpected US-CA calendar: %+v", unsupported)
+	}
+
+	deSubs := subdivision.Of(choros.DE)
+	if len(deSubs) != 16 {
+		t.Fatalf("expected 16 DE Länder, got %d", len(deSubs))
+	}
+	wantDECounts := map[subdivision.Code]int{
+		"DE-BB": 12, "DE-BE": 10, "DE-BW": 12, "DE-BY": 12,
+		"DE-HB": 10, "DE-HE": 10, "DE-HH": 10, "DE-MV": 11,
+		"DE-NI": 10, "DE-NW": 11, "DE-RP": 11, "DE-SH": 10,
+		"DE-SL": 12, "DE-SN": 11, "DE-ST": 11, "DE-TH": 11,
+	}
+	for _, s := range deSubs {
+		cal := holidays.ForSubdivision(s.Code)
+		if !slices.Equal(cal.Coverage(), []int{2026, 2027, 2028, 2029, 2030}) {
+			t.Fatalf("%s coverage: %v", s.Code, cal.Coverage())
+		}
+		sources := cal.Sources()
+		if len(sources) == 0 {
+			t.Fatalf("%s missing sources", s.Code)
+		}
+		for _, year := range cal.Coverage() {
+			want := wantDECounts[s.Code]
+			if s.Code == "DE-BE" && year == 2028 {
+				want = 11 // 75th anniversary of June 17, 1953
+			}
+			list := cal.Holidays(year)
+			if len(list) != want {
+				t.Fatalf("%s %d: got %d holidays, want %d", s.Code, year, len(list), want)
+			}
+			for _, h := range list {
+				if h.Country != choros.DE || h.Subdivision != s.Code || h.EnglishName() == h.Name {
+					t.Fatalf("%s %d: bad entry %+v (en=%q)", s.Code, year, h, h.EnglishName())
+				}
+				if !slices.ContainsFunc(sources, func(src holidays.Source) bool { return src.URL == h.Source }) {
+					t.Fatalf("%s %d: missing source %s", s.Code, year, h.Source)
+				}
+			}
+		}
+	}
+	if !holidays.ForSubdivision("DE-BY").IsHoliday(time.Date(2026, 1, 6, 0, 0, 0, 0, time.UTC)) ||
+		holidays.ForSubdivision("DE-BY").IsHoliday(time.Date(2026, 8, 15, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("DE-SL").IsHoliday(time.Date(2026, 8, 15, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("DE-SN").IsHoliday(time.Date(2026, 11, 18, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("DE-BE").IsHoliday(time.Date(2028, 6, 17, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("unexpected German Land holiday checks")
+	}
+
+	brSubs := subdivision.Of(choros.BR)
+	if len(brSubs) != 27 {
+		t.Fatalf("expected 27 BR UFs, got %d", len(brSubs))
+	}
+	for _, s := range brSubs {
+		cal := holidays.ForSubdivision(s.Code)
+		if !cal.HasCoverage(2026) {
+			t.Fatalf("%s missing 2026 coverage", s.Code)
+		}
+		list := cal.Holidays(2026)
+		if len(list) < 10 {
+			t.Fatalf("%s: expected at least 10 national holidays, got %d", s.Code, len(list))
+		}
+		sources := cal.Sources()
+		for _, h := range list {
+			if h.Country != choros.BR || h.Subdivision != s.Code || h.Type == holidays.Optional {
+				t.Fatalf("%s: unexpected entry %+v", s.Code, h)
+			}
+			if h.Name != "Corpus Christi" && h.EnglishName() == h.Name {
+				t.Fatalf("%s: missing English translation for %q", s.Code, h.Name)
+			}
+			if !slices.ContainsFunc(sources, func(src holidays.Source) bool { return src.URL == h.Source }) {
+				t.Fatalf("%s: source %s not in cal.Sources()", s.Code, h.Source)
+			}
+		}
+	}
+	// Spot-check key Brazilian regional rules.
+	if !holidays.ForSubdivision("BR-ES").IsHoliday(time.Date(2026, 4, 13, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("BR-ES missing Nossa Senhora da Penha (Easter + 8)")
+	}
+	if !holidays.ForSubdivision("BR-RJ").IsHoliday(time.Date(2026, 2, 17, 0, 0, 0, 0, time.UTC)) ||
+		holidays.ForSubdivision("BR-SP").IsHoliday(time.Date(2026, 2, 17, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("Carnaval Tuesday should be regional holiday in BR-RJ but not BR-SP")
+	}
+	scHolidays := holidays.BySubdivision("BR-SC", 2026)
+	for _, wantDate := range []string{"2026-08-16", "2026-11-29"} {
+		if !slices.ContainsFunc(scHolidays, func(h holidays.Holiday) bool {
+			return h.Date.Format(time.DateOnly) == wantDate && h.Observed && h.Type == holidays.Regional
+		}) {
+			t.Fatalf("BR-SC missing Sunday-shifted holiday on %s", wantDate)
+		}
+	}
+	if len(holidays.BySubdivision("BR-RO", 2026)) != 11 || holidays.ForSubdivision("BR-RO").IsHoliday(time.Date(2026, 6, 18, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("BR-RO should only include Jan 4 plus 10 national holidays (ADI 3940)")
 	}
 }
