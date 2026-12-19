@@ -119,6 +119,42 @@ func TestRender(t *testing.T) {
 	if !slices.Equal(deLines, wantDE) {
 		t.Fatalf("Render(DE) = %#v, want %#v", deLines, wantDE)
 	}
+
+	// UTF-8 prefix literal ("〒%Z") in JP.
+	jpLines := address.Render(choros.JP, address.Input{
+		PostalCode:  "154-0023",
+		State:       "Tokyo",
+		StreetLines: []string{"1-2-3 Setagaya"},
+		Name:        "Taro Yamada",
+	})
+	wantJP := []string{"〒154-0023", "TOKYO", "1-2-3 Setagaya", "Taro Yamada"}
+	if !slices.Equal(jpLines, wantJP) {
+		t.Fatalf("Render(JP) = %#v, want %#v", jpLines, wantJP)
+	}
+
+	// Literal-only template line ("ÅLAND") in AX, and nil when input is completely empty.
+	axLines := address.Render(choros.AX, address.Input{
+		StreetLines: []string{"Torggatan 1"},
+		PostalCode:  "22100",
+		City:        "Mariehamn",
+	})
+	wantAX := []string{"Torggatan 1", "AX-22100 MARIEHAMN", "ÅLAND"}
+	if !slices.Equal(axLines, wantAX) {
+		t.Fatalf("Render(AX) = %#v, want %#v", axLines, wantAX)
+	}
+	if got := address.Render(choros.GI, address.Input{}); got != nil {
+		t.Fatalf("Render(GI, empty) = %#v, want nil", got)
+	}
+
+	// Missing middle token ("%C, %S %Z" without State) omits dangling comma and extra space.
+	partialUS := address.Render("us", address.Input{
+		StreetLines: []string{"1 Main St"},
+		City:        "Miami",
+		PostalCode:  "33101",
+	})
+	if !slices.Equal(partialUS, []string{"1 Main St", "MIAMI 33101"}) {
+		t.Fatalf("Render(US partial) = %#v", partialUS)
+	}
 }
 
 func BenchmarkAddressByCountry(b *testing.B) {

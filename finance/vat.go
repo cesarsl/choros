@@ -1,13 +1,13 @@
 package finance
 
 import (
+	"cmp"
 	"iter"
-	"regexp"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/regcache"
 )
 
 // VATSpec describes a country's VAT or primary business/tax identifier format.
@@ -19,21 +19,28 @@ type VATSpec struct {
 	HasChecksum bool          `json:"has_checksum"`
 }
 
-var (
-	vatByCountry = func() map[choros.Alpha2]VATSpec {
-		m := make(map[choros.Alpha2]VATSpec, len(allVATSpecs))
-		for _, spec := range allVATSpecs {
-			m[spec.Country] = spec
+var vatRegexpCache regcache.Cache[choros.Alpha2]
+
+func lookupVATSpec(country choros.Alpha2) (VATSpec, bool) {
+	if idx, ok := slices.BinarySearchFunc(allVATSpecs, country, func(s VATSpec, target choros.Alpha2) int {
+		return cmp.Compare(s.Country, target)
+	}); ok {
+		return allVATSpecs[idx], true
+	}
+	norm := choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+	if norm != country {
+		if idx, ok := slices.BinarySearchFunc(allVATSpecs, norm, func(s VATSpec, target choros.Alpha2) int {
+			return cmp.Compare(s.Country, target)
+		}); ok {
+			return allVATSpecs[idx], true
 		}
-		return m
-	}()
-	vatRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
-)
+	}
+	return VATSpec{}, false
+}
 
 // VATSpecByCountry returns the VAT/Tax ID specification for country in O(1) time.
 func VATSpecByCountry(country choros.Alpha2) (VATSpec, bool) {
-	spec, ok := vatByCountry[country]
-	return spec, ok
+	return lookupVATSpec(country)
 }
 
 // AllVATSpecs returns a copy of all supported VAT/Tax ID specifications sorted by Country.
@@ -56,22 +63,15 @@ func AllVATSpecsSeq() iter.Seq[VATSpec] {
 // where supported (spec.HasChecksum == true), verifies the mathematical check digit(s).
 // Common formatting separators (spaces, hyphens, dots, slashes) are stripped before validation.
 func ValidateVAT(country choros.Alpha2, id string) bool {
-	spec, ok := vatByCountry[country]
+	spec, ok := lookupVATSpec(country)
 	if !ok {
 		return false
 	}
 	norm := normalizeTaxID(id)
-	if norm == "" {
+	if norm == "" || !vatRegexpCache.MatchFull(spec.Country, spec.Pattern, norm) {
 		return false
 	}
-	re, err := compileVATRegexp(country, spec.Pattern)
-	if err != nil {
-		return false
-	}
-	if !re.MatchString(norm) {
-		return false
-	}
-	if fn, hasCheck := vatChecksums[country]; hasCheck {
+	if fn, hasCheck := vatChecksums[spec.Country]; hasCheck {
 		return fn(norm)
 	}
 	return true
@@ -94,18 +94,6 @@ func normalizeTaxID(id string) string {
 		}
 	}
 	return b.String()
-}
-
-func compileVATRegexp(country choros.Alpha2, pattern string) (*regexp.Regexp, error) {
-	if cached, ok := vatRegexpCache.Load(country); ok {
-		return cached.(*regexp.Regexp), nil
-	}
-	compiled, err := regexp.Compile("^(?:" + pattern + ")$")
-	if err != nil {
-		return nil, err
-	}
-	actual, _ := vatRegexpCache.LoadOrStore(country, compiled)
-	return actual.(*regexp.Regexp), nil
 }
 
 // Country-specific mathematical check-digit validators (input is normalized uppercase alphanumeric).

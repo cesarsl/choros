@@ -21,7 +21,7 @@ import (
 //   - FormatMinor(123456, currency.JPY, choros.JP) -> "¥123,456", true
 //   - FormatMinor(123456, currency.EUR, choros.DE) -> "1.234,56 €", true
 func FormatMinor(amountMinor int64, code Code, country choros.Alpha2) (string, bool) {
-	idx, ok := byCode[code]
+	idx, ok := lookupIndex(code)
 	if !ok {
 		return "", false
 	}

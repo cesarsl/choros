@@ -26,11 +26,10 @@ type Issue struct {
 // any malformed postal code. It returns nil on success. It does not verify
 // deliverability or check codes for countries without a postal pattern.
 func Validate(country choros.Alpha2, in Input) []Issue {
-	idx, ok := byCountry[country]
+	f, ok := lookupFormat(country)
 	if !ok {
 		return []Issue{{Code: UnknownCountry}}
 	}
-	f := allFormats[idx]
 	values := in.values()
 	var issues []Issue
 	for _, field := range f.Required {
@@ -43,7 +42,7 @@ func Validate(country choros.Alpha2, in Input) []Issue {
 		}
 		issues = append(issues, Issue{Field: field, Code: MissingRequired})
 	}
-	if f.PostalCodePattern != "" && strings.TrimSpace(in.PostalCode) != "" && !ValidatePostalCode(country, in.PostalCode) {
+	if f.PostalCodePattern != "" && strings.TrimSpace(in.PostalCode) != "" && !ValidatePostalCode(f.Country, in.PostalCode) {
 		issues = append(issues, Issue{Field: FieldPostalCode, Code: InvalidPostalCode})
 	}
 	return issues

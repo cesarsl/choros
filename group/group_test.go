@@ -89,6 +89,9 @@ func TestGroups(t *testing.T) {
 	if err := gc.Scan("UNKNOWN_BLOC"); err == nil {
 		t.Fatal("expected error scanning invalid group")
 	}
+	if !group.IsMember("ch", "schengen") || len(group.ByCountry("ch")) == 0 || len(group.ByCountry("ch")) != len(group.Of(choros.CH)) {
+		t.Fatal("unexpected case-insensitive group ByCountry/IsMember")
+	}
 }
 
 func BenchmarkIsMember(b *testing.B) {

@@ -3,14 +3,14 @@
 package finance
 
 import (
+	"cmp"
 	"fmt"
 	"iter"
-	"regexp"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/regcache"
 )
 
 // IBANSpec describes the ISO 13616 IBAN structure for a country or territory.
@@ -34,27 +34,34 @@ type IBAN struct {
 // String returns the electronic (compact uppercase) representation of the IBAN.
 func (i IBAN) String() string { return i.Electronic }
 
-var (
-	ibanByCountry = func() map[choros.Alpha2]IBANSpec {
-		m := make(map[choros.Alpha2]IBANSpec, len(allIBANSpecs))
-		for _, spec := range allIBANSpecs {
-			m[spec.Country] = spec
+var ibanRegexpCache regcache.Cache[choros.Alpha2]
+
+func lookupIBANSpec(country choros.Alpha2) (IBANSpec, bool) {
+	if idx, ok := slices.BinarySearchFunc(allIBANSpecs, country, func(s IBANSpec, target choros.Alpha2) int {
+		return cmp.Compare(s.Country, target)
+	}); ok {
+		return allIBANSpecs[idx], true
+	}
+	norm := choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+	if norm != country {
+		if idx, ok := slices.BinarySearchFunc(allIBANSpecs, norm, func(s IBANSpec, target choros.Alpha2) int {
+			return cmp.Compare(s.Country, target)
+		}); ok {
+			return allIBANSpecs[idx], true
 		}
-		return m
-	}()
-	ibanRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
-)
+	}
+	return IBANSpec{}, false
+}
 
 // IBANSpecByCountry returns the ISO 13616 IBAN specification for country in O(1) time.
 func IBANSpecByCountry(country choros.Alpha2) (IBANSpec, bool) {
-	spec, ok := ibanByCountry[country]
-	return spec, ok
+	return lookupIBANSpec(country)
 }
 
 // IsSEPA reports whether country participates in the Single Euro Payments Area (SEPA)
 // according to the IBAN registry.
 func IsSEPA(country choros.Alpha2) bool {
-	spec, ok := ibanByCountry[country]
+	spec, ok := lookupIBANSpec(country)
 	return ok && spec.SEPA
 }
 
@@ -95,7 +102,7 @@ func FormatIBAN(raw string) (string, error) {
 // ComputeIBAN computes the ISO 7064 Mod-97-10 check digits for country and bban,
 // validates the BBAN structure, and returns the resulting IBAN.
 func ComputeIBAN(country choros.Alpha2, bban string) (IBAN, error) {
-	spec, ok := ibanByCountry[country]
+	spec, ok := lookupIBANSpec(country)
 	if !ok {
 		return IBAN{}, fmt.Errorf("finance: unsupported IBAN country %q", country)
 	}
@@ -116,17 +123,13 @@ func ComputeIBAN(country choros.Alpha2, bban string) (IBAN, error) {
 	}
 	normBBAN := clean.String()
 	if len(normBBAN)+4 != spec.Length {
-		return IBAN{}, fmt.Errorf("finance: invalid BBAN length for %s: got %d, want %d", country, len(normBBAN), spec.Length-4)
+		return IBAN{}, fmt.Errorf("finance: invalid BBAN length for %s: got %d, want %d", spec.Country, len(normBBAN), spec.Length-4)
 	}
-	re, err := compileIBANRegexp(country, spec.BBANPattern)
-	if err != nil {
-		return IBAN{}, err
+	if !ibanRegexpCache.MatchFull(spec.Country, spec.BBANPattern, normBBAN) {
+		return IBAN{}, fmt.Errorf("finance: BBAN does not match %s structure", spec.Country)
 	}
-	if !re.MatchString(normBBAN) {
-		return IBAN{}, fmt.Errorf("finance: BBAN does not match %s structure", country)
-	}
-	chk := 98 - mod97IBAN(string(country)+"00"+normBBAN)
-	return ParseIBAN(fmt.Sprintf("%s%02d%s", country, chk, normBBAN))
+	chk := 98 - mod97IBAN(string(spec.Country)+"00"+normBBAN)
+	return ParseIBAN(fmt.Sprintf("%s%02d%s", spec.Country, chk, normBBAN))
 }
 
 // ParseIBAN normalizes, validates, and parses an ISO 13616 IBAN.
@@ -153,7 +156,7 @@ func ParseIBAN(raw string) (IBAN, error) {
 		return IBAN{}, fmt.Errorf("finance: IBAN too short")
 	}
 	country := choros.Alpha2(elec[:2])
-	spec, ok := ibanByCountry[country]
+	spec, ok := lookupIBANSpec(country)
 	if !ok {
 		return IBAN{}, fmt.Errorf("finance: unsupported IBAN country %q", country)
 	}
@@ -165,11 +168,7 @@ func ParseIBAN(raw string) (IBAN, error) {
 		return IBAN{}, fmt.Errorf("finance: invalid IBAN check digits %q", check)
 	}
 	bban := elec[4:]
-	re, err := compileIBANRegexp(country, spec.BBANPattern)
-	if err != nil {
-		return IBAN{}, err
-	}
-	if !re.MatchString(bban) {
+	if !ibanRegexpCache.MatchFull(country, spec.BBANPattern, bban) {
 		return IBAN{}, fmt.Errorf("finance: BBAN does not match %s structure", country)
 	}
 	if mod97IBAN(elec) != 1 {
@@ -191,18 +190,6 @@ func ParseIBAN(raw string) (IBAN, error) {
 		Electronic:  elec,
 		Print:       printBuf.String(),
 	}, nil
-}
-
-func compileIBANRegexp(country choros.Alpha2, pattern string) (*regexp.Regexp, error) {
-	if cached, ok := ibanRegexpCache.Load(country); ok {
-		return cached.(*regexp.Regexp), nil
-	}
-	compiled, err := regexp.Compile("^(?:" + pattern + ")$")
-	if err != nil {
-		return nil, err
-	}
-	actual, _ := ibanRegexpCache.LoadOrStore(country, compiled)
-	return actual.(*regexp.Regexp), nil
 }
 
 // mod97IBAN computes the ISO 7064 Mod-97-10 remainder on an uppercase alphanumeric

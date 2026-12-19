@@ -330,9 +330,11 @@ func emitCurrencies(path string, currencies []genCurrency, historical map[string
 	byNumeric := make(map[string]string, len(currencies))
 	byName := make(map[string]string, len(currencies))
 	byCountry := make(map[string][]string)
+	activeCode := make(map[string]bool, len(currencies))
 
 	buf.WriteString("var allCurrencies = []Currency{\n")
 	for i, c := range currencies {
+		activeCode[c.Code] = len(c.Countries) > 0
 		fmt.Fprintf(&buf, "\t{Code: %q, Numeric: %q, Name: %q, Symbol: %q, MinorUnits: %d",
 			c.Code, c.Numeric, c.Name, c.Symbol, c.MinorUnits)
 		if len(c.Countries) > 0 {
@@ -343,7 +345,19 @@ func emitCurrencies(path string, currencies []genCurrency, historical map[string
 		if c.Numeric != "" {
 			byNumeric[c.Numeric] = c.Code
 		}
-		byName[strings.ToLower(c.Name)] = c.Code
+		setName := func(key string) {
+			if key == "" {
+				return
+			}
+			if prev, exists := byName[key]; !exists || (!activeCode[prev] && len(c.Countries) > 0) {
+				byName[key] = c.Code
+			}
+		}
+		lower := strings.ToLower(c.Name)
+		setName(lower)
+		if folded := textfold.Fold(c.Name); folded != lower {
+			setName(folded)
+		}
 		for _, a2 := range c.Countries {
 			byCountry[a2] = append(byCountry[a2], c.Code)
 		}

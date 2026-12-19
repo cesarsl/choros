@@ -11,6 +11,7 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/internal/codec"
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 // LanguageCode is an alias for choros.LanguageCode (ISO 639-1/2/3).
@@ -102,7 +103,7 @@ func (t Tag) AppendText(b []byte) ([]byte, error) {
 	if t.Script != "" {
 		s := string(t.Script)
 		if len(s) == 4 {
-			s = strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
+			s = textfold.TitleCaseASCII(s)
 		}
 		appendPart(s)
 	}
@@ -186,77 +187,35 @@ func ParseBCP47(tag string) (Tag, error) {
 			}
 			out.Language = lang
 			stage = 1
-		case 1:
-			// Optional script subtag: 4 ASCII letters.
-			if len(part) == 4 && isAllASCIIAlpha(part) {
-				out.Script = ScriptCode(strings.ToUpper(part[:1]) + strings.ToLower(part[1:]))
+		case 1, 2:
+			if stage == 1 && len(part) == 4 && textfold.IsASCIIAlpha(part) {
+				out.Script = ScriptCode(textfold.TitleCaseASCII(part))
 				stage = 2
 				continue
 			}
-			// Otherwise try region subtag, else variant.
-			if len(part) == 2 && isAllASCIIAlpha(part) {
+			switch {
+			case len(part) == 2 && textfold.IsASCIIAlpha(part):
 				a2 := choros.Alpha2(strings.ToUpper(part))
 				if !a2.IsValid() {
 					return Tag{}, fmt.Errorf("locale: unknown region subtag %q in %q", part, tag)
 				}
 				out.Region = a2
-				stage = 3
-			} else if len(part) == 3 && isAllASCIIDigit(part) {
+			case len(part) == 3 && textfold.IsASCIIDigit(part):
 				m49 := choros.RegionCode(part)
 				if !m49.IsValid() {
 					return Tag{}, fmt.Errorf("locale: unknown UN M.49 region %q in %q", part, tag)
 				}
 				out.RegionM49 = m49
-				stage = 3
-			} else {
+			default:
 				out.Variants = append(out.Variants, strings.ToLower(part))
-				stage = 3
 			}
-		case 2:
-			// Optional region subtag after script, else variant.
-			if len(part) == 2 && isAllASCIIAlpha(part) {
-				a2 := choros.Alpha2(strings.ToUpper(part))
-				if !a2.IsValid() {
-					return Tag{}, fmt.Errorf("locale: unknown region subtag %q in %q", part, tag)
-				}
-				out.Region = a2
-				stage = 3
-			} else if len(part) == 3 && isAllASCIIDigit(part) {
-				m49 := choros.RegionCode(part)
-				if !m49.IsValid() {
-					return Tag{}, fmt.Errorf("locale: unknown UN M.49 region %q in %q", part, tag)
-				}
-				out.RegionM49 = m49
-				stage = 3
-			} else {
-				out.Variants = append(out.Variants, strings.ToLower(part))
-				stage = 3
-			}
+			stage = 3
 		default:
 			out.Variants = append(out.Variants, strings.ToLower(part))
 		}
 	}
 
 	return out, nil
-}
-
-func isAllASCIIAlpha(s string) bool {
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
-			return false
-		}
-	}
-	return len(s) > 0
-}
-
-func isAllASCIIDigit(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] < '0' || s[i] > '9' {
-			return false
-		}
-	}
-	return len(s) > 0
 }
 
 func cloneLanguage(l Language) Language {
@@ -282,14 +241,24 @@ func ByLanguage(code LanguageCode) (Language, bool) {
 func ByScript(code ScriptCode) (Script, bool) {
 	idx, ok := byScript[code]
 	if !ok {
-		return Script{}, false
+		idx, ok = byScript[ScriptCode(textfold.TitleCaseASCII(strings.TrimSpace(string(code))))]
+		if !ok {
+			return Script{}, false
+		}
 	}
 	return allScripts[idx], true
 }
 
+func normCountry(country choros.Alpha2) choros.Alpha2 {
+	if _, ok := byCountry[country]; ok {
+		return country
+	}
+	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+}
+
 // ByCountry returns all languages associated with the given country.
 func ByCountry(country choros.Alpha2) []Language {
-	codes := byCountry[country]
+	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {
 		return nil
 	}
@@ -303,13 +272,19 @@ func ByCountry(country choros.Alpha2) []Language {
 // SpokenIn returns per-language speaker share and official status entries for country
 // sorted by descending population share (from Unicode CLDR territoryInfo).
 func SpokenIn(country choros.Alpha2) []CountryLanguage {
-	return slices.Clone(spokenByCountry[country])
+	if entries, ok := spokenByCountry[country]; ok {
+		return slices.Clone(entries)
+	}
+	return slices.Clone(spokenByCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))])
 }
 
 // OfficialIn returns languages that have official, de facto official, or official regional
 // status in country according to Unicode CLDR territoryInfo, ordered by descending speaker share.
 func OfficialIn(country choros.Alpha2) []Language {
-	entries := spokenByCountry[country]
+	entries, ok := spokenByCountry[country]
+	if !ok {
+		entries = spokenByCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+	}
 	if len(entries) == 0 {
 		return nil
 	}

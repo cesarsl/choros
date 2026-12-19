@@ -17,11 +17,6 @@ import (
 // Code identifies a geopolitical or economic country grouping (e.g. "EU", "EZ", "SCHENGEN").
 type Code string
 
-// GroupCode is a deprecated alias for Code.
-//
-// Deprecated: Use Code instead.
-type GroupCode = Code
-
 // String returns the string representation of the Code.
 func (g Code) String() string { return string(g) }
 
@@ -135,12 +130,18 @@ func IsMember(country choros.Alpha2, code Code) bool {
 			return false
 		}
 	}
-	return set[country]
+	if set[country] {
+		return true
+	}
+	return set[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
 }
 
-// Of returns all groups to which the given country belongs.
-func Of(country choros.Alpha2) []Group {
-	codes := byCountry[country]
+// ByCountry returns all groups to which the given country belongs.
+func ByCountry(country choros.Alpha2) []Group {
+	codes, ok := byCountry[country]
+	if !ok {
+		codes = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}
@@ -149,6 +150,11 @@ func Of(country choros.Alpha2) []Group {
 		out[i] = cloneGroup(allGroups[byCode[code]])
 	}
 	return out
+}
+
+// Of returns all groups to which the given country belongs.
+func Of(country choros.Alpha2) []Group {
+	return ByCountry(country)
 }
 
 // All returns a deep-copied slice of all country groupings sorted by Code.

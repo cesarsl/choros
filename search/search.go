@@ -55,31 +55,57 @@ var index = sync.OnceValue(func() []countryNames {
 	return out
 })
 
-func exact(s string) (choros.Country, bool) {
+func exact(s string) []choros.Country {
+	if strings.HasPrefix(s, ".") {
+		if c, ok := choros.ByTLD(s); ok {
+			return []choros.Country{c}
+		}
+		return nil
+	}
 	switch len(s) {
 	case 2:
-		return choros.ByAlpha2(choros.Alpha2(strings.ToUpper(s)))
+		if c, ok := choros.ByAlpha2(choros.Alpha2(s)); ok {
+			return []choros.Country{c}
+		}
 	case 3:
 		if s[0] >= '0' && s[0] <= '9' {
-			return choros.ByNumeric(choros.Numeric(s))
+			if c, ok := choros.ByNumeric(choros.Numeric(s)); ok {
+				return []choros.Country{c}
+			}
+			return nil
 		}
-		return choros.ByAlpha3(choros.Alpha3(strings.ToUpper(s)))
+		if c, ok := choros.ByAlpha3(choros.Alpha3(s)); ok {
+			return []choros.Country{c}
+		}
+		var matches []choros.Country
+		if c, ok := choros.ByIOC(s); ok {
+			matches = append(matches, c)
+		}
+		if c, ok := choros.ByFIFA(s); ok && (len(matches) == 0 || matches[0].Alpha2 != c.Alpha2) {
+			matches = append(matches, c)
+		}
+		if len(matches) > 0 {
+			slices.SortFunc(matches, func(a, b choros.Country) int { return cmp.Compare(a.Alpha2, b.Alpha2) })
+			return matches
+		}
 	case 8:
 		a, n := utf8.DecodeRuneInString(s)
 		b, _ := utf8.DecodeRuneInString(s[n:])
 		const regionalA = '🇦'
 		if a >= regionalA && a < regionalA+26 && b >= regionalA && b < regionalA+26 {
-			return choros.ByAlpha2(choros.Alpha2(string([]rune{'A' + a - regionalA, 'A' + b - regionalA})))
+			if c, ok := choros.ByAlpha2(choros.Alpha2(string([]rune{'A' + a - regionalA, 'A' + b - regionalA}))); ok {
+				return []choros.Country{c}
+			}
 		}
 	}
-	return choros.Country{}, false
+	return nil
 }
 
 // Countries returns a fresh, deduplicated slice. Exact ISO alpha and numeric
-// codes, flags and +calling codes take precedence over text. Text matches
-// rank by exact label, prefix, word prefix, substring and finally one edit
-// (including adjacent transpositions) for queries of at least four letters.
-// Ties sort by alpha-2 code. Empty or unmatched queries return nil.
+// codes, IOC/FIFA codes, .ccTLDs, flags and +calling codes take precedence over
+// text. Text matches rank by exact label, prefix, word prefix, substring and
+// finally one edit (including adjacent transpositions) for queries of at least
+// four letters. Ties sort by alpha-2 code. Empty or unmatched queries return nil.
 func Countries(query string) []choros.Country {
 	raw := strings.TrimSpace(query)
 	if raw == "" {
@@ -90,8 +116,8 @@ func Countries(query string) []choros.Country {
 		slices.SortFunc(matches, func(a, b choros.Country) int { return cmp.Compare(a.Alpha2, b.Alpha2) })
 		return matches
 	}
-	if country, ok := exact(raw); ok {
-		return []choros.Country{country}
+	if matches := exact(raw); len(matches) > 0 {
+		return matches
 	}
 	q := normalize(raw)
 	if q == "" {

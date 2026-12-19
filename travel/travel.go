@@ -6,12 +6,11 @@ package travel
 
 import (
 	"iter"
-	"regexp"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/regcache"
 )
 
 // DrivingSide identifies which side of the road traffic drives on.
@@ -40,13 +39,24 @@ func cloneInfo(info Info) Info {
 	return info
 }
 
+func lookupInfo(country choros.Alpha2) (Info, bool) {
+	idx, ok := byCountry[country]
+	if !ok {
+		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		if !ok {
+			return Info{}, false
+		}
+	}
+	return allTravel[idx], true
+}
+
 // ByCountry returns travel, emergency, and electrical standards for the given country in O(1) time.
 func ByCountry(country choros.Alpha2) (Info, bool) {
-	idx, ok := byCountry[country]
+	info, ok := lookupInfo(country)
 	if !ok {
 		return Info{}, false
 	}
-	return cloneInfo(allTravel[idx]), true
+	return cloneInfo(info), true
 }
 
 // ByDrivingSide returns all countries driving on the given side ("left" or "right").
@@ -96,16 +106,15 @@ func AllSeq() iter.Seq[Info] {
 	}
 }
 
-var emergencyRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
+var emergencyRegexpCache regcache.Cache[choros.Alpha2]
 
 // IsEmergencyNumber reports whether number is a recognized emergency short number
 // in the given country according to Google libphonenumber's ShortNumberMetadata.
 func IsEmergencyNumber(country choros.Alpha2, number string) bool {
-	idx, ok := byCountry[country]
-	if !ok || allTravel[idx].EmergencyPattern == "" {
+	info, ok := lookupInfo(country)
+	if !ok || info.EmergencyPattern == "" {
 		return false
 	}
-	info := allTravel[idx]
 	var cleaned strings.Builder
 	for i := 0; i < len(number); i++ {
 		c := number[i]
@@ -119,16 +128,5 @@ func IsEmergencyNumber(country choros.Alpha2, number string) bool {
 	if digits == "" {
 		return false
 	}
-	var re *regexp.Regexp
-	if cached, hit := emergencyRegexpCache.Load(country); hit {
-		re = cached.(*regexp.Regexp)
-	} else {
-		compiled, err := regexp.Compile("^(?:" + info.EmergencyPattern + ")$")
-		if err != nil {
-			return false
-		}
-		actual, _ := emergencyRegexpCache.LoadOrStore(country, compiled)
-		re = actual.(*regexp.Regexp)
-	}
-	return re.MatchString(digits)
+	return emergencyRegexpCache.MatchFull(info.Country, info.EmergencyPattern, digits)
 }

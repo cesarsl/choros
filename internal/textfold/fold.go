@@ -87,3 +87,32 @@ var latinFold = map[rune]string{
 	'ỳ': "y", 'ỵ': "y", 'ỷ': "y", 'ỹ': "y",
 	'ḉ': "c", 'ḍ': "d", 'ḥ': "h", 'ṇ': "n", 'ṛ': "r", 'ṣ': "s", 'ṭ': "t", 'ẓ': "z",
 }
+
+// IsASCIIAlpha reports whether s is non-empty and consists solely of ASCII letters.
+func IsASCIIAlpha(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+			return false
+		}
+	}
+	return len(s) > 0
+}
+
+// IsASCIIDigit reports whether s is non-empty and consists solely of ASCII digits.
+func IsASCIIDigit(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] < '0' || s[i] > '9' {
+			return false
+		}
+	}
+	return len(s) > 0
+}
+
+// TitleCaseASCII formats a 4-letter ASCII script subtag in ISO 15924 Title Case (e.g. "Latn").
+func TitleCaseASCII(s string) string {
+	if s == "" {
+		return ""
+	}
+	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
+}

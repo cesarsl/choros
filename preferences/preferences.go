@@ -8,10 +8,10 @@ package preferences
 import (
 	"iter"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/address"
 )
 
 // MeasurementSystem identifies the default measurement system for a country.
@@ -81,7 +81,10 @@ type Preferences struct {
 func ByCountry(country choros.Alpha2) (Preferences, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		return Preferences{}, false
+		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		if !ok {
+			return Preferences{}, false
+		}
 	}
 	return allPreferences[idx], true
 }
@@ -100,12 +103,4 @@ func AllSeq() iter.Seq[Preferences] {
 			}
 		}
 	}
-}
-
-// ValidatePostalCode validates code against the country's postal code regex
-// by delegating to address.ValidatePostalCode (Google libaddressinput).
-//
-// Deprecated: Use address.ValidatePostalCode instead.
-func ValidatePostalCode(country choros.Alpha2, code string) bool {
-	return address.ValidatePostalCode(country, code)
 }

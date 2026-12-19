@@ -320,7 +320,7 @@ type CurrencyCode string
 func (c CurrencyCode) String() string { return string(c) }
 
 // IsValidFormat reports whether c has valid ISO 4217 3-letter uppercase ASCII syntax.
-// For dataset membership validation, use currency.CurrencyCode or currency.ByCode.
+// For dataset membership validation, use currency.IsValid or currency.ByCode.
 func (c CurrencyCode) IsValidFormat() bool {
 	if len(c) != 3 {
 		return false

@@ -6,12 +6,11 @@ package phone
 import (
 	"fmt"
 	"iter"
-	"regexp"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/regcache"
 )
 
 // Metadata holds country-level dialing rules and validation metadata from libphonenumber.
@@ -43,13 +42,24 @@ func cloneMetadata(m Metadata) Metadata {
 	return m
 }
 
+func lookupMeta(country choros.Alpha2) (Metadata, bool) {
+	idx, ok := byCountry[country]
+	if !ok {
+		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		if !ok {
+			return Metadata{}, false
+		}
+	}
+	return allPhone[idx], true
+}
+
 // ByCountry returns the libphonenumber dialing metadata for country in O(1) time.
 func ByCountry(country choros.Alpha2) (Metadata, bool) {
-	idx, ok := byCountry[country]
+	m, ok := lookupMeta(country)
 	if !ok {
 		return Metadata{}, false
 	}
-	return cloneMetadata(allPhone[idx]), true
+	return cloneMetadata(m), true
 }
 
 // All returns a deep-copied slice of all country phone metadata sorted by Country code.
@@ -73,9 +83,9 @@ func AllSeq() iter.Seq[Metadata] {
 }
 
 var (
-	specificRegexpCache sync.Map
-	nationalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
-	leadingRegexpCache  sync.Map // map[choros.Alpha2]*regexp.Regexp
+	specificRegexpCache regcache.Cache[choros.Alpha2]
+	nationalRegexpCache regcache.Cache[choros.Alpha2]
+	leadingRegexpCache  regcache.Cache[choros.Alpha2]
 )
 
 func matchNational(m Metadata, national string) bool {
@@ -85,25 +95,13 @@ func matchNational(m Metadata, national string) bool {
 	if m.NationalPattern == "" {
 		return len(national) > 0
 	}
-	return matchPattern(&nationalRegexpCache, m.Country, m.NationalPattern, national, "$")
-}
-
-func matchPattern(cache *sync.Map, country choros.Alpha2, pattern, national, end string) bool {
-	if cached, ok := cache.Load(country); ok {
-		return cached.(*regexp.Regexp).MatchString(national)
-	}
-	re, err := regexp.Compile("^(?:" + pattern + ")" + end)
-	if err != nil {
-		return false
-	}
-	actual, _ := cache.LoadOrStore(country, re)
-	return actual.(*regexp.Regexp).MatchString(national)
+	return nationalRegexpCache.MatchFull(m.Country, m.NationalPattern, national)
 }
 
 // ValidateNational reports whether national is a valid national significant number
 // for country according to libphonenumber's lengths and general national pattern.
 func ValidateNational(country choros.Alpha2, national string) bool {
-	idx, ok := byCountry[country]
+	m, ok := lookupMeta(country)
 	if !ok {
 		return false
 	}
@@ -111,7 +109,7 @@ func ValidateNational(country choros.Alpha2, national string) bool {
 	if !ok || digits == "" {
 		return false
 	}
-	return matchNational(allPhone[idx], digits)
+	return matchNational(m, digits)
 }
 
 // ParseE164 parses and validates an international E.164 phone number (must start with '+',
@@ -165,9 +163,9 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 		n := Number{Country: a2, CallingCode: cc, National: national, E164: canonical}
 		pattern := specificPatterns[a2]
 		switch {
-		case m.LeadingDigits != "" && matchPattern(&leadingRegexpCache, a2, m.LeadingDigits, national, ""):
+		case m.LeadingDigits != "" && leadingRegexpCache.MatchPrefix(a2, m.LeadingDigits, national):
 			leading = append(leading, n)
-		case pattern != "" && matchPattern(&specificRegexpCache, a2, pattern, national, "$"):
+		case pattern != "" && specificRegexpCache.MatchFull(a2, pattern, national):
 			specific = append(specific, n)
 		default:
 			general = append(general, n)
@@ -195,8 +193,8 @@ func ValidateE164(raw string) bool {
 // It checks the destination's general number pattern and lengths, accepting
 // national numbers with or without a trunk prefix.
 func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
-	fromIdx, okFrom := byCountry[from]
-	toIdx, okTo := byCountry[to]
+	fromMeta, okFrom := lookupMeta(from)
+	toMeta, okTo := lookupMeta(to)
 	if !okFrom || !okTo {
 		return "", false
 	}
@@ -204,8 +202,6 @@ func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 	if !ok || digits == "" {
 		return "", false
 	}
-	fromMeta := allPhone[fromIdx]
-	toMeta := allPhone[toIdx]
 
 	// Only strip a trunk prefix if the input is not already a significant number.
 	if !matchNational(toMeta, digits) {
@@ -215,7 +211,7 @@ func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 			return "", false
 		}
 	}
-	if from == to {
+	if fromMeta.Country == toMeta.Country {
 		return fromMeta.NationalPrefix + digits, true
 	}
 	if fromMeta.InternationalPrefix == "" || toMeta.CallingCode == "" {

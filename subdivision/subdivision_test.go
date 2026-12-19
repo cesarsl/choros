@@ -70,6 +70,12 @@ func TestSubdivisions(t *testing.T) {
 	if err := json.Unmarshal([]byte(`"XX-99"`), &code); err == nil {
 		t.Fatal("expected error for invalid subdivision code")
 	}
+	if len(subdivision.ByCountry("br")) != 27 || len(subdivision.ByCountry("br")) != len(subdivision.Of(choros.BR)) {
+		t.Fatal("unexpected ByCountry(br) count")
+	}
+	if sub, ok := subdivision.ByCode(" br-sp "); !ok || sub.Code != "BR-SP" {
+		t.Fatalf("ByCode(' br-sp ') = %+v, %v", sub, ok)
+	}
 }
 
 func TestSubdivisionAppendTextAndSQL(t *testing.T) {

@@ -53,6 +53,19 @@ func TestCurrencyLookups(t *testing.T) {
 	if len(eurCountries) < 20 {
 		t.Fatalf("expected >=20 EUR countries, got %d", len(eurCountries))
 	}
+	for query, want := range map[string]currency.Code{
+		"Bolivar Soberano":  "VES",
+		"Pa'anga":           "TOP",
+		"Córdoba Oro":       "NIO",
+		"Costa Rican Colón": "CRC",
+	} {
+		if cur, ok := currency.ByName(query); !ok || cur.Code != want {
+			t.Errorf("ByName(%q) = (%s, %v), want %s", query, cur.Code, ok, want)
+		}
+	}
+	if cur, ok := currency.ByCode("brl"); !ok || cur.Code != currency.BRL {
+		t.Fatalf("ByCode(brl) = (%+v, %v)", cur, ok)
+	}
 
 	// FormatMinor tests.
 	fmtTests := []struct {

@@ -18,11 +18,6 @@ import (
 // ID represents a canonical IANA timezone identifier (e.g. "America/Sao_Paulo", "Europe/Zurich").
 type ID string
 
-// ZoneID is a deprecated alias for ID.
-//
-// Deprecated: Use ID instead.
-type ZoneID = ID
-
 // String returns the string representation of the ID.
 func (z ID) String() string { return string(z) }
 
@@ -101,7 +96,10 @@ func cloneZone(z Zone) Zone {
 func ByID(id ID) (Zone, bool) {
 	idx, ok := byID[id]
 	if !ok {
-		return Zone{}, false
+		idx, ok = byID[ID(strings.TrimSpace(string(id)))]
+		if !ok {
+			return Zone{}, false
+		}
 	}
 	return cloneZone(allZones[idx]), true
 }
@@ -164,7 +162,10 @@ func Nearest(coords choros.Coordinates) (Zone, float64) {
 // ByCountry returns all canonical IANA timezones overlapping the given country,
 // preserving the zone1970.tab ordering (most populous / primary zones first).
 func ByCountry(country choros.Alpha2) []Zone {
-	ids := byCountry[country]
+	ids, ok := byCountry[country]
+	if !ok {
+		ids = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+	}
 	if len(ids) == 0 {
 		return nil
 	}
@@ -179,7 +180,10 @@ func ByCountry(country choros.Alpha2) []Zone {
 func CountriesFor(id ID) []choros.Alpha2 {
 	idx, ok := byID[id]
 	if !ok {
-		return nil
+		idx, ok = byID[ID(strings.TrimSpace(string(id)))]
+		if !ok {
+			return nil
+		}
 	}
 	return slices.Clone(allZones[idx].Countries)
 }

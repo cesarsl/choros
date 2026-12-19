@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 func (t Tag) regionStr() string {
@@ -31,11 +32,11 @@ func parseLikelyTarget(s string) (lang LanguageCode, script ScriptCode, region c
 		switch {
 		case lang == "":
 			lang = LanguageCode(strings.ToLower(part))
-		case script == "" && len(part) == 4 && isAllASCIIAlpha(part):
-			script = ScriptCode(strings.ToUpper(part[:1]) + strings.ToLower(part[1:]))
-		case region == "" && len(part) == 2 && isAllASCIIAlpha(part):
+		case script == "" && len(part) == 4 && textfold.IsASCIIAlpha(part):
+			script = ScriptCode(textfold.TitleCaseASCII(part))
+		case region == "" && len(part) == 2 && textfold.IsASCIIAlpha(part):
 			region = choros.Alpha2(strings.ToUpper(part))
-		case m49 == "" && len(part) == 3 && isAllASCIIDigit(part):
+		case m49 == "" && len(part) == 3 && textfold.IsASCIIDigit(part):
 			m49 = choros.RegionCode(part)
 		}
 	}

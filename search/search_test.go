@@ -14,6 +14,7 @@ func TestCountries(t *testing.T) {
 		"Brazli": choros.BR, "Brazl": choros.BR, "Brrazil": choros.BR, "Brazyl": choros.BR,
 		"br": choros.BR, "bRa": choros.BR, "076": choros.BR, "Brazilian": choros.BR, "日本": choros.JP,
 		"cote d ivoire": choros.CI, "São Tomé": choros.ST, "Tu\u0308rkiye": choros.TR,
+		".uk": choros.GB, ".br": choros.BR, "KSA": choros.SA, "RSA": choros.ZA, "SUI": choros.CH,
 	} {
 		got := search.Countries(q)
 		if len(got) == 0 || got[0].Alpha2 != want {

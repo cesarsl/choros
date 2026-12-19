@@ -38,11 +38,11 @@ func fallbackChain(tag choros.LanguageCode) []choros.LanguageCode {
 			}
 			continue
 		}
-		if script == "" && len(p) == 4 && isAllAlpha(p) {
-			script = strings.ToUpper(p[:1]) + strings.ToLower(p[1:])
+		if script == "" && len(p) == 4 && textfold.IsASCIIAlpha(p) {
+			script = textfold.TitleCaseASCII(p)
 			continue
 		}
-		if region == "" && ((len(p) == 2 && isAllAlpha(p)) || (len(p) == 3 && isAllDigit(p))) {
+		if region == "" && ((len(p) == 2 && textfold.IsASCIIAlpha(p)) || (len(p) == 3 && textfold.IsASCIIDigit(p))) {
 			region = strings.ToUpper(p)
 			continue
 		}
@@ -87,25 +87,6 @@ func fallbackChain(tag choros.LanguageCode) []choros.LanguageCode {
 	return chain
 }
 
-func isAllAlpha(s string) bool {
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
-			return false
-		}
-	}
-	return len(s) > 0
-}
-
-func isAllDigit(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if s[i] < '0' || s[i] > '9' {
-			return false
-		}
-	}
-	return len(s) > 0
-}
-
 // SupportedLocales returns a copy of the CLDR locale tags included in this package.
 func SupportedLocales() []choros.LanguageCode {
 	return slices.Clone(supportedLocales)
@@ -115,9 +96,13 @@ func SupportedLocales() []choros.LanguageCode {
 // resolving script and region subtags via a BCP 47 fallback chain (for example,
 // "zh-Hant-TW" -> "zh-Hant" -> "zh", or "es-CO" -> "es").
 func Get(code choros.Alpha2, lang choros.LanguageCode) (Entry, bool) {
+	if !code.IsValid() {
+		code = choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))
+	}
 	if entries, ok := byLocale[lang]; ok {
-		e, found := entries[code]
-		return e, found
+		if e, found := entries[code]; found {
+			return e, true
+		}
 	}
 	for _, cand := range fallbackChain(lang) {
 		if entries, ok := byLocale[cand]; ok {
@@ -154,6 +139,9 @@ func Short(code choros.Alpha2, lang choros.LanguageCode) (string, bool) {
 // Region returns the localized CLDR display name for the given UN M.49 region code
 // (e.g. "005" in "pt" -> "América do Sul", "150" in "de" -> "Europa") using BCP 47 fallback.
 func Region(code choros.RegionCode, lang choros.LanguageCode) (string, bool) {
+	if !code.IsValid() {
+		code = choros.RegionCode(strings.TrimSpace(string(code)))
+	}
 	if entries, ok := regionsByLocale[lang]; ok {
 		if name, found := entries[code]; found {
 			return name, true
@@ -172,6 +160,9 @@ func Region(code choros.RegionCode, lang choros.LanguageCode) (string, bool) {
 // Group returns the localized CLDR display name for CLDR-recognized grouping codes
 // ("EU", "EZ", "UN") in the given BCP 47 locale using BCP 47 fallback.
 func Group(code group.Code, lang choros.LanguageCode) (string, bool) {
+	if !code.IsValid() {
+		code = group.Code(strings.ToUpper(strings.TrimSpace(string(code))))
+	}
 	if entries, ok := groupsByLocale[lang]; ok {
 		if name, found := entries[code]; found {
 			return name, true

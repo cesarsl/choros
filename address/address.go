@@ -6,12 +6,11 @@ package address
 
 import (
 	"iter"
-	"regexp"
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/regcache"
 )
 
 // Field identifies a structured address component using libaddressinput field tokens.
@@ -73,13 +72,24 @@ func cloneFormat(f Format) Format {
 	return f
 }
 
+func lookupFormat(country choros.Alpha2) (Format, bool) {
+	idx, ok := byCountry[country]
+	if !ok {
+		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		if !ok {
+			return Format{}, false
+		}
+	}
+	return allFormats[idx], true
+}
+
 // ByCountry returns the libaddressinput postal address format for country in O(1) time.
 func ByCountry(country choros.Alpha2) (Format, bool) {
-	idx, ok := byCountry[country]
+	f, ok := lookupFormat(country)
 	if !ok {
 		return Format{}, false
 	}
-	return cloneFormat(allFormats[idx]), true
+	return cloneFormat(f), true
 }
 
 // All returns a deep-copied slice of all country address formats sorted by Country code.
@@ -104,47 +114,33 @@ func AllSeq() iter.Seq[Format] {
 
 // RequiresField reports whether field is marked required for country.
 func RequiresField(country choros.Alpha2, field Field) bool {
-	idx, ok := byCountry[country]
+	f, ok := lookupFormat(country)
 	if !ok {
 		return false
 	}
-	return slices.Contains(allFormats[idx].Required, field)
+	return slices.Contains(f.Required, field)
 }
 
-var postalRegexpCache sync.Map // map[choros.Alpha2]*regexp.Regexp
+var postalRegexpCache regcache.Cache[choros.Alpha2]
 
 // ValidatePostalCode validates code against country's libaddressinput postal code regex.
 func ValidatePostalCode(country choros.Alpha2, code string) bool {
-	idx, ok := byCountry[country]
-	if !ok || allFormats[idx].PostalCodePattern == "" {
+	f, ok := lookupFormat(country)
+	if !ok || f.PostalCodePattern == "" {
 		return false
 	}
-	f := allFormats[idx]
 	trimmed := strings.TrimSpace(code)
 	if trimmed == "" {
 		return false
 	}
-	var re *regexp.Regexp
-	if cached, hit := postalRegexpCache.Load(country); hit {
-		re = cached.(*regexp.Regexp)
-	} else {
-		compiled, err := regexp.Compile("^(?:" + f.PostalCodePattern + ")$")
-		if err != nil {
-			return false
-		}
-		actual, _ := postalRegexpCache.LoadOrStore(country, compiled)
-		re = actual.(*regexp.Regexp)
-	}
-	return re.MatchString(trimmed)
+	return postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, trimmed)
 }
 
 // Render formats a structured Input into display lines following country's
 // libaddressinput template, applying uppercase rules and omitting empty lines.
 func Render(country choros.Alpha2, in Input) []string {
-	var f Format
-	if idx, ok := byCountry[country]; ok {
-		f = allFormats[idx]
-	} else {
+	f, ok := lookupFormat(country)
+	if !ok {
 		f = Format{Template: "%N%n%O%n%A%n%C"}
 	}
 	upper := make(map[Field]bool, len(f.Uppercase))
@@ -169,41 +165,44 @@ func Render(country choros.Alpha2, in Input) []string {
 		}
 	}
 
+	hasAnyInput := len(streetLines) > 0
 	values := in.values()
 	for field, value := range values {
-		values[field] = val(field, value)
+		v := val(field, value)
+		values[field] = v
+		if v != "" {
+			hasAnyInput = true
+		}
+	}
+	if !hasAnyInput {
+		return nil
 	}
 
 	var out []string
+	streetJoined := strings.Join(streetLines, ", ")
 	for rawLine := range strings.SplitSeq(f.Template, "%n") {
 		// Street line token expands into one output line per non-empty street line.
 		if rawLine == "%A" {
 			out = append(out, streetLines...)
 			continue
 		}
-		rendered := renderTemplateLine(rawLine, values, strings.Join(streetLines, ", "))
-		if rendered != "" {
+		if rendered := renderTemplateLine(rawLine, values, streetJoined); rendered != "" {
 			out = append(out, rendered)
 		}
 	}
 	return out
 }
 
-// FormatAddress formats a structured Input into display lines following country's
-// libaddressinput template.
-//
-// Deprecated: Use Render instead.
-func FormatAddress(country choros.Alpha2, in Input) []string {
-	return Render(country, in)
-}
-
 func renderTemplateLine(tmpl string, values map[Field]string, streetJoined string) string {
 	var b strings.Builder
+	var pending []byte
+	sawToken := false
 	hasValue := false
-	pendingLit := ""
+	lastHadValue := false
 
 	for i := 0; i < len(tmpl); i++ {
 		if tmpl[i] == '%' && i+1 < len(tmpl) {
+			sawToken = true
 			tok := Field(tmpl[i+1 : i+2])
 			i++
 			v := values[tok]
@@ -212,23 +211,29 @@ func renderTemplateLine(tmpl string, values map[Field]string, streetJoined strin
 			}
 			if v != "" {
 				if hasValue {
-					b.WriteString(pendingLit)
-				} else if trimmedLit := strings.TrimLeft(pendingLit, " ,-"); trimmedLit != "" {
+					b.Write(pending)
+				} else if trimmedLit := strings.TrimLeft(string(pending), " ,-"); trimmedLit != "" {
 					b.WriteString(trimmedLit)
 				}
 				b.WriteString(v)
 				hasValue = true
-				pendingLit = ""
-			} else if !hasValue {
-				// Drop separators that only preceded an absent leading token.
-				pendingLit = ""
+				lastHadValue = true
+			} else {
+				lastHadValue = false
 			}
+			pending = pending[:0]
 			continue
 		}
-		pendingLit += string(tmpl[i])
+		pending = append(pending, tmpl[i])
+	}
+	if !sawToken {
+		return strings.TrimSpace(tmpl)
 	}
 	if !hasValue {
 		return ""
+	}
+	if lastHadValue && len(pending) > 0 {
+		b.Write(pending)
 	}
 	return strings.TrimSpace(b.String())
 }

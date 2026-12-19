@@ -8,15 +8,11 @@ import (
 	"strings"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/textfold"
 )
 
 // Code is an alias for choros.CurrencyCode representing an ISO 4217 3-letter currency code.
 type Code = choros.CurrencyCode
-
-// CurrencyCode is a deprecated alias for Code.
-//
-// Deprecated: Use Code instead.
-type CurrencyCode = Code
 
 // Currency represents an ISO 4217 currency.
 type Currency struct {
@@ -36,9 +32,24 @@ type HistoricalEntry struct {
 	To   string `json:"to,omitempty"`
 }
 
+func lookupIndex(code Code) (int, bool) {
+	if idx, ok := byCode[code]; ok {
+		return idx, true
+	}
+	idx, ok := byCode[Code(strings.ToUpper(strings.TrimSpace(string(code))))]
+	return idx, ok
+}
+
+func normCountry(country choros.Alpha2) choros.Alpha2 {
+	if _, ok := byCountry[country]; ok {
+		return country
+	}
+	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+}
+
 // IsValid reports whether code is a recognized ISO 4217 currency code in the dataset.
 func IsValid(code Code) bool {
-	_, ok := byCode[code]
+	_, ok := lookupIndex(code)
 	return ok
 }
 
@@ -49,7 +60,7 @@ func cloneCurrency(c Currency) Currency {
 
 // ByCode returns the Currency matching the given ISO 4217 alpha-3 code in O(1) time.
 func ByCode(code Code) (Currency, bool) {
-	idx, ok := byCode[code]
+	idx, ok := lookupIndex(code)
 	if !ok {
 		return Currency{}, false
 	}
@@ -65,22 +76,27 @@ func ByNumeric(numeric string) (Currency, bool) {
 	return cloneCurrency(allCurrencies[byCode[code]]), true
 }
 
-// ByName returns the Currency matching the given English currency name (case-insensitive) in O(1) time.
+// ByName returns the Currency matching the given English currency name
+// (case- and diacritic-insensitive) in O(1) time.
 func ByName(name string) (Currency, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return Currency{}, false
 	}
-	code, ok := byName[key]
-	if !ok {
-		return Currency{}, false
+	if code, ok := byName[key]; ok {
+		return cloneCurrency(allCurrencies[byCode[code]]), true
 	}
-	return cloneCurrency(allCurrencies[byCode[code]]), true
+	if folded := textfold.Fold(key); folded != key {
+		if code, ok := byName[folded]; ok {
+			return cloneCurrency(allCurrencies[byCode[code]]), true
+		}
+	}
+	return Currency{}, false
 }
 
 // ByCountry returns all currencies used in the given country.
 func ByCountry(country choros.Alpha2) []Currency {
-	codes := byCountry[country]
+	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {
 		return nil
 	}
@@ -93,7 +109,7 @@ func ByCountry(country choros.Alpha2) []Currency {
 
 // CountriesFor returns a copy of the ISO 3166-1 alpha-2 country codes that use the given currency.
 func CountriesFor(code Code) []choros.Alpha2 {
-	idx, ok := byCode[code]
+	idx, ok := lookupIndex(code)
 	if !ok {
 		return nil
 	}
@@ -103,7 +119,10 @@ func CountriesFor(code Code) []choros.Alpha2 {
 // HistoricalByCountry returns formerly used currencies for country (with validity dates)
 // ordered chronologically from Unicode CLDR currencyData.
 func HistoricalByCountry(country choros.Alpha2) []HistoricalEntry {
-	return slices.Clone(historicalByCountry[country])
+	if list, ok := historicalByCountry[country]; ok {
+		return slices.Clone(list)
+	}
+	return slices.Clone(historicalByCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))])
 }
 
 // All returns a deep-copied slice of all ISO 4217 currencies.

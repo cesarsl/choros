@@ -6,19 +6,27 @@ package geo
 import (
 	"iter"
 	"slices"
+	"strings"
 
 	"github.com/cesarsl/choros"
 )
 
+func normCountry(country choros.Alpha2) choros.Alpha2 {
+	if country.IsValid() {
+		return country
+	}
+	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+}
+
 // Neighbors returns a sorted copy of the ISO 3166-1 alpha-2 codes of countries and
 // territories that share a land border with country.
 func Neighbors(country choros.Alpha2) []choros.Alpha2 {
-	return slices.Clone(byCountry[country])
+	return slices.Clone(byCountry[normCountry(country)])
 }
 
 // NeighborCountries returns full choros.Country entries for all land-border neighbors of country.
 func NeighborCountries(country choros.Alpha2) []choros.Country {
-	codes := byCountry[country]
+	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {
 		return nil
 	}
@@ -33,17 +41,18 @@ func NeighborCountries(country choros.Alpha2) []choros.Country {
 
 // SharesBorder reports whether countries a and b share a land border.
 func SharesBorder(a, b choros.Alpha2) bool {
-	return slices.Contains(byCountry[a], b)
+	return slices.Contains(byCountry[normCountry(a)], normCountry(b))
 }
 
 // IsLandlocked reports whether country has no direct access to the open ocean.
 func IsLandlocked(country choros.Alpha2) bool {
-	return landlockedSet[country]
+	return landlockedSet[normCountry(country)]
 }
 
 // IsIsland reports whether country is a recognized country/territory with no land borders.
 func IsIsland(country choros.Alpha2) bool {
-	return country.IsValid() && len(byCountry[country]) == 0
+	c := normCountry(country)
+	return c.IsValid() && len(byCountry[c]) == 0
 }
 
 // Landlocked returns a sorted copy of all landlocked country/territory codes.

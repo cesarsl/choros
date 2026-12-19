@@ -73,30 +73,6 @@ func TestPreferences(t *testing.T) {
 		t.Errorf("US separators = (%q, %q), want ('.', ',')", us.DecimalSeparator, us.GroupSeparator)
 	}
 
-	postalTests := []struct {
-		country choros.Alpha2
-		code    string
-		want    bool
-	}{
-		{"BR", "01310-100", true},
-		{"BR", "1234", false},
-		{"US", "94105", true},
-		{"US", "94105-1234", true},
-		{"US", "ABCDE", false},
-		{"GB", "SW1A 1AA", true},
-		{"IE", "D02 AF30", true},
-		{"CA", "K1A 0B1", true},
-		{"JP", "100-0001", true},
-		{"DE", "10115", true},
-		{"XX", "12345", false},
-		{"BR", "", false},
-	}
-	for _, tc := range postalTests {
-		if got := preferences.ValidatePostalCode(tc.country, tc.code); got != tc.want {
-			t.Errorf("ValidatePostalCode(%q, %q) = %v, want %v", tc.country, tc.code, got, tc.want)
-		}
-	}
-
 	if _, ok := preferences.ByCountry("XX"); ok {
 		t.Fatal("ByCountry(XX) ok = true, want false")
 	}
@@ -154,16 +130,6 @@ func TestPreferences(t *testing.T) {
 	if !gotHol.Equal(tue) {
 		t.Fatalf("AddBusinessDaysFunc skipping Mon = %v, want %v", gotHol, tue)
 	}
-}
-
-func FuzzValidatePostalCode(f *testing.F) {
-	f.Add("BR", "01310-100")
-	f.Add("US", "94105-1234")
-	f.Add("GB", "SW1A 1AA")
-	f.Add("XX", "12345")
-	f.Fuzz(func(t *testing.T, country, code string) {
-		_ = preferences.ValidatePostalCode(choros.Alpha2(country), code)
-	})
 }
 
 func BenchmarkPreferencesByCountry(b *testing.B) {

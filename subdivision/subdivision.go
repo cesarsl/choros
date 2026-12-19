@@ -17,11 +17,6 @@ import (
 // Code represents an ISO 3166-2 subdivision code (e.g. "BR-SP", "US-CA").
 type Code string
 
-// SubdivisionCode is a deprecated alias for Code.
-//
-// Deprecated: Use Code instead.
-type SubdivisionCode = Code
-
 // String returns the string representation of the Code.
 func (s Code) String() string { return string(s) }
 
@@ -92,18 +87,32 @@ type Subdivision struct {
 	Parent   Code          `json:"parent,omitempty"`
 }
 
+func normCountry(country choros.Alpha2) choros.Alpha2 {
+	if _, ok := byCountry[country]; ok {
+		return country
+	}
+	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+}
+
+func normCode(code Code) Code {
+	if _, ok := byCode[code]; ok {
+		return code
+	}
+	return Code(strings.ToUpper(strings.TrimSpace(string(code))))
+}
+
 // ByCode returns the Subdivision matching the given ISO 3166-2 code in O(1) time.
 func ByCode(code Code) (Subdivision, bool) {
-	idx, ok := byCode[code]
+	idx, ok := byCode[normCode(code)]
 	if !ok {
 		return Subdivision{}, false
 	}
 	return allSubdivisions[idx], true
 }
 
-// Of returns all ISO 3166-2 subdivisions belonging to the given country.
-func Of(country choros.Alpha2) []Subdivision {
-	codes := byCountry[country]
+// ByCountry returns all ISO 3166-2 subdivisions belonging to the given country.
+func ByCountry(country choros.Alpha2) []Subdivision {
+	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {
 		return nil
 	}
@@ -114,11 +123,9 @@ func Of(country choros.Alpha2) []Subdivision {
 	return out
 }
 
-// SubdivisionsOf returns all ISO 3166-2 subdivisions belonging to the given country.
-//
-// Deprecated: Use Of instead.
-func SubdivisionsOf(country choros.Alpha2) []Subdivision {
-	return Of(country)
+// Of returns all ISO 3166-2 subdivisions belonging to the given country.
+func Of(country choros.Alpha2) []Subdivision {
+	return ByCountry(country)
 }
 
 // ByName finds a subdivision within a country by name (case- and diacritic-insensitive).
@@ -127,7 +134,7 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 	if key == "" {
 		return Subdivision{}, false
 	}
-	for _, c := range byCountry[country] {
+	for _, c := range byCountry[normCountry(country)] {
 		sub := allSubdivisions[byCode[c]]
 		if textfold.Fold(sub.Name) == key {
 			return sub, true
@@ -138,7 +145,7 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 
 // TopLevel returns all top-level subdivisions (those without a Parent) for the given country.
 func TopLevel(country choros.Alpha2) []Subdivision {
-	codes := byCountry[country]
+	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {
 		return nil
 	}
@@ -153,7 +160,7 @@ func TopLevel(country choros.Alpha2) []Subdivision {
 
 // Children returns all direct child subdivisions whose Parent matches parent.
 func Children(parent Code) []Subdivision {
-	codes := byParent[parent]
+	codes := byParent[normCode(parent)]
 	if len(codes) == 0 {
 		return nil
 	}
@@ -171,7 +178,7 @@ func ByCategory(country choros.Alpha2, category string) []Subdivision {
 	if cat == "" {
 		return nil
 	}
-	codes := byCountry[country]
+	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {
 		return nil
 	}

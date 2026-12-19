@@ -17,10 +17,18 @@ func cloneCountry(c Country) Country {
 	return c
 }
 
+func lookupAlpha2(code Alpha2) (int, bool) {
+	if idx, ok := byAlpha2[code]; ok {
+		return idx, true
+	}
+	idx, ok := byAlpha2[Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))]
+	return idx, ok
+}
+
 // ByAlpha2 returns the Country matching the given ISO 3166-1 alpha-2 code in O(1) time.
 // Includes widely used user-assigned codes (such as "XK" for Kosovo, where Country.UserAssigned is true).
 func ByAlpha2(code Alpha2) (Country, bool) {
-	idx, ok := byAlpha2[code]
+	idx, ok := lookupAlpha2(code)
 	if !ok {
 		return Country{}, false
 	}
@@ -31,7 +39,10 @@ func ByAlpha2(code Alpha2) (Country, bool) {
 func ByAlpha3(code Alpha3) (Country, bool) {
 	idx, ok := byAlpha3[code]
 	if !ok {
-		return Country{}, false
+		idx, ok = byAlpha3[Alpha3(strings.ToUpper(strings.TrimSpace(string(code))))]
+		if !ok {
+			return Country{}, false
+		}
 	}
 	return cloneCountry(allCountries[idx]), true
 }
@@ -41,7 +52,10 @@ func ByAlpha3(code Alpha3) (Country, bool) {
 func ByNumeric(code Numeric) (Country, bool) {
 	idx, ok := byNumeric[code]
 	if !ok {
-		return Country{}, false
+		idx, ok = byNumeric[Numeric(strings.TrimSpace(string(code)))]
+		if !ok {
+			return Country{}, false
+		}
 	}
 	return cloneCountry(allCountries[idx]), true
 }
@@ -145,7 +159,10 @@ func ByDemonym(demonym string) (Country, bool) {
 
 // ByRegionM49 returns all countries belonging to the given UN M.49 region or subregion code.
 func ByRegionM49(code RegionCode) []Country {
-	codes := byRegion[code]
+	codes, ok := byRegion[code]
+	if !ok {
+		codes = byRegion[RegionCode(strings.TrimSpace(string(code)))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}
@@ -216,7 +233,10 @@ func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 
 // ByCurrency returns all countries that use the given ISO 4217 currency code.
 func ByCurrency(code CurrencyCode) []Country {
-	codes := byCurrency[code]
+	codes, ok := byCurrency[code]
+	if !ok {
+		codes = byCurrency[CurrencyCode(strings.ToUpper(strings.TrimSpace(string(code))))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}
@@ -229,7 +249,10 @@ func ByCurrency(code CurrencyCode) []Country {
 
 // ByLanguage returns all countries where the given ISO 639 language code is spoken/official.
 func ByLanguage(code LanguageCode) []Country {
-	codes := byLanguage[code]
+	codes, ok := byLanguage[code]
+	if !ok {
+		codes = byLanguage[LanguageCode(strings.ToLower(strings.TrimSpace(string(code))))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}
@@ -242,7 +265,10 @@ func ByLanguage(code LanguageCode) []Country {
 
 // RegionByCode returns the UN M.49 Region metadata for the given region code.
 func RegionByCode(code RegionCode) (Region, bool) {
-	r, ok := regionsByCode[code]
+	if r, ok := regionsByCode[code]; ok {
+		return r, true
+	}
+	r, ok := regionsByCode[RegionCode(strings.TrimSpace(string(code)))]
 	return r, ok
 }
 

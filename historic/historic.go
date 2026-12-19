@@ -16,11 +16,6 @@ import (
 // Code represents an ISO 3166-3 4-letter formerly used country code (e.g. "SUHH", "YUCS").
 type Code string
 
-// HistoricCode is a deprecated alias for Code.
-//
-// Deprecated: Use Code instead.
-type HistoricCode = Code
-
 // String returns the string representation of the Code.
 func (h Code) String() string { return string(h) }
 
@@ -86,11 +81,6 @@ type Country struct {
 	Successors []choros.Alpha2 `json:"successors,omitempty"`
 }
 
-// HistoricCountry is a deprecated alias for Country.
-//
-// Deprecated: Use Country instead.
-type HistoricCountry = Country
-
 func cloneHistoric(h Country) Country {
 	h.Successors = slices.Clone(h.Successors)
 	return h
@@ -100,7 +90,10 @@ func cloneHistoric(h Country) Country {
 func ByCode(code Code) (Country, bool) {
 	idx, ok := byCode[code]
 	if !ok {
-		return Country{}, false
+		idx, ok = byCode[Code(strings.ToUpper(strings.TrimSpace(string(code))))]
+		if !ok {
+			return Country{}, false
+		}
 	}
 	return cloneHistoric(allHistoric[idx]), true
 }
@@ -109,14 +102,20 @@ func ByCode(code Code) (Country, bool) {
 func ByFormerAlpha2(code choros.Alpha2) (Country, bool) {
 	idx, ok := byFormerAlpha2[code]
 	if !ok {
-		return Country{}, false
+		idx, ok = byFormerAlpha2[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))]
+		if !ok {
+			return Country{}, false
+		}
 	}
 	return cloneHistoric(allHistoric[idx]), true
 }
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.
 func BySuccessor(code choros.Alpha2) []Country {
-	codes := bySuccessor[code]
+	codes, ok := bySuccessor[code]
+	if !ok {
+		codes = bySuccessor[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}
