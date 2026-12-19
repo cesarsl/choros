@@ -1,7 +1,6 @@
 package search_test
 
 import (
-	"fmt"
 	"slices"
 	"testing"
 
@@ -57,11 +56,6 @@ func TestRanking(t *testing.T) {
 	if search.Countries("brasil")[0].CallingCodes[0] != "55" {
 		t.Fatal("mutated result")
 	}
-}
-
-func ExampleCountries() {
-	fmt.Println(search.Countries("Brazli")[0].Alpha2)
-	// Output: BR
 }
 
 func BenchmarkCountries(b *testing.B) {

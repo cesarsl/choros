@@ -1,0 +1,56 @@
+package holidays_test
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/holidays"
+)
+
+func ExampleIsHoliday() {
+	christmas := time.Date(2026, time.December, 25, 0, 0, 0, 0, time.UTC)
+	fmt.Println(holidays.IsHoliday(choros.BR, christmas))
+	// Output:
+	// true
+}
+
+func ExampleNextHoliday() {
+	start := time.Date(2026, time.December, 20, 0, 0, 0, 0, time.UTC)
+	if h, ok := holidays.NextHoliday(choros.BR, start); ok {
+		fmt.Printf("%s %s (%s)\n", h.Date.Format(time.DateOnly), h.Name, h.EnglishName())
+	}
+	// Output:
+	// 2026-12-25 Natal (Christmas Day)
+}
+
+func ExampleAddBusinessDays() {
+	thu := time.Date(2026, time.December, 24, 9, 0, 0, 0, time.UTC)
+	next, err := holidays.AddBusinessDays(choros.BR, thu, 1)
+	if err == nil {
+		fmt.Println(next.Format(time.DateOnly))
+	}
+	// Output:
+	// 2026-12-28
+}
+
+func ExampleBusinessDaysBetween() {
+	start := time.Date(2026, time.December, 24, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, time.December, 29, 0, 0, 0, 0, time.UTC)
+	days, err := holidays.BusinessDaysBetween(choros.BR, start, end)
+	if err == nil {
+		fmt.Println(days)
+	}
+	// Output:
+	// 2
+}
+
+func ExampleBySubdivision() {
+	for _, h := range holidays.BySubdivision("BR-SP", 2026) {
+		if h.Type == holidays.Regional {
+			fmt.Printf("%s %s (%s)\n", h.Date.Format(time.DateOnly), h.Name, h.EnglishName())
+		}
+	}
+	// Output:
+	// 2026-07-09 Revolução Constitucionalista (Constitutionalist Revolution Day)
+}

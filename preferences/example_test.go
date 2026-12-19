@@ -2,7 +2,9 @@ package preferences_test
 
 import (
 	"fmt"
+	"time"
 
+	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/preferences"
 )
 
@@ -15,4 +17,14 @@ func ExampleByCountry() {
 	}
 	// Output:
 	// lang=pt units=metric temp=celsius date=DMY clock=24h cal=gregorian num=latn
+}
+
+func ExampleBusinessDaysBetween() {
+	fri := time.Date(2026, time.December, 18, 0, 0, 0, 0, time.UTC)
+	sun := time.Date(2026, time.December, 20, 0, 0, 0, 0, time.UTC)
+	fmt.Printf("US=%d SA=%d\n",
+		preferences.BusinessDaysBetween(choros.US, fri, sun),
+		preferences.BusinessDaysBetween(choros.SA, fri, sun))
+	// Output:
+	// US=1 SA=0
 }

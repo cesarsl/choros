@@ -1,7 +1,6 @@
 package holidays_test
 
 import (
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -9,7 +8,6 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/holidays"
-	"github.com/cesarsl/choros/preferences"
 	"github.com/cesarsl/choros/subdivision"
 )
 
@@ -104,13 +102,6 @@ func TestObservedAndNext(t *testing.T) {
 	if !holidays.IsHoliday(choros.FR, time.Date(2026, 4, 6, 0, 0, 0, 0, time.UTC)) {
 		t.Fatal("missing Easter Monday")
 	}
-}
-
-func ExampleIsHoliday() {
-	start := time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC)
-	next := preferences.AddBusinessDaysFunc(choros.BR, start, 1, func(t time.Time) bool { return holidays.IsHoliday(choros.BR, t) })
-	fmt.Println(next.Format(time.DateOnly))
-	// Output: 2026-12-28
 }
 
 func TestExpandedCoverage(t *testing.T) {

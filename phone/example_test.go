@@ -24,3 +24,16 @@ func ExampleFormatDialing() {
 	// Output:
 	// 0115511961234567
 }
+
+func ExampleParseE164Candidates() {
+	candidates, err := phone.ParseE164Candidates("+61 412 345 678")
+	if err == nil {
+		for _, c := range candidates {
+			fmt.Println(c.Country)
+		}
+	}
+	// Output:
+	// AU
+	// CC
+	// CX
+}

@@ -36,3 +36,17 @@ func ExampleRender() {
 	// SÃO PAULO-SP
 	// 01310-200
 }
+
+func ExampleValidate() {
+	issues := address.Validate(choros.US, address.Input{
+		StreetLines: []string{"1600 Amphitheatre Pkwy"},
+		City:        "Mountain View",
+		PostalCode:  "ABCDE",
+	})
+	for _, issue := range issues {
+		fmt.Printf("%s: %s\n", issue.Field, issue.Code)
+	}
+	// Output:
+	// S: missing_required
+	// Z: invalid_postal_code
+}
