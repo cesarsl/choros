@@ -12,7 +12,7 @@ import (
 )
 
 func TestCatalog(t *testing.T) {
-	for _, c := range []choros.Alpha2{choros.BR, choros.FR, choros.GB, choros.US} {
+	for _, c := range []choros.Alpha2{choros.BR, choros.ES, choros.FR, choros.GB, choros.JP, choros.US} {
 		years := holidays.Coverage(c)
 		if !slices.Contains(years, 2026) || !slices.IsSorted(years) {
 			t.Fatalf("%s: coverage %v", c, years)
@@ -252,5 +252,130 @@ func TestGermanLaenderAndBrazilianUFs(t *testing.T) {
 	}
 	if len(holidays.BySubdivision("BR-RO", 2026)) != 11 || holidays.ForSubdivision("BR-RO").IsHoliday(time.Date(2026, 6, 18, 0, 0, 0, 0, time.UTC)) {
 		t.Fatal("BR-RO should only include Jan 4 plus 10 national holidays (ADI 3940)")
+	}
+}
+
+func TestSpainCanadaJapan(t *testing.T) {
+	// Japan: Cabinet Office Confirmed schedule 2021–2027.
+	jp := holidays.ForCountry(choros.JP)
+	if !slices.Equal(jp.Coverage(), []int{2021, 2022, 2023, 2024, 2025, 2026, 2027}) {
+		t.Fatalf("JP coverage: %v", jp.Coverage())
+	}
+	jp2026 := jp.Holidays(2026)
+	if len(jp2026) != 18 {
+		t.Fatalf("JP 2026: got %d holidays, want 18", len(jp2026))
+	}
+	for _, h := range jp2026 {
+		if h.EnglishName() == h.Name {
+			t.Fatalf("JP 2026 missing English name for %+v", h)
+		}
+	}
+	if !slices.ContainsFunc(jp2026, func(h holidays.Holiday) bool {
+		return h.Date.Format(time.DateOnly) == "2026-05-06" && h.Observed && h.EnglishName() == "Substitute Holiday"
+	}) {
+		t.Fatal("JP 2026 missing May 6 Substitute Holiday")
+	}
+	if !slices.ContainsFunc(jp2026, func(h holidays.Holiday) bool {
+		return h.Date.Format(time.DateOnly) == "2026-09-22" && !h.Observed && h.EnglishName() == "Citizen's Holiday"
+	}) {
+		t.Fatal("JP 2026 missing Sept 22 Citizen's Holiday")
+	}
+	if !jp.IsHoliday(time.Date(2027, 3, 22, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("JP 2027 missing Vernal Equinox substitute on 2027-03-22")
+	}
+
+	// Spain: BOE Confirmed schedule 2026–2027 (national + 19 autonomous communities/cities).
+	es := holidays.ForCountry(choros.ES)
+	if !slices.Equal(es.Coverage(), []int{2026, 2027}) {
+		t.Fatalf("ES coverage: %v", es.Coverage())
+	}
+	if len(es.Holidays(2026)) != 8 || len(es.Holidays(2027)) != 9 {
+		t.Fatalf("unexpected ES national counts: 2026=%d 2027=%d", len(es.Holidays(2026)), len(es.Holidays(2027)))
+	}
+	esRegions := []subdivision.Code{
+		"ES-AN", "ES-AR", "ES-AS", "ES-CB", "ES-CE", "ES-CL", "ES-CM", "ES-CN", "ES-CT",
+		"ES-EX", "ES-GA", "ES-IB", "ES-MC", "ES-MD", "ES-ML", "ES-NC", "ES-PV", "ES-RI", "ES-VC",
+	}
+	for _, code := range esRegions {
+		cal := holidays.ForSubdivision(code)
+		if !slices.Equal(cal.Coverage(), []int{2026, 2027}) {
+			t.Fatalf("%s coverage: %v", code, cal.Coverage())
+		}
+		for _, year := range []int{2026, 2027} {
+			list := cal.Holidays(year)
+			want := 12
+			if code == "ES-CN" {
+				want = 11
+			}
+			if len(list) != want {
+				t.Fatalf("%s %d: got %d holidays, want %d", code, year, len(list), want)
+			}
+			for _, h := range list {
+				if h.Status != holidays.Confirmed || h.Subdivision != code {
+					t.Fatalf("%s %d: bad entry %+v", code, year, h)
+				}
+				if h.Name != "Corpus Christi" && h.EnglishName() == h.Name {
+					t.Fatalf("%s %d: missing English translation for %q", code, year, h.Name)
+				}
+			}
+		}
+	}
+	if !holidays.ForSubdivision("ES-MD").IsHoliday(time.Date(2026, 4, 2, 0, 0, 0, 0, time.UTC)) ||
+		holidays.ForSubdivision("ES-CT").IsHoliday(time.Date(2026, 4, 2, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("ES-CT").IsHoliday(time.Date(2026, 9, 11, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("ES-MD").IsHoliday(time.Date(2026, 5, 2, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("ES-CT").IsHoliday(time.Date(2026, 12, 26, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("unexpected Spanish autonomous community holiday checks")
+	}
+
+	// Canada: federal (CA) + all 13 provinces & territories (2026–2030, Calculated).
+	ca := holidays.ForCountry(choros.CA)
+	if !slices.Equal(ca.Coverage(), []int{2026, 2027, 2028, 2029, 2030}) {
+		t.Fatalf("CA coverage: %v", ca.Coverage())
+	}
+	if len(ca.Holidays(2026)) != 10 {
+		t.Fatalf("CA 2026: got %d holidays, want 10", len(ca.Holidays(2026)))
+	}
+	// Holidays Act Sunday rule: July 1, 2029 is Sunday -> observed Monday July 2, 2029.
+	if ca.IsHoliday(time.Date(2029, 7, 1, 0, 0, 0, 0, time.UTC)) || !ca.IsHoliday(time.Date(2029, 7, 2, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("CA 2029 Canada Day should shift from Sunday July 1 to Monday July 2")
+	}
+	wantCACounts := map[subdivision.Code]int{
+		"CA-AB": 9, "CA-BC": 11, "CA-MB": 9, "CA-NB": 8, "CA-NL": 6, "CA-NS": 6,
+		"CA-NT": 11, "CA-NU": 11, "CA-ON": 9, "CA-PE": 8, "CA-QC": 9, "CA-SK": 10, "CA-YT": 11,
+	}
+	caSubs := subdivision.ByCountry(choros.CA)
+	if len(caSubs) != 13 {
+		t.Fatalf("expected 13 CA subdivisions, got %d", len(caSubs))
+	}
+	for _, s := range caSubs {
+		cal := holidays.ForSubdivision(s.Code)
+		if !slices.Equal(cal.Coverage(), []int{2026, 2027, 2028, 2029, 2030}) {
+			t.Fatalf("%s coverage: %v", s.Code, cal.Coverage())
+		}
+		for _, year := range cal.Coverage() {
+			list := cal.Holidays(year)
+			if len(list) != wantCACounts[s.Code] {
+				t.Fatalf("%s %d: got %d holidays, want %d", s.Code, year, len(list), wantCACounts[s.Code])
+			}
+			for _, h := range list {
+				if h.Country != choros.CA || h.Subdivision != s.Code || h.Status != holidays.Calculated {
+					t.Fatalf("%s %d: bad entry %+v", s.Code, year, h)
+				}
+				if s.Code == "CA-QC" && h.EnglishName() == h.Name {
+					t.Fatalf("CA-QC missing English translation for %q", h.Name)
+				}
+			}
+		}
+		if cal.IsHoliday(time.Date(2029, 7, 1, 0, 0, 0, 0, time.UTC)) || !cal.IsHoliday(time.Date(2029, 7, 2, 0, 0, 0, 0, time.UTC)) {
+			t.Fatalf("%s missing 2029-07-02 Canada Day Sunday shift", s.Code)
+		}
+	}
+	if !holidays.ForSubdivision("CA-QC").IsHoliday(time.Date(2026, 6, 24, 0, 0, 0, 0, time.UTC)) ||
+		holidays.ForSubdivision("CA-ON").IsHoliday(time.Date(2026, 6, 24, 0, 0, 0, 0, time.UTC)) ||
+		holidays.ForSubdivision("CA-QC").IsHoliday(time.Date(2026, 4, 6, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("CA-NU").IsHoliday(time.Date(2026, 7, 9, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.ForSubdivision("CA-YT").IsHoliday(time.Date(2026, 8, 17, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("unexpected Canadian provincial/territorial holiday checks")
 	}
 }

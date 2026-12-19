@@ -13,7 +13,7 @@ import (
 
 func main() {
 	notices := flag.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
-	refresh := flag.Bool("fetch-holidays", false, "refresh BR, FR, GB and US holiday snapshots")
+	refresh := flag.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP and US holiday snapshots")
 	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
 	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
 	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")

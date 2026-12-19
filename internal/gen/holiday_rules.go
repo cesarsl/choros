@@ -38,6 +38,20 @@ var reviewedSources = map[string]calendarSource{
 	"BR-SE":   {"BR", "https://aleselegis.al.se.leg.br/", ""},
 	"BR-SP":   {"BR", "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html", "1997-03-05"},
 	"BR-TO":   {"BR", "https://www.al.to.leg.br/", ""},
+	"CA-CLC":  {"CA", "https://laws-lois.justice.gc.ca/eng/acts/L-2/page-22.html", ""},
+	"CA-AB":   {"CA", "https://www.alberta.ca/alberta-general-holidays", ""},
+	"CA-BC":   {"CA", "https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/statutory-holidays", ""},
+	"CA-MB":   {"CA", "https://www.gov.mb.ca/labour/standards/doc,gen-holidays-after-april-30-07,factsheet.html", ""},
+	"CA-NB":   {"CA", "https://www2.gnb.ca/content/gnb/en/departments/post-secondary_education_training_and_labour/People/content/EmploymentStandards/PublicHolidays.html", ""},
+	"CA-NL":   {"CA", "https://www.gov.nl.ca/ecc/labour/nonunion/paid-public-holidays/", ""},
+	"CA-NS":   {"CA", "https://novascotia.ca/lae/employmentrights/holidaychart.asp", ""},
+	"CA-NT":   {"CA", "https://www.ece.gov.nt.ca/en/services/employment-standards/statutory-holidays", ""},
+	"CA-NU":   {"CA", "https://www.nu-lso.ca/general-holidays", ""},
+	"CA-ON":   {"CA", "https://www.ontario.ca/document/your-guide-employment-standards-act-0/public-holidays", ""},
+	"CA-PE":   {"CA", "https://www.princeedwardisland.ca/en/information/workforce-advanced-learning-and-population/paid-holidays", ""},
+	"CA-QC":   {"CA", "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/list-paid-statutory-holidays", ""},
+	"CA-SK":   {"CA", "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays", ""},
+	"CA-YT":   {"CA", "https://yukon.ca/en/find-yukon-statutory-holiday", ""},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -284,10 +298,258 @@ func mergeRegional(national, regional []event) []event {
 	return out
 }
 
+var canadianJurisdictions = []string{
+	"CA-AB", "CA-BC", "CA-MB", "CA-NB", "CA-NL", "CA-NS", "CA-NT",
+	"CA-NU", "CA-ON", "CA-PE", "CA-QC", "CA-SK", "CA-YT",
+}
+
+func nthWeekday(year int, month time.Month, wd time.Weekday, n int) string {
+	first := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
+	offset := (int(wd) - int(first.Weekday()) + 7) % 7
+	return first.AddDate(0, 0, offset+(n-1)*7).Format(time.DateOnly)
+}
+
+// Victoria Day / National Patriots' Day: Monday strictly preceding May 25.
+func victoriaDay(year int) string {
+	may24 := time.Date(year, time.May, 24, 0, 0, 0, 0, time.UTC)
+	offset := (int(may24.Weekday()) - int(time.Monday) + 7) % 7
+	return may24.AddDate(0, 0, -offset).Format(time.DateOnly)
+}
+
+// Under the Holidays Act (R.S.C., 1985, c. H-5, s. 2(2)), when July 1 falls on
+// a Sunday, July 2 is the statutory Canada Day holiday across Canada.
+func canadaDayDate(year int) (string, bool) {
+	jul1 := time.Date(year, time.July, 1, 0, 0, 0, 0, time.UTC)
+	if jul1.Weekday() == time.Sunday {
+		return fmt.Sprintf("%d-07-02", year), true
+	}
+	return fmt.Sprintf("%d-07-01", year), false
+}
+
+// Federal general holidays under the Canada Labour Code (Part III, Division V).
+func canadaFederal(year int) []event {
+	easter := easterSunday(year)
+	julDate, julObs := canadaDayDate(year)
+	ev := func(date, name string, observed bool) event {
+		return event{date: date, name: name, source: "CA-CLC", kind: "National", observed: observed, status: "Calculated"}
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "New Year's Day", false),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Good Friday", false),
+		ev(victoriaDay(year), "Victoria Day", false),
+		ev(julDate, "Canada Day", julObs),
+		ev(nthWeekday(year, time.September, time.Monday, 1), "Labour Day", false),
+		ev(fmt.Sprintf("%d-09-30", year), "National Day for Truth and Reconciliation", false),
+		ev(nthWeekday(year, time.October, time.Monday, 2), "Thanksgiving Day", false),
+		ev(fmt.Sprintf("%d-11-11", year), "Remembrance Day", false),
+		ev(fmt.Sprintf("%d-12-25", year), "Christmas Day", false),
+		ev(fmt.Sprintf("%d-12-26", year), "Boxing Day", false),
+	}
+}
+
+// Provincial and territorial statutory general holidays under each
+// jurisdiction's employment/labour standards legislation. Public-service-only
+// and optional civic days are excluded.
+func canadaProvince(code string, year int) []event {
+	easter := easterSunday(year)
+	goodFriday := easter.AddDate(0, 0, -2).Format(time.DateOnly)
+	easterMonday := easter.AddDate(0, 0, 1).Format(time.DateOnly)
+	feb3Mon := nthWeekday(year, time.February, time.Monday, 3)
+	victoria := victoriaDay(year)
+	julDate, julObs := canadaDayDate(year)
+	aug1Mon := nthWeekday(year, time.August, time.Monday, 1)
+	aug3Mon := nthWeekday(year, time.August, time.Monday, 3)
+	labour := nthWeekday(year, time.September, time.Monday, 1)
+	thanksgiving := nthWeekday(year, time.October, time.Monday, 2)
+
+	nat := func(date, name string, observed bool) event {
+		return event{date: date, name: name, source: code, kind: "National", observed: observed, status: "Calculated"}
+	}
+	reg := func(date, name string) event {
+		return event{date: date, name: name, source: code, kind: "Regional", status: "Calculated"}
+	}
+	jan1 := fmt.Sprintf("%d-01-01", year)
+	jun21 := fmt.Sprintf("%d-06-21", year)
+	jun24 := fmt.Sprintf("%d-06-24", year)
+	jul9 := fmt.Sprintf("%d-07-09", year)
+	sep30 := fmt.Sprintf("%d-09-30", year)
+	nov11 := fmt.Sprintf("%d-11-11", year)
+	dec25 := fmt.Sprintf("%d-12-25", year)
+	dec26 := fmt.Sprintf("%d-12-26", year)
+
+	switch code {
+	case "CA-AB":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Alberta Family Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			nat(julDate, "Canada Day", julObs),
+			nat(labour, "Labour Day", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-BC":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Family Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			nat(julDate, "Canada Day", julObs),
+			reg(aug1Mon, "British Columbia Day"),
+			nat(labour, "Labour Day", false),
+			nat(sep30, "National Day for Truth and Reconciliation", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-MB":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Louis Riel Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			nat(julDate, "Canada Day", julObs),
+			nat(labour, "Labour Day", false),
+			nat(sep30, "National Day for Truth and Reconciliation", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-NB":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Family Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(julDate, "Canada Day", julObs),
+			reg(aug1Mon, "New Brunswick Day"),
+			nat(labour, "Labour Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-NL":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			nat(goodFriday, "Good Friday", false),
+			nat(julDate, "Memorial Day", julObs),
+			nat(labour, "Labour Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-NS":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Nova Scotia Heritage Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(julDate, "Canada Day", julObs),
+			nat(labour, "Labour Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-NT":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			reg(jun21, "National Indigenous Peoples Day"),
+			nat(julDate, "Canada Day", julObs),
+			reg(aug1Mon, "Civic Holiday"),
+			nat(labour, "Labour Day", false),
+			nat(sep30, "National Day for Truth and Reconciliation", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-NU":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			nat(julDate, "Canada Day", julObs),
+			reg(jul9, "Nunavut Day"),
+			reg(aug1Mon, "Civic Holiday"),
+			nat(labour, "Labour Day", false),
+			nat(sep30, "National Day for Truth and Reconciliation", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-ON":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Family Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			nat(julDate, "Canada Day", julObs),
+			nat(labour, "Labour Day", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(dec25, "Christmas Day", false),
+			nat(dec26, "Boxing Day", false),
+		}
+	case "CA-PE":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Islander Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(julDate, "Canada Day", julObs),
+			nat(labour, "Labour Day", false),
+			nat(sep30, "National Day for Truth and Reconciliation", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-QC":
+		const qcEasterNote = "Vendredi saint ou lundi de Pâques, au choix de l'employeur"
+		gf := nat(goodFriday, "Vendredi saint", false)
+		gf.note = qcEasterNote
+		return []event{
+			nat(jan1, "Jour de l'An", false),
+			gf,
+			{date: easterMonday, name: "Lundi de Pâques", source: code, kind: "Optional", note: qcEasterNote, status: "Calculated"},
+			reg(victoria, "Journée nationale des patriotes"),
+			reg(jun24, "Fête nationale du Québec"),
+			nat(julDate, "Fête du Canada", julObs),
+			nat(labour, "Fête du Travail", false),
+			nat(thanksgiving, "Action de grâces", false),
+			nat(dec25, "Jour de Noël", false),
+		}
+	case "CA-SK":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			reg(feb3Mon, "Family Day"),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			nat(julDate, "Canada Day", julObs),
+			reg(aug1Mon, "Saskatchewan Day"),
+			nat(labour, "Labour Day", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	case "CA-YT":
+		return []event{
+			nat(jan1, "New Year's Day", false),
+			nat(goodFriday, "Good Friday", false),
+			nat(victoria, "Victoria Day", false),
+			reg(jun21, "National Indigenous Peoples Day"),
+			nat(julDate, "Canada Day", julObs),
+			reg(aug3Mon, "Discovery Day"),
+			nat(labour, "Labour Day", false),
+			nat(sep30, "National Day for Truth and Reconciliation", false),
+			nat(thanksgiving, "Thanksgiving Day", false),
+			nat(nov11, "Remembrance Day", false),
+			nat(dec25, "Christmas Day", false),
+		}
+	default:
+		return nil
+	}
+}
+
 func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
-	areas := map[string]map[int][]event{"PT": {}, "DE": {}}
+	areas := map[string]map[int][]event{"PT": {}, "DE": {}, "CA": {}}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
+	}
+	for _, prov := range canadianJurisdictions {
+		areas[prov] = map[int][]event{}
 	}
 	for year := 2026; year <= 2030; year++ {
 		areas["PT"][year] = portugal(year)
@@ -295,6 +557,10 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas["DE"][year] = natDE
 		for _, land := range germanLaender {
 			areas[land][year] = mergeRegional(natDE, germanyLandExtras(land, year))
+		}
+		areas["CA"][year] = canadaFederal(year)
+		for _, prov := range canadianJurisdictions {
+			areas[prov][year] = canadaProvince(prov, year)
 		}
 	}
 

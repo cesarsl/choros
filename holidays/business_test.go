@@ -63,7 +63,7 @@ func TestHolidayArithmetic(t *testing.T) {
 	if got, err := holidays.AddBusinessDays(choros.US, us, 1); err != nil || got.Format(time.DateOnly) != "2028-01-03" {
 		t.Fatal(got, err)
 	}
-	for _, country := range []choros.Alpha2{choros.GB, choros.US, choros.FR, choros.BR, choros.PT, choros.DE} {
+	for _, country := range []choros.Alpha2{choros.BR, choros.CA, choros.DE, choros.ES, choros.FR, choros.GB, choros.JP, choros.PT, choros.US} {
 		a := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 		b := a.AddDate(1, 0, 0)
 		count := 0
@@ -90,8 +90,17 @@ func TestSubdivisionBusinessDayArithmetic(t *testing.T) {
 	for _, s := range subdivision.Of(choros.DE) {
 		cals = append(cals, holidays.ForSubdivision(s.Code))
 	}
-	for _, s := range subdivision.Of(choros.BR) {
+	for _, s := range subdivision.ByCountry(choros.BR) {
 		cals = append(cals, holidays.ForSubdivision(s.Code))
+	}
+	for _, s := range subdivision.ByCountry(choros.CA) {
+		cals = append(cals, holidays.ForSubdivision(s.Code))
+	}
+	for _, code := range []subdivision.Code{
+		"ES-AN", "ES-AR", "ES-AS", "ES-CB", "ES-CE", "ES-CL", "ES-CM", "ES-CN", "ES-CT",
+		"ES-EX", "ES-GA", "ES-IB", "ES-MC", "ES-MD", "ES-ML", "ES-NC", "ES-PV", "ES-RI", "ES-VC",
+	} {
+		cals = append(cals, holidays.ForSubdivision(code))
 	}
 
 	a := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
@@ -138,6 +147,35 @@ func TestSubdivisionBusinessDayArithmetic(t *testing.T) {
 	beNext, err := holidays.ForSubdivision("DE-BE").AddBusinessDays(monJan5, 1)
 	if err != nil || beNext.Format(time.DateOnly) != "2026-01-06" {
 		t.Fatalf("DE-BE next business day = %v, %v", beNext, err)
+	}
+
+	// 3. Japan Silver Week 2026: skips Mon Sep 21, Tue Sep 22 (Citizen's Holiday), Wed Sep 23.
+	friSep18 := time.Date(2026, 9, 18, 9, 0, 0, 0, time.UTC)
+	jpNext, err := holidays.ForCountry(choros.JP).AddBusinessDays(friSep18, 1)
+	if err != nil || jpNext.Format(time.DateOnly) != "2026-09-24" {
+		t.Fatalf("JP Silver Week next business day = %v, %v", jpNext, err)
+	}
+
+	// 4. Spain Maundy Thursday 2026-04-02: holiday in ES-MD, business day in ES-CT.
+	wedApr1 := time.Date(2026, 4, 1, 9, 0, 0, 0, time.UTC)
+	mdNext, err := holidays.ForSubdivision("ES-MD").AddBusinessDays(wedApr1, 1)
+	if err != nil || mdNext.Format(time.DateOnly) != "2026-04-06" {
+		t.Fatalf("ES-MD next business day = %v, %v", mdNext, err)
+	}
+	ctNext, err := holidays.ForSubdivision("ES-CT").AddBusinessDays(wedApr1, 1)
+	if err != nil || ctNext.Format(time.DateOnly) != "2026-04-02" {
+		t.Fatalf("ES-CT next business day = %v, %v", ctNext, err)
+	}
+
+	// 5. Canada 2026-06-24 (Saint-Jean-Baptiste): holiday in CA-QC, business day in CA-ON.
+	tueJun23 := time.Date(2026, 6, 23, 9, 0, 0, 0, time.UTC)
+	qcNext, err := holidays.ForSubdivision("CA-QC").AddBusinessDays(tueJun23, 1)
+	if err != nil || qcNext.Format(time.DateOnly) != "2026-06-25" {
+		t.Fatalf("CA-QC next business day = %v, %v", qcNext, err)
+	}
+	onNext, err := holidays.ForSubdivision("CA-ON").AddBusinessDays(tueJun23, 1)
+	if err != nil || onNext.Format(time.DateOnly) != "2026-06-24" {
+		t.Fatalf("CA-ON next business day = %v, %v", onNext, err)
 	}
 
 	// Unsupported subdivision returns ErrNoCoverage.

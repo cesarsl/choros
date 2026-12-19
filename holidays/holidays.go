@@ -2,8 +2,10 @@
 // Coverage is specific to each country's publishing authority. In particular,
 // US dates are federal employee observances, GB dates are bank holidays,
 // FR covers metropolitan France, DE covers nationwide and Land statutory
-// holidays, PT follows the Labour Code, and BR covers federal and state
-// statutory calendars.
+// holidays, PT follows the Labour Code, BR covers federal and state statutory
+// calendars, CA covers federal and provincial/territorial statutory holidays,
+// ES follows the BOE national and autonomous community schedules, and JP
+// follows the Cabinet Office national holiday schedule.
 package holidays
 
 import (
@@ -264,8 +266,9 @@ func ByCountry(country choros.Alpha2, year int) []Holiday {
 }
 
 // BySubdivision returns regional and national holidays for supported ISO 3166-2
-// subdivisions (GB divisions, German Länder, and Brazilian federative units).
-// Unsupported subdivisions and years return nil.
+// subdivisions (GB divisions, German Länder, Brazilian federative units,
+// Canadian provinces and territories, and Spanish autonomous communities and
+// cities). Unsupported subdivisions and years return nil.
 func BySubdivision(region subdivision.Code, year int) []Holiday {
 	return ForSubdivision(region).Holidays(year)
 }

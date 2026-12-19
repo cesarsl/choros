@@ -1,0 +1,455 @@
+date,division,type,name,note,source,observed
+2026-01-01,ES-AN,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-AR,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-AS,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-CB,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-CE,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-CL,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-CM,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-CN,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-CT,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-EX,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-GA,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-IB,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-MC,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-MD,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-ML,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-NC,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-PV,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-RI,National,Año Nuevo,,BOE-2026,false
+2026-01-01,ES-VC,National,Año Nuevo,,BOE-2026,false
+2026-01-06,ES-AN,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-AR,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-AS,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-CB,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-CE,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-CL,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-CM,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-CN,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-CT,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-EX,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-GA,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-IB,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-MC,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-MD,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-ML,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-NC,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-PV,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-RI,National,Epifanía del Señor,,BOE-2026,false
+2026-01-06,ES-VC,National,Epifanía del Señor,,BOE-2026,false
+2026-02-28,ES-AN,Regional,Día de Andalucía,,BOE-2026,false
+2026-03-02,ES-IB,Regional,Lunes siguiente al Día de les Illes Balears,,BOE-2026,true
+2026-03-19,ES-GA,National,San José,,BOE-2026,false
+2026-03-19,ES-MC,National,San José,,BOE-2026,false
+2026-03-19,ES-NC,National,San José,,BOE-2026,false
+2026-03-19,ES-PV,National,San José,,BOE-2026,false
+2026-03-19,ES-VC,National,San José,,BOE-2026,false
+2026-03-20,ES-ML,Regional,Fiesta del Eid Fitr,,BOE-2026,false
+2026-04-02,ES-AN,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-AR,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-AS,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-CB,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-CE,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-CL,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-CM,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-CN,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-EX,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-GA,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-IB,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-MC,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-MD,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-ML,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-NC,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-PV,National,Jueves Santo,,BOE-2026,false
+2026-04-02,ES-RI,National,Jueves Santo,,BOE-2026,false
+2026-04-03,ES-AN,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-AR,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-AS,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-CB,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-CE,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-CL,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-CM,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-CN,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-CT,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-EX,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-GA,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-IB,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-MC,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-MD,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-ML,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-NC,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-PV,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-RI,National,Viernes Santo,,BOE-2026,false
+2026-04-03,ES-VC,National,Viernes Santo,,BOE-2026,false
+2026-04-06,ES-CM,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-06,ES-CT,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-06,ES-IB,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-06,ES-NC,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-06,ES-PV,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-06,ES-RI,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-06,ES-VC,Regional,Lunes de Pascua,,BOE-2026,false
+2026-04-23,ES-AR,Regional,San Jorge/Día de Aragón,,BOE-2026,false
+2026-04-23,ES-CL,Regional,Fiesta de Castilla y León,,BOE-2026,false
+2026-05-01,ES-AN,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-AR,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-AS,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-CB,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-CE,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-CL,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-CM,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-CN,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-CT,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-EX,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-GA,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-IB,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-MC,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-MD,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-ML,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-NC,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-PV,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-RI,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-01,ES-VC,National,Fiesta del Trabajo,,BOE-2026,false
+2026-05-02,ES-MD,Regional,Fiesta de la Comunidad de Madrid,,BOE-2026,false
+2026-05-27,ES-CE,Regional,Fiesta Sacrificio-Eidul Adha,,BOE-2026,false
+2026-05-27,ES-ML,Regional,Fiesta Sacrificio-Aid al Adha,,BOE-2026,false
+2026-05-30,ES-CN,Regional,Día de Canarias,,BOE-2026,false
+2026-06-04,ES-CM,Regional,Corpus Christi,,BOE-2026,false
+2026-06-09,ES-MC,Regional,Día de la Región de Murcia,,BOE-2026,false
+2026-06-09,ES-RI,Regional,Día de la Rioja,,BOE-2026,false
+2026-06-24,ES-CT,Regional,San Juan,,BOE-2026,false
+2026-06-24,ES-GA,Regional,San Juan,,BOE-2026,false
+2026-06-24,ES-VC,Regional,San Juan,,BOE-2026,false
+2026-07-25,ES-GA,National,Santiago Apóstol/Día Nacional de Galicia,,BOE-2026,false
+2026-07-25,ES-PV,National,Santiago Apóstol/Día Nacional de Galicia,,BOE-2026,false
+2026-07-28,ES-CB,Regional,Día de las Instituciones de Cantabria,,BOE-2026,false
+2026-08-05,ES-CE,Regional,Nuestra Señora de África,,BOE-2026,false
+2026-08-15,ES-AN,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-AR,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-AS,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-CB,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-CE,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-CL,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-CM,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-CN,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-CT,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-EX,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-GA,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-IB,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-MC,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-MD,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-ML,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-NC,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-PV,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-RI,National,Asunción de la Virgen,,BOE-2026,false
+2026-08-15,ES-VC,National,Asunción de la Virgen,,BOE-2026,false
+2026-09-02,ES-CE,Regional,Día de Ceuta,,BOE-2026,false
+2026-09-08,ES-AS,Regional,Día de Asturias,,BOE-2026,false
+2026-09-08,ES-EX,Regional,Día de Extremadura,,BOE-2026,false
+2026-09-11,ES-CT,Regional,Fiesta Nacional de Cataluña,,BOE-2026,false
+2026-09-15,ES-CB,Regional,La Bien Aparecida,,BOE-2026,false
+2026-10-09,ES-VC,Regional,Día de la Comunitat Valenciana,,BOE-2026,false
+2026-10-12,ES-AN,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-AR,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-AS,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-CB,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-CE,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-CL,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-CM,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-CN,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-CT,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-EX,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-GA,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-IB,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-MC,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-MD,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-ML,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-NC,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-PV,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-RI,National,Fiesta Nacional de España,,BOE-2026,false
+2026-10-12,ES-VC,National,Fiesta Nacional de España,,BOE-2026,false
+2026-11-02,ES-AN,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-AR,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-AS,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-CL,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-CM,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-CN,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-EX,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-MD,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-11-02,ES-NC,National,Día siguiente a Todos los Santos,,BOE-2026,true
+2026-12-07,ES-AN,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-AR,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-AS,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-CB,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-CL,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-EX,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-MC,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-MD,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-ML,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-07,ES-RI,National,Lunes siguiente al Día de la Constitución Española,,BOE-2026,true
+2026-12-08,ES-AN,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-AR,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-AS,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-CB,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-CE,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-CL,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-CM,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-CN,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-CT,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-EX,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-GA,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-IB,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-MC,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-MD,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-ML,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-NC,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-PV,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-RI,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-08,ES-VC,National,Inmaculada Concepción,,BOE-2026,false
+2026-12-25,ES-AN,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-AR,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-AS,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-CB,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-CE,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-CL,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-CM,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-CN,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-CT,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-EX,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-GA,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-IB,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-MC,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-MD,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-ML,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-NC,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-PV,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-RI,National,Natividad del Señor,,BOE-2026,false
+2026-12-25,ES-VC,National,Natividad del Señor,,BOE-2026,false
+2026-12-26,ES-CT,Regional,San Esteban,,BOE-2026,false
+2026-12-26,ES-IB,Regional,San Esteban,,BOE-2026,false
+2027-01-01,ES-AN,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-AR,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-AS,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-CB,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-CE,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-CL,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-CM,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-CN,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-CT,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-EX,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-GA,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-IB,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-MC,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-MD,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-ML,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-NC,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-PV,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-RI,National,Año Nuevo,,BOE-2027,false
+2027-01-01,ES-VC,National,Año Nuevo,,BOE-2027,false
+2027-01-06,ES-AN,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-AR,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-AS,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-CB,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-CE,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-CL,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-CM,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-CN,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-CT,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-EX,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-GA,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-IB,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-MC,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-MD,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-ML,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-NC,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-PV,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-RI,National,Epifanía del Señor,,BOE-2027,false
+2027-01-06,ES-VC,National,Epifanía del Señor,,BOE-2027,false
+2027-03-01,ES-AN,Regional,Día de Andalucía,,BOE-2027,false
+2027-03-01,ES-IB,Regional,Día de les Illes Balears,,BOE-2027,false
+2027-03-10,ES-ML,Regional,Fiesta del Eid Fitr,,BOE-2027,false
+2027-03-19,ES-GA,National,San José,,BOE-2027,false
+2027-03-19,ES-MC,National,San José,,BOE-2027,false
+2027-03-19,ES-MD,National,San José,,BOE-2027,false
+2027-03-19,ES-NC,National,San José,,BOE-2027,false
+2027-03-19,ES-VC,National,San José,,BOE-2027,false
+2027-03-25,ES-AN,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-AR,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-AS,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-CB,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-CE,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-CL,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-CM,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-CN,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-EX,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-GA,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-IB,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-MC,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-MD,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-ML,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-NC,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-PV,National,Jueves Santo,,BOE-2027,false
+2027-03-25,ES-RI,National,Jueves Santo,,BOE-2027,false
+2027-03-26,ES-AN,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-AR,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-AS,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-CB,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-CE,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-CL,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-CM,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-CN,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-CT,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-EX,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-GA,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-IB,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-MC,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-MD,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-ML,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-NC,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-PV,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-RI,National,Viernes Santo,,BOE-2027,false
+2027-03-26,ES-VC,National,Viernes Santo,,BOE-2027,false
+2027-03-29,ES-CT,Regional,Lunes de Pascua,,BOE-2027,false
+2027-03-29,ES-IB,Regional,Lunes de Pascua,,BOE-2027,false
+2027-03-29,ES-NC,Regional,Lunes de Pascua,,BOE-2027,false
+2027-03-29,ES-PV,Regional,Lunes de Pascua,,BOE-2027,false
+2027-03-29,ES-RI,Regional,Lunes de Pascua,,BOE-2027,false
+2027-03-29,ES-VC,Regional,Lunes de Pascua,,BOE-2027,false
+2027-04-23,ES-AR,Regional,San Jorge/Día de Aragón,,BOE-2027,false
+2027-04-23,ES-CL,Regional,Fiesta de Castilla y León,,BOE-2027,false
+2027-05-01,ES-AN,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-AR,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-AS,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-CB,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-CE,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-CL,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-CM,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-CN,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-CT,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-EX,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-GA,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-IB,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-MC,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-MD,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-ML,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-NC,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-PV,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-RI,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-01,ES-VC,National,Fiesta del Trabajo,,BOE-2027,false
+2027-05-17,ES-CE,Regional,Eidul Adha-Fiesta Sacrificio,,BOE-2027,false
+2027-05-17,ES-GA,Regional,Día de las Letras Gallegas,,BOE-2027,false
+2027-05-17,ES-ML,Regional,Fiesta Sacrificio-Aid al Adha,,BOE-2027,false
+2027-05-27,ES-CM,Regional,Corpus Christi,,BOE-2027,false
+2027-05-31,ES-CM,Regional,Día de Castilla-La Mancha,,BOE-2027,false
+2027-06-09,ES-MC,Regional,Día de la Región de Murcia,,BOE-2027,false
+2027-06-09,ES-RI,Regional,Día de la Rioja,,BOE-2027,false
+2027-06-24,ES-CT,Regional,Día de San Juan,,BOE-2027,false
+2027-07-28,ES-CB,Regional,Día de las instituciones de Cantabria,,BOE-2027,false
+2027-08-05,ES-CE,Regional,Nuestra Señora de África,,BOE-2027,false
+2027-08-16,ES-AN,National,Lunes siguiente a asunción de la Virgen,,BOE-2027,true
+2027-08-16,ES-AR,National,Lunes siguiente a asunción de la Virgen,,BOE-2027,true
+2027-08-16,ES-AS,National,Lunes siguiente a asunción de la Virgen,,BOE-2027,true
+2027-08-16,ES-CL,National,Lunes siguiente a asunción de la Virgen,,BOE-2027,true
+2027-08-16,ES-CN,National,Lunes siguiente a asunción de la Virgen,,BOE-2027,true
+2027-08-16,ES-MD,National,Lunes siguiente a asunción de la Virgen,,BOE-2027,true
+2027-09-08,ES-AS,Regional,Día de Asturias,,BOE-2027,false
+2027-09-08,ES-EX,Regional,Día de Extremadura,,BOE-2027,false
+2027-09-11,ES-CT,Regional,Fiesta Nacional de Cataluña,,BOE-2027,false
+2027-09-15,ES-CB,Regional,La Bien Aparecida,,BOE-2027,false
+2027-10-07,ES-PV,Regional,Aniversario 1er Gobierno Euskadi,,BOE-2027,false
+2027-10-09,ES-VC,Regional,Día de la Comunitat Valenciana,,BOE-2027,false
+2027-10-11,ES-EX,Regional,Sustitución 15 de agosto,,BOE-2027,true
+2027-10-12,ES-AN,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-AR,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-AS,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-CB,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-CE,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-CL,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-CM,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-CN,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-CT,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-EX,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-GA,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-IB,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-MC,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-MD,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-ML,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-NC,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-PV,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-RI,National,Fiesta Nacional de España,,BOE-2027,false
+2027-10-12,ES-VC,National,Fiesta Nacional de España,,BOE-2027,false
+2027-11-01,ES-AN,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-AR,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-AS,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-CB,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-CE,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-CL,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-CM,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-CN,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-CT,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-EX,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-GA,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-IB,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-MC,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-MD,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-ML,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-NC,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-PV,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-RI,National,Todos los Santos,,BOE-2027,false
+2027-11-01,ES-VC,National,Todos los Santos,,BOE-2027,false
+2027-12-06,ES-AN,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-AR,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-AS,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-CB,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-CE,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-CL,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-CM,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-CN,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-CT,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-EX,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-GA,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-IB,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-MC,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-MD,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-ML,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-NC,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-PV,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-RI,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-06,ES-VC,National,Día de la Constitución Española,,BOE-2027,false
+2027-12-08,ES-AN,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-AR,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-AS,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-CB,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-CE,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-CL,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-CM,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-CN,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-CT,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-EX,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-GA,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-IB,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-MC,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-MD,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-ML,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-NC,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-PV,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-RI,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-08,ES-VC,National,Inmaculada Concepción,,BOE-2027,false
+2027-12-25,ES-AN,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-AR,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-AS,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-CB,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-CE,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-CL,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-CM,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-CN,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-CT,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-EX,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-GA,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-IB,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-MC,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-MD,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-ML,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-NC,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-PV,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-RI,National,Natividad del Señor,,BOE-2027,false
+2027-12-25,ES-VC,National,Natividad del Señor,,BOE-2027,false

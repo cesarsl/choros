@@ -181,6 +181,11 @@
       "sha256": "90f8e06658564c133fb39b2ddf9e904d4a9d27ce82ecb878ff54e1207820a7ee",
       "size": 1089
     },
+    "holidays_es.csv": {
+      "url": "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-21254",
+      "sha256": "edc5373ec6582aedcde495d9ade8f62972ba3423588267ad8160200b86e9cec1",
+      "size": 28712
+    },
     "holidays_fr.csv": {
       "url": "https://calendrier.api.gouv.fr/jours-feries/metropole.json",
       "sha256": "afd2845104f67fb1dc9c942128a31b289f4fc660cbd758e84296eace5b86f322",
@@ -190,6 +195,11 @@
       "url": "https://www.gov.uk/bank-holidays.json",
       "sha256": "880b2e478cc3e44901dc3bdedb274dd67230181e436e52cfd3defdc2feba8545",
       "size": 16477
+    },
+    "holidays_jp.csv": {
+      "url": "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv",
+      "sha256": "b3125f3c3a946c48de512cce587f483e51f0f427abdd0044ae15f8ef9aa662bc",
+      "size": 6240
     },
     "holidays_us.csv": {
       "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",

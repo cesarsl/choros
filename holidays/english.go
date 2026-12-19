@@ -3,6 +3,12 @@ package holidays
 // EnglishName returns an English display label, falling back to the original
 // name when a newly published event has no translation yet.
 func (h Holiday) EnglishName() string {
+	if h.Name == "休日" {
+		if h.Observed {
+			return "Substitute Holiday"
+		}
+		return "Citizen's Holiday"
+	}
 	if name, ok := englishNames[h.Name]; ok {
 		return name
 	}
@@ -116,4 +122,79 @@ var englishNames = map[string]string{
 	"Buß- und Bettag":                              "Repentance and Prayer Day",
 	"Erster Weihnachtstag":                         "Christmas Day",
 	"Zweiter Weihnachtstag":                        "Second Day of Christmas",
+
+	// Canada (Quebec)
+	"Jour de l'An":                    "New Year's Day",
+	"Vendredi saint":                  "Good Friday",
+	"Journée nationale des patriotes": "National Patriots' Day",
+	"Fête nationale du Québec":        "National Holiday of Quebec",
+	"Fête du Canada":                  "Canada Day",
+	"Fête du Travail":                 "Labour Day",
+	"Action de grâces":                "Thanksgiving Day",
+
+	// Spain (national and autonomous communities/cities)
+	"Año Nuevo":                                          "New Year's Day",
+	"Epifanía del Señor":                                 "Epiphany",
+	"Día de Andalucía":                                   "Andalusia Day",
+	"Día de les Illes Balears":                           "Day of the Balearic Islands",
+	"Lunes siguiente al Día de les Illes Balears":        "Day of the Balearic Islands (Observed)",
+	"Fiesta del Eid Fitr":                                "Eid al-Fitr",
+	"San José":                                           "Saint Joseph's Day",
+	"Jueves Santo":                                       "Maundy Thursday",
+	"Viernes Santo":                                      "Good Friday",
+	"Lunes de Pascua":                                    "Easter Monday",
+	"San Jorge/Día de Aragón":                            "Saint George's Day / Aragon Day",
+	"Fiesta de Castilla y León":                          "Castile and León Day",
+	"Fiesta del Trabajo":                                 "Labour Day",
+	"Fiesta de la Comunidad de Madrid":                   "Madrid Day",
+	"Día de las Letras Gallegas":                         "Galician Literature Day",
+	"Fiesta Sacrificio-Eidul Adha":                       "Eid al-Adha",
+	"Eidul Adha-Fiesta Sacrificio":                       "Eid al-Adha",
+	"Fiesta Sacrificio-Aid al Adha":                      "Eid al-Adha",
+	"Día de Canarias":                                    "Canary Islands Day",
+	"Día de Castilla-La Mancha":                          "Castilla-La Mancha Day",
+	"Día de la Región de Murcia":                         "Region of Murcia Day",
+	"Día de la Rioja":                                    "La Rioja Day",
+	"San Juan":                                           "Saint John's Day",
+	"Día de San Juan":                                    "Saint John's Day",
+	"Santiago Apóstol/Día Nacional de Galicia":           "Saint James's Day / National Day of Galicia",
+	"Día de las Instituciones de Cantabria":              "Day of the Institutions of Cantabria",
+	"Día de las instituciones de Cantabria":              "Day of the Institutions of Cantabria",
+	"Nuestra Señora de África":                           "Our Lady of Africa",
+	"Asunción de la Virgen":                              "Assumption of Mary",
+	"Lunes siguiente a asunción de la Virgen":            "Assumption of Mary (Observed)",
+	"Sustitución 15 de agosto":                           "Assumption of Mary (Observed)",
+	"Día de Ceuta":                                       "Ceuta Day",
+	"Día de Asturias":                                    "Asturias Day",
+	"Día de Extremadura":                                 "Extremadura Day",
+	"Fiesta Nacional de Cataluña":                        "National Day of Catalonia",
+	"La Bien Aparecida":                                  "Our Lady of La Bien Aparecida",
+	"Aniversario 1er Gobierno Euskadi":                   "Anniversary of the First Basque Government",
+	"Día de la Comunitat Valenciana":                     "Valencian Community Day",
+	"Fiesta Nacional de España":                          "National Day of Spain",
+	"Todos los Santos":                                   "All Saints' Day",
+	"Día siguiente a Todos los Santos":                   "All Saints' Day (Observed)",
+	"Día de la Constitución Española":                    "Constitution Day",
+	"Lunes siguiente al Día de la Constitución Española": "Constitution Day (Observed)",
+	"Inmaculada Concepción":                              "Immaculate Conception",
+	"Natividad del Señor":                                "Christmas Day",
+	"San Esteban":                                        "Saint Stephen's Day",
+
+	// Japan
+	"元日":     "New Year's Day",
+	"成人の日":   "Coming of Age Day",
+	"建国記念の日": "National Foundation Day",
+	"天皇誕生日":  "Emperor's Birthday",
+	"春分の日":   "Vernal Equinox Day",
+	"昭和の日":   "Showa Day",
+	"憲法記念日":  "Constitution Memorial Day",
+	"みどりの日":  "Greenery Day",
+	"こどもの日":  "Children's Day",
+	"海の日":    "Marine Day",
+	"山の日":    "Mountain Day",
+	"敬老の日":   "Respect for the Aged Day",
+	"秋分の日":   "Autumnal Equinox Day",
+	"スポーツの日": "Sports Day",
+	"文化の日":   "Culture Day",
+	"勤労感謝の日": "Labour Thanksgiving Day",
 }

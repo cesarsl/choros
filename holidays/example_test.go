@@ -66,3 +66,12 @@ func ExampleForSubdivision() {
 	// Output:
 	// DE-BY=2026-01-07 DE-BE=2026-01-06
 }
+
+func ExampleForCountry() {
+	jp := holidays.ForCountry(choros.JP)
+	fri := time.Date(2026, time.September, 18, 9, 0, 0, 0, time.UTC)
+	next, _ := jp.AddBusinessDays(fri, 1) // skips Sep 21, Sep 22 (Citizen's Holiday), and Sep 23
+	fmt.Println(next.Format(time.DateOnly))
+	// Output:
+	// 2026-09-24
+}

@@ -10,7 +10,7 @@ import (
 )
 
 func TestHolidaySnapshots(t *testing.T) {
-	for _, country := range []string{"BR", "FR", "GB", "US"} {
+	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "US"} {
 		data, err := os.ReadFile(filepath.Join("data", calendarFile(country)))
 		if err != nil {
 			t.Fatal(err)
@@ -137,5 +137,90 @@ func TestRegionalRuleHelpers(t *testing.T) {
 	)
 	if len(merged) != 2 || merged[0].date != "2026-03-06" || merged[1].name != "Tiradentes" {
 		t.Fatalf("unexpected mergeRegional result: %+v", merged)
+	}
+
+	// Canada date helpers: Victoria Day and Holidays Act July 1 Sunday rule (2029).
+	if got := victoriaDay(2026); got != "2026-05-18" {
+		t.Fatalf("victoriaDay(2026) = %s, want 2026-05-18", got)
+	}
+	if got := victoriaDay(2027); got != "2027-05-24" {
+		t.Fatalf("victoriaDay(2027) = %s, want 2027-05-24", got)
+	}
+	if d, obs := canadaDayDate(2026); d != "2026-07-01" || obs {
+		t.Fatalf("canadaDayDate(2026) = (%s, %v)", d, obs)
+	}
+	if d, obs := canadaDayDate(2029); d != "2029-07-02" || !obs {
+		t.Fatalf("canadaDayDate(2029) = (%s, %v), want (2029-07-02, true)", d, obs)
+	}
+	if got := nthWeekday(2026, time.August, time.Monday, 3); got != "2026-08-17" {
+		t.Fatalf("Yukon Discovery Day 2026 = %s, want 2026-08-17", got)
+	}
+}
+
+func TestJapanAndSpainAdapters(t *testing.T) {
+	// Shift_JIS & UTF-8 parsing, Article 3(2) substitute vs Article 3(3) Citizen's Holiday.
+	jpCSV := "国民の祝日・休日月日,国民の祝日・休日名称\r\n" +
+		"2020/1/1,元日\r\n" +
+		"2026/5/3,\x8c\x9b\x96\x40\x8b\x4c\x94\x4f\x93\xfa\r\n" +
+		"2026/5/4,みどりの日\r\n" +
+		"2026/5/5,こどもの日\r\n" +
+		"2026/5/6,\x8b\x78\x93\xfa\r\n" +
+		"2026/9/21,敬老の日\r\n" +
+		"2026/9/22,休日\r\n" +
+		"2026/9/23,秋分の日\r\n"
+	jp, err := parseJapan([]byte(jpCSV))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(jp) != 7 {
+		t.Fatalf("expected 7 JP events >= 2021, got %d", len(jp))
+	}
+	if jp[3].date != "2026-05-06" || !jp[3].observed || jp[3].note != "振替休日" {
+		t.Fatalf("unexpected substitute holiday: %+v", jp[3])
+	}
+	if jp[5].date != "2026-09-22" || jp[5].observed || jp[5].note != "国民の休日" {
+		t.Fatalf("unexpected Citizen's Holiday: %+v", jp[5])
+	}
+	if _, err := parseJapan([]byte("h,n\n2026/1/1,\xff\xfe\n")); err == nil {
+		t.Fatal("accepted unknown Shift_JIS holiday name")
+	}
+
+	// Spain BOE XML parsing and expandSpain nationwide derivation.
+	var ths, allNat, regOnly strings.Builder
+	for _, id := range []string{
+		"headerAndalucia", "headerAragon", "headerAsturias", "headerBaleares", "headerCanarias",
+		"headerCantabria", "headerCastillaLM", "headerCastillaYL", "headerCataluna", "headerExtremadura",
+		"headerGalicia", "headerMadrid", "headerMurcia", "headerNavarra", "headerPaisVasco",
+		"headerRioja", "headerValencia", "headerCeuta", "headerMelilla",
+	} {
+		ths.WriteString(`<th axis="comunidad" id="` + id + `">` + id + `</th>`)
+		allNat.WriteString(`<td><abbr>*</abbr></td>`)
+		if id == "headerCataluna" {
+			regOnly.WriteString(`<td><abbr>***</abbr></td>`)
+		} else {
+			regOnly.WriteString(`<td>&#160;</td>`)
+		}
+	}
+	xmlDoc := `<documento><texto><table><thead><tr>` + ths.String() + `</tr></thead><tbody>` +
+		`<tr><td axis="mes">Enero</td></tr>` +
+		`<tr><td axis="fecha">1 Año Nuevo.</td>` + allNat.String() + `</tr>` +
+		`<tr><td axis="mes">Septiembre</td></tr>` +
+		`<tr><td axis="fecha">11 Fiesta Nacional de Cataluña.</td>` + regOnly.String() + `</tr>` +
+		`<tr><td axis="mes">Noviembre</td></tr>` +
+		`<tr><td axis="fecha">2 Día siguiente a Todos los Santos.</td>` + regOnly.String() + `</tr>` +
+		`</tbody></table></texto></documento>`
+	es, err := parseSpainBOE([]byte(xmlDoc), 2026, "BOE-2026")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(es) != 21 {
+		t.Fatalf("expected 21 regional ES events, got %d", len(es))
+	}
+	if !es[20].observed || es[20].kind != "Regional" || es[20].region != "ES-CT" {
+		t.Fatalf("unexpected ES regional observed event: %+v", es[20])
+	}
+	expanded := expandSpain(es)
+	if len(expanded) != 22 {
+		t.Fatalf("expected 22 expanded ES events (1 national + 21 regional), got %d", len(expanded))
 	}
 }
