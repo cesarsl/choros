@@ -3,6 +3,11 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [v1.20261220.8] - 2026-12-20
+
+### Fixed
+- `phone.Parse`, `ValidateNational`, and `FormatE164` apply national-prefix parsing rules from the bundled phone metadata, including Argentina mobile and Belarus trunk-prefix formats.
+
 ## [v1.20261220.7] - 2026-12-20
 
 ### Fixed

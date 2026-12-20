@@ -1163,19 +1163,21 @@ type genPhoneTypes struct {
 }
 
 type genPhone struct {
-	SpecificPattern     string
-	Country             string
-	CallingCode         string
-	MainCountry         bool
-	InternationalPrefix string
-	NationalPrefix      string
-	NationalPrefixRule  string
-	LeadingDigits       string
-	NationalPattern     string
-	NationalLengths     []int
-	ExampleNumber       string
-	Types               genPhoneTypes
-	Formats             []genPhoneFormat
+	SpecificPattern             string
+	Country                     string
+	CallingCode                 string
+	MainCountry                 bool
+	InternationalPrefix         string
+	NationalPrefix              string
+	NationalPrefixForParsing    string
+	NationalPrefixTransformRule string
+	NationalPrefixRule          string
+	LeadingDigits               string
+	NationalPattern             string
+	NationalLengths             []int
+	ExampleNumber               string
+	Types                       genPhoneTypes
+	Formats                     []genPhoneFormat
 }
 
 func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([]genPhone, error) {
@@ -1207,6 +1209,8 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 				InternationalPrefix          string `xml:"internationalPrefix,attr"`
 				PreferredInternationalPrefix string `xml:"preferredInternationalPrefix,attr"`
 				NationalPrefix               string `xml:"nationalPrefix,attr"`
+				NationalPrefixForParsing     string `xml:"nationalPrefixForParsing,attr"`
+				NationalPrefixTransformRule  string `xml:"nationalPrefixTransformRule,attr"`
 				NationalPrefixRule           string `xml:"nationalPrefixFormattingRule,attr"`
 				LeadingDigits                string `xml:"leadingDigits,attr"`
 				AvailableFormats             struct {
@@ -1329,17 +1333,19 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 		}
 
 		out = append(out, genPhone{
-			SpecificPattern:     strings.Join(patterns, "|"),
-			Country:             t.ID,
-			CallingCode:         t.CountryCode,
-			MainCountry:         t.MainCountryForCode == "true",
-			InternationalPrefix: idd,
-			NationalPrefix:      strings.TrimSpace(t.NationalPrefix),
-			NationalPrefixRule:  strings.TrimSpace(t.NationalPrefixRule),
-			LeadingDigits:       stripWS(t.LeadingDigits),
-			NationalPattern:     stripWS(t.GeneralDesc.NationalNumberPattern),
-			NationalLengths:     lengths,
-			ExampleNumber:       example,
+			SpecificPattern:             strings.Join(patterns, "|"),
+			Country:                     t.ID,
+			CallingCode:                 t.CountryCode,
+			MainCountry:                 t.MainCountryForCode == "true",
+			InternationalPrefix:         idd,
+			NationalPrefix:              strings.TrimSpace(t.NationalPrefix),
+			NationalPrefixForParsing:    stripWS(t.NationalPrefixForParsing),
+			NationalPrefixTransformRule: strings.TrimSpace(t.NationalPrefixTransformRule),
+			NationalPrefixRule:          strings.TrimSpace(t.NationalPrefixRule),
+			LeadingDigits:               stripWS(t.LeadingDigits),
+			NationalPattern:             stripWS(t.GeneralDesc.NationalNumberPattern),
+			NationalLengths:             lengths,
+			ExampleNumber:               example,
 			Types: genPhoneTypes{
 				FixedLine:      stripWS(t.FixedLine.NationalNumberPattern),
 				Mobile:         stripWS(t.Mobile.NationalNumberPattern),

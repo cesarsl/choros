@@ -1201,6 +1201,15 @@ func emitPhone(path string, items []genPhone) error {
 	}
 	emitSliceMap(&buf, "byCallingCode", "choros.CallingCode", "choros.Alpha2", byCC)
 
+	buf.WriteString("var nationalPrefixRules = map[choros.Alpha2]nationalPrefixRule{\n")
+	for _, p := range items {
+		if p.NationalPrefixForParsing == "" {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {pattern: %q, transform: %q},\n", p.Country, p.NationalPrefixForParsing, p.NationalPrefixTransformRule)
+	}
+	buf.WriteString("}\n\n")
+
 	// General patterns overlap within shared calling codes. Keep type-specific
 	// patterns only for these territories.
 	buf.WriteString("var specificPatterns = map[choros.Alpha2]string{\n")

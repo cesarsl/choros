@@ -220,10 +220,8 @@ func TestCatalogJSONRoundTrip(t *testing.T) {
 	}
 
 	// phone.Parse round-trips formatted national numbers back to the expected country & E.164.
-	// AR (domestic mobile "15" transform) and BY ("8 0" trunk prefix) require
-	// libphonenumber's nationalPrefixTransformRule, which choros/phone does not embed.
 	for m := range phone.AllSeq() {
-		if m.ExampleNumber == "" || m.Country == choros.AR || m.Country == choros.BY {
+		if m.ExampleNumber == "" {
 			continue
 		}
 		nat, ok := phone.FormatNational(m.Country, m.ExampleNumber)

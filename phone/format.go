@@ -48,12 +48,57 @@ type formatRule struct {
 	npRule        string
 }
 
+type nationalPrefixRule struct {
+	pattern   string
+	transform string
+}
+
+type compiledNationalPrefixRule struct {
+	pattern   *regexp.Regexp
+	transform string
+}
+
 type typeKey struct {
 	country choros.Alpha2
 	kind    Type
 }
 
 var typeRegexpCache regcache.Cache[typeKey]
+
+var nationalPrefixRuleCache sync.Map // key: choros.Alpha2 -> compiledNationalPrefixRule
+
+func applyNationalPrefixRule(country choros.Alpha2, digits string) (string, bool) {
+	rule, ok := nationalPrefixRules[country]
+	if !ok {
+		return "", false
+	}
+	compiled, ok := nationalPrefixRuleCache.Load(country)
+	if !ok {
+		pattern, err := regexp.Compile("^(?:" + rule.pattern + ")")
+		if err != nil {
+			return "", false
+		}
+		compiled, _ = nationalPrefixRuleCache.LoadOrStore(country, compiledNationalPrefixRule{
+			pattern:   pattern,
+			transform: rule.transform,
+		})
+	}
+	cr := compiled.(compiledNationalPrefixRule)
+	match := cr.pattern.FindStringSubmatchIndex(digits)
+	if len(match) < 2 || match[0] != 0 || match[1] == 0 {
+		return "", false
+	}
+	var replacement []byte
+	if cr.transform != "" {
+		for i := 2; i+1 < len(match); i += 2 {
+			if match[i] >= 0 {
+				replacement = cr.pattern.ExpandString(nil, cr.transform, digits, match)
+				break
+			}
+		}
+	}
+	return string(replacement) + digits[match[1]:], true
+}
 
 // Classify identifies the Type of national for country according to
 // Google libphonenumber's type-specific national number patterns, accepting
@@ -184,14 +229,17 @@ func normalizeNationalInput(m Metadata, national string) (string, bool) {
 	if !ok || digits == "" {
 		return "", false
 	}
-	if !matchNational(m, digits) {
-		var found bool
-		digits, found = strings.CutPrefix(digits, m.NationalPrefix)
-		if !found || m.NationalPrefix == "" || !matchNational(m, digits) {
-			return "", false
-		}
+	if matchNational(m, digits) {
+		return digits, true
 	}
-	return digits, true
+	if normalized, found := applyNationalPrefixRule(m.Country, digits); found && matchNational(m, normalized) {
+		return normalized, true
+	}
+	stripped, found := strings.CutPrefix(digits, m.NationalPrefix)
+	if !found || m.NationalPrefix == "" || !matchNational(m, stripped) {
+		return "", false
+	}
+	return stripped, true
 }
 
 // FormatNational formats a valid national number for country using Google

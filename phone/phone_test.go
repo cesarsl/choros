@@ -374,6 +374,51 @@ func TestInternationalDialingRoundTrip(t *testing.T) {
 	}
 }
 
+func TestNationalPrefixParsingRules(t *testing.T) {
+	tests := []struct {
+		country  choros.Alpha2
+		national string
+		wantE164 string
+	}{
+		{choros.AR, "91123456789", "+5491123456789"},
+		{choros.AR, "1123456789", "+541123456789"},
+		{choros.BY, "294911911", "+375294911911"},
+	}
+	for _, tc := range tests {
+		formatted, ok := phone.FormatNational(tc.country, tc.national)
+		if !ok {
+			t.Fatalf("FormatNational(%s, %q) failed", tc.country, tc.national)
+		}
+		if got, ok := phone.FormatE164(tc.country, formatted); !ok || got != tc.wantE164 {
+			t.Errorf("FormatE164(%s, %q) = (%q, %v), want %q",
+				tc.country, formatted, got, ok, tc.wantE164)
+		}
+		parsed, err := phone.Parse(formatted, tc.country)
+		if err != nil || parsed.E164 != tc.wantE164 {
+			t.Errorf("Parse(%q, %s) = (%+v, %v), want E.164 %s",
+				formatted, tc.country, parsed, err, tc.wantE164)
+		}
+		if !phone.ValidateNational(tc.country, formatted) {
+			t.Errorf("ValidateNational(%s, %q) rejected formatted number", tc.country, formatted)
+		}
+	}
+
+	for _, tc := range []struct {
+		country choros.Alpha2
+		raw     string
+		want    string
+	}{
+		{choros.AR, "011 15-2345-6789", "+5491123456789"},
+		{choros.BY, "8 029 491-19-11", "+375294911911"},
+		{choros.BY, "029 491 19 11", "+375294911911"},
+	} {
+		got, err := phone.Parse(tc.raw, tc.country)
+		if err != nil || got.E164 != tc.want {
+			t.Errorf("Parse(%q, %s) = (%+v, %v), want E.164 %s", tc.raw, tc.country, got, err, tc.want)
+		}
+	}
+}
+
 func BenchmarkParse(b *testing.B) {
 	for _, input := range []string{"020 7946 0958", "00 55 11 96123-4567"} {
 		b.Run(input, func(b *testing.B) {

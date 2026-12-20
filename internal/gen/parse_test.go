@@ -98,7 +98,7 @@ func TestParseLibphonenumberIDDAndFormats(t *testing.T) {
 			<generalDesc><nationalNumberPattern>\d{8}</nationalNumberPattern></generalDesc>
 			<mobile><possibleLengths national="8"/><nationalNumberPattern>8\d{7}</nationalNumberPattern><exampleNumber>81234567</exampleNumber></mobile>
 		</territory>
-		<territory id="TW" countryCode="886" internationalPrefix="0(?:0[25-79]|19)" nationalPrefix="0" nationalPrefixFormattingRule="$NP$FG">
+		<territory id="TW" countryCode="886" internationalPrefix="0(?:0[25-79]|19)" nationalPrefix="0" nationalPrefixForParsing="0([1-9])" nationalPrefixTransformRule="9$1" nationalPrefixFormattingRule="$NP$FG">
 			<availableFormats>
 				<numberFormat pattern="(\d{3})(\d{3})(\d{3})">
 					<leadingDigits>9</leadingDigits>
@@ -130,5 +130,9 @@ func TestParseLibphonenumberIDDAndFormats(t *testing.T) {
 	}
 	if len(byCC["TW"].Formats) != 1 || byCC["TW"].Formats[0].NationalPrefixRule != "$NP$FG" {
 		t.Fatalf("expected inherited NationalPrefixRule on TW format: %+v", byCC["TW"].Formats)
+	}
+	if byCC["TW"].NationalPrefixForParsing != "0([1-9])" || byCC["TW"].NationalPrefixTransformRule != "9$1" {
+		t.Fatalf("unexpected TW national-prefix parsing rule: pattern=%q transform=%q",
+			byCC["TW"].NationalPrefixForParsing, byCC["TW"].NationalPrefixTransformRule)
 	}
 }

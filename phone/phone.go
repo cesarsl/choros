@@ -219,8 +219,8 @@ func FormatE164(country choros.Alpha2, national string) (string, bool) {
 // GB "020 7946 0958", BR "(11) 96123-4567").
 // A valid international-prefix interpretation takes priority over a domestic match.
 // If the domestic pattern fails, another territory sharing the calling code
-// must match a known number type. Only simple trunk prefixes are stripped.
-// Domestic mobile transformations in Argentina and Belarus are unsupported.
+// must match a known number type. Domestic inputs use bundled national-prefix
+// parsing rules, including Argentina's mobile "15" and Belarus's "8"/"80" forms.
 // Numbers starting with '+' delegate directly to ParseE164. Returned errors wrap ErrInvalidNumber.
 func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	s := strings.TrimSpace(raw)
