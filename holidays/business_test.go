@@ -35,6 +35,13 @@ func TestCoverageBoundaries(t *testing.T) {
 	if _, err := holidays.BusinessDaysBetween(choros.BR, last, last.AddDate(0, 0, 2)); !errors.Is(err, holidays.ErrNoCoverage) {
 		t.Fatal(err)
 	}
+	if _, err := holidays.BusinessDaysBetween("XX", last, last); !errors.Is(err, holidays.ErrNoCoverage) {
+		t.Fatalf("expected ErrNoCoverage for BusinessDaysBetween(XX, t, t), got %v", err)
+	}
+	uncovered := time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC)
+	if _, err := holidays.BusinessDaysBetween(choros.BR, uncovered, uncovered); !errors.Is(err, holidays.ErrNoCoverage) {
+		t.Fatalf("expected ErrNoCoverage for uncovered same-day interval, got %v", err)
+	}
 	if _, err := holidays.IsBusinessDay("XX", last); !errors.Is(err, holidays.ErrNoCoverage) {
 		t.Fatal(err)
 	}

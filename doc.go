@@ -12,7 +12,7 @@
 // Subpackages cover specialized domains with zero external dependencies:
 //   - choros/address: Google libaddressinput postal address formats (native & Latin), subdivision zip prefixes, regexes, and rendering
 //   - choros/currency: ISO 4217 currencies, minor units, symbols, and historical currencies
-//   - choros/geo: land borders, landlocked/island topology, distances, bearings, and Nearest
+//   - choros/geo: land borders, landlocked topology, distances, bearings, and Nearest
 //   - choros/group: geopolitical and economic blocs (EU, EZ, UN, EEA, Schengen, Mercosur, G7, ...)
 //   - choros/holidays: holiday calendars, business days, coverage and sources
 //   - choros/historic: ISO 3166-3 formerly used country codes and successors

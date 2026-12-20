@@ -56,3 +56,12 @@ func ExampleTag() {
 	// Output:
 	// Chinese (Traditional, Taiwan)
 }
+
+func ExampleRegionByName() {
+	reg, ok := names.RegionByName("América do Sul", "pt")
+	if ok {
+		fmt.Printf("%s %s\n", reg.Code, reg.Name)
+	}
+	// Output:
+	// 005 South America
+}

@@ -131,11 +131,26 @@ func TestLocalizedByName(t *testing.T) {
 	if r, ok := names.Region("150", "de"); !ok || r != "Europa" {
 		t.Fatalf("Region(150, de) = (%q, %v), want Europa", r, ok)
 	}
+	if reg, ok := names.RegionByName("America do Sul", "pt"); !ok || reg.Code != "005" {
+		t.Fatalf("RegionByName(America do Sul, pt) = (%+v, %v), want 005", reg, ok)
+	}
+	if reg, ok := names.RegionByAnyName("Europa"); !ok || reg.Code != "150" {
+		t.Fatalf("RegionByAnyName(Europa) = (%+v, %v), want 150", reg, ok)
+	}
+	if _, ok := names.RegionByName("Atlantis", "en"); ok {
+		t.Fatal("expected Atlantis region lookup to fail")
+	}
 	if g, ok := names.Group(group.EU, "pt"); !ok || g != "União Europeia" {
 		t.Fatalf("Group(EU, pt) = (%q, %v), want União Europeia", g, ok)
 	}
 	if g, ok := names.Group(group.EZ, "en"); !ok || g != "Eurozone" {
 		t.Fatalf("Group(EZ, en) = (%q, %v), want Eurozone", g, ok)
+	}
+	if grp, ok := names.GroupByName("Uniao Europeia", "pt"); !ok || grp.Code != group.EU {
+		t.Fatalf("GroupByName(Uniao Europeia, pt) = (%+v, %v), want EU", grp, ok)
+	}
+	if grp, ok := names.GroupByAnyName("Eurozone"); !ok || grp.Code != group.EZ {
+		t.Fatalf("GroupByAnyName(Eurozone) = (%+v, %v), want EZ", grp, ok)
 	}
 	if _, ok := names.Group(group.G7, "en"); ok {
 		t.Fatal("expected non-CLDR group G7 to return ok=false")
@@ -390,6 +405,12 @@ func FuzzNamesGetAndByName(f *testing.F) {
 		}
 		if _, ok := names.ScriptByAnyName(name); ok {
 			_ = ok
+		}
+		if r, ok := names.RegionByAnyName(name); ok && !r.Code.IsValid() {
+			t.Fatalf("RegionByAnyName(%q) returned invalid RegionCode %q", name, r.Code)
+		}
+		if g, ok := names.GroupByAnyName(name); ok && !g.Code.IsValid() {
+			t.Fatalf("GroupByAnyName(%q) returned invalid GroupCode %q", name, g.Code)
 		}
 	})
 }

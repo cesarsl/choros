@@ -1,10 +1,12 @@
 // Package geo provides country-level geographic topology and spatial queries:
-// land border adjacency (Neighbors, SharesBorder), landlocked/island classification,
-// inter-country great-circle distances and bearings, and nearest-country lookup.
+// land border adjacency (Neighbors, SharesBorder, HasLandBorders), landlocked
+// classification, inter-country great-circle distances and bearings, and
+// nearest-country lookup.
 package geo
 
 import (
 	"iter"
+	"math"
 	"slices"
 	"strings"
 
@@ -49,12 +51,10 @@ func IsLandlocked(country choros.Alpha2) bool {
 	return landlockedSet[normCountry(country)]
 }
 
-// IsIsland reports whether country is a recognized country/territory with no land borders.
-// Note: this tests borderlessness rather than island geography, so territories on shared
-// islands (e.g. GB, IE, ID, CY) return false while borderless continents (AU, AQ) return true.
-func IsIsland(country choros.Alpha2) bool {
-	c := normCountry(country)
-	return c.IsValid() && len(byCountry[c]) == 0
+// HasLandBorders reports whether country shares at least one land border
+// with another country or territory.
+func HasLandBorders(country choros.Alpha2) bool {
+	return len(byCountry[normCountry(country)]) > 0
 }
 
 // Landlocked returns a sorted copy of all landlocked country/territory codes.
@@ -115,5 +115,22 @@ func Bearing(a, b choros.Alpha2) (float64, bool) {
 // Nearest returns the country or territory whose reference coordinates are closest
 // to coords, along with the great-circle distance in kilometers.
 func Nearest(coords choros.Coordinates) (choros.Country, float64) {
-	return choros.Nearest(coords)
+	var best choros.Country
+	found := false
+	bestDist := math.MaxFloat64
+	for c := range choros.AllSeq() {
+		if !hasCoords(c.Coordinates) {
+			continue
+		}
+		d := coords.DistanceKm(c.Coordinates)
+		if d < bestDist {
+			bestDist = d
+			best = c
+			found = true
+		}
+	}
+	if !found {
+		return choros.Country{}, 0
+	}
+	return best, bestDist
 }

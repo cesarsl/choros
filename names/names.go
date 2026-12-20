@@ -401,6 +401,18 @@ func buildReverseIndex[K ~string](
 	return idx
 }
 
+var regionReverse = sync.OnceValue(func() reverseIndex[choros.RegionCode] {
+	return buildReverseIndex(regionsByLocale, func(candidate, existing choros.RegionCode) bool {
+		return false
+	})
+})
+
+var groupReverse = sync.OnceValue(func() reverseIndex[group.Code] {
+	return buildReverseIndex(groupsByLocale, func(candidate, existing group.Code) bool {
+		return false
+	})
+})
+
 var currencyReverse = sync.OnceValue(func() reverseIndex[currency.Code] {
 	return buildReverseIndex(currenciesByLocale, func(candidate, existing currency.Code) bool {
 		return len(currency.CountriesFor(candidate)) > 0 && len(currency.CountriesFor(existing)) == 0
@@ -418,6 +430,31 @@ var scriptReverse = sync.OnceValue(func() reverseIndex[locale.ScriptCode] {
 		return false
 	})
 })
+
+// RegionByName looks up a choros.Region by its localized CLDR display name in
+// the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
+func RegionByName(name, loc string) (choros.Region, bool) {
+	return lookupByLocale(regionReverse().byLocale, name, loc, choros.RegionByCode)
+}
+
+// RegionByAnyName looks up a choros.Region by its localized CLDR display name
+// across all supported locales (case- and diacritic-insensitive).
+func RegionByAnyName(name string) (choros.Region, bool) {
+	return lookupByAny(regionReverse().byAny, name, choros.RegionByCode)
+}
+
+// GroupByName looks up a group.Group by its localized CLDR display name
+// ("EU", "EZ", "UN") in the given BCP 47 locale (resolving via the fallback chain,
+// case- and diacritic-insensitive).
+func GroupByName(name, loc string) (group.Group, bool) {
+	return lookupByLocale(groupReverse().byLocale, name, loc, group.ByCode)
+}
+
+// GroupByAnyName looks up a group.Group by its localized CLDR display name
+// ("EU", "EZ", "UN") across all supported locales (case- and diacritic-insensitive).
+func GroupByAnyName(name string) (group.Group, bool) {
+	return lookupByAny(groupReverse().byAny, name, group.ByCode)
+}
 
 // CurrencyByName looks up a currency.Currency by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).

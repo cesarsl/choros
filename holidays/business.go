@@ -68,7 +68,8 @@ func (c Calendar) AddBusinessDays(t time.Time, n int) (time.Time, error) {
 
 // BusinessDaysBetween counts working dates in [start, end) for c, ignoring
 // clock times and reading each date in its own location. Reversing the dates
-// negates the count. Only years in the half-open range require coverage.
+// negates the count. The starting year and every year in the half-open range
+// require calendar coverage.
 func (c Calendar) BusinessDaysBetween(start, end time.Time) (int, error) {
 	midnight := func(t time.Time) time.Time {
 		y, m, d := t.Date()
@@ -76,6 +77,9 @@ func (c Calendar) BusinessDaysBetween(start, end time.Time) (int, error) {
 	}
 	a, b := midnight(start), midnight(end)
 	if a.Equal(b) {
+		if err := c.checkYear(a.Year()); err != nil {
+			return 0, err
+		}
 		return 0, nil
 	}
 	sign := 1

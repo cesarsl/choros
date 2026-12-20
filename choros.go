@@ -2,7 +2,6 @@ package choros
 
 import (
 	"iter"
-	"math"
 	"slices"
 	"strings"
 
@@ -189,8 +188,8 @@ func ByCallingCode(code CallingCode) []Country {
 }
 
 // ByPhoneNumber matches an international phone number (e.g. "+55 11 99999-9999",
-// "+1-809-555-1234", "442079460958") against ITU-T E.164 calling codes using
-// longest-prefix matching, returning the matching countries and matched CallingCode.
+// "+1-650-555-0100", "442079460958") against ITU-T E.164 calling codes using
+// prefix matching, returning the matching countries and matched CallingCode.
 // For full E.164 validation and shared calling-code disambiguation (e.g. +1 NANP),
 // use phone.ParseE164 in package choros/phone.
 func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
@@ -219,7 +218,7 @@ func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 	if n == 0 {
 		return nil, "", false
 	}
-	maxPrefix := min(n, 6)
+	maxPrefix := min(n, 3)
 	rawDigits := string(digits[:maxPrefix])
 	for l := maxPrefix; l >= 1; l-- {
 		cc := CallingCode(rawDigits[:l])
@@ -325,25 +324,4 @@ func OfficialSeq() iter.Seq[Country] {
 			}
 		}
 	}
-}
-
-// Nearest returns the country or territory whose reference coordinates are closest
-// to coords, along with the great-circle distance in kilometers.
-func Nearest(coords Coordinates) (Country, float64) {
-	bestIdx := -1
-	bestDist := math.MaxFloat64
-	for i, c := range allCountries {
-		if c.Coordinates.Latitude == 0 && c.Coordinates.Longitude == 0 {
-			continue
-		}
-		d := coords.DistanceKm(c.Coordinates)
-		if d < bestDist {
-			bestDist = d
-			bestIdx = i
-		}
-	}
-	if bestIdx < 0 {
-		return Country{}, 0
-	}
-	return cloneCountry(allCountries[bestIdx]), bestDist
 }

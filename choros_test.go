@@ -275,7 +275,7 @@ func TestRelationalQueries(t *testing.T) {
 			wantAlpha2 choros.Alpha2
 		}{
 			{"+55 11 99999-9999", true, "55", "BR"},
-			{"+1 (809) 555-0100", true, "1809", "DO"},
+			{"+1 (809) 555-0100", true, "1", "DO"},
 			{"+1 650 555 0100", true, "1", "US"},
 			{"442079460958", true, "44", "GB"},
 			{"+383 44 123 456", true, "383", "XK"},
@@ -304,12 +304,13 @@ func TestRelationalQueries(t *testing.T) {
 
 	t.Run("ByCallingCode", func(t *testing.T) {
 		nanp := choros.ByCallingCode("+1")
-		if len(nanp) < 2 {
-			t.Fatalf("expected multiple countries for +1, got %d", len(nanp))
+		if len(nanp) != 25 {
+			t.Fatalf("expected 25 NANP countries for +1, got %d", len(nanp))
 		}
-		do := choros.ByCallingCode("1809")
-		if !slices.ContainsFunc(do, func(c choros.Country) bool { return c.Alpha2 == "DO" }) {
-			t.Fatal("expected DO for calling code 1809")
+		for _, want := range []choros.Alpha2{choros.US, choros.CA, choros.DO, choros.JM, choros.PR} {
+			if !slices.ContainsFunc(nanp, func(c choros.Country) bool { return c.Alpha2 == want }) {
+				t.Errorf("expected %s in ByCallingCode(+1)", want)
+			}
 		}
 	})
 
@@ -361,16 +362,12 @@ func TestCoordinatesISO6709(t *testing.T) {
 		t.Fatalf("unexpected ISO 6709 format: %q", iso)
 	}
 
-	// Haversine distance (São Paulo <-> Lisbon ~ 7940 km) & Nearest.
+	// Haversine distance (São Paulo <-> Lisbon ~ 7940 km).
 	spCoord := choros.Coordinates{Latitude: -23.5505, Longitude: -46.6333}
 	lisCoord := choros.Coordinates{Latitude: 38.7223, Longitude: -9.1393}
 	km := spCoord.DistanceKm(lisCoord)
 	if km < 7900 || km > 7980 {
 		t.Fatalf("São Paulo <-> Lisbon distance = %.1f km, expected ~7940", km)
-	}
-	nearest, dist := choros.Nearest(br.Coordinates)
-	if nearest.Alpha2 != "BR" || dist > 0.01 {
-		t.Fatalf("Nearest(BR.Coordinates) = %s (%.4f km)", nearest.Alpha2, dist)
 	}
 
 	// AllSeq / OfficialSeq parity & early break.

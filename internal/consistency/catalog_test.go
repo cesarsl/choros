@@ -40,14 +40,11 @@ func TestCountryReferences(t *testing.T) {
 		if !ok || (p.WeekendEnd-p.WeekendStart+7)%7 == 6 {
 			t.Errorf("%s: missing preferences or no working days", c.Alpha2)
 		}
-		if a, ok := address.ByCountry(c.Alpha2); ok && a.PostalCodePattern != p.PostalCodePattern {
-			t.Errorf("%s: inconsistent postal patterns", c.Alpha2)
-		}
 		if nat, ok := names.NativeCountry(c.Alpha2); !ok || nat == "" {
 			t.Errorf("%s: missing native country endonym", c.Alpha2)
 		}
-		if geo.IsLandlocked(c.Alpha2) && geo.IsIsland(c.Alpha2) {
-			t.Errorf("%s: cannot be both landlocked and island", c.Alpha2)
+		if geo.IsLandlocked(c.Alpha2) && !geo.HasLandBorders(c.Alpha2) {
+			t.Errorf("%s: landlocked country must have land borders", c.Alpha2)
 		}
 		for _, nb := range geo.Neighbors(c.Alpha2) {
 			if !nb.IsValid() || !geo.SharesBorder(nb, c.Alpha2) {
@@ -77,8 +74,13 @@ func TestTerritoryReferences(t *testing.T) {
 		}
 	}
 	for m := range phone.AllSeq() {
-		if !m.Country.IsValid() {
+		c, ok := choros.ByAlpha2(m.Country)
+		if !ok {
 			t.Errorf("phone: unknown country %s", m.Country)
+			continue
+		}
+		if !slices.Contains(c.CallingCodes, m.CallingCode) {
+			t.Errorf("phone %s: CallingCode %s missing from choros.Country.CallingCodes %v", m.Country, m.CallingCode, c.CallingCodes)
 		}
 	}
 	for g := range group.AllSeq() {

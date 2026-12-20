@@ -24,12 +24,12 @@ func ExampleByAlpha2() {
 }
 
 func ExampleByPhoneNumber() {
-	countries, cc, ok := choros.ByPhoneNumber("+1-809-555-0100")
+	countries, cc, ok := choros.ByPhoneNumber("+55 11 99999-9999")
 	if ok {
 		fmt.Printf("+%s -> %s\n", cc, countries[0].Alpha2)
 	}
 	// Output:
-	// +1809 -> DO
+	// +55 -> BR
 }
 
 func ExampleByNumeric() {

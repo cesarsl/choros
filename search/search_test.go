@@ -46,7 +46,7 @@ func codes(list []choros.Country) []choros.Alpha2 {
 
 func TestRanking(t *testing.T) {
 	shared := codes(search.Countries("+1"))
-	if !slices.Contains(shared, choros.US) || !slices.Contains(shared, choros.CA) || !slices.IsSorted(shared) {
+	if len(shared) != 25 || !slices.Contains(shared, choros.US) || !slices.Contains(shared, choros.CA) || !slices.Contains(shared, choros.DO) || !slices.IsSorted(shared) {
 		t.Fatal(shared)
 	}
 	got := codes(search.Countries("guinea"))

@@ -2,7 +2,6 @@
 // including preferred language, measurement system, temperature unit, paper size,
 // number separators, default calendar and numbering system, date order/format,
 // clock hour cycle (12h/24h), first day of week, and weekend days.
-// Postal code patterns are sourced from choros/address (Google libaddressinput).
 package preferences
 
 import (
@@ -87,7 +86,6 @@ type Preferences struct {
 	CurrencyPattern   string              `json:"currency_pattern"` // CLDR standard currency pattern for Latin digits.
 	DecimalSeparator  string              `json:"decimal_separator"`
 	GroupSeparator    string              `json:"group_separator"`
-	PostalCodePattern string              `json:"postal_code_pattern,omitempty"`
 	HourCycle         HourCycle           `json:"hour_cycle"`
 	DateOrder         DateOrder           `json:"date_order"`
 	DateFormat        string              `json:"date_format"`

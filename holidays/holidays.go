@@ -273,17 +273,9 @@ func Sources(country choros.Alpha2) []Source {
 // ByCountry returns all available national entries in date order, including
 // optional days. For GB and ES only national dates common to all divisions or
 // autonomous communities are included. It returns nil for an unsupported
-// country or year.
+// country or year. For regional calendars, use ForSubdivision(region).Holidays(year).
 func ByCountry(country choros.Alpha2, year int) []Holiday {
 	return ForCountry(country).Holidays(year)
-}
-
-// BySubdivision returns regional and national holidays for supported ISO 3166-2
-// subdivisions (GB divisions, German Länder, Brazilian federative units,
-// Canadian provinces and territories, and Spanish autonomous communities and
-// cities). Unsupported subdivisions and years return nil.
-func BySubdivision(region subdivision.Code, year int) []Holiday {
-	return ForSubdivision(region).Holidays(year)
 }
 
 // IsHoliday reports whether the local date of t is a non-optional national

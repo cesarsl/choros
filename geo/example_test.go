@@ -11,12 +11,12 @@ func ExampleNeighbors() {
 	fmt.Println("US neighbors:", geo.Neighbors("US"))
 	fmt.Println("BR borders AR:", geo.SharesBorder("BR", "AR"))
 	fmt.Println("CH landlocked:", geo.IsLandlocked("CH"))
-	fmt.Println("JP island:", geo.IsIsland("JP"))
+	fmt.Println("JP has land borders:", geo.HasLandBorders("JP"))
 	// Output:
 	// US neighbors: [CA MX]
 	// BR borders AR: true
 	// CH landlocked: true
-	// JP island: true
+	// JP has land borders: false
 }
 
 func ExampleNearest() {

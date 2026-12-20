@@ -38,7 +38,7 @@ func TestCatalog(t *testing.T) {
 			}
 		}
 	}
-	if holidays.Coverage("XX") != nil || holidays.ByCountry("XX", 2026) != nil || holidays.BySubdivision("US-CA", 2026) != nil || holidays.BySubdivision("BR-ZZ", 2026) != nil || holidays.ByCountry(choros.BR, 1900) != nil {
+	if holidays.Coverage("XX") != nil || holidays.ByCountry("XX", 2026) != nil || holidays.ForSubdivision("US-CA").Holidays(2026) != nil || holidays.ForSubdivision("BR-ZZ").Holidays(2026) != nil || holidays.ByCountry(choros.BR, 1900) != nil {
 		t.Fatal("unsupported coverage")
 	}
 }
@@ -77,7 +77,7 @@ func TestRegionalBankHolidays(t *testing.T) {
 	if holidays.IsHoliday(choros.GB, date) {
 		t.Fatal("Scotland-only holiday in UK calendar")
 	}
-	scotland := holidays.BySubdivision("GB-SCT", 2026)
+	scotland := holidays.ForSubdivision("GB-SCT").Holidays(2026)
 	if !slices.ContainsFunc(scotland, func(h holidays.Holiday) bool {
 		return h.Date == date && h.Subdivision == "GB-SCT" && h.Type == holidays.Bank
 	}) {
@@ -132,7 +132,7 @@ func TestExpandedCoverage(t *testing.T) {
 		region subdivision.Code
 		day    int
 	}{{"BR-BA", 2}, {"BR-SP", 9}} {
-		entries := holidays.BySubdivision(tc.region, 2026)
+		entries := holidays.ForSubdivision(tc.region).Holidays(2026)
 		if len(entries) != 11 {
 			t.Fatal(tc.region, entries)
 		}
@@ -242,7 +242,7 @@ func TestGermanLaenderAndBrazilianUFs(t *testing.T) {
 		holidays.ForSubdivision("BR-SP").IsHoliday(time.Date(2026, 2, 17, 0, 0, 0, 0, time.UTC)) {
 		t.Fatal("Carnaval Tuesday should be regional holiday in BR-RJ but not BR-SP")
 	}
-	scHolidays := holidays.BySubdivision("BR-SC", 2026)
+	scHolidays := holidays.ForSubdivision("BR-SC").Holidays(2026)
 	for _, wantDate := range []string{"2026-08-16", "2026-11-29"} {
 		if !slices.ContainsFunc(scHolidays, func(h holidays.Holiday) bool {
 			return h.Date.Format(time.DateOnly) == wantDate && h.Observed && h.Type == holidays.Regional
@@ -250,7 +250,7 @@ func TestGermanLaenderAndBrazilianUFs(t *testing.T) {
 			t.Fatalf("BR-SC missing Sunday-shifted holiday on %s", wantDate)
 		}
 	}
-	if len(holidays.BySubdivision("BR-RO", 2026)) != 11 || holidays.ForSubdivision("BR-RO").IsHoliday(time.Date(2026, 6, 18, 0, 0, 0, 0, time.UTC)) {
+	if len(holidays.ForSubdivision("BR-RO").Holidays(2026)) != 11 || holidays.ForSubdivision("BR-RO").IsHoliday(time.Date(2026, 6, 18, 0, 0, 0, 0, time.UTC)) {
 		t.Fatal("BR-RO should only include Jan 4 plus 10 national holidays (ADI 3940)")
 	}
 }

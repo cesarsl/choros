@@ -531,7 +531,6 @@ func runGenerator(rootDir, dataDir string) error {
 			CurrencyPattern:   numFmt.CurrencyPattern,
 			DecimalSeparator:  numFmt.Decimal,
 			GroupSeparator:    numFmt.Group,
-			PostalCodePattern: rawAddresses[c.Alpha2].Zip,
 			HourCycle:         hc,
 			DateOrder:         deriveDateOrder(dateFmt),
 			DateFormat:        dateFmt,

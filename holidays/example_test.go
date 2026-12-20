@@ -45,8 +45,8 @@ func ExampleBusinessDaysBetween() {
 	// 2
 }
 
-func ExampleBySubdivision() {
-	for _, h := range holidays.BySubdivision("BR-SP", 2026) {
+func ExampleCalendar_Holidays() {
+	for _, h := range holidays.ForSubdivision("BR-SP").Holidays(2026) {
 		if h.Type == holidays.Regional {
 			fmt.Printf("%s %s (%s)\n", h.Date.Format(time.DateOnly), h.Name, h.EnglishName())
 		}

@@ -821,7 +821,6 @@ type genPreferences struct {
 	CurrencyPattern   string
 	DecimalSeparator  string
 	GroupSeparator    string
-	PostalCodePattern string
 	HourCycle         string
 	DateOrder         string
 	DateFormat        string
@@ -846,9 +845,6 @@ func emitPreferences(path string, prefs []genPreferences) error {
 		fmt.Fprintf(&buf, ", MeasurementSystem: %q, TemperatureUnit: %q, PaperSize: %q, DecimalSeparator: %q, GroupSeparator: %q",
 			p.Measurement, p.Temperature, p.PaperSize, p.DecimalSeparator, p.GroupSeparator)
 		fmt.Fprintf(&buf, ", CurrencyPattern: %q", p.CurrencyPattern)
-		if p.PostalCodePattern != "" {
-			fmt.Fprintf(&buf, ", PostalCodePattern: %q", p.PostalCodePattern)
-		}
 		fmt.Fprintf(&buf, ", HourCycle: %q, DateOrder: %q, DateFormat: %q, Calendar: %q, NumberingSystem: %q, FirstDayOfWeek: %s, WeekendStart: %s, WeekendEnd: %s},\n",
 			p.HourCycle, p.DateOrder, p.DateFormat, p.Calendar, p.NumberingSystem, p.FirstDayOfWeek, p.WeekendStart, p.WeekendEnd)
 		idxCountry[p.Country] = i

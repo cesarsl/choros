@@ -45,13 +45,13 @@ func TestBordersAndTopology(t *testing.T) {
 			t.Errorf("did not expect %s to be landlocked", coastal)
 		}
 	}
-	for _, island := range []choros.Alpha2{"JP", "IS", "AU", "NZ", "MG", "CU"} {
-		if !geo.IsIsland(island) {
-			t.Errorf("expected %s to be an island (no land borders)", island)
+	for _, borderless := range []choros.Alpha2{"JP", "IS", "AU", "NZ", "MG", "CU"} {
+		if geo.HasLandBorders(borderless) {
+			t.Errorf("did not expect %s to have land borders", borderless)
 		}
 	}
-	if geo.IsIsland("GB") || geo.IsIsland("BR") || geo.IsIsland("XX") {
-		t.Fatal("unexpected IsIsland result for GB, BR, or XX")
+	if !geo.HasLandBorders("GB") || !geo.HasLandBorders("BR") || geo.HasLandBorders("XX") {
+		t.Fatal("unexpected HasLandBorders result for GB, BR, or XX")
 	}
 
 	// LandlockedSeq parity.
@@ -110,10 +110,14 @@ func TestSpatialCalculations(t *testing.T) {
 		t.Errorf("Bearing due east = %.2f, want ~90", b)
 	}
 
-	// Nearest to Tokyo coordinates -> JP.
+	// Nearest to Tokyo coordinates -> JP, and BR coordinates -> BR.
 	nearest, dist := geo.Nearest(choros.Coordinates{Latitude: 35.6762, Longitude: 139.6503})
 	if nearest.Alpha2 != "JP" || dist > 50 {
 		t.Fatalf("Nearest(Tokyo) = %s (%.1f km), want JP", nearest.Alpha2, dist)
+	}
+	br, _ := choros.ByAlpha2(choros.BR)
+	if nearestBR, d := geo.Nearest(br.Coordinates); nearestBR.Alpha2 != choros.BR || d > 0.01 {
+		t.Fatalf("Nearest(BR.Coordinates) = %s (%.4f km)", nearestBR.Alpha2, d)
 	}
 }
 
