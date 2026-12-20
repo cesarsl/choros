@@ -3,6 +3,17 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [v1.20261220.4] - 2026-12-20
+
+### Added
+- `timezone.FromWindows(name, territory...)` and `timezone.ToWindows(id)` backed by pinned CLDR `windowsZones.json`.
+- Statutory holiday calendars (2026–2030) for Bulgaria (`BG`, Labour Code Art. 154 including Art. 154(2) substitute rule), Estonia (`EE`), Greece (`GR`, Law 4808/2021 Art. 60), Croatia (`HR`, NN 110/2019), Lithuania (`LT`, Labour Code Art. 123), Luxembourg (`LU`, Art. L.232-2), Latvia (`LV`, including May 4 / Nov 18 Monday shift), Slovenia (`SI`, ZPDPD), and Slovakia (`SK`, Act No. 241/1993 Coll. including 2026 consolidation adjustments), bringing coverage to 36 countries and 79 subdivisions.
+- `search.Languages`, `search.Scripts`, and `search.Groups` ranked multilingual lookups.
+- Runnable `Example*` tests for `phone.Parse`/`FormatE164`, `names.TimezoneCityByName`/`FormatMinor`, `currency.FormatMinorWithSymbol`, `timezone.FromWindows`, and `search.Languages`/`Scripts`/`Groups`, plus `FuzzParse`, cross-package round-trip checks in `internal/consistency`, and codec/iterator coverage tests in root, `group`, `subdivision`, and `travel`.
+
+### Changed
+- Normalized `internal/gen/data/cldr_timezone_cities.json` (and `names/data_gen.go`) deterministically via the sorted `extractExemplarCities` pass.
+
 ## [v1.20261220.3] - 2026-12-20
 
 ### Added

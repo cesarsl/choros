@@ -209,4 +209,38 @@ func TestCatalogJSONRoundTrip(t *testing.T) {
 			t.Errorf("names.SupportedLocales() entry %q failed ParseBCP47: %v", loc, err)
 		}
 	}
+
+	// phone.Parse round-trips formatted national numbers back to the expected country & E.164.
+	// AR (domestic mobile "15" transform) and BY ("8 0" trunk prefix) require
+	// libphonenumber's nationalPrefixTransformRule, which choros/phone does not embed.
+	for m := range phone.AllSeq() {
+		if m.ExampleNumber == "" || m.Country == choros.AR || m.Country == choros.BY {
+			continue
+		}
+		nat, ok := phone.FormatNational(m.Country, m.ExampleNumber)
+		if !ok {
+			t.Errorf("phone.FormatNational(%s, %q) failed", m.Country, m.ExampleNumber)
+			continue
+		}
+		parsed, err := phone.Parse(nat, m.Country)
+		wantE164 := "+" + string(m.CallingCode) + m.ExampleNumber
+		if err != nil || parsed.E164 != wantE164 {
+			t.Errorf("phone.Parse(FormatNational(%s, %q)=%q) = (%+v, %v), want %s",
+				m.Country, m.ExampleNumber, nat, parsed, err, wantE164)
+		}
+	}
+
+	// names.TimezoneCityByName round-trips every localized exemplar city to a valid zone.
+	for z := range timezone.AllSeq() {
+		if city, ok := names.TimezoneCity(z.ID, "en"); ok {
+			if got, ok := names.TimezoneCityByName(city, "en"); !ok || !got.ID.IsValid() {
+				t.Errorf("names.TimezoneCityByName(%q, en) for %s = (%+v, %v)", city, z.ID, got, ok)
+			}
+		}
+		if win, ok := timezone.ToWindows(z.ID); ok {
+			if back, ok := timezone.FromWindows(win); !ok || (back != "Etc/UTC" && !back.IsValid()) {
+				t.Errorf("timezone.FromWindows(%q) for %s = (%q, %v)", win, z.ID, back, ok)
+			}
+		}
+	}
 }

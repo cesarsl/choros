@@ -79,6 +79,7 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef string)
 		"cldr_measurement_data.json":        cldrCoreBase + "/measurementData.json",
 		"cldr_week_data.json":               cldrCoreBase + "/weekData.json",
 		"cldr_time_data.json":               cldrCoreBase + "/timeData.json",
+		"cldr_windows_zones.json":           cldrCoreBase + "/windowsZones.json",
 		"libphonenumber_short_numbers.xml":  fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/ShortNumberMetadata.xml", libphonenumberRef),
 		"libphonenumber_phone_metadata.xml": fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/PhoneNumberMetadata.xml", libphonenumberRef),
 		"iana_language_subtags.txt":         "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",

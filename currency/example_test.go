@@ -33,3 +33,12 @@ func ExampleFormatMinor() {
 	// Output:
 	// R$ 1.234,56 | $1,234.56 | 1.234,56 €
 }
+
+func ExampleFormatMinorWithSymbol() {
+	s, ok := currency.FormatMinorWithSymbol(123456, currency.USD, choros.BR, "US$")
+	if ok {
+		fmt.Println(s)
+	}
+	// Output:
+	// US$ 1.234,56
+}

@@ -57,8 +57,8 @@ func TestBuildUpstreamSources(t *testing.T) {
 			t.Errorf("buildUpstreamSources[%q] = (%q, %v), want substring %q", file, u, ok, substr)
 		}
 	}
-	if len(got) != 20+len(supportedNameLocales) {
-		t.Errorf("buildUpstreamSources count = %d, want %d", len(got), 20+len(supportedNameLocales))
+	if len(got) != 21+len(supportedNameLocales) {
+		t.Errorf("buildUpstreamSources count = %d, want %d", len(got), 21+len(supportedNameLocales))
 	}
 }
 

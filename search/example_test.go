@@ -55,3 +55,40 @@ func ExampleTimezones() {
 	// calcutta -> Asia/Kolkata
 	// tokoy -> Asia/Tokyo
 }
+
+func ExampleLanguages() {
+	for _, q := range []string{"por", "Deutsch", "alemao"} {
+		matches := search.Languages(q)
+		if len(matches) > 0 {
+			fmt.Printf("%s -> %s (%s)\n", q, matches[0].Code, matches[0].Name)
+		}
+	}
+	// Output:
+	// por -> pt (Portuguese)
+	// Deutsch -> de (German)
+	// alemao -> de (German)
+}
+
+func ExampleScripts() {
+	for _, q := range []string{"Latn", "cirilico"} {
+		matches := search.Scripts(q)
+		if len(matches) > 0 {
+			fmt.Printf("%s -> %s (%s)\n", q, matches[0].Code, matches[0].Name)
+		}
+	}
+	// Output:
+	// Latn -> Latn (Latin)
+	// cirilico -> Cyrl (Cyrillic)
+}
+
+func ExampleGroups() {
+	for _, q := range []string{"Uniao Europeia", "Schengn"} {
+		matches := search.Groups(q)
+		if len(matches) > 0 {
+			fmt.Printf("%s -> %s\n", q, matches[0].Code)
+		}
+	}
+	// Output:
+	// Uniao Europeia -> EU
+	// Schengn -> SCHENGEN
+}

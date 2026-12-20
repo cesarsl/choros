@@ -193,13 +193,18 @@
       "size": 22284
     },
     "cldr_timezone_cities.json": {
-      "sha256": "fcec18d6db49590c5152d243a97d489c2cb82d151d199aac00ec9f81b531c5cd",
-      "size": 187949
+      "sha256": "379edccb90b24157b4d5f01b71519a6fae6d8bce676c3eb336a295bb9de6ebaa",
+      "size": 187946
     },
     "cldr_week_data.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-core/supplemental/weekData.json",
       "sha256": "41f6cf7ae9b1123375f08a074e4a869406ea6b33a51ac51bd3d4b9f9581e1701",
       "size": 11204
+    },
+    "cldr_windows_zones.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-core/supplemental/windowsZones.json",
+      "sha256": "d883b3715b5982a4e0058099a7c0b50d133249ed7cb657ad7f12c785200969be",
+      "size": 90051
     },
     "holidays_br.csv": {
       "url": "https://www.gov.br/gestao/pt-br/assuntos/noticias/2025/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2026/",

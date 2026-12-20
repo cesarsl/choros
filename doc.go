@@ -20,9 +20,9 @@
 //   - choros/names: Unicode CLDR localized country, region, group, currency (names & symbols), language, script, and timezone city names plus native endonyms across 24 locales
 //   - choros/phone: Google libphonenumber E.164 parsing, validation, Type classification, national/international formatting, and dialing rules
 //   - choros/preferences: CLDR regional defaults (units, clock, week, business days, date, calendar, numbering)
-//   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, and timezones
+//   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, timezones, languages, scripts, and groups
 //   - choros/subdivision: ISO 3166-2 subdivisions with hierarchy and diacritic-insensitive search
-//   - choros/timezone: canonical IANA timezones, legacy aliases, instant conversion, UTC offsets, DST, and Nearest
+//   - choros/timezone: canonical IANA timezones, legacy aliases, CLDR Windows timezone mapping, instant conversion, UTC offsets, DST, and Nearest
 //   - choros/travel: emergency numbers (libphonenumber), driving side, and electrical standards
 package choros
 

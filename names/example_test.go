@@ -65,3 +65,20 @@ func ExampleRegionByName() {
 	// Output:
 	// 005 South America
 }
+
+func ExampleTimezoneCityByName() {
+	tz, ok := names.TimezoneCityByName("Nova York", "pt")
+	if ok {
+		fmt.Println(tz.ID)
+	}
+	// Output:
+	// America/New_York
+}
+
+func ExampleFormatMinor() {
+	usd, _ := names.FormatMinor(123456, "USD", choros.BR, "pt")
+	jpy, _ := names.FormatMinor(123456, "JPY", choros.BR, "pt")
+	fmt.Printf("%s | %s\n", usd, jpy)
+	// Output:
+	// US$ 1.234,56 | JP¥ 123.456
+}

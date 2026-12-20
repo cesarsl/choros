@@ -38,3 +38,26 @@ func ExampleParseE164Candidates() {
 	// CC
 	// CX
 }
+
+func ExampleParse() {
+	local, err := phone.Parse("020 7946 0958", choros.GB)
+	if err == nil {
+		fmt.Printf("local: %s (%s)\n", local.E164, local.Type)
+	}
+	idd, err := phone.Parse("011 55 11 96123-4567", choros.US)
+	if err == nil {
+		fmt.Printf("idd: %s (%s)\n", idd.E164, idd.Country)
+	}
+	// Output:
+	// local: +442079460958 (fixed_line)
+	// idd: +5511961234567 (BR)
+}
+
+func ExampleFormatE164() {
+	e164, ok := phone.FormatE164(choros.BR, "(11) 96123-4567")
+	if ok {
+		fmt.Println(e164)
+	}
+	// Output:
+	// +5511961234567
+}

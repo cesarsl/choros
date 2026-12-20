@@ -104,6 +104,21 @@ func TestGroups(t *testing.T) {
 	if !group.IsMember("ch", "schengen") || len(group.ByCountry("ch")) == 0 || len(group.ByCountry("ch")) != len(group.ByCountry(choros.CH)) {
 		t.Fatal("unexpected case-insensitive group ByCountry/IsMember")
 	}
+	if b, err := group.EU.MarshalText(); err != nil || string(b) != "EU" {
+		t.Fatalf("MarshalText = %q, err=%v", b, err)
+	}
+	if b, err := json.Marshal(group.EU); err != nil || string(b) != `"EU"` {
+		t.Fatalf("json.Marshal = %q, err=%v", b, err)
+	}
+	if err := json.Unmarshal([]byte(`123`), &gc); err == nil {
+		t.Fatal("expected error unmarshaling non-string JSON")
+	}
+	if _, ok := group.ByCode(" eu "); !ok {
+		t.Fatal("expected trimmed lowercase ByCode")
+	}
+	if _, ok := group.ByCode("UNKNOWN"); ok {
+		t.Fatal("expected unknown ByCode to fail")
+	}
 }
 
 func BenchmarkIsMember(b *testing.B) {

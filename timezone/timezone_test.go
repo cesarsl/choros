@@ -171,3 +171,55 @@ func BenchmarkTimezoneByID(b *testing.B) {
 		}
 	}
 }
+
+func TestWindowsZones(t *testing.T) {
+	tests := []struct {
+		win       string
+		territory choros.Alpha2
+		want      timezone.ID
+	}{
+		{"E. South America Standard Time", "", "America/Sao_Paulo"},
+		{"e. south america standard time", "", "America/Sao_Paulo"},
+		{"India Standard Time", "", "Asia/Kolkata"},
+		{"Eastern Standard Time", "", "America/New_York"},
+		{"Eastern Standard Time", choros.CA, "America/Toronto"},
+		{"Alaskan Standard Time", "", "America/Anchorage"},
+		{"UTC", "", "Etc/UTC"},
+	}
+	for _, tc := range tests {
+		var got timezone.ID
+		var ok bool
+		if tc.territory == "" {
+			got, ok = timezone.FromWindows(tc.win)
+		} else {
+			got, ok = timezone.FromWindows(tc.win, tc.territory)
+		}
+		if !ok || got != tc.want {
+			t.Errorf("FromWindows(%q, %q) = (%q, %v), want %q", tc.win, tc.territory, got, ok, tc.want)
+		}
+	}
+	if _, ok := timezone.FromWindows("Not A Real Zone"); ok {
+		t.Fatal("expected unknown Windows zone to fail")
+	}
+	if _, ok := timezone.FromWindows("   "); ok {
+		t.Fatal("expected blank Windows zone to fail")
+	}
+
+	revTests := map[timezone.ID]string{
+		"America/Sao_Paulo": "E. South America Standard Time",
+		"Asia/Kolkata":      "India Standard Time",
+		"Asia/Calcutta":     "India Standard Time",
+		"America/New_York":  "Eastern Standard Time",
+		"america/new_york":  "Eastern Standard Time",
+		"UTC":               "UTC",
+		"Etc/UTC":           "UTC",
+	}
+	for id, want := range revTests {
+		if got, ok := timezone.ToWindows(id); !ok || got != want {
+			t.Errorf("ToWindows(%q) = (%q, %v), want %q", id, got, ok, want)
+		}
+	}
+	if _, ok := timezone.ToWindows("Mars/Olympus_Mons"); ok {
+		t.Fatal("expected unknown IANA zone to fail ToWindows")
+	}
+}

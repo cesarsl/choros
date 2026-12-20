@@ -309,3 +309,28 @@ func TestParseAndFormatE164(t *testing.T) {
 		}
 	}
 }
+
+func FuzzParse(f *testing.F) {
+	for _, seed := range []struct {
+		raw, cc string
+	}{
+		{"+55 11 96123-4567", "US"},
+		{"(11) 96123-4567", "BR"},
+		{"020 7946 0958", "GB"},
+		{"011 55 11 96123-4567", "US"},
+		{"416-555-0100", "US"},
+		{"", "BR"},
+		{"abc", "XX"},
+	} {
+		f.Add(seed.raw, seed.cc)
+	}
+	f.Fuzz(func(t *testing.T, raw, cc string) {
+		n, err := phone.Parse(raw, choros.Alpha2(cc))
+		if err != nil {
+			return
+		}
+		if !n.Country.IsValid() || !phone.ValidateE164(n.E164) {
+			t.Fatalf("Parse(%q, %q) returned invalid Number: %+v", raw, cc, n)
+		}
+	})
+}

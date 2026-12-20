@@ -235,6 +235,65 @@ func BenchmarkTimezones(b *testing.B) {
 	}
 }
 
+func TestLanguagesScriptsGroups(t *testing.T) {
+	for q, want := range map[string]string{
+		"pt":         "pt",
+		"por":        "pt",
+		"Portugues":  "pt",
+		"portuguese": "pt",
+		"Deutsch":    "de",
+		"日本語":        "ja",
+		"alemao":     "de",
+	} {
+		got := search.Languages(q)
+		if len(got) == 0 || string(got[0].Code) != want {
+			t.Errorf("Languages(%q) = %v, want %s first", q, got, want)
+		}
+	}
+	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
+		if got := search.Languages(q); got != nil {
+			t.Errorf("Languages(%q) matched %v", q, got)
+		}
+	}
+
+	for q, want := range map[string]string{
+		"Latn":     "Latn",
+		"latn":     "Latn",
+		"Cyrillic": "Cyrl",
+		"cirilico": "Cyrl",
+		"Arabic":   "Arab",
+		"Hant":     "Hant",
+	} {
+		got := search.Scripts(q)
+		if len(got) == 0 || string(got[0].Code) != want {
+			t.Errorf("Scripts(%q) = %v, want %s first", q, got, want)
+		}
+	}
+	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
+		if got := search.Scripts(q); got != nil {
+			t.Errorf("Scripts(%q) matched %v", q, got)
+		}
+	}
+
+	for q, want := range map[string]string{
+		"EU":             "EU",
+		"mercosur":       "MERCOSUR",
+		"Uniao Europeia": "EU",
+		"Eurozone":       "EZ",
+		"Schengn":        "SCHENGEN",
+	} {
+		got := search.Groups(q)
+		if len(got) == 0 || string(got[0].Code) != want {
+			t.Errorf("Groups(%q) = %v, want %s first", q, got, want)
+		}
+	}
+	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
+		if got := search.Groups(q); got != nil {
+			t.Errorf("Groups(%q) matched %v", q, got)
+		}
+	}
+}
+
 func FuzzSearch(f *testing.F) {
 	for _, seed := range []string{"Brasil", "Brazli", "R$", "São Paulo", "calcutta", "日本", "US-CA", "+55", "", "\xff"} {
 		f.Add(seed)
@@ -260,5 +319,8 @@ func FuzzSearch(f *testing.F) {
 				t.Fatalf("Timezones(%q) returned invalid ID %q", q, tz.ID)
 			}
 		}
+		_ = search.Languages(q)
+		_ = search.Scripts(q)
+		_ = search.Groups(q)
 	})
 }

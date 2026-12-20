@@ -99,20 +99,25 @@ func cloneZone(z Zone) Zone {
 }
 
 type lowerMaps struct {
-	byID    map[string]ID
-	byAlias map[string]ID
+	byID      map[string]ID
+	byAlias   map[string]ID
+	byWindows map[string]string
 }
 
 var lowerIndex = sync.OnceValue(func() lowerMaps {
 	m := lowerMaps{
-		byID:    make(map[string]ID, len(allZones)),
-		byAlias: make(map[string]ID, len(aliasToCanonical)),
+		byID:      make(map[string]ID, len(allZones)),
+		byAlias:   make(map[string]ID, len(aliasToCanonical)),
+		byWindows: make(map[string]string, len(windowsToIANA)),
 	}
 	for _, z := range allZones {
 		m.byID[strings.ToLower(string(z.ID))] = z.ID
 	}
 	for alias, canon := range aliasToCanonical {
 		m.byAlias[strings.ToLower(alias)] = canon
+	}
+	for name := range windowsToIANA {
+		m.byWindows[strings.ToLower(name)] = name
 	}
 	return m
 })
@@ -207,6 +212,52 @@ func Aliases(id ID) []string {
 		return nil
 	}
 	return slices.Clone(canonicalToAliases[canon])
+}
+
+// FromWindows maps a Windows timezone name (e.g. "E. South America Standard Time",
+// "Eastern Standard Time", "India Standard Time", "UTC") to its canonical IANA timezone
+// ID using Unicode CLDR windowsZones.json. Matching is case-insensitive. When territory
+// is supplied, the territory-specific mapping is preferred (falling back to the global
+// "001" default). "UTC" maps to "Etc/UTC" (accepted by LoadLocation and Convert).
+func FromWindows(name string, territory ...choros.Alpha2) (ID, bool) {
+	trimmed := strings.TrimSpace(name)
+	if trimmed == "" {
+		return "", false
+	}
+	winName := trimmed
+	if _, ok := windowsToIANA[winName]; !ok {
+		var found bool
+		winName, found = lowerIndex().byWindows[strings.ToLower(trimmed)]
+		if !found {
+			return "", false
+		}
+	}
+	if len(territory) > 0 {
+		cc := strings.ToUpper(strings.TrimSpace(string(territory[0])))
+		if cc != "" {
+			if id, ok := windowsTerritoryToIANA[winName+"|"+cc]; ok {
+				return id, true
+			}
+		}
+	}
+	id, ok := windowsToIANA[winName]
+	return id, ok
+}
+
+// ToWindows maps an IANA timezone ID (canonical or legacy alias, case-insensitive,
+// including "UTC" and "Etc/UTC") to its primary Windows timezone name from Unicode
+// CLDR windowsZones.json (e.g. "America/Sao_Paulo" -> "E. South America Standard Time").
+func ToWindows(id ID) (string, bool) {
+	raw := strings.TrimSpace(string(id))
+	if strings.EqualFold(raw, "UTC") || strings.EqualFold(raw, "Etc/UTC") {
+		return "UTC", true
+	}
+	canon, ok := Canonical(raw)
+	if !ok {
+		return "", false
+	}
+	name, ok := ianaToWindows[canon]
+	return name, ok
 }
 
 // Nearest returns the canonical IANA timezone whose reference coordinates are closest

@@ -479,11 +479,68 @@ func TestAdditionalStatutoryCountries(t *testing.T) {
 		t.Fatal("ZA Sunday-to-Monday rule failed for 2026-08-09/10")
 	}
 	// Every generated holiday should have a translated or English label (no untranslated non-English fallback check needed).
-	for _, cc := range []choros.Alpha2{choros.CO, choros.CZ, choros.HU, choros.RO, choros.ZA} {
+	for _, cc := range []choros.Alpha2{
+		choros.CO, choros.CZ, choros.HU, choros.RO, choros.ZA,
+		choros.BG, choros.EE, choros.GR, choros.HR, choros.LT,
+		choros.LU, choros.LV, choros.SI, choros.SK,
+	} {
 		for _, h := range holidays.ByCountry(cc, 2026) {
 			if h.EnglishName() == "" {
 				t.Errorf("%s %s: empty EnglishName", cc, h.Date.Format(time.DateOnly))
 			}
 		}
+	}
+
+	// Bulgaria: Art. 154(2) — 2027 May 1 (Sat) skips Orthodox Easter Sun/Mon (May 2–3) -> Tue May 4.
+	if !holidays.IsHoliday(choros.BG, time.Date(2027, 5, 4, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.BG, time.Date(2026, 12, 28, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("BG Art. 154(2) substitute rule failed")
+	}
+	// Estonia: 12 statutory days (Pühade ja tähtpäevade seadus).
+	if got := holidays.ByCountry(choros.EE, 2026); len(got) != 12 {
+		t.Fatalf("EE 2026 count = %d, want 12", len(got))
+	}
+	// Greece: 9 mandatory statutory holidays (Law 4808/2021 Art. 60), Orthodox Easter Monday 2026-04-13.
+	if got := holidays.ByCountry(choros.GR, 2026); len(got) != 9 ||
+		!holidays.IsHoliday(choros.GR, time.Date(2026, 4, 13, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("GR 2026 check failed: len=%d", len(got))
+	}
+	// Croatia: 14 statutory days (NN 110/2019), including Nov 18 Remembrance Day.
+	if got := holidays.ByCountry(choros.HR, 2026); len(got) != 14 ||
+		!holidays.IsHoliday(choros.HR, time.Date(2026, 11, 18, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("HR 2026 check failed: len=%d", len(got))
+	}
+	// Lithuania: 16 statutory days (Labour Code Art. 123), including Nov 2 All Souls' Day.
+	if got := holidays.ByCountry(choros.LT, 2026); len(got) != 16 ||
+		!holidays.IsHoliday(choros.LT, time.Date(2026, 11, 2, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("LT 2026 check failed: len=%d", len(got))
+	}
+	// Luxembourg: 11 statutory days (Art. L.232-2), including May 9 Europe Day.
+	if got := holidays.ByCountry(choros.LU, 2026); len(got) != 11 ||
+		!holidays.IsHoliday(choros.LU, time.Date(2026, 5, 9, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("LU 2026 check failed: len=%d", len(got))
+	}
+	// Latvia: 2027-05-04 is Tuesday (no shift); 2028-11-18 is Saturday -> Monday 2028-11-20 observed.
+	if !holidays.IsHoliday(choros.LV, time.Date(2028, 11, 20, 0, 0, 0, 0, time.UTC)) ||
+		holidays.IsHoliday(choros.LV, time.Date(2026, 5, 5, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("LV May 4 / Nov 18 Monday shift check failed")
+	}
+	// Slovenia: 15 work-free statutory days (ZPDPD), including Jan 2 and May 2.
+	if got := holidays.ByCountry(choros.SI, 2026); len(got) != 15 ||
+		!holidays.IsHoliday(choros.SI, time.Date(2026, 1, 2, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.SI, time.Date(2026, 5, 2, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("SI 2026 check failed: len=%d", len(got))
+	}
+	// Slovakia: 11 non-working days in 2026 (May 8 & Sep 15 temporary working days); 13 in 2027.
+	if got := holidays.ByCountry(choros.SK, 2026); len(got) != 11 ||
+		holidays.IsHoliday(choros.SK, time.Date(2026, 5, 8, 0, 0, 0, 0, time.UTC)) ||
+		holidays.IsHoliday(choros.SK, time.Date(2026, 9, 15, 0, 0, 0, 0, time.UTC)) ||
+		holidays.IsHoliday(choros.SK, time.Date(2026, 11, 17, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("SK 2026 consolidation check failed: len=%d", len(got))
+	}
+	if got := holidays.ByCountry(choros.SK, 2027); len(got) != 13 ||
+		!holidays.IsHoliday(choros.SK, time.Date(2027, 5, 8, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.SK, time.Date(2027, 9, 15, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("SK 2027 check failed: len=%d", len(got))
 	}
 }

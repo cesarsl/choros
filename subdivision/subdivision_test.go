@@ -122,6 +122,15 @@ func TestSubdivisionAppendTextAndSQL(t *testing.T) {
 	if err := c.Scan("XX-99"); err == nil {
 		t.Fatal("expected error scanning invalid code")
 	}
+	if b, err := subdivision.Code("BR-SP").MarshalText(); err != nil || string(b) != "BR-SP" {
+		t.Fatalf("MarshalText = %q, err=%v", b, err)
+	}
+	if b, err := json.Marshal(subdivision.Code("BR-SP")); err != nil || string(b) != `"BR-SP"` {
+		t.Fatalf("json.Marshal = %q, err=%v", b, err)
+	}
+	if err := json.Unmarshal([]byte(`123`), &c); err == nil {
+		t.Fatal("expected error unmarshaling non-string JSON")
+	}
 }
 
 func BenchmarkSubdivisionByCode(b *testing.B) {

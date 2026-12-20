@@ -1,6 +1,7 @@
 // Package search provides ranked, typo-tolerant lookup across countries,
-// subdivisions, currencies, and IANA timezones using identifiers, symbols,
-// aliases, and localized CLDR names from choros/names.
+// subdivisions, currencies, IANA timezones, languages, scripts, and geopolitical
+// groups using identifiers, symbols, aliases, native endonyms, and localized
+// CLDR names from choros/names.
 package search
 
 import (

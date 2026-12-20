@@ -70,6 +70,19 @@ func TestTravel(t *testing.T) {
 	if len(all) < 235 {
 		t.Fatalf("expected >=235 travel entries, got %d", len(all))
 	}
+	seqCount := 0
+	for range travel.AllSeq() {
+		seqCount++
+	}
+	if seqCount != len(all) {
+		t.Fatalf("AllSeq count = %d, want %d", seqCount, len(all))
+	}
+	if _, ok := travel.ByCountry(" br "); !ok {
+		t.Fatal("expected trimmed lowercase ByCountry")
+	}
+	if _, ok := travel.ByCountry("XX"); ok {
+		t.Fatal("expected unknown ByCountry to fail")
+	}
 }
 
 func FuzzIsEmergencyNumber(f *testing.F) {

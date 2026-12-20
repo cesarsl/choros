@@ -685,3 +685,66 @@ func FuzzByPhoneNumber(f *testing.F) {
 		}
 	})
 }
+
+func TestCodeJSONAndStringers(t *testing.T) {
+	check := func(name string, v any, want string) {
+		t.Helper()
+		b, err := json.Marshal(v)
+		if err != nil || string(b) != `"`+want+`"` {
+			t.Errorf("%s json.Marshal = %q, err=%v, want %q", name, b, err, want)
+		}
+	}
+	check("Alpha2", choros.BR, "BR")
+	check("Alpha3", choros.Alpha3("BRA"), "BRA")
+	check("Numeric", choros.Numeric("076"), "076")
+	check("RegionCode", choros.RegionCode("005"), "005")
+	check("CallingCode", choros.CallingCode("55"), "55")
+	check("CurrencyCode", choros.CurrencyCode("BRL"), "BRL")
+	check("LanguageCode", choros.LanguageCode("pt"), "pt")
+	check("ScriptCode", choros.ScriptCode("Latn"), "Latn")
+
+	if choros.RegionCode("005").String() != "005" ||
+		choros.LanguageCode("pt").String() != "pt" ||
+		choros.ScriptCode("Latn").String() != "Latn" ||
+		(choros.Coordinates{Latitude: -23.55, Longitude: -46.63}).String() == "" {
+		t.Fatal("unexpected String() output on root types")
+	}
+	var a2 choros.Alpha2
+	if err := json.Unmarshal([]byte(`"br"`), &a2); err != nil || a2 != choros.BR {
+		t.Fatalf("Alpha2.UnmarshalJSON = (%q, %v)", a2, err)
+	}
+	var a3 choros.Alpha3
+	if err := json.Unmarshal([]byte(`"bra"`), &a3); err != nil || a3 != "BRA" {
+		t.Fatalf("Alpha3.UnmarshalJSON = (%q, %v)", a3, err)
+	}
+	var num choros.Numeric
+	if err := json.Unmarshal([]byte(`"076"`), &num); err != nil || num != "076" {
+		t.Fatalf("Numeric.UnmarshalJSON = (%q, %v)", num, err)
+	}
+	var reg choros.RegionCode
+	if err := json.Unmarshal([]byte(`"005"`), &reg); err != nil || reg != "005" {
+		t.Fatalf("RegionCode.UnmarshalJSON = (%q, %v)", reg, err)
+	}
+	var cc choros.CallingCode
+	if err := json.Unmarshal([]byte(`"+55"`), &cc); err != nil || cc != "55" {
+		t.Fatalf("CallingCode.UnmarshalJSON = (%q, %v)", cc, err)
+	}
+	var cur choros.CurrencyCode
+	if err := json.Unmarshal([]byte(`"brl"`), &cur); err != nil || cur != "BRL" {
+		t.Fatalf("CurrencyCode.UnmarshalJSON = (%q, %v)", cur, err)
+	}
+	var lng choros.LanguageCode
+	if err := json.Unmarshal([]byte(`"PT"`), &lng); err != nil || lng != "pt" {
+		t.Fatalf("LanguageCode.UnmarshalJSON = (%q, %v)", lng, err)
+	}
+	var scr choros.ScriptCode
+	if err := json.Unmarshal([]byte(`"LATN"`), &scr); err != nil || scr != "Latn" {
+		t.Fatalf("ScriptCode.UnmarshalJSON = (%q, %v)", scr, err)
+	}
+	if _, ok := choros.RegionByCode("999"); ok {
+		t.Fatal("expected unknown RegionByCode to fail")
+	}
+	if choros.ScriptCode("1234").IsValidFormat() || choros.ScriptCode("La").IsValidFormat() {
+		t.Fatal("expected invalid ScriptCode formats to fail")
+	}
+}

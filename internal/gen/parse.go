@@ -509,6 +509,94 @@ func parseTZBackward(dataDir string, canonicalZones map[string]bool) (map[string
 	return resolved, nil
 }
 
+type genWindowsZones struct {
+	DefaultToIANA   map[string]string
+	TerritoryToIANA map[string]string
+	IANAToWindows   map[string]string
+}
+
+// parseCLDRWindowsZones parses internal/gen/data/cldr_windows_zones.json and maps
+// Windows timezone names to canonical IANA zone IDs (plus Etc/UTC for UTC).
+func parseCLDRWindowsZones(dataDir string, canonicalZones map[string]bool, aliases map[string]string) (genWindowsZones, error) {
+	path := filepath.Join(dataDir, "cldr_windows_zones.json")
+	var raw struct {
+		Supplemental struct {
+			WindowsZones struct {
+				MapTimezones []struct {
+					MapZone struct {
+						Other     string `json:"_other"`
+						Type      string `json:"_type"`
+						Territory string `json:"_territory"`
+					} `json:"mapZone"`
+				} `json:"mapTimezones"`
+			} `json:"windowsZones"`
+		} `json:"supplemental"`
+	}
+	if err := readJSONFile(path, &raw); err != nil {
+		return genWindowsZones{}, err
+	}
+	resolve := func(tok string) (string, bool) {
+		if canonicalZones[tok] {
+			return tok, true
+		}
+		if mapped, ok := aliases[tok]; ok && canonicalZones[mapped] {
+			return mapped, true
+		}
+		if tok == "Etc/UTC" || tok == "UTC" {
+			return "Etc/UTC", true
+		}
+		return "", false
+	}
+
+	out := genWindowsZones{
+		DefaultToIANA:   make(map[string]string),
+		TerritoryToIANA: make(map[string]string),
+		IANAToWindows:   make(map[string]string),
+	}
+	entries := raw.Supplemental.WindowsZones.MapTimezones
+	// First pass: golden "001" mappings establish defaults for both directions.
+	for _, entry := range entries {
+		mz := entry.MapZone
+		if mz.Other == "" || mz.Territory != "001" {
+			continue
+		}
+		for tok := range strings.FieldsSeq(mz.Type) {
+			if canon, ok := resolve(tok); ok {
+				if _, exists := out.DefaultToIANA[mz.Other]; !exists {
+					out.DefaultToIANA[mz.Other] = canon
+				}
+				if _, exists := out.IANAToWindows[canon]; !exists {
+					out.IANAToWindows[canon] = mz.Other
+				}
+			}
+		}
+	}
+	// Second pass: territory-specific overrides and reverse mappings for secondary zones.
+	for _, entry := range entries {
+		mz := entry.MapZone
+		if mz.Other == "" || mz.Territory == "" || mz.Territory == "001" {
+			continue
+		}
+		for tok := range strings.FieldsSeq(mz.Type) {
+			canon, ok := resolve(tok)
+			if !ok {
+				continue
+			}
+			if _, exists := out.DefaultToIANA[mz.Other]; !exists {
+				out.DefaultToIANA[mz.Other] = canon
+			}
+			key := mz.Other + "|" + mz.Territory
+			if _, exists := out.TerritoryToIANA[key]; !exists && canon != out.DefaultToIANA[mz.Other] {
+				out.TerritoryToIANA[key] = canon
+			}
+			if _, exists := out.IANAToWindows[canon]; !exists {
+				out.IANAToWindows[canon] = mz.Other
+			}
+		}
+	}
+	return out, nil
+}
+
 // parseCLDRCalendarPreferences parses internal/gen/data/cldr_calendar_preference.json
 // and returns a territory -> primary calendar map (with "001" default).
 func parseCLDRCalendarPreferences(dataDir string) (map[string]string, error) {

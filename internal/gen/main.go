@@ -440,7 +440,11 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
-	if err := emitTimezones(filepath.Join(rootDir, "timezone", "data_gen.go"), zones, tzAliases); err != nil {
+	winZones, err := parseCLDRWindowsZones(dataDir, canonicalZones, tzAliases)
+	if err != nil {
+		return err
+	}
+	if err := emitTimezones(filepath.Join(rootDir, "timezone", "data_gen.go"), zones, tzAliases, winZones); err != nil {
 		return err
 	}
 

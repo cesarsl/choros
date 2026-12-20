@@ -36,3 +36,11 @@ func ExampleConvert() {
 	// Output:
 	// 2026-07-01T11:00:00-04:00 America/New_York offset=-4h0m0s dst=true
 }
+
+func ExampleFromWindows() {
+	id, _ := timezone.FromWindows("E. South America Standard Time")
+	win, _ := timezone.ToWindows(id)
+	fmt.Printf("%s <-> %s\n", id, win)
+	// Output:
+	// America/Sao_Paulo <-> E. South America Standard Time
+}

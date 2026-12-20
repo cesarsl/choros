@@ -76,6 +76,15 @@ var reviewedSources = map[string]calendarSource{
 	"HU-MT":    {"HU", "https://net.jogtar.hu/jogszabaly?docid=a1200001.tv", ""},
 	"RO-CM":    {"RO", "https://legislatie.just.ro/", ""},
 	"ZA-PHA":   {"ZA", "https://www.gov.za/documents/public-holidays-act-36-1994", "1994-12-07"},
+	"BG-LC":    {"BG", "https://www.government.bg/", ""},
+	"EE-PETS":  {"EE", "https://www.riigiteataja.ee/akt/127011998005", "1998-01-27"},
+	"GR-4808":  {"GR", "https://www.hli.gov.gr/", "2021-06-19"},
+	"HR-110":   {"HR", "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_11_110_2212.html", "2019-11-15"},
+	"LT-DK":    {"LT", "https://www.e-tar.lt/portal/lt/legalAct/TAR.52EE1A9C8D46", ""},
+	"LU-CT":    {"LU", "https://legilux.public.lu/", ""},
+	"LV-SAD":   {"LV", "https://likumi.lv/ta/id/72654-par-svetku-atceres-un-atzimejamam-dienam", ""},
+	"SI-ZPDPD": {"SI", "https://www.pisrs.si/Pis.web/pregledPredpisa?id=ZAKO572", ""},
+	"SK-241":   {"SK", "https://www.slov-lex.sk/", ""},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -1237,11 +1246,273 @@ func southAfrica(year int) []event {
 	return out
 }
 
+// Bulgaria statutory public holidays under Labour Code Art. 154.
+// Under Art. 154(2), when a non-Easter public holiday falls on Saturday or Sunday,
+// the next free working day(s) become substitute holidays (Observed: true).
+// Nov 1 (Day of the National Awakeners) applies only to educational institutions.
+func bulgaria(year int) []event {
+	easter := orthodoxEasterSunday(year)
+	fixed := []struct {
+		d    time.Time
+		name string
+	}{
+		{time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC), "Нова година"},
+		{time.Date(year, time.March, 3, 0, 0, 0, 0, time.UTC), "Ден на Освобождението на България от османско иго"},
+		{time.Date(year, time.May, 1, 0, 0, 0, 0, time.UTC), "Ден на труда"},
+		{time.Date(year, time.May, 6, 0, 0, 0, 0, time.UTC), "Гергьовден"},
+		{time.Date(year, time.May, 24, 0, 0, 0, 0, time.UTC), "Ден на светите братя Кирил и Методий"},
+		{time.Date(year, time.September, 6, 0, 0, 0, 0, time.UTC), "Ден на Съединението"},
+		{time.Date(year, time.September, 22, 0, 0, 0, 0, time.UTC), "Ден на Независимостта на България"},
+		{time.Date(year, time.December, 24, 0, 0, 0, 0, time.UTC), "Бъдни вечер"},
+		{time.Date(year, time.December, 25, 0, 0, 0, 0, time.UTC), "Рождество Христово"},
+		{time.Date(year, time.December, 26, 0, 0, 0, 0, time.UTC), "Рождество Христово (втори ден)"},
+	}
+	raw := []event{
+		{date: easter.AddDate(0, 0, -2).Format(time.DateOnly), kind: "National", source: "BG-LC", name: "Велики петък", status: "Calculated"},
+		{date: easter.AddDate(0, 0, -1).Format(time.DateOnly), kind: "National", source: "BG-LC", name: "Велика събота", status: "Calculated"},
+		{date: easter.Format(time.DateOnly), kind: "National", source: "BG-LC", name: "Великден", status: "Calculated"},
+		{date: easter.AddDate(0, 0, 1).Format(time.DateOnly), kind: "National", source: "BG-LC", name: "Великден (втори ден)", status: "Calculated"},
+	}
+	occupied := make(map[string]bool, len(fixed)+len(raw)+4)
+	for _, e := range raw {
+		occupied[e.date] = true
+	}
+	for _, f := range fixed {
+		ds := f.d.Format(time.DateOnly)
+		occupied[ds] = true
+		raw = append(raw, event{date: ds, kind: "National", source: "BG-LC", name: f.name, status: "Calculated"})
+	}
+	for _, f := range fixed {
+		if f.d.Weekday() != time.Saturday && f.d.Weekday() != time.Sunday {
+			continue
+		}
+		sub := f.d.AddDate(0, 0, 1)
+		for sub.Weekday() == time.Saturday || sub.Weekday() == time.Sunday || occupied[sub.Format(time.DateOnly)] {
+			sub = sub.AddDate(0, 0, 1)
+		}
+		ds := sub.Format(time.DateOnly)
+		occupied[ds] = true
+		raw = append(raw, event{date: ds, kind: "National", source: "BG-LC", name: f.name, observed: true, status: "Calculated"})
+	}
+	return mergeSameDate(raw)
+}
+
+// Estonia statutory public holidays under Pühade ja tähtpäevade seadus (§ 1–2).
+func estonia(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "EE-PETS", name: name, status: "Calculated"}
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "uusaasta"),
+		ev(fmt.Sprintf("%d-02-24", year), "iseseisvuspäev"),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "suur reede"),
+		ev(easter.Format(time.DateOnly), "ülestõusmispühade 1. püha"),
+		ev(fmt.Sprintf("%d-05-01", year), "kevadpüha"),
+		ev(easter.AddDate(0, 0, 49).Format(time.DateOnly), "nelipühade 1. püha"),
+		ev(fmt.Sprintf("%d-06-23", year), "võidupüha"),
+		ev(fmt.Sprintf("%d-06-24", year), "jaanipäev"),
+		ev(fmt.Sprintf("%d-08-20", year), "taasiseseisvumispäev"),
+		ev(fmt.Sprintf("%d-12-24", year), "jõululaupäev"),
+		ev(fmt.Sprintf("%d-12-25", year), "esimene jõulupüha"),
+		ev(fmt.Sprintf("%d-12-26", year), "teine jõulupüha"),
+	}
+}
+
+// Greece mandatory statutory public holidays under Law 4808/2021 Art. 60.
+// Customary/sector-specific days (Clean Monday, Good Friday, Whit Monday) are excluded.
+func greece(year int) []event {
+	easter := orthodoxEasterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "GR-4808", name: name, status: "Calculated"}
+	}
+	return mergeSameDate([]event{
+		ev(fmt.Sprintf("%d-01-01", year), "Πρωτοχρονιά"),
+		ev(fmt.Sprintf("%d-01-06", year), "Θεοφάνεια"),
+		ev(fmt.Sprintf("%d-03-25", year), "25η Μαρτίου"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Δευτέρα του Πάσχα"),
+		ev(fmt.Sprintf("%d-05-01", year), "Πρωτομαγιά"),
+		ev(fmt.Sprintf("%d-08-15", year), "Κοίμηση της Θεοτόκου"),
+		ev(fmt.Sprintf("%d-10-28", year), "28η Οκτωβρίου"),
+		ev(fmt.Sprintf("%d-12-25", year), "Χριστούγεννα"),
+		ev(fmt.Sprintf("%d-12-26", year), "Επόμενη των Χριστουγέννων"),
+	})
+}
+
+// Croatia statutory public holidays under Act NN 110/2019 (14 non-working days).
+func croatia(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "HR-110", name: name, status: "Calculated"}
+	}
+	return mergeSameDate([]event{
+		ev(fmt.Sprintf("%d-01-01", year), "Nova godina"),
+		ev(fmt.Sprintf("%d-01-06", year), "Bogojavljenje"),
+		ev(easter.Format(time.DateOnly), "Uskrs"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Uskrsni ponedjeljak"),
+		ev(fmt.Sprintf("%d-05-01", year), "Praznik rada"),
+		ev(fmt.Sprintf("%d-05-30", year), "Dan državnosti"),
+		ev(easter.AddDate(0, 0, 60).Format(time.DateOnly), "Tijelovo"),
+		ev(fmt.Sprintf("%d-06-22", year), "Dan antifašističke borbe"),
+		ev(fmt.Sprintf("%d-08-05", year), "Dan pobjede i domovinske zahvalnosti"),
+		ev(fmt.Sprintf("%d-08-15", year), "Velika Gospa"),
+		ev(fmt.Sprintf("%d-11-01", year), "Svi sveti"),
+		ev(fmt.Sprintf("%d-11-18", year), "Dan sjećanja na žrtve Domovinskog rata"),
+		ev(fmt.Sprintf("%d-12-25", year), "Božić"),
+		ev(fmt.Sprintf("%d-12-26", year), "Sveti Stjepan"),
+	})
+}
+
+// Lithuania statutory public holidays under Labour Code Art. 123 (16 days).
+func lithuania(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "LT-DK", name: name, status: "Calculated"}
+	}
+	return mergeSameDate([]event{
+		ev(fmt.Sprintf("%d-01-01", year), "Naujųjų metų diena"),
+		ev(fmt.Sprintf("%d-02-16", year), "Lietuvos valstybės atkūrimo diena"),
+		ev(fmt.Sprintf("%d-03-11", year), "Lietuvos nepriklausomybės atkūrimo diena"),
+		ev(easter.Format(time.DateOnly), "Velykų diena"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Antroji Velykų diena"),
+		ev(fmt.Sprintf("%d-05-01", year), "Tarptautinė darbo diena"),
+		ev(nthWeekday(year, time.May, time.Sunday, 1), "Motinos diena"),
+		ev(nthWeekday(year, time.June, time.Sunday, 1), "Tėvo diena"),
+		ev(fmt.Sprintf("%d-06-24", year), "Rasos ir Joninių diena"),
+		ev(fmt.Sprintf("%d-07-06", year), "Valstybės diena"),
+		ev(fmt.Sprintf("%d-08-15", year), "Žolinė"),
+		ev(fmt.Sprintf("%d-11-01", year), "Visų Šventųjų diena"),
+		ev(fmt.Sprintf("%d-11-02", year), "Mirusiųjų atminimo (Vėlinių) diena"),
+		ev(fmt.Sprintf("%d-12-24", year), "Kūčių diena"),
+		ev(fmt.Sprintf("%d-12-25", year), "Kalėdų pirmoji diena"),
+		ev(fmt.Sprintf("%d-12-26", year), "Kalėdų antroji diena"),
+	})
+}
+
+// Luxembourg statutory public holidays under Labour Code Art. L.232-2 (11 days).
+func luxembourg(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "LU-CT", name: name, status: "Calculated"}
+	}
+	return mergeSameDate([]event{
+		ev(fmt.Sprintf("%d-01-01", year), "Jour de l'an"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Lundi de Pâques"),
+		ev(fmt.Sprintf("%d-05-01", year), "Fête du Travail"),
+		ev(fmt.Sprintf("%d-05-09", year), "Journée de l'Europe"),
+		ev(easter.AddDate(0, 0, 39).Format(time.DateOnly), "Ascension"),
+		ev(easter.AddDate(0, 0, 50).Format(time.DateOnly), "Lundi de Pentecôte"),
+		ev(fmt.Sprintf("%d-06-23", year), "Fête nationale"),
+		ev(fmt.Sprintf("%d-08-15", year), "Assomption"),
+		ev(fmt.Sprintf("%d-11-01", year), "Toussaint"),
+		ev(fmt.Sprintf("%d-12-25", year), "Jour de Noël"),
+		ev(fmt.Sprintf("%d-12-26", year), "Saint-Étienne"),
+	})
+}
+
+// Latvia statutory public holidays under "Par svētku, atceres un atzīmējamām dienām".
+// If May 4 or November 18 falls on a Saturday or Sunday, the following Monday is
+// also a statutory day off (Observed: true).
+func latvia(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "LV-SAD", name: name, status: "Calculated"}
+	}
+	raw := []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Jaungada diena"),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Lielā Piektdiena"),
+		ev(easter.Format(time.DateOnly), "Pirmās Lieldienas"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Otrās Lieldienas"),
+		ev(fmt.Sprintf("%d-05-01", year), "Darba svētki"),
+		ev(fmt.Sprintf("%d-05-04", year), "Latvijas Republikas Neatkarības atjaunošanas diena"),
+		ev(nthWeekday(year, time.May, time.Sunday, 2), "Mātes diena"),
+		ev(easter.AddDate(0, 0, 49).Format(time.DateOnly), "Vasarsvētki"),
+		ev(fmt.Sprintf("%d-06-23", year), "Līgo diena"),
+		ev(fmt.Sprintf("%d-06-24", year), "Jāņu diena"),
+		ev(fmt.Sprintf("%d-11-18", year), "Latvijas Republikas Proklamēšanas diena"),
+		ev(fmt.Sprintf("%d-12-24", year), "Ziemassvētku vakars"),
+		ev(fmt.Sprintf("%d-12-25", year), "Pirmie Ziemassvētki"),
+		ev(fmt.Sprintf("%d-12-26", year), "Otrie Ziemassvētki"),
+		ev(fmt.Sprintf("%d-12-31", year), "Vecgada diena"),
+	}
+	for _, shift := range []struct {
+		month time.Month
+		day   int
+		name  string
+	}{
+		{time.May, 4, "Latvijas Republikas Neatkarības atjaunošanas diena"},
+		{time.November, 18, "Latvijas Republikas Proklamēšanas diena"},
+	} {
+		d := time.Date(year, shift.month, shift.day, 0, 0, 0, 0, time.UTC)
+		if d.Weekday() == time.Saturday || d.Weekday() == time.Sunday {
+			mon, _ := emilianiShift(d)
+			raw = append(raw, event{date: mon, kind: "National", source: "LV-SAD", name: shift.name, observed: true, status: "Calculated"})
+		}
+	}
+	return mergeSameDate(raw)
+}
+
+// Slovenia statutory work-free public holidays under ZPDPD (15 days).
+func slovenia(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "SI-ZPDPD", name: name, status: "Calculated"}
+	}
+	return mergeSameDate([]event{
+		ev(fmt.Sprintf("%d-01-01", year), "Novo leto"),
+		ev(fmt.Sprintf("%d-01-02", year), "Novo leto (2. dan)"),
+		ev(fmt.Sprintf("%d-02-08", year), "Prešernov dan"),
+		ev(easter.Format(time.DateOnly), "Velikonočna nedelja"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Velikonočni ponedeljek"),
+		ev(fmt.Sprintf("%d-04-27", year), "Dan upora proti okupatorju"),
+		ev(fmt.Sprintf("%d-05-01", year), "Praznik dela"),
+		ev(fmt.Sprintf("%d-05-02", year), "Praznik dela (2. dan)"),
+		ev(easter.AddDate(0, 0, 49).Format(time.DateOnly), "Binkošti"),
+		ev(fmt.Sprintf("%d-06-25", year), "Dan državnosti"),
+		ev(fmt.Sprintf("%d-08-15", year), "Marijino vnebovzetje"),
+		ev(fmt.Sprintf("%d-10-31", year), "Dan reformacije"),
+		ev(fmt.Sprintf("%d-11-01", year), "Dan spomina na mrtve"),
+		ev(fmt.Sprintf("%d-12-25", year), "Božič"),
+		ev(fmt.Sprintf("%d-12-26", year), "Dan samostojnosti in enotnosti"),
+	})
+}
+
+// Slovakia statutory non-working holidays under Act No. 241/1993 Coll. as amended.
+// Sep 1 (Constitution Day) and Nov 17 (Freedom and Democracy Day) are working state
+// holidays; May 8 and Sep 15 were temporarily converted to working days for 2026 only.
+func slovakia(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "SK-241", name: name, status: "Calculated"}
+	}
+	raw := []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Deň vzniku Slovenskej republiky"),
+		ev(fmt.Sprintf("%d-01-06", year), "Zjavenie Pána"),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Veľký piatok"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Veľkonočný pondelok"),
+		ev(fmt.Sprintf("%d-05-01", year), "Sviatok práce"),
+		ev(fmt.Sprintf("%d-07-05", year), "Sviatok svätého Cyrila a Metoda"),
+		ev(fmt.Sprintf("%d-08-29", year), "Výročie SNP"),
+		ev(fmt.Sprintf("%d-11-01", year), "Sviatok všetkých svätých"),
+		ev(fmt.Sprintf("%d-12-24", year), "Štedrý deň"),
+		ev(fmt.Sprintf("%d-12-25", year), "Prvý sviatok vianočný"),
+		ev(fmt.Sprintf("%d-12-26", year), "Druhý sviatok vianočný"),
+	}
+	if year != 2026 {
+		raw = append(raw,
+			ev(fmt.Sprintf("%d-05-08", year), "Deň víťazstva nad fašizmom"),
+			ev(fmt.Sprintf("%d-09-15", year), "Sedembolestná Panna Mária"),
+		)
+	}
+	return mergeSameDate(raw)
+}
+
 func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	areas := map[string]map[int][]event{
-		"AT": {}, "BE": {}, "CA": {}, "CL": {}, "CO": {}, "CZ": {}, "DE": {}, "DK": {},
-		"FI": {}, "HU": {}, "IE": {}, "IT": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {},
-		"PL": {}, "PT": {}, "RO": {}, "SE": {}, "ZA": {},
+		"AT": {}, "BE": {}, "BG": {}, "CA": {}, "CL": {}, "CO": {}, "CZ": {}, "DE": {},
+		"DK": {}, "EE": {}, "FI": {}, "GR": {}, "HR": {}, "HU": {}, "IE": {}, "IT": {},
+		"LT": {}, "LU": {}, "LV": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {}, "PL": {},
+		"PT": {}, "RO": {}, "SE": {}, "SI": {}, "SK": {}, "ZA": {},
 	}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
@@ -1252,14 +1523,21 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	for year := 2026; year <= 2030; year++ {
 		areas["AT"][year] = austria(year)
 		areas["BE"][year] = belgium(year)
+		areas["BG"][year] = bulgaria(year)
 		areas["CL"][year] = chile(year)
 		areas["CO"][year] = colombia(year)
 		areas["CZ"][year] = czechia(year)
 		areas["DK"][year] = denmark(year)
+		areas["EE"][year] = estonia(year)
 		areas["FI"][year] = finland(year)
+		areas["GR"][year] = greece(year)
+		areas["HR"][year] = croatia(year)
 		areas["HU"][year] = hungary(year)
 		areas["IE"][year] = ireland(year)
 		areas["IT"][year] = italy(year)
+		areas["LT"][year] = lithuania(year)
+		areas["LU"][year] = luxembourg(year)
+		areas["LV"][year] = latvia(year)
 		areas["MX"][year] = mexico(year)
 		areas["NL"][year] = netherlands(year)
 		areas["NO"][year] = norway(year)
@@ -1268,6 +1546,8 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas["PT"][year] = portugal(year)
 		areas["RO"][year] = romania(year)
 		areas["SE"][year] = sweden(year)
+		areas["SI"][year] = slovenia(year)
+		areas["SK"][year] = slovakia(year)
 		areas["ZA"][year] = southAfrica(year)
 		natDE := germanyNational(year)
 		areas["DE"][year] = natDE

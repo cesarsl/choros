@@ -565,7 +565,7 @@ type genZone struct {
 	Comment   string
 }
 
-func emitTimezones(path string, zones []genZone, aliases map[string]string) error {
+func emitTimezones(path string, zones []genZone, aliases map[string]string, win genWindowsZones) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "timezone", "github.com/cesarsl/choros")
 
@@ -600,6 +600,24 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string) erro
 	buf.WriteString("}\n\n")
 
 	emitSliceMap(&buf, "canonicalToAliases", "ID", "string", canonicalToAliases)
+
+	buf.WriteString("var windowsToIANA = map[string]ID{\n")
+	for _, name := range sortedMapKeys(win.DefaultToIANA) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", name, win.DefaultToIANA[name])
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var windowsTerritoryToIANA = map[string]ID{\n")
+	for _, key := range sortedMapKeys(win.TerritoryToIANA) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", key, win.TerritoryToIANA[key])
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var ianaToWindows = map[ID]string{\n")
+	for _, id := range sortedMapKeys(win.IANAToWindows) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", id, win.IANAToWindows[id])
+	}
+	buf.WriteString("}\n\n")
 
 	return writeFormattedGo(path, buf.Bytes())
 }
