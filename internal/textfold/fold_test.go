@@ -33,3 +33,17 @@ func TestFold(t *testing.T) {
 		}
 	}
 }
+
+func TestASCIIHelpers(t *testing.T) {
+	if !textfold.IsASCIIAlpha("Latn") || !textfold.IsASCIIAlpha("abcXYZ") ||
+		textfold.IsASCIIAlpha("") || textfold.IsASCIIAlpha("ab1") || textfold.IsASCIIAlpha("São") {
+		t.Fatal("unexpected IsASCIIAlpha result")
+	}
+	if !textfold.IsASCIIDigit("419") || !textfold.IsASCIIDigit("0") ||
+		textfold.IsASCIIDigit("") || textfold.IsASCIIDigit("41a") || textfold.IsASCIIDigit("١٢٣") {
+		t.Fatal("unexpected IsASCIIDigit result")
+	}
+	if textfold.TitleCaseASCII("") != "" || textfold.TitleCaseASCII("lATN") != "Latn" || textfold.TitleCaseASCII("a") != "A" {
+		t.Fatal("unexpected TitleCaseASCII result")
+	}
+}
