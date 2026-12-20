@@ -1053,6 +1053,27 @@ func deriveDateOrder(pattern string) string {
 	return "DMY"
 }
 
+type genPhoneFormat struct {
+	Pattern            string
+	Format             string
+	IntlFormat         string
+	LeadingDigits      string
+	NationalPrefixRule string
+}
+
+type genPhoneTypes struct {
+	FixedLine      string
+	Mobile         string
+	TollFree       string
+	PremiumRate    string
+	SharedCost     string
+	VoIP           string
+	PersonalNumber string
+	Pager          string
+	UAN            string
+	Voicemail      string
+}
+
 type genPhone struct {
 	SpecificPattern     string
 	Country             string
@@ -1060,10 +1081,13 @@ type genPhone struct {
 	MainCountry         bool
 	InternationalPrefix string
 	NationalPrefix      string
+	NationalPrefixRule  string
 	LeadingDigits       string
 	NationalPattern     string
 	NationalLengths     []int
 	ExampleNumber       string
+	Types               genPhoneTypes
+	Formats             []genPhoneFormat
 }
 
 func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([]genPhone, error) {
@@ -1079,26 +1103,38 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 		ExampleNumber         string `xml:"exampleNumber"`
 		NationalNumberPattern string `xml:"nationalNumberPattern"`
 	}
+	type rawNumFormat struct {
+		Pattern            string   `xml:"pattern,attr"`
+		NationalPrefixRule string   `xml:"nationalPrefixFormattingRule,attr"`
+		LeadingDigits      []string `xml:"leadingDigits"`
+		Format             string   `xml:"format"`
+		IntlFormat         string   `xml:"intlFormat"`
+	}
 	var raw struct {
 		Territories struct {
 			List []struct {
-				ID                           string    `xml:"id,attr"`
-				CountryCode                  string    `xml:"countryCode,attr"`
-				MainCountryForCode           string    `xml:"mainCountryForCode,attr"`
-				InternationalPrefix          string    `xml:"internationalPrefix,attr"`
-				PreferredInternationalPrefix string    `xml:"preferredInternationalPrefix,attr"`
-				NationalPrefix               string    `xml:"nationalPrefix,attr"`
-				LeadingDigits                string    `xml:"leadingDigits,attr"`
-				GeneralDesc                  phoneDesc `xml:"generalDesc"`
-				FixedLine                    phoneDesc `xml:"fixedLine"`
-				Mobile                       phoneDesc `xml:"mobile"`
-				TollFree                     phoneDesc `xml:"tollFree"`
-				PremiumRate                  phoneDesc `xml:"premiumRate"`
-				SharedCost                   phoneDesc `xml:"sharedCost"`
-				PersonalNumber               phoneDesc `xml:"personalNumber"`
-				VoIP                         phoneDesc `xml:"voip"`
-				UAN                          phoneDesc `xml:"uan"`
-				Voicemail                    phoneDesc `xml:"voicemail"`
+				ID                           string `xml:"id,attr"`
+				CountryCode                  string `xml:"countryCode,attr"`
+				MainCountryForCode           string `xml:"mainCountryForCode,attr"`
+				InternationalPrefix          string `xml:"internationalPrefix,attr"`
+				PreferredInternationalPrefix string `xml:"preferredInternationalPrefix,attr"`
+				NationalPrefix               string `xml:"nationalPrefix,attr"`
+				NationalPrefixRule           string `xml:"nationalPrefixFormattingRule,attr"`
+				LeadingDigits                string `xml:"leadingDigits,attr"`
+				AvailableFormats             struct {
+					Formats []rawNumFormat `xml:"numberFormat"`
+				} `xml:"availableFormats"`
+				GeneralDesc    phoneDesc `xml:"generalDesc"`
+				FixedLine      phoneDesc `xml:"fixedLine"`
+				Mobile         phoneDesc `xml:"mobile"`
+				TollFree       phoneDesc `xml:"tollFree"`
+				PremiumRate    phoneDesc `xml:"premiumRate"`
+				SharedCost     phoneDesc `xml:"sharedCost"`
+				PersonalNumber phoneDesc `xml:"personalNumber"`
+				VoIP           phoneDesc `xml:"voip"`
+				Pager          phoneDesc `xml:"pager"`
+				UAN            phoneDesc `xml:"uan"`
+				Voicemail      phoneDesc `xml:"voicemail"`
 			} `xml:"territory"`
 		} `xml:"territories"`
 	}
@@ -1148,7 +1184,7 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 		lenSet := make(map[int]bool)
 		descs := []phoneDesc{
 			t.GeneralDesc, t.FixedLine, t.Mobile, t.TollFree, t.PremiumRate,
-			t.SharedCost, t.PersonalNumber, t.VoIP, t.UAN, t.Voicemail,
+			t.SharedCost, t.PersonalNumber, t.VoIP, t.Pager, t.UAN, t.Voicemail,
 		}
 		for _, d := range descs {
 			for _, l := range parsePossibleLengths(d.PossibleLengths.National) {
@@ -1174,6 +1210,25 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 			example = stripWS(t.FixedLine.ExampleNumber)
 		}
 
+		var formats []genPhoneFormat
+		for _, nf := range t.AvailableFormats.Formats {
+			ld := ""
+			if len(nf.LeadingDigits) > 0 {
+				ld = stripWS(nf.LeadingDigits[len(nf.LeadingDigits)-1])
+			}
+			npRule := strings.TrimSpace(nf.NationalPrefixRule)
+			if npRule == "" {
+				npRule = strings.TrimSpace(t.NationalPrefixRule)
+			}
+			formats = append(formats, genPhoneFormat{
+				Pattern:            stripWS(nf.Pattern),
+				Format:             strings.TrimSpace(nf.Format),
+				IntlFormat:         strings.TrimSpace(nf.IntlFormat),
+				LeadingDigits:      ld,
+				NationalPrefixRule: npRule,
+			})
+		}
+
 		out = append(out, genPhone{
 			SpecificPattern:     strings.Join(patterns, "|"),
 			Country:             t.ID,
@@ -1181,10 +1236,24 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 			MainCountry:         t.MainCountryForCode == "true",
 			InternationalPrefix: idd,
 			NationalPrefix:      strings.TrimSpace(t.NationalPrefix),
+			NationalPrefixRule:  strings.TrimSpace(t.NationalPrefixRule),
 			LeadingDigits:       stripWS(t.LeadingDigits),
 			NationalPattern:     stripWS(t.GeneralDesc.NationalNumberPattern),
 			NationalLengths:     lengths,
 			ExampleNumber:       example,
+			Types: genPhoneTypes{
+				FixedLine:      stripWS(t.FixedLine.NationalNumberPattern),
+				Mobile:         stripWS(t.Mobile.NationalNumberPattern),
+				TollFree:       stripWS(t.TollFree.NationalNumberPattern),
+				PremiumRate:    stripWS(t.PremiumRate.NationalNumberPattern),
+				SharedCost:     stripWS(t.SharedCost.NationalNumberPattern),
+				VoIP:           stripWS(t.VoIP.NationalNumberPattern),
+				PersonalNumber: stripWS(t.PersonalNumber.NationalNumberPattern),
+				Pager:          stripWS(t.Pager.NationalNumberPattern),
+				UAN:            stripWS(t.UAN.NationalNumberPattern),
+				Voicemail:      stripWS(t.Voicemail.NationalNumberPattern),
+			},
+			Formats: formats,
 		})
 	}
 	slices.SortFunc(out, func(a, b genPhone) int {

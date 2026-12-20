@@ -135,6 +135,13 @@ func TestSubdivisions(t *testing.T) {
 	if got := search.Subdivisions("Georgia", choros.US); len(got) != 1 || got[0].Code != "US-GA" {
 		t.Fatalf("Subdivisions(Georgia, US) = %+v", got)
 	}
+	// Matches libaddressinput Latin subdivision names.
+	if got := search.Subdivisions("Tokyo", choros.JP); len(got) == 0 || got[0].Code != "JP-13" {
+		t.Fatalf("Subdivisions(Tokyo, JP) = %+v", got)
+	}
+	if got := search.Subdivisions("Osaka"); len(got) == 0 || got[0].Code != "JP-27" {
+		t.Fatalf("Subdivisions(Osaka) = %+v", got)
+	}
 	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
 		if got := search.Subdivisions(q); got != nil {
 			t.Errorf("Subdivisions(%q) matched %v", q, got)

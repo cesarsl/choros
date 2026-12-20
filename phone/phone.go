@@ -36,6 +36,7 @@ type Number struct {
 	CallingCode choros.CallingCode `json:"calling_code"`
 	National    string             `json:"national"`
 	E164        string             `json:"e164"`
+	Type        Type               `json:"type,omitempty"`
 }
 
 // String returns the canonical E.164 representation (e.g. "+5511999999999").
@@ -165,7 +166,13 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 		if !matchNational(m, national) {
 			continue
 		}
-		n := Number{Country: a2, CallingCode: cc, National: national, E164: canonical}
+		n := Number{
+			Country:     a2,
+			CallingCode: cc,
+			National:    national,
+			E164:        canonical,
+			Type:        classifyDigits(m, national),
+		}
 		pattern := specificPatterns[a2]
 		switch {
 		case m.LeadingDigits != "" && leadingRegexpCache.MatchPrefix(a2, m.LeadingDigits, national):

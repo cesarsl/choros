@@ -8,12 +8,13 @@ import (
 )
 
 func ExampleParseE164() {
-	num, err := phone.ParseE164("+1 (809) 234-5678")
+	num, err := phone.ParseE164("+55 11 96123-4567")
 	if err == nil {
-		fmt.Printf("country=%s cc=+%s e164=%s\n", num.Country, num.CallingCode, num.E164)
+		fmt.Printf("country=%s type=%s national=%s intl=%s\n",
+			num.Country, num.Type, num.FormatNational(), num.FormatInternational())
 	}
 	// Output:
-	// country=DO cc=+1 e164=+18092345678
+	// country=BR type=mobile national=(11) 96123-4567 intl=+55 11 96123-4567
 }
 
 func ExampleFormatDialing() {

@@ -216,6 +216,9 @@ func TestValidate(t *testing.T) {
 	if subs := address.Subdivisions(choros.BR); len(subs) != 27 || subs[0].Code != "BR-AC" {
 		t.Fatalf("unexpected BR Subdivisions: len=%d first=%+v", len(subs), subs[0])
 	}
+	if sp, ok := address.BySubdivision("br-sp"); !ok || sp.Key != "SP" || sp.PostalCodePattern == "" {
+		t.Fatalf("BySubdivision(br-sp) = (%+v, %v)", sp, ok)
+	}
 	// RenderLatin uses lfmt when defined (JP), falling back to Template otherwise (US).
 	jpLatin := address.RenderLatin(choros.JP, address.Input{
 		Name:        "Taro Yamada",

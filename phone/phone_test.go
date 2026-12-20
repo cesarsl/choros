@@ -170,3 +170,62 @@ func TestInvalidDialing(t *testing.T) {
 		}
 	}
 }
+
+func TestClassifyAndFormat(t *testing.T) {
+	classTests := []struct {
+		country  choros.Alpha2
+		national string
+		want     phone.Type
+	}{
+		{choros.BR, "11961234567", phone.Mobile},
+		{choros.BR, "1134567890", phone.FixedLine},
+		{choros.BR, "8001234567", phone.TollFree},
+		{choros.US, "6502530000", phone.FixedOrMobile},
+		{choros.US, "8005551234", phone.TollFree},
+		{choros.GB, "2079460958", phone.FixedLine},
+		{choros.GB, "7400123456", phone.Mobile},
+		{choros.JP, "312345678", phone.FixedLine},
+		{choros.JP, "9012345678", phone.Mobile},
+		{choros.BR, "123", phone.Unknown},
+		{"XX", "11961234567", phone.Unknown},
+	}
+	for _, tc := range classTests {
+		if got := phone.Classify(tc.country, tc.national); got != tc.want {
+			t.Errorf("Classify(%s, %q) = %q, want %q", tc.country, tc.national, got, tc.want)
+		}
+	}
+
+	fmtTests := []struct {
+		country  choros.Alpha2
+		national string
+		wantNat  string
+		wantIntl string
+	}{
+		{choros.BR, "11961234567", "(11) 96123-4567", "+55 11 96123-4567"},
+		{choros.BR, "011961234567", "(11) 96123-4567", "+55 11 96123-4567"},
+		{choros.US, "6502530000", "(650) 253-0000", "+1 650-253-0000"},
+		{choros.CA, "5062345678", "(506) 234-5678", "+1 506-234-5678"}, // inherits US formats
+		{choros.GB, "2079460958", "020 7946 0958", "+44 20 7946 0958"},
+		{choros.JP, "312345678", "03-1234-5678", "+81 3-1234-5678"},
+		{choros.FR, "142685300", "01 42 68 53 00", "+33 1 42 68 53 00"},
+		{choros.PT, "213456789", "21 345 6789", "+351 21 345 6789"},
+	}
+	for _, tc := range fmtTests {
+		nat, ok := phone.FormatNational(tc.country, tc.national)
+		if !ok || nat != tc.wantNat {
+			t.Errorf("FormatNational(%s, %q) = (%q, %v), want %q", tc.country, tc.national, nat, ok, tc.wantNat)
+		}
+		intl, ok := phone.FormatInternational(tc.country, tc.national)
+		if !ok || intl != tc.wantIntl {
+			t.Errorf("FormatInternational(%s, %q) = (%q, %v), want %q", tc.country, tc.national, intl, ok, tc.wantIntl)
+		}
+	}
+
+	num, err := phone.ParseE164("+55 11 96123-4567")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if num.Type != phone.Mobile || num.FormatNational() != "(11) 96123-4567" || num.FormatInternational() != "+55 11 96123-4567" {
+		t.Fatalf("unexpected parsed BR mobile Number: %+v", num)
+	}
+}

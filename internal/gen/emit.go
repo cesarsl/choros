@@ -1159,6 +1159,57 @@ func emitPhone(path string, items []genPhone) error {
 			fmt.Fprintf(&buf, "\t%q: %q,\n", p.Country, p.SpecificPattern)
 		}
 	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var typePatterns = map[choros.Alpha2]numberTypePatterns{\n")
+	for _, p := range items {
+		tp := p.Types
+		if tp == (genPhoneTypes{}) {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {", p.Country)
+		var fields []string
+		add := func(name, val string) {
+			if val != "" {
+				fields = append(fields, fmt.Sprintf("%s: %q", name, val))
+			}
+		}
+		add("fixedLine", tp.FixedLine)
+		add("mobile", tp.Mobile)
+		add("tollFree", tp.TollFree)
+		add("premiumRate", tp.PremiumRate)
+		add("sharedCost", tp.SharedCost)
+		add("voip", tp.VoIP)
+		add("personalNumber", tp.PersonalNumber)
+		add("pager", tp.Pager)
+		add("uan", tp.UAN)
+		add("voicemail", tp.Voicemail)
+		buf.WriteString(strings.Join(fields, ", "))
+		buf.WriteString("},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var numberFormats = map[choros.Alpha2][]formatRule{\n")
+	for _, p := range items {
+		if len(p.Formats) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", p.Country)
+		for _, f := range p.Formats {
+			fmt.Fprintf(&buf, "\t\t{pattern: %q, format: %q", f.Pattern, f.Format)
+			if f.IntlFormat != "" {
+				fmt.Fprintf(&buf, ", intlFormat: %q", f.IntlFormat)
+			}
+			if f.LeadingDigits != "" {
+				fmt.Fprintf(&buf, ", leadingDigits: %q", f.LeadingDigits)
+			}
+			if f.NationalPrefixRule != "" {
+				fmt.Fprintf(&buf, ", npRule: %q", f.NationalPrefixRule)
+			}
+			buf.WriteString("},\n")
+		}
+		buf.WriteString("\t},\n")
+	}
 	buf.WriteString("}\n")
 
 	return writeFormattedGo(path, buf.Bytes())

@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/address"
 	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/names"
 	"github.com/cesarsl/choros/subdivision"
@@ -167,6 +168,7 @@ var subdivisionsIndex = sync.OnceValue(func() subdivisionCatalog {
 	cat := subdivisionCatalog{
 		byCountry: make(map[choros.Alpha2][]subdivisionEntry),
 	}
+	byCodeIdx := make(map[subdivision.Code]int)
 	for s := range subdivision.AllSeq() {
 		item := subdivisionEntry{code: s.Code}
 		add := func(label string) {
@@ -186,8 +188,38 @@ var subdivisionsIndex = sync.OnceValue(func() subdivisionCatalog {
 		if before, _, ok := strings.Cut(s.Name, ","); ok {
 			add(before)
 		}
+		byCodeIdx[s.Code] = len(cat.all)
 		cat.all = append(cat.all, item)
 		cat.byCountry[s.Country] = append(cat.byCountry[s.Country], item)
+	}
+	// Enrich with libaddressinput local and Latin subdivision names (e.g. JP-13 -> "Tokyo", "東京都").
+	for c := range choros.AllSeq() {
+		subs := address.Subdivisions(c.Alpha2)
+		if len(subs) == 0 {
+			continue
+		}
+		for _, as := range subs {
+			if as.Code == "" {
+				continue
+			}
+			idx, ok := byCodeIdx[as.Code]
+			if !ok {
+				continue
+			}
+			add := func(label string) {
+				if norm := normalize(label); norm != "" && !slices.Contains(cat.all[idx].labels, norm) {
+					cat.all[idx].labels = append(cat.all[idx].labels, norm)
+				}
+			}
+			add(as.Name)
+			add(as.LatinName)
+		}
+	}
+	// Sync per-country slices with enriched label lists.
+	for _, entries := range cat.byCountry {
+		for i := range entries {
+			entries[i] = cat.all[byCodeIdx[entries[i].code]]
+		}
 	}
 	return cat
 })

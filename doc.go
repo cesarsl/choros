@@ -18,7 +18,7 @@
 //   - choros/historic: ISO 3166-3 formerly used country codes and successors
 //   - choros/locale: ISO 639 languages, ISO 15924 scripts (LTR/RTL), BCP 47, LikelySubtags, Accept-Language
 //   - choros/names: Unicode CLDR localized country, region, group, currency (names & symbols), language, script, and timezone city names plus native endonyms across 24 locales
-//   - choros/phone: Google libphonenumber E.164 parsing, validation, and dialing rules
+//   - choros/phone: Google libphonenumber E.164 parsing, validation, Type classification, national/international formatting, and dialing rules
 //   - choros/preferences: CLDR regional defaults (units, clock, week, business days, date, calendar, numbering)
 //   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, and timezones
 //   - choros/subdivision: ISO 3166-2 subdivisions with hierarchy and diacritic-insensitive search

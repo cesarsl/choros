@@ -159,6 +159,24 @@ func Subdivisions(country choros.Alpha2) []SubdivisionFormat {
 	return slices.Clone(subdivisionsByCountry[f.Country])
 }
 
+// BySubdivision returns the Google libaddressinput subdivision postal metadata
+// matching the given ISO 3166-2 subdivision code, if present.
+func BySubdivision(code subdivision.Code) (SubdivisionFormat, bool) {
+	norm := code
+	if !norm.IsValid() {
+		norm = subdivision.Code(strings.ToUpper(strings.TrimSpace(string(code))))
+		if !norm.IsValid() {
+			return SubdivisionFormat{}, false
+		}
+	}
+	for _, s := range subdivisionsByCountry[norm.Country()] {
+		if s.Code == norm {
+			return s, true
+		}
+	}
+	return SubdivisionFormat{}, false
+}
+
 func lookupSubdivision(country choros.Alpha2, state string) (SubdivisionFormat, bool) {
 	list := subdivisionsByCountry[country]
 	if len(list) == 0 {
