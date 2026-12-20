@@ -197,10 +197,35 @@ func ParseAcceptLanguage(header string) []WeightedTag {
 	return out
 }
 
+// rangeSpecificity counts explicit subtags that constrain a supported tag.
+// A wildcard has specificity zero. A negative result means no match.
+func rangeSpecificity(p WeightedTag, supported Tag) int {
+	if p.Wildcard {
+		return 0
+	}
+	t := p.Tag
+	if t.Language != supported.Language ||
+		(t.Script != "" && t.Script != supported.Script) ||
+		(t.Region != "" && t.Region != supported.Region) ||
+		(t.RegionM49 != "" && t.RegionM49 != supported.RegionM49) ||
+		len(t.Variants) > len(supported.Variants) ||
+		!slices.Equal(t.Variants, supported.Variants[:len(t.Variants)]) {
+		return -1
+	}
+	n := 1 + len(t.Variants)
+	if t.Script != "" {
+		n++
+	}
+	if t.Region != "" || t.RegionM49 != "" {
+		n++
+	}
+	return n
+}
+
 // MatchAcceptLanguage negotiates the best matching Tag from supported against an
 // HTTP Accept-Language header using BCP 47 + CLDR likely-subtags matching:
 // exact tag -> maximized (language+script+region) -> language+script -> language -> wildcard.
-// Entries with q=0 explicitly exclude matching tags.
+// A q=0 range excludes a tag unless a more specific positive range matches it.
 func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 	if len(supported) == 0 {
 		return Tag{}, false
@@ -215,31 +240,34 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 		canon string
 		max   Tag
 	}
-	sups := make([]supEntry, len(supported))
-	for i, s := range supported {
-		sups[i] = supEntry{
-			raw:   s,
-			canon: s.String(),
-			max:   s.Maximize(),
-		}
-	}
-
-	isExcluded := func(s supEntry) bool {
-		for _, p := range prefs {
-			if p.Quality > 0 {
+	sups := make([]supEntry, 0, len(supported))
+	hasExclusions := prefs[len(prefs)-1].Quality == 0
+	for _, s := range supported {
+		maximized := s.Maximize()
+		if hasExclusions {
+			// Maximize may replace "und" with a likely language. Keep the
+			// explicit language when deciding which ranges apply.
+			match := maximized
+			if s.Language == "und" {
+				match.Language = s.Language
+			}
+			allow, deny := -1, -1
+			for _, p := range prefs {
+				specificity := rangeSpecificity(p, match)
+				if p.Quality == 0 {
+					deny = max(deny, specificity)
+				} else {
+					allow = max(allow, specificity)
+				}
+			}
+			if deny >= 0 && deny >= allow {
 				continue
 			}
-			if p.Wildcard {
-				return true
-			}
-			if p.Tag.String() == s.canon || p.Tag.Maximize().sameCore(s.max) {
-				return true
-			}
-			if p.Tag.Script == "" && p.Tag.Region == "" && p.Tag.RegionM49 == "" && p.Tag.Language == s.max.Language {
-				return true
-			}
 		}
-		return false
+		sups = append(sups, supEntry{raw: s, canon: s.String(), max: maximized})
+	}
+	if len(sups) == 0 {
+		return Tag{}, false
 	}
 
 	for _, p := range prefs {
@@ -247,12 +275,7 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 			continue
 		}
 		if p.Wildcard {
-			for _, s := range sups {
-				if !isExcluded(s) {
-					return s.raw, true
-				}
-			}
-			continue
+			return sups[0].raw, true
 		}
 
 		pCanon := p.Tag.String()
@@ -260,25 +283,25 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 
 		// 1. Exact canonical match.
 		for _, s := range sups {
-			if !isExcluded(s) && s.canon == pCanon {
+			if s.canon == pCanon {
 				return s.raw, true
 			}
 		}
 		// 2. Maximized core match (e.g. zh-TW <-> zh-Hant-TW, pt <-> pt-BR).
 		for _, s := range sups {
-			if !isExcluded(s) && s.max.sameCore(pMax) {
+			if s.max.sameCore(pMax) {
 				return s.raw, true
 			}
 		}
 		// 3. Language + Script match (e.g. es-CO -> es-ES, en-AU -> en-US, avoiding zh-Hans <-> zh-Hant mismatch).
 		for _, s := range sups {
-			if !isExcluded(s) && s.max.Language == pMax.Language && s.max.Script == pMax.Script {
+			if s.max.Language == pMax.Language && s.max.Script == pMax.Script {
 				return s.raw, true
 			}
 		}
 		// 4. Language-only fallback.
 		for _, s := range sups {
-			if !isExcluded(s) && s.max.Language == pMax.Language {
+			if s.max.Language == pMax.Language {
 				return s.raw, true
 			}
 		}

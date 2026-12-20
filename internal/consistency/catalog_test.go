@@ -24,6 +24,14 @@ import (
 
 func TestCountryReferences(t *testing.T) {
 	for c := range choros.AllSeq() {
+		if got, ok := choros.ByAlpha3(c.Alpha3); !ok || got.Alpha2 != c.Alpha2 {
+			t.Errorf("%s: inconsistent alpha-3 lookup for %s", c.Alpha2, c.Alpha3)
+		}
+		if c.Numeric != "" {
+			if got, ok := choros.ByNumeric(c.Numeric); !ok || got.Alpha2 != c.Alpha2 {
+				t.Errorf("%s: inconsistent numeric lookup for %s", c.Alpha2, c.Numeric)
+			}
+		}
 		for _, code := range c.Currencies {
 			cur, ok := currency.ByCode(code)
 			if !ok || !slices.Contains(cur.Countries, c.Alpha2) {
@@ -238,7 +246,7 @@ func TestCatalogJSONRoundTrip(t *testing.T) {
 			}
 		}
 		if win, ok := timezone.ToWindows(z.ID); ok {
-			if back, ok := timezone.FromWindows(win); !ok || (back != "Etc/UTC" && !back.IsValid()) {
+			if back, ok := timezone.FromWindows(win); !ok || !back.IsValid() {
 				t.Errorf("timezone.FromWindows(%q) for %s = (%q, %v)", win, z.ID, back, ok)
 			}
 		}

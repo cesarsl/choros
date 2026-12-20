@@ -329,3 +329,94 @@ func FuzzParseBCP47(f *testing.F) {
 		}
 	})
 }
+
+func TestAcceptLanguageExclusionSpecificity(t *testing.T) {
+	var supported []locale.Tag
+	for _, raw := range []string{"en-GB", "en-US", "fr", "zh-Hant-TW"} {
+		tag, err := locale.ParseBCP47(raw)
+		if err != nil {
+			t.Fatal(err)
+		}
+		supported = append(supported, tag)
+	}
+	for _, tc := range []struct{ header, want string }{
+		{"en-US, *;q=0", "en-US"},
+		{"en-US, en;q=0", "en-US"},
+		{"en, en-US;q=0", "en-GB"},
+		{"en-US;q=0, en-GB;q=0, *", "fr"},
+		{"en-US, en-US;q=0, *;q=0", ""},
+		{"de, *;q=0", ""},
+		{"zh-TW, *;q=0", "zh-Hant-TW"},
+		{"fr, *;q=0", "fr"},
+		{"zh-Hant, zh;q=0", "zh-Hant-TW"},
+		{"zh-Hant;q=0, zh", ""},
+		{"zh-Hans", "zh-Hant-TW"},
+		{"de, en;q=0", ""},
+		{"", ""},
+		{"de", ""},
+	} {
+		got, ok := locale.MatchAcceptLanguage(tc.header, supported)
+		if ok != (tc.want != "") || (ok && got.String() != tc.want) {
+			t.Errorf("MatchAcceptLanguage(%q) = (%q, %v), want %q", tc.header, got, ok, tc.want)
+		}
+	}
+}
+
+func TestLikelySubtagsRoundTrip(t *testing.T) {
+	for lang := range locale.AllLanguagesSeq() {
+		tag := locale.Tag{Language: lang.Code}
+		full := tag.Maximize()
+		if got := full.Minimize().Maximize(); !full.IsValid() || got.String() != full.String() {
+			t.Errorf("%s maximized to %s, round trip produced %s", tag, full, got)
+		}
+	}
+}
+
+func BenchmarkMatchAcceptLanguage(b *testing.B) {
+	var supported []locale.Tag
+	for _, code := range []string{"en-US", "pt-BR", "zh-Hant-TW", "es-419"} {
+		tag, err := locale.ParseBCP47(code)
+		if err != nil {
+			b.Fatal(err)
+		}
+		supported = append(supported, tag)
+	}
+	for _, header := range []string{"es-CO, pt;q=0.8", "zh-TW, en;q=0"} {
+		b.Run(header, func(b *testing.B) {
+			for b.Loop() {
+				locale.MatchAcceptLanguage(header, supported)
+			}
+		})
+	}
+}
+
+func TestExplicitLanguageRanges(t *testing.T) {
+	if _, ok := locale.MatchAcceptLanguage("*", nil); ok {
+		t.Fatal("matched without supported languages")
+	}
+	for lang := range locale.AllLanguagesSeq() {
+		tag := locale.Tag{Language: lang.Code}
+		supported := []locale.Tag{tag}
+		if got, ok := locale.MatchAcceptLanguage(tag.String()+", *;q=0", supported); !ok || got.Language != lang.Code {
+			t.Errorf("explicitly requested %s, got (%s, %v)", tag, got, ok)
+		}
+		if _, ok := locale.MatchAcceptLanguage(tag.String()+";q=0, *", supported); ok {
+			t.Errorf("matched explicitly excluded %s", tag)
+		}
+	}
+}
+
+func TestVariantExclusion(t *testing.T) {
+	base, err := locale.ParseBCP47("de-DE")
+	if err != nil {
+		t.Fatal(err)
+	}
+	variant, err := locale.ParseBCP47("de-DE-1996")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, ok := locale.MatchAcceptLanguage("de-DE-1996;q=0, *", []locale.Tag{variant, base})
+	if !ok || got.String() != base.String() {
+		t.Fatalf("excluding variant also affected base: (%s, %v)", got, ok)
+	}
+}

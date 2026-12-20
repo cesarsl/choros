@@ -223,3 +223,51 @@ func TestWindowsZones(t *testing.T) {
 		t.Fatal("expected unknown IANA zone to fail ToWindows")
 	}
 }
+
+func TestUTCIdentifiers(t *testing.T) {
+	win, ok := timezone.FromWindows("UTC")
+	if !ok || win != "Etc/UTC" {
+		t.Fatalf("FromWindows(UTC) = (%q, %v)", win, ok)
+	}
+	for _, id := range []timezone.ID{"UTC", win} {
+		if !id.IsValid() {
+			t.Errorf("%q should be valid", id)
+		}
+		data, err := json.Marshal(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got timezone.ID
+		if err := json.Unmarshal(data, &got); err != nil || got != id {
+			t.Errorf("JSON round trip of %q = (%q, %v)", id, got, err)
+		}
+		if _, ok := timezone.ByID(id); ok || len(timezone.CountriesFor(id)) != 0 {
+			t.Errorf("unexpected geographical data for %q", id)
+		}
+	}
+	var got timezone.ID
+	if err := got.Scan(" etc/utc "); err != nil || got != win {
+		t.Errorf("Scan = (%q, %v)", got, err)
+	}
+}
+
+func TestIDCodecErrors(t *testing.T) {
+	var id timezone.ID
+	if err := id.UnmarshalJSON([]byte(`"etc/utc"`)); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := id.MarshalJSON(); err != nil || string(data) != `"Etc/UTC"` {
+		t.Fatalf("encoded ID = %s, err=%v", data, err)
+	}
+	if text, err := id.MarshalText(); err != nil || string(text) != "Etc/UTC" {
+		t.Fatalf("text ID = %s, err=%v", text, err)
+	}
+	for _, input := range []string{"42", `" "`, `"Unknown/Place"`} {
+		if err := id.UnmarshalJSON([]byte(input)); err == nil || id != "Etc/UTC" {
+			t.Errorf("decoding %s left %q, err=%v", input, id, err)
+		}
+	}
+	if err := id.Scan(nil); err == nil || id != "Etc/UTC" {
+		t.Errorf("scanning NULL left %q, err=%v", id, err)
+	}
+}

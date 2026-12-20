@@ -6,26 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 
-**choros** (from Greek *χῶρος*, *khôros* — place/territory, and *χωρογραφία*, the art of describing regions and territories) is a zero-dependency Go library that unifies international country, territory, subdivision, currency, language, script, coordinate, and regional standards into a fast, strongly-typed, idiomatic Go module.
-
-## Standards Covered
-
-- **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros, typed constants like `choros.BR`/`choros.US`), demonyms (`Demonym`/`ByDemonym`), IANA ccTLDs (`TLD`/`ByTLD`), IOC (`IOCCode`/`ByIOC`), FIFA (`FIFACode`/`ByFIFA`), Vienna Convention vehicle oval codes (`VehicleCode`/`ByVehicleCode`), plus user-assigned codes such as `XK` (Kosovo) flagged with `Country.UserAssigned == true`
-- **ISO 3166-2**: Country subdivisions with parent/child hierarchy (`TopLevel`, `Children`, `ByCategory`) and diacritic-insensitive search (`choros/subdivision`)
-- **ISO 3166-3**: Formerly used country codes (`choros/historic`)
-- **ISO 4217**: Currencies, numeric codes, symbols, minor units, typed constants (`currency.USD`, `currency.BRL`), CLDR minor-unit formatting (`FormatMinor`), and historical currencies per country (`HistoricalByCountry`) (`choros/currency`)
-- **ISO 639-1 / 639-2 / 639-3 & ISO 15924**: Languages (with typed `LanguageScope`/`LanguageType`), per-country speaker shares & official status (`SpokenIn`, `OfficialIn`), scripts with `LTR`/`RTL` text direction & typed constants (`locale.ScriptLatn`), BCP 47 parsing & `Tag.IsValid`, `LikelyScript`/`Tag.IsRTL`, UTS #35 `Maximize`/`Minimize` via CLDR `likelySubtags`, and HTTP `Accept-Language` negotiation (`choros/locale`)
-- **UN M.49**: Regional & continental codes (`RegionCode`)
-- **ITU-T E.164 & Dialing Rules**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`), flag emojis (`Alpha2.Flag`), plus lightweight E.164 parsing/validation (`ParseE164`, `ParseE164Candidates`, `ValidateE164`), number-type classification (`Classify`, `Number.Type`: `Mobile`, `FixedLine`, `TollFree`, `VoIP`, etc.), domestic/international formatting (`FormatNational`, `FormatInternational`), and dialing rules (`FormatDialing`) from Google `libphonenumber` (`choros/phone`)
-- **ISO 6709 & Geographic Topology**: Capital/centroid coordinates with Haversine `DistanceKm`/`DistanceMiles`/`Bearing` and `Nearest`, plus land borders (`Neighbors`, `SharesBorder`, `HasLandBorders`) and `IsLandlocked` (`choros/geo`)
-- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, case-insensitive lookup & legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), CLDR Windows ↔ IANA mapping (`FromWindows`, `ToWindows`), instant conversion (`Convert`, `OffsetAt`, `IsDST`), and `Nearest` lookup (`choros/timezone`)
-- **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more with typed constants (`group.EU`, `group.SCHENGEN`) and `ByCategory` (`group.CategoryEconomic`, `group.CategoryRegional`) (`choros/group`)
-- **Structured Postal Address Metadata**: Country-level address format templates (native & Latin `lfmt`), required/uppercase fields, postal code regexes/examples, subdivision postal metadata & prefix validation (`Subdivisions`, `ValidateSubdivisionPostalCode`), localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`, including `IssuePostalCodeStateMismatch`), and `Render`/`RenderLatin` from Google `libaddressinput` (`choros/address`)
-- **Unicode CLDR Localized Names & Endonyms**: Per-locale country, UN M.49 region (`Region`), CLDR group (`Group`), ISO 4217 currency (`Currency`, `CurrencySymbol`), ISO 639 language (`Language`), ISO 15924 script (`Script`), IANA timezone exemplar city (`TimezoneCity`), and BCP 47 `Tag` display names, native endonyms (`NativeCountry`, `NativeLanguage`), plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
-- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, typed default calendar (`CalendarGregorian`, `CalendarBuddhist`, `CalendarPersian`), typed default numbering system (`NumberingLatin`, `NumberingArabic`, `NumberingArabicExt`, etc.), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
-- **Public holidays** — Published and calculated calendars for 36 countries (`AT`, `BE`, `BG`, `BR`, `CA`, `CL`, `CO`, `CZ`, `DE`, `DK`, `EE`, `ES`, `FI`, `FR`, `GB`, `GR`, `HR`, `HU`, `IE`, `IT`, `JP`, `LT`, `LU`, `LV`, `MX`, `NL`, `NO`, `NZ`, `PL`, `PT`, `RO`, `SE`, `SI`, `SK`, `US`, `ZA`) and 79 subdivisions (all 27 `BR-*` UFs, all 13 `CA-*` provinces/territories, all 16 `DE-*` *Länder*, all 19 `ES-*` autonomous communities/cities, and all 4 `GB-*` divisions), with national and regional `Calendar` business-day arithmetic and source URLs (`choros/holidays`).
-- **Ranked search** — Multilingual, typo-tolerant lookup across countries (`Countries`), ISO 3166-2 subdivisions (`Subdivisions`), ISO 4217 currencies (`Currencies`), IANA timezones (`Timezones`), ISO 639 languages (`Languages`), ISO 15924 scripts (`Scripts`), and geopolitical groups (`Groups`) (`choros/search`).
-- **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and typed IEC power plug types (`PlugA`–`PlugO`) (`choros/travel`)
+**choros** is a zero-dependency Go library for country and regional data. Look up a country by code, search localized names, format money and phone numbers, or calculate business days. The catalogs ship with the module and work offline.
 
 ## Installation
 
@@ -34,6 +15,45 @@ go get github.com/cesarsl/choros
 ```
 
 ## Quick Start
+
+```go
+package main
+
+import (
+	"fmt"
+
+	"github.com/cesarsl/choros"
+)
+
+func main() {
+	country, ok := choros.ByAlpha2(choros.BR)
+	if ok {
+		fmt.Println(country.Name, country.Alpha2.Flag()) // Brazil 🇧🇷
+	}
+}
+```
+
+## Choose a package
+
+| Task | Start with | Data source or standard |
+|---|---|---|
+| Look up countries, subdivisions or former codes | [choros](example_test.go), [subdivision](subdivision), [historic](historic) | ISO 3166, UN M.49 |
+| [Search across catalogs](#ranked-search) or translate names | [search](search), [names](names) | CLDR names in 24 locales |
+| Negotiate languages and choose regional defaults | [locale](locale), [preferences](preferences) | BCP 47, ISO 639, ISO 15924, CLDR |
+| [Validate and format](#validation-and-formatting) amounts, phone numbers or addresses | [currency](currency), [phone](phone), [address](address) | ISO 4217, CLDR, libphonenumber, libaddressinput |
+| [Count working days](#business-days-and-timezones) or convert instants | [holidays](holidays), [timezone](timezone) | Published and calculated calendars, IANA, CLDR |
+| Explore borders, distances, group membership and travel information | [geo](geo), [group](group), [travel](travel) | Coordinates, CLDR groups and country metadata |
+
+### Coverage and updates
+
+Each release includes a snapshot. The [manifest](internal/gen/data/MANIFEST.json) records upstream revisions and checksums. The [monthly refresh workflow](.github/workflows/update-data.yml) proposes updates for review. Upgrade the module to pick up accepted changes.
+
+- [Holiday coverage](#holiday-coverage) varies by year across 36 countries and 79 subdivisions. Use `Calendar.HasCoverage(year)` before interpreting a missing holiday.
+- For localized names, check `names.SupportedLocales()`. More specific tags can fall back to a parent locale.
+- Timezone identifiers come from the bundled catalog. Conversion rules come from Go's `time.LoadLocation`.
+
+<details>
+<summary>Runnable tour of all packages</summary>
 
 ```go
 package main
@@ -156,6 +176,32 @@ func main() {
 }
 ```
 
+</details>
+
+<details>
+<summary>Detailed standards and API reference</summary>
+
+## Standards Covered
+
+- **ISO 3166-1**: Country & territory codes (`Alpha2`, `Alpha3`, `Numeric` with preserved leading zeros, typed constants like `choros.BR`/`choros.US`), demonyms (`Demonym`/`ByDemonym`), IANA ccTLDs (`TLD`/`ByTLD`), IOC (`IOCCode`/`ByIOC`), FIFA (`FIFACode`/`ByFIFA`), Vienna Convention vehicle oval codes (`VehicleCode`/`ByVehicleCode`), plus user-assigned codes such as `XK` (Kosovo) flagged with `Country.UserAssigned == true`
+- **ISO 3166-2**: Country subdivisions with parent/child hierarchy (`TopLevel`, `Children`, `ByCategory`) and diacritic-insensitive search (`choros/subdivision`)
+- **ISO 3166-3**: Formerly used country codes (`choros/historic`)
+- **ISO 4217**: Currencies, numeric codes, symbols, minor units, typed constants (`currency.USD`, `currency.BRL`), CLDR minor-unit formatting (`FormatMinor`), and historical currencies per country (`HistoricalByCountry`) (`choros/currency`)
+- **ISO 639-1 / 639-2 / 639-3 & ISO 15924**: Languages (with typed `LanguageScope`/`LanguageType`), per-country speaker shares & official status (`SpokenIn`, `OfficialIn`), scripts with `LTR`/`RTL` text direction & typed constants (`locale.ScriptLatn`), BCP 47 parsing & `Tag.IsValid`, `LikelyScript`/`Tag.IsRTL`, UTS #35 `Maximize`/`Minimize` via CLDR `likelySubtags`, and HTTP `Accept-Language` negotiation (`choros/locale`)
+- **UN M.49**: Regional & continental codes (`RegionCode`)
+- **ITU-T E.164 & Dialing Rules**: International calling codes (`CallingCode`, `ByCallingCode`, longest-prefix `ByPhoneNumber`), flag emojis (`Alpha2.Flag`), plus lightweight E.164 parsing/validation (`ParseE164`, `ParseE164Candidates`, `ValidateE164`), number-type classification (`Classify`, `Number.Type`: `Mobile`, `FixedLine`, `TollFree`, `VoIP`, etc.), domestic/international formatting (`FormatNational`, `FormatInternational`), and dialing rules (`FormatDialing`) from Google `libphonenumber` (`choros/phone`)
+- **ISO 6709 & Geographic Topology**: Capital/centroid coordinates with Haversine `DistanceKm`/`DistanceMiles`/`Bearing` and `Nearest`, plus land borders (`Neighbors`, `SharesBorder`, `HasLandBorders`) and `IsLandlocked` (`choros/geo`)
+- **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, case-insensitive lookup & legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), CLDR Windows ↔ IANA mapping (`FromWindows`, `ToWindows`), instant conversion (`Convert`, `OffsetAt`, `IsDST`), and `Nearest` lookup (`choros/timezone`)
+- **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more with typed constants (`group.EU`, `group.SCHENGEN`) and `ByCategory` (`group.CategoryEconomic`, `group.CategoryRegional`) (`choros/group`)
+- **Structured Postal Address Metadata**: Country-level address format templates (native & Latin `lfmt`), required/uppercase fields, postal code regexes/examples, subdivision postal metadata & prefix validation (`Subdivisions`, `ValidateSubdivisionPostalCode`), localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`, including `IssuePostalCodeStateMismatch`), and `Render`/`RenderLatin` from Google `libaddressinput` (`choros/address`)
+- **Unicode CLDR Localized Names & Endonyms**: Per-locale country, UN M.49 region (`Region`), CLDR group (`Group`), ISO 4217 currency (`Currency`, `CurrencySymbol`), ISO 639 language (`Language`), ISO 15924 script (`Script`), IANA timezone exemplar city (`TimezoneCity`), and BCP 47 `Tag` display names, native endonyms (`NativeCountry`, `NativeLanguage`), plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
+- **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, typed default calendar (`CalendarGregorian`, `CalendarBuddhist`, `CalendarPersian`), typed default numbering system (`NumberingLatin`, `NumberingArabic`, `NumberingArabicExt`, etc.), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
+- **Public holidays** — Published and calculated calendars for 36 countries (`AT`, `BE`, `BG`, `BR`, `CA`, `CL`, `CO`, `CZ`, `DE`, `DK`, `EE`, `ES`, `FI`, `FR`, `GB`, `GR`, `HR`, `HU`, `IE`, `IT`, `JP`, `LT`, `LU`, `LV`, `MX`, `NL`, `NO`, `NZ`, `PL`, `PT`, `RO`, `SE`, `SI`, `SK`, `US`, `ZA`) and 79 subdivisions (all 27 `BR-*` UFs, all 13 `CA-*` provinces/territories, all 16 `DE-*` *Länder*, all 19 `ES-*` autonomous communities/cities, and all 4 `GB-*` divisions), with national and regional `Calendar` business-day arithmetic and source URLs (`choros/holidays`).
+- **Ranked search** — Multilingual, typo-tolerant lookup across countries (`Countries`), ISO 3166-2 subdivisions (`Subdivisions`), ISO 4217 currencies (`Currencies`), IANA timezones (`Timezones`), ISO 639 languages (`Languages`), ISO 15924 scripts (`Scripts`), and geopolitical groups (`Groups`) (`choros/search`).
+- **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and typed IEC power plug types (`PlugA`–`PlugO`) (`choros/travel`)
+
+</details>
+
 ## Ranked search
 
 `choros/search` provides ranked, diacritic-insensitive, typo-tolerant lookup across seven catalogs:
@@ -230,11 +276,11 @@ Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured docu
 
 `AddBusinessDaysFunc` checks a caller-supplied holiday function on working days only. It returns the zero time after 3,660 consecutive rejected working days. Check `IsZero()` when using a custom holiday calendar.
 
-`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC` case-insensitively. Unrecognized zones (including from `ID.LoadLocation`) return errors wrapping `timezone.ErrUnknownZone`. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
+`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC` case-insensitively. Both UTC identifiers round-trip through JSON and SQL. They have no geographic record in `ByID`. Unrecognized zones (including from `ID.LoadLocation`) return errors wrapping `timezone.ErrUnknownZone`. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
 
 ## Validation and formatting
 
-- `phone.ParseE164` returns the first result from `ParseE164Candidates` (invalid inputs wrap `phone.ErrInvalidNumber`). `phone.Parse(raw, defaultCountry)` also accepts domestic national numbers (with or without a trunk prefix) and `defaultCountry`'s international dialing prefix, while `phone.FormatE164` converts valid national input to canonical E.164. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
+- `phone.ParseE164` returns the first result from `ParseE164Candidates` (invalid inputs wrap `phone.ErrInvalidNumber`). `phone.Parse(raw, defaultCountry)` also accepts domestic national numbers (with or without a trunk prefix) and `defaultCountry`'s international dialing prefix, while `phone.FormatE164` converts valid national input to canonical E.164. When both interpretations are valid, `Parse` prefers the international prefix. Use `FormatE164` for explicitly domestic input. The 15-digit limit includes the country calling code. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
 - `currency.FormatMinor` uses the destination country's CLDR standard pattern for grouping, symbol placement and negative amounts. It keeps the catalog symbol, Latin digits and ordinary spaces between the amount and symbol. Use `currency.FormatMinorWithSymbol` or `names.FormatMinor(amountMinor, code, country, locale)` to apply a CLDR localized currency symbol. Output can change across locales, including right-to-left marks and a trailing symbol in Bahrain.
 - `address.Validate` returns all missing required fields and checks supplied postal codes where a pattern exists. A nil result means these checks passed. Delivery and street existence are outside its scope.
 
@@ -253,7 +299,7 @@ All datasets are compiled into `*_gen.go` files from checksum-verified snapshots
 go generate ./...
 ```
 
-To refresh snapshots reproducibly from pinned upstream refs (Debian `iso-codes`, Unicode CLDR, IANA Language Subtag Registry) and update `MANIFEST.json`:
+To fetch upstream changes and record the resolved revisions in `MANIFEST.json`, run
 
 ```bash
 go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main

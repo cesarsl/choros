@@ -22,10 +22,10 @@ type ID string
 // String returns the string representation of the ID.
 func (z ID) String() string { return string(z) }
 
-// IsValid reports whether z is a recognized canonical IANA timezone identifier in the dataset.
+// IsValid reports whether z is a catalog ID or one of the supported UTC identifiers.
 func (z ID) IsValid() bool {
 	_, ok := byID[z]
-	return ok
+	return ok || z == "UTC" || z == "Etc/UTC"
 }
 
 // LoadLocation loads the standard library *time.Location for this ID.
@@ -53,7 +53,17 @@ func (z ID) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (z *ID) UnmarshalText(text []byte) error {
-	canon, ok := lookupCanonicalID(ID(text))
+	// UTC identifiers have no geographic record in zone1970.tab.
+	raw := strings.TrimSpace(string(text))
+	switch {
+	case strings.EqualFold(raw, "UTC"):
+		*z = "UTC"
+		return nil
+	case strings.EqualFold(raw, "Etc/UTC"):
+		*z = "Etc/UTC"
+		return nil
+	}
+	canon, ok := lookupCanonicalID(ID(raw))
 	if !ok {
 		return fmt.Errorf("timezone: invalid IANA zone ID %q", string(text))
 	}

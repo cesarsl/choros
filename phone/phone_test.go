@@ -299,6 +299,7 @@ func TestParseAndFormatE164(t *testing.T) {
 		{"", choros.US},
 		{"   ", choros.BR},
 		{"123", choros.BR},
+		{"21234567890123", choros.DE},
 		{"000-000-0000", choros.US},
 		{"1234567890", "XX"},
 		{"abc", choros.US},
@@ -321,6 +322,8 @@ func FuzzParse(f *testing.F) {
 		{"416-555-0100", "US"},
 		{"", "BR"},
 		{"abc", "XX"},
+		{"21234567890123", "DE"},
+		{"81012015550123", "RU"},
 	} {
 		f.Add(seed.raw, seed.cc)
 	}
@@ -333,4 +336,50 @@ func FuzzParse(f *testing.F) {
 			t.Fatalf("Parse(%q, %q) returned invalid Number: %+v", raw, cc, n)
 		}
 	})
+}
+
+func TestE164LengthBoundary(t *testing.T) {
+	for _, digits := range []string{"2123456789012", "21234567890123"} {
+		want := len("49")+len(digits) == 15
+		got, ok := phone.FormatE164("DE", digits)
+		if ok != want || (ok && !phone.ValidateE164(got)) {
+			t.Errorf("FormatE164(DE, %q) = (%q, %v), want valid=%v", digits, got, ok, want)
+		}
+		if _, ok := phone.FormatDialing("US", "DE", digits); ok != want {
+			t.Errorf("FormatDialing(US, DE, %q) ok=%v", digits, ok)
+		}
+	}
+}
+
+func TestInternationalDialingRoundTrip(t *testing.T) {
+	all := phone.All()
+	for _, to := range all {
+		if to.ExampleNumber == "" {
+			continue
+		}
+		want := "+" + string(to.CallingCode) + to.ExampleNumber
+		for _, from := range all {
+			if from.CallingCode == to.CallingCode || from.InternationalPrefix == "" {
+				continue
+			}
+			dial, ok := phone.FormatDialing(from.Country, to.Country, to.ExampleNumber)
+			if !ok {
+				t.Fatalf("FormatDialing(%s, %s, %q) failed", from.Country, to.Country, to.ExampleNumber)
+			}
+			got, err := phone.Parse(dial, from.Country)
+			if err != nil || got.E164 != want {
+				t.Fatalf("%s to %s: Parse(%q) = (%s, %v), want %s", from.Country, to.Country, dial, got.E164, err, want)
+			}
+		}
+	}
+}
+
+func BenchmarkParse(b *testing.B) {
+	for _, input := range []string{"020 7946 0958", "00 55 11 96123-4567"} {
+		b.Run(input, func(b *testing.B) {
+			for b.Loop() {
+				phone.Parse(input, choros.GB)
+			}
+		})
+	}
 }

@@ -93,6 +93,10 @@ var (
 	leadingRegexpCache  regcache.Cache[choros.Alpha2]
 )
 
+func validE164Length(digits int) bool {
+	return digits >= 4 && digits <= 15
+}
+
 func matchNational(m Metadata, national string) bool {
 	if len(m.NationalLengths) > 0 && !slices.Contains(m.NationalLengths, len(national)) {
 		return false
@@ -137,7 +141,7 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 		return nil, fmt.Errorf("%w: must start with '+'", ErrInvalidNumber)
 	}
 	digits, ok := cleanDigits(s[1:])
-	if !ok || len(digits) < 4 || len(digits) > 15 {
+	if !ok || !validE164Length(len(digits)) {
 		return nil, fmt.Errorf("%w: invalid digits in %q", ErrInvalidNumber, raw)
 	}
 
@@ -202,7 +206,7 @@ func FormatE164(country choros.Alpha2, national string) (string, bool) {
 		return "", false
 	}
 	digits, ok := normalizeNationalInput(m, national)
-	if !ok {
+	if !ok || !validE164Length(len(m.CallingCode)+len(digits)) {
 		return "", false
 	}
 	return "+" + string(m.CallingCode) + digits, true
@@ -213,6 +217,7 @@ func FormatE164(country choros.Alpha2, national string) (string, bool) {
 // (e.g. US "011 55 11 96123-4567", DE "00 55 11 96123-4567"), or as a domestic
 // national number for defaultCountry (with or without its trunk prefix, e.g.
 // GB "020 7946 0958", BR "(11) 96123-4567").
+// A valid international-prefix interpretation takes priority over a domestic match.
 // Numbers starting with '+' delegate directly to ParseE164. Returned errors wrap ErrInvalidNumber.
 func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	s := strings.TrimSpace(raw)
@@ -230,7 +235,14 @@ func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	if !ok || digits == "" {
 		return Number{}, fmt.Errorf("%w: invalid digits in %q", ErrInvalidNumber, raw)
 	}
-	if nat, ok := normalizeNationalInput(m, digits); ok {
+	if m.InternationalPrefix != "" {
+		if rest, found := strings.CutPrefix(digits, m.InternationalPrefix); found && rest != "" {
+			if n, err := ParseE164("+" + rest); err == nil {
+				return n, nil
+			}
+		}
+	}
+	if nat, ok := normalizeNationalInput(m, digits); ok && validE164Length(len(m.CallingCode)+len(nat)) {
 		e164 := "+" + string(m.CallingCode) + nat
 		if len(byCallingCode[m.CallingCode]) > 1 {
 			if candidates, err := ParseE164Candidates(e164); err == nil {
@@ -249,13 +261,6 @@ func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 			E164:        e164,
 			Type:        classifyDigits(m, nat),
 		}, nil
-	}
-	if m.InternationalPrefix != "" {
-		if rest, found := strings.CutPrefix(digits, m.InternationalPrefix); found && rest != "" {
-			if n, err := ParseE164("+" + rest); err == nil {
-				return n, nil
-			}
-		}
 	}
 	return Number{}, fmt.Errorf("%w: %q is not valid for %s", ErrInvalidNumber, raw, m.Country)
 }
@@ -282,7 +287,7 @@ func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 	if fromMeta.Country == toMeta.Country || (fromMeta.CallingCode != "" && fromMeta.CallingCode == toMeta.CallingCode) {
 		return fromMeta.NationalPrefix + digits, true
 	}
-	if fromMeta.InternationalPrefix == "" || toMeta.CallingCode == "" {
+	if fromMeta.InternationalPrefix == "" || toMeta.CallingCode == "" || !validE164Length(len(toMeta.CallingCode)+len(digits)) {
 		return "", false
 	}
 	return fromMeta.InternationalPrefix + string(toMeta.CallingCode) + digits, true

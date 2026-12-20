@@ -3,6 +3,13 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [Unreleased]
+
+### Fixed
+- `phone.Parse` prefers a valid international dialing prefix when a domestic pattern also matches. Parsing, E.164 formatting and international dialing now check the total digit count including the calling code.
+- `locale.MatchAcceptLanguage` honors more specific positive language ranges when a broader range has zero quality.
+- `timezone.ID` accepts `UTC` and `Etc/UTC` during validation and decoding, including the result of `timezone.FromWindows("UTC")`.
+
 ## [v1.20261220.4] - 2026-12-20
 
 ### Added
