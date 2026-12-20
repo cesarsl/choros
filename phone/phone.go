@@ -4,6 +4,7 @@
 package phone
 
 import (
+	"errors"
 	"fmt"
 	"iter"
 	"slices"
@@ -12,6 +13,9 @@ import (
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/internal/regcache"
 )
+
+// ErrInvalidNumber indicates that a phone number is not a valid ITU-T E.164 number.
+var ErrInvalidNumber = errors.New("phone: invalid E.164 number")
 
 // Metadata holds country-level dialing rules and validation metadata from libphonenumber.
 type Metadata struct {
@@ -127,14 +131,15 @@ func ParseE164(raw string) (Number, error) {
 // ParseE164Candidates returns plausible territories in preference order.
 // Explicit leading digits rank first, then number-type patterns. When neither
 // matches, general patterns provide a fallback. The main territory wins ties.
+// Returned errors wrap ErrInvalidNumber.
 func ParseE164Candidates(raw string) ([]Number, error) {
 	s := strings.TrimSpace(raw)
 	if !strings.HasPrefix(s, "+") {
-		return nil, fmt.Errorf("phone: E.164 number must start with '+'")
+		return nil, fmt.Errorf("%w: must start with '+'", ErrInvalidNumber)
 	}
 	digits, ok := cleanDigits(s[1:])
 	if !ok || len(digits) < 4 || len(digits) > 15 {
-		return nil, fmt.Errorf("phone: invalid E.164 digits in %q", raw)
+		return nil, fmt.Errorf("%w: invalid digits in %q", ErrInvalidNumber, raw)
 	}
 
 	// E.164 country calling codes are 1 to 3 digits and prefix-free.
@@ -149,7 +154,7 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 		}
 	}
 	if len(candidates) == 0 {
-		return nil, fmt.Errorf("phone: unknown calling code in %q", raw)
+		return nil, fmt.Errorf("%w: unknown calling code in %q", ErrInvalidNumber, raw)
 	}
 	national := digits[len(cc):]
 
@@ -180,7 +185,7 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 	if len(general) > 0 {
 		return general, nil
 	}
-	return nil, fmt.Errorf("phone: national number %q is invalid for calling code +%s", national, cc)
+	return nil, fmt.Errorf("%w: national number %q is invalid for calling code +%s", ErrInvalidNumber, national, cc)
 }
 
 // ValidateE164 reports whether raw is a valid international E.164 telephone number.

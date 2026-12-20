@@ -38,6 +38,16 @@ func TestCoverageBoundaries(t *testing.T) {
 	if _, err := holidays.IsBusinessDay("XX", last); !errors.Is(err, holidays.ErrNoCoverage) {
 		t.Fatal(err)
 	}
+	var zero holidays.Calendar
+	if _, err := zero.IsBusinessDay(last); !errors.Is(err, holidays.ErrNoCoverage) || err.Error() != "holidays: no calendar coverage in "+last.Format("2006") {
+		t.Fatalf("zero Calendar error = %v", err)
+	}
+	if len(holidays.SupportedCountries()) != 15 {
+		t.Fatalf("SupportedCountries() = %d, want 15", len(holidays.SupportedCountries()))
+	}
+	if len(holidays.SupportedSubdivisions()) != 79 {
+		t.Fatalf("SupportedSubdivisions() = %d, want 79", len(holidays.SupportedSubdivisions()))
+	}
 }
 
 func TestHolidayArithmetic(t *testing.T) {
@@ -61,6 +71,9 @@ func TestHolidayArithmetic(t *testing.T) {
 	}
 	us := time.Date(2027, 12, 30, 9, 0, 0, 0, time.UTC)
 	if got, err := holidays.AddBusinessDays(choros.US, us, 1); err != nil || got.Format(time.DateOnly) != "2028-01-03" {
+		t.Fatal(got, err)
+	}
+	if got, err := holidays.NextBusinessDay(choros.US, us); err != nil || got.Format(time.DateOnly) != "2028-01-03" {
 		t.Fatal(got, err)
 	}
 	for _, country := range []choros.Alpha2{

@@ -1,5 +1,5 @@
 // Package historic provides ISO 3166-3 formerly used country codes (e.g. "SUHH", "YUCS")
-// with validity periods, withdrawal dates, and successor ISO 3166-1 alpha-2 codes.
+// with withdrawal dates and successor ISO 3166-1 alpha-2 codes.
 package historic
 
 import (
@@ -70,13 +70,13 @@ func (h *Code) Scan(src any) error {
 }
 
 // Country represents an ISO 3166-3 formerly used country entry.
+// Alpha2, Alpha3, and Numeric store the withdrawn ISO 3166-1 codes.
 type Country struct {
 	Code       Code            `json:"code"`
-	Alpha2     choros.Alpha2   `json:"alpha2"`
-	Alpha3     choros.Alpha3   `json:"alpha3"`
-	Numeric    choros.Numeric  `json:"numeric"`
+	Alpha2     string          `json:"alpha2"`
+	Alpha3     string          `json:"alpha3"`
+	Numeric    string          `json:"numeric,omitempty"`
 	Name       string          `json:"name"`
-	Validity   string          `json:"validity,omitempty"`
 	Withdrawn  string          `json:"withdrawn,omitempty"`
 	Successors []choros.Alpha2 `json:"successors,omitempty"`
 }
@@ -98,16 +98,19 @@ func ByCode(code Code) (Country, bool) {
 	return cloneHistoric(allHistoric[idx]), true
 }
 
-// ByFormerAlpha2 returns the Country that formerly held the given alpha-2 code.
-func ByFormerAlpha2(code choros.Alpha2) (Country, bool) {
-	idx, ok := byFormerAlpha2[code]
-	if !ok {
-		idx, ok = byFormerAlpha2[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))]
-		if !ok {
-			return Country{}, false
-		}
+// ByFormerAlpha2 returns all historic countries that formerly held the given alpha-2 code
+// (for example, "CS" returns both Czechoslovakia CSHH and Serbia and Montenegro CSXX).
+func ByFormerAlpha2(code string) []Country {
+	key := strings.ToUpper(strings.TrimSpace(code))
+	codes := byFormerAlpha2[key]
+	if len(codes) == 0 {
+		return nil
 	}
-	return cloneHistoric(allHistoric[idx]), true
+	out := make([]Country, len(codes))
+	for i, c := range codes {
+		out[i] = cloneHistoric(allHistoric[byCode[c]])
+	}
+	return out
 }
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.

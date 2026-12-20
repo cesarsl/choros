@@ -19,6 +19,9 @@ func (c Calendar) HasCoverage(year int) bool {
 
 func (c Calendar) checkYear(year int) error {
 	if !c.HasCoverage(year) {
+		if c.label == "" {
+			return fmt.Errorf("%w in %d", ErrNoCoverage, year)
+		}
 		return fmt.Errorf("%w for %s in %d", ErrNoCoverage, c.label, year)
 	}
 	return nil
@@ -32,6 +35,12 @@ func (c Calendar) IsBusinessDay(t time.Time) (bool, error) {
 		return false, err
 	}
 	return preferences.IsBusinessDay(c.country, t) && !c.IsHoliday(t), nil
+}
+
+// NextBusinessDay returns the first working day strictly after t in c.
+// The starting year and every year visited must have calendar coverage.
+func (c Calendar) NextBusinessDay(t time.Time) (time.Time, error) {
+	return c.AddBusinessDays(t, 1)
 }
 
 // AddBusinessDays moves n working days from t in c, excluding the starting
@@ -104,6 +113,13 @@ func HasCoverage(country choros.Alpha2, year int) bool {
 // non-optional national holidays. It returns ErrNoCoverage wrapped with the missing year.
 func IsBusinessDay(country choros.Alpha2, t time.Time) (bool, error) {
 	return ForCountry(country).IsBusinessDay(t)
+}
+
+// NextBusinessDay returns the first working day strictly after t using
+// country's national calendar. The starting year and every year visited must
+// have calendar coverage.
+func NextBusinessDay(country choros.Alpha2, t time.Time) (time.Time, error) {
+	return ForCountry(country).NextBusinessDay(t)
 }
 
 // AddBusinessDays moves n working days from t using country's national

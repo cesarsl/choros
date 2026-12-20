@@ -245,8 +245,8 @@ func TestRelationalQueries(t *testing.T) {
 		}
 	})
 
-	t.Run("ByRegionM49", func(t *testing.T) {
-		sa := choros.ByRegionM49("005")
+	t.Run("ByRegion", func(t *testing.T) {
+		sa := choros.ByRegion("005")
 		if len(sa) == 0 {
 			t.Fatal("expected South America (005) countries")
 		}

@@ -87,6 +87,9 @@ func TestTimezones(t *testing.T) {
 		if !slices.Contains(timezone.Aliases(tc.want), tc.alias) {
 			t.Errorf("Aliases(%q) missing %q", tc.want, tc.alias)
 		}
+		if !slices.Contains(timezone.Aliases(" "+tc.want+" "), tc.alias) {
+			t.Errorf("Aliases(padded %q) missing %q", tc.want, tc.alias)
+		}
 	}
 	if timezone.IsAlias("America/Sao_Paulo") {
 		t.Fatal("canonical zone must not report IsAlias == true")

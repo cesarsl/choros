@@ -1,6 +1,7 @@
 package timezone_test
 
 import (
+	"errors"
 	"testing"
 	"time"
 	_ "time/tzdata"
@@ -49,14 +50,14 @@ func TestZoneConversion(t *testing.T) {
 		}
 	}
 	for _, id := range []string{"", "Local", "Unknown/Zone"} {
-		if _, err := timezone.Convert(id, start); err == nil {
-			t.Errorf("Convert accepted %q", id)
+		if _, err := timezone.Convert(id, start); !errors.Is(err, timezone.ErrUnknownZone) {
+			t.Errorf("Convert(%q) err = %v, want ErrUnknownZone", id, err)
 		}
-		if _, err := timezone.OffsetAt(id, start); err == nil {
-			t.Errorf("OffsetAt accepted %q", id)
+		if _, err := timezone.OffsetAt(id, start); !errors.Is(err, timezone.ErrUnknownZone) {
+			t.Errorf("OffsetAt(%q) err = %v, want ErrUnknownZone", id, err)
 		}
-		if _, err := timezone.IsDST(id, start); err == nil {
-			t.Errorf("IsDST accepted %q", id)
+		if _, err := timezone.IsDST(id, start); !errors.Is(err, timezone.ErrUnknownZone) {
+			t.Errorf("IsDST(%q) err = %v, want ErrUnknownZone", id, err)
 		}
 	}
 }

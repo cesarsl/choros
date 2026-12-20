@@ -66,6 +66,9 @@ func TestCurrencyLookups(t *testing.T) {
 	if cur, ok := currency.ByCode("brl"); !ok || cur.Code != currency.BRL {
 		t.Fatalf("ByCode(brl) = (%+v, %v)", cur, ok)
 	}
+	if !currency.IsValid(currency.BRL) || currency.IsValid("brl") || currency.IsValid("ZZZ") {
+		t.Fatal("unexpected currency.IsValid behavior")
+	}
 
 	// FormatMinor tests.
 	fmtTests := []struct {

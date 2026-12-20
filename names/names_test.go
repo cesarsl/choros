@@ -18,7 +18,7 @@ func TestLocalizedNames(t *testing.T) {
 
 	tests := []struct {
 		code choros.Alpha2
-		lang choros.LanguageCode
+		lang string
 		want string
 	}{
 		{"BR", "en", "Brazil"},
@@ -54,9 +54,9 @@ func TestLocalizedNames(t *testing.T) {
 		}
 	}
 
-	shortUS, ok := names.Short("US", "pt")
+	shortUS, ok := names.CountryShort("US", "pt")
 	if !ok || shortUS != "EUA" {
-		t.Errorf("Short(US, pt) = (%q, %v), want (EUA, true)", shortUS, ok)
+		t.Errorf("CountryShort(US, pt) = (%q, %v), want (EUA, true)", shortUS, ok)
 	}
 }
 
@@ -130,7 +130,7 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 	// Forward currency display names with BCP 47 fallback and case normalization.
 	curTests := []struct {
 		code currency.Code
-		lang choros.LanguageCode
+		lang string
 		want string
 	}{
 		{currency.BRL, "pt", "Real brasileiro"},
@@ -172,8 +172,8 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 
 	// Forward language display names with BCP 47 fallback and ISO 639-2/3 alias normalization.
 	langTests := []struct {
-		code choros.LanguageCode
-		lang choros.LanguageCode
+		code locale.LanguageCode
+		lang string
 		want string
 	}{
 		{"pt", "en", "Portuguese"},
@@ -213,7 +213,7 @@ func TestScriptsEndonymsAndTags(t *testing.T) {
 	// Localized ISO 15924 script names + reverse lookups.
 	for _, tc := range []struct {
 		code locale.ScriptCode
-		lang choros.LanguageCode
+		lang string
 		want string
 	}{
 		{locale.ScriptCyrl, "pt", "cirílico"},
@@ -270,7 +270,7 @@ func TestScriptsEndonymsAndTags(t *testing.T) {
 	// BCP 47 Tag localized display formatting.
 	for _, tc := range []struct {
 		raw  string
-		lang choros.LanguageCode
+		lang string
 		want string
 	}{
 		{"pt-BR", "en", "Portuguese (Brazil)"},
@@ -289,10 +289,10 @@ func TestScriptsEndonymsAndTags(t *testing.T) {
 	}
 }
 
-func BenchmarkNamesGet(b *testing.B) {
+func BenchmarkNamesCountryEntry(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
-		if _, ok := names.Get("BR", "pt"); !ok {
+		if _, ok := names.CountryEntry("BR", "pt"); !ok {
 			b.Fatal("expected BR/pt")
 		}
 	}
@@ -332,16 +332,15 @@ func FuzzNamesGetAndByName(f *testing.F) {
 		f.Add(seed.code, seed.lang, seed.name)
 	}
 	f.Fuzz(func(t *testing.T, code, lang, name string) {
-		l := choros.LanguageCode(lang)
-		_, _ = names.Get(choros.Alpha2(code), l)
-		_, _ = names.Country(choros.Alpha2(code), l)
-		_, _ = names.Short(choros.Alpha2(code), l)
-		_, _ = names.Currency(currency.Code(code), l)
-		_, _ = names.Language(choros.LanguageCode(code), l)
-		_, _ = names.Script(locale.ScriptCode(code), l)
+		_, _ = names.CountryEntry(choros.Alpha2(code), lang)
+		_, _ = names.Country(choros.Alpha2(code), lang)
+		_, _ = names.CountryShort(choros.Alpha2(code), lang)
+		_, _ = names.Currency(currency.Code(code), lang)
+		_, _ = names.Language(locale.LanguageCode(code), lang)
+		_, _ = names.Script(locale.ScriptCode(code), lang)
 		_, _ = names.NativeCountry(choros.Alpha2(code))
-		_, _ = names.NativeLanguage(choros.LanguageCode(code))
-		if c, ok := names.CountryByName(name, l); ok && !c.Alpha2.IsValid() {
+		_, _ = names.NativeLanguage(locale.LanguageCode(code))
+		if c, ok := names.CountryByName(name, lang); ok && !c.Alpha2.IsValid() {
 			t.Fatalf("ByName(%q, %q) returned invalid Alpha2 %q", name, lang, c.Alpha2)
 		}
 		if c, ok := names.CountryByAnyName(name); ok && !c.Alpha2.IsValid() {

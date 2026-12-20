@@ -19,9 +19,13 @@ func TestHistoricCountries(t *testing.T) {
 		t.Fatalf("expected RU and UA in SUHH successors: %v", su.Successors)
 	}
 
-	yu, ok := historic.ByFormerAlpha2("YU")
-	if !ok || yu.Code != "YUCS" {
-		t.Fatalf("ByFormerAlpha2(YU) = %+v, ok=%v", yu, ok)
+	yu := historic.ByFormerAlpha2("YU")
+	if len(yu) != 1 || yu[0].Code != "YUCS" {
+		t.Fatalf("ByFormerAlpha2(YU) = %+v", yu)
+	}
+	cs := historic.ByFormerAlpha2("cs")
+	if len(cs) != 2 || cs[0].Code != "CSHH" || cs[1].Code != "CSXX" {
+		t.Fatalf("ByFormerAlpha2(cs) = %+v, want [CSHH CSXX]", cs)
 	}
 
 	rsPreds := historic.BySuccessor("RS")

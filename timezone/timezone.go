@@ -138,7 +138,10 @@ func IsAlias(id string) bool {
 
 // Aliases returns a copy of all legacy IANA backward aliases that map to the given canonical ID.
 func Aliases(id ID) []string {
-	return slices.Clone(canonicalToAliases[id])
+	if list, ok := canonicalToAliases[id]; ok {
+		return slices.Clone(list)
+	}
+	return slices.Clone(canonicalToAliases[ID(strings.TrimSpace(string(id)))])
 }
 
 // Nearest returns the canonical IANA timezone whose reference coordinates are closest

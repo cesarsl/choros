@@ -4,6 +4,7 @@ package locale
 
 import (
 	"database/sql/driver"
+	"errors"
 	"fmt"
 	"iter"
 	"slices"
@@ -13,6 +14,10 @@ import (
 	"github.com/cesarsl/choros/internal/codec"
 	"github.com/cesarsl/choros/internal/textfold"
 )
+
+// ErrInvalidTag indicates that a BCP 47 language tag is syntactically invalid
+// or contains an unrecognized script or region subtag.
+var ErrInvalidTag = errors.New("locale: invalid BCP 47 tag")
 
 // LanguageCode is an alias for choros.LanguageCode (ISO 639-1/2/3).
 type LanguageCode = choros.LanguageCode
@@ -45,7 +50,6 @@ type Language struct {
 	Alpha2    string          `json:"alpha2,omitempty"`
 	Alpha3    string          `json:"alpha3,omitempty"`
 	Name      string          `json:"name"`
-	Native    string          `json:"native,omitempty"`
 	Scope     string          `json:"scope,omitempty"`
 	Type      string          `json:"type,omitempty"`
 	Countries []choros.Alpha2 `json:"countries,omitempty"`
@@ -106,12 +110,13 @@ func (t Tag) IsRTL() bool {
 }
 
 // Tag represents a parsed BCP 47 language tag (e.g. "pt-Latn-BR").
+// It marshals to and from JSON and SQL as its canonical BCP 47 string form.
 type Tag struct {
-	Language  LanguageCode      `json:"language"`
-	Script    ScriptCode        `json:"script,omitempty"`
-	Region    choros.Alpha2     `json:"region,omitempty"`
-	RegionM49 choros.RegionCode `json:"region_m49,omitempty"`
-	Variants  []string          `json:"variants,omitempty"`
+	Language  LanguageCode
+	Script    ScriptCode
+	Region    choros.Alpha2
+	RegionM49 choros.RegionCode
+	Variants  []string
 }
 
 // String formats Tag in canonical BCP 47 form (e.g. "pt-Latn-BR").
@@ -196,12 +201,25 @@ func (t *Tag) Scan(src any) error {
 	return codec.ScanString(src, "locale.Tag", t.UnmarshalText)
 }
 
+func isValidSubtag(s string) bool {
+	if len(s) < 1 || len(s) > 8 {
+		return false
+	}
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+			return false
+		}
+	}
+	return true
+}
+
 // ParseBCP47 parses and validates a BCP 47 language tag (supporting '-' or '_' separators,
-// e.g. "pt-Latn-BR", "en_US", "es-419").
+// e.g. "pt-Latn-BR", "en_US", "es-419"). Returned errors wrap ErrInvalidTag.
 func ParseBCP47(tag string) (Tag, error) {
 	raw := strings.TrimSpace(tag)
 	if raw == "" {
-		return Tag{}, fmt.Errorf("locale: empty BCP 47 tag")
+		return Tag{}, fmt.Errorf("%w: empty tag", ErrInvalidTag)
 	}
 	normalized := strings.ReplaceAll(raw, "_", "-")
 
@@ -209,20 +227,24 @@ func ParseBCP47(tag string) (Tag, error) {
 	stage := 0 // 0=lang, 1=script/region/variant, 2=region/variant, 3=variant
 	for part := range strings.SplitSeq(normalized, "-") {
 		if part == "" {
-			return Tag{}, fmt.Errorf("locale: empty subtag in BCP 47 tag %q", tag)
+			return Tag{}, fmt.Errorf("%w: empty subtag in %q", ErrInvalidTag, tag)
 		}
 		switch stage {
 		case 0:
 			// Primary language subtag: 2 or 3 ASCII letters.
 			lang := LanguageCode(strings.ToLower(part))
 			if !lang.IsValidFormat() {
-				return Tag{}, fmt.Errorf("locale: invalid language subtag %q in %q", part, tag)
+				return Tag{}, fmt.Errorf("%w: invalid language subtag %q in %q", ErrInvalidTag, part, tag)
 			}
 			out.Language = lang
 			stage = 1
 		case 1, 2:
 			if stage == 1 && len(part) == 4 && textfold.IsASCIIAlpha(part) {
-				out.Script = ScriptCode(textfold.TitleCaseASCII(part))
+				sc := ScriptCode(textfold.TitleCaseASCII(part))
+				if !IsValidScript(sc) {
+					return Tag{}, fmt.Errorf("%w: unknown script subtag %q in %q", ErrInvalidTag, part, tag)
+				}
+				out.Script = sc
 				stage = 2
 				continue
 			}
@@ -230,25 +252,48 @@ func ParseBCP47(tag string) (Tag, error) {
 			case len(part) == 2 && textfold.IsASCIIAlpha(part):
 				a2 := choros.Alpha2(strings.ToUpper(part))
 				if !a2.IsValid() {
-					return Tag{}, fmt.Errorf("locale: unknown region subtag %q in %q", part, tag)
+					return Tag{}, fmt.Errorf("%w: unknown region subtag %q in %q", ErrInvalidTag, part, tag)
 				}
 				out.Region = a2
 			case len(part) == 3 && textfold.IsASCIIDigit(part):
 				m49 := choros.RegionCode(part)
 				if !m49.IsValid() {
-					return Tag{}, fmt.Errorf("locale: unknown UN M.49 region %q in %q", part, tag)
+					return Tag{}, fmt.Errorf("%w: unknown UN M.49 region %q in %q", ErrInvalidTag, part, tag)
 				}
 				out.RegionM49 = m49
 			default:
+				if !isValidSubtag(part) {
+					return Tag{}, fmt.Errorf("%w: invalid subtag %q in %q", ErrInvalidTag, part, tag)
+				}
 				out.Variants = append(out.Variants, strings.ToLower(part))
 			}
 			stage = 3
 		default:
+			if !isValidSubtag(part) {
+				return Tag{}, fmt.Errorf("%w: invalid subtag %q in %q", ErrInvalidTag, part, tag)
+			}
 			out.Variants = append(out.Variants, strings.ToLower(part))
 		}
 	}
 
 	return out, nil
+}
+
+// IsValidLanguage reports whether code is a recognized canonical ISO 639 language code
+// in the dataset (case-sensitive; includes ISO 639-2/3 aliases in canonical lowercase).
+func IsValidLanguage(code LanguageCode) bool {
+	if _, ok := byLanguage[code]; ok {
+		return true
+	}
+	_, ok := langAliases[code]
+	return ok
+}
+
+// IsValidScript reports whether code is a recognized canonical ISO 15924 script code
+// in the dataset (Title Case, e.g. "Latn", "Arab").
+func IsValidScript(code ScriptCode) bool {
+	_, ok := byScript[code]
+	return ok
 }
 
 func cloneLanguage(l Language) Language {

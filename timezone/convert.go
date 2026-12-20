@@ -1,13 +1,19 @@
 package timezone
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 )
 
+// ErrUnknownZone indicates that a timezone identifier is not a recognized
+// canonical IANA zone, legacy alias, or UTC.
+var ErrUnknownZone = errors.New("timezone: unknown zone")
+
 // Convert returns the same instant in a canonical zone, legacy alias or UTC.
 // It uses the timezone rules available to time.LoadLocation.
+// Unrecognized zone identifiers wrap ErrUnknownZone.
 func Convert(id string, t time.Time) (time.Time, error) {
 	switch strings.TrimSpace(id) {
 	case "UTC", "Etc/UTC":
@@ -15,7 +21,7 @@ func Convert(id string, t time.Time) (time.Time, error) {
 	}
 	canonical, ok := Canonical(id)
 	if !ok {
-		return time.Time{}, fmt.Errorf("timezone: unknown zone %q", id)
+		return time.Time{}, fmt.Errorf("%w %q", ErrUnknownZone, id)
 	}
 	loc, err := canonical.LoadLocation()
 	if err != nil {

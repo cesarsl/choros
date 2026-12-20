@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"encoding/json"
+	"errors"
 	"testing"
 
 	"github.com/cesarsl/choros/locale"
@@ -158,6 +159,19 @@ func TestLocaleAndBCP47(t *testing.T) {
 	}
 	if err := json.Unmarshal([]byte(`"en-XX"`), &jt); err == nil {
 		t.Fatal("expected error for invalid region in BCP 47 JSON")
+	}
+
+	// Canonical validity helpers and ErrInvalidTag validation.
+	if !locale.IsValidLanguage("pt") || !locale.IsValidLanguage("por") || locale.IsValidLanguage("PT") || locale.IsValidLanguage("zzz") {
+		t.Fatal("unexpected IsValidLanguage behavior")
+	}
+	if !locale.IsValidScript(locale.ScriptLatn) || locale.IsValidScript("latn") || locale.IsValidScript("Xxxx") {
+		t.Fatal("unexpected IsValidScript behavior")
+	}
+	for _, bad := range []string{"", "en-Xxxx", "en-XX", "en-999", "en-!@#$", "en-toolongvariant"} {
+		if _, err := locale.ParseBCP47(bad); !errors.Is(err, locale.ErrInvalidTag) {
+			t.Errorf("ParseBCP47(%q) err = %v, want ErrInvalidTag", bad, err)
+		}
 	}
 }
 

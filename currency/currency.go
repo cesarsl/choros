@@ -47,9 +47,10 @@ func normCountry(country choros.Alpha2) choros.Alpha2 {
 	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
 }
 
-// IsValid reports whether code is a recognized ISO 4217 currency code in the dataset.
+// IsValid reports whether code is a recognized canonical ISO 4217 currency code
+// in the dataset (uppercase ASCII, e.g. "BRL", "USD").
 func IsValid(code Code) bool {
-	_, ok := lookupIndex(code)
+	_, ok := byCode[code]
 	return ok
 }
 

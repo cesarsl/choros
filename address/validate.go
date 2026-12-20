@@ -11,12 +11,12 @@ import (
 type IssueCode string
 
 const (
-	UnknownCountry    IssueCode = "unknown_country"
-	MissingRequired   IssueCode = "missing_required"
-	InvalidPostalCode IssueCode = "invalid_postal_code"
+	IssueUnknownCountry    IssueCode = "unknown_country"
+	IssueMissingRequired   IssueCode = "missing_required"
+	IssueInvalidPostalCode IssueCode = "invalid_postal_code"
 )
 
-// Issue identifies an invalid field. Field is empty for UnknownCountry.
+// Issue identifies an invalid field. Field is empty for IssueUnknownCountry.
 type Issue struct {
 	Field Field     `json:"field,omitempty"`
 	Code  IssueCode `json:"code"`
@@ -28,22 +28,21 @@ type Issue struct {
 func Validate(country choros.Alpha2, in Input) []Issue {
 	f, ok := lookupFormat(country)
 	if !ok {
-		return []Issue{{Code: UnknownCountry}}
+		return []Issue{{Code: IssueUnknownCountry}}
 	}
-	values := in.values()
 	var issues []Issue
 	for _, field := range f.Required {
 		if field == FieldStreet {
 			if slices.ContainsFunc(in.StreetLines, func(line string) bool { return strings.TrimSpace(line) != "" }) {
 				continue
 			}
-		} else if strings.TrimSpace(values[field]) != "" {
+		} else if strings.TrimSpace(in.fieldValue(field)) != "" {
 			continue
 		}
-		issues = append(issues, Issue{Field: field, Code: MissingRequired})
+		issues = append(issues, Issue{Field: field, Code: IssueMissingRequired})
 	}
 	if f.PostalCodePattern != "" && strings.TrimSpace(in.PostalCode) != "" && !ValidatePostalCode(f.Country, in.PostalCode) {
-		issues = append(issues, Issue{Field: FieldPostalCode, Code: InvalidPostalCode})
+		issues = append(issues, Issue{Field: FieldPostalCode, Code: IssueInvalidPostalCode})
 	}
 	return issues
 }

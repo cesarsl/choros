@@ -45,7 +45,7 @@ var index = sync.OnceValue(func() []countryNames {
 			add(alias)
 		}
 		for _, lang := range locales {
-			if entry, ok := names.Get(c.Alpha2, lang); ok {
+			if entry, ok := names.CountryEntry(c.Alpha2, lang); ok {
 				add(entry.Name)
 				add(entry.Short)
 				add(entry.Variant)

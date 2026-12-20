@@ -8,9 +8,9 @@ import (
 	"github.com/cesarsl/choros/locale"
 )
 
-var supportedLocales = []choros.LanguageCode{"ar", "de", "en", "en-GB", "es", "es-419", "fr", "he", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt", "pt-PT", "ru", "sv", "tr", "uk", "vi", "zh", "zh-Hant"}
+var supportedLocales = []string{"ar", "de", "en", "en-GB", "es", "es-419", "fr", "he", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt", "pt-PT", "ru", "sv", "tr", "uk", "vi", "zh", "zh-Hant"}
 
-var parentLocales = map[choros.LanguageCode]choros.LanguageCode{
+var parentLocales = map[string]string{
 	"es-AR": "es-419",
 	"es-BO": "es-419",
 	"es-BR": "es-419",
@@ -47,7 +47,7 @@ var parentLocales = map[choros.LanguageCode]choros.LanguageCode{
 	"pt-TL": "pt-PT",
 }
 
-var byLocale = map[choros.LanguageCode]map[choros.Alpha2]Entry{
+var byLocale = map[string]map[choros.Alpha2]Entry{
 	"ar": {
 		"AD": {Name: "أندورا"},
 		"AE": {Name: "الإمارات العربية المتحدة"},
@@ -6098,7 +6098,7 @@ var byLocale = map[choros.LanguageCode]map[choros.Alpha2]Entry{
 	},
 }
 
-var byLocaleName = map[choros.LanguageCode]map[string]choros.Alpha2{
+var byLocaleName = map[string]map[string]choros.Alpha2{
 	"ar": {
 		"آيسلندا":            "IS",
 		"أذربيجان":           "AZ",
@@ -18262,7 +18262,7 @@ var byAnyName = map[string]choros.Alpha2{
 	"홍콩(중국 특별행정구)": "HK",
 }
 
-var regionsByLocale = map[choros.LanguageCode]map[choros.RegionCode]string{
+var regionsByLocale = map[string]map[choros.RegionCode]string{
 	"ar": {
 		"001": "العالم",
 		"002": "أفريقيا",
@@ -19033,7 +19033,7 @@ var regionsByLocale = map[choros.LanguageCode]map[choros.RegionCode]string{
 	},
 }
 
-var groupsByLocale = map[choros.LanguageCode]map[group.Code]string{
+var groupsByLocale = map[string]map[group.Code]string{
 	"ar": {
 		"EU": "الاتحاد الأوروبي",
 		"EZ": "منطقة اليورو",
@@ -19156,7 +19156,7 @@ var groupsByLocale = map[choros.LanguageCode]map[group.Code]string{
 	},
 }
 
-var currenciesByLocale = map[choros.LanguageCode]map[choros.CurrencyCode]string{
+var currenciesByLocale = map[string]map[choros.CurrencyCode]string{
 	"ar": {
 		"AED": "درهم إماراتي",
 		"AFN": "أفغاني",
@@ -23342,7 +23342,7 @@ var currenciesByLocale = map[choros.LanguageCode]map[choros.CurrencyCode]string{
 	},
 }
 
-var languagesByLocale = map[choros.LanguageCode]map[choros.LanguageCode]string{
+var languagesByLocale = map[string]map[choros.LanguageCode]string{
 	"ar": {
 		"aa":  "الأفارية",
 		"ab":  "الأبخازية",
@@ -37661,7 +37661,7 @@ var languagesByLocale = map[choros.LanguageCode]map[choros.LanguageCode]string{
 	},
 }
 
-var scriptsByLocale = map[choros.LanguageCode]map[locale.ScriptCode]string{
+var scriptsByLocale = map[string]map[locale.ScriptCode]string{
 	"ar": {
 		"Adlm": "أدلم",
 		"Arab": "العربية",

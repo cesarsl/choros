@@ -231,6 +231,32 @@ func sortSources(out []Source) {
 	})
 }
 
+// SupportedCountries returns all ISO 3166-1 alpha-2 countries with national
+// holiday calendar coverage in ascending order.
+func SupportedCountries() []choros.Alpha2 {
+	var out []choros.Alpha2
+	for area := range calendars {
+		if !strings.Contains(area, "-") {
+			out = append(out, choros.Alpha2(area))
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
+// SupportedSubdivisions returns all ISO 3166-2 subdivisions with regional
+// holiday calendar coverage in ascending order.
+func SupportedSubdivisions() []subdivision.Code {
+	var out []subdivision.Code
+	for area := range calendars {
+		if strings.Contains(area, "-") {
+			out = append(out, subdivision.Code(area))
+		}
+	}
+	slices.Sort(out)
+	return out
+}
+
 // Coverage returns the supported national calendar years in ascending order,
 // or nil for an unsupported country.
 func Coverage(country choros.Alpha2) []int {

@@ -584,7 +584,7 @@ type Region struct {
 type Country struct {
 	Alpha2        Alpha2         `json:"alpha2"`
 	Alpha3        Alpha3         `json:"alpha3"`
-	Numeric       Numeric        `json:"numeric"`
+	Numeric       Numeric        `json:"numeric,omitempty"`
 	IOCCode       string         `json:"ioc,omitempty"`
 	FIFACode      string         `json:"fifa,omitempty"`
 	TLD           string         `json:"tld,omitempty"`

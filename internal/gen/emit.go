@@ -528,7 +528,7 @@ func emitHistoric(path string, items []genHistoric) error {
 	emitHeader(&buf, "historic", "github.com/cesarsl/choros")
 
 	idxCode := make(map[string]int, len(items))
-	idxFormer := make(map[string]int, len(items))
+	byFormer := make(map[string][]string)
 	bySuccessor := make(map[string][]string)
 
 	buf.WriteString("var allHistoric = []Country{\n")
@@ -543,7 +543,7 @@ func emitHistoric(path string, items []genHistoric) error {
 		}
 		buf.WriteString("},\n")
 		idxCode[h.Code] = i
-		idxFormer[h.Alpha2] = i
+		byFormer[h.Alpha2] = append(byFormer[h.Alpha2], h.Code)
 		for _, succ := range h.Successors {
 			bySuccessor[succ] = append(bySuccessor[succ], h.Code)
 		}
@@ -551,7 +551,7 @@ func emitHistoric(path string, items []genHistoric) error {
 	buf.WriteString("}\n\n")
 
 	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
-	emitIndexRefMap(&buf, "byFormerAlpha2", "choros.Alpha2", sortedMapKeys(idxFormer), idxFormer)
+	emitSliceMap(&buf, "byFormerAlpha2", "string", "Code", byFormer)
 	emitSliceMap(&buf, "bySuccessor", "choros.Alpha2", "Code", bySuccessor)
 
 	return writeFormattedGo(path, buf.Bytes())
@@ -612,10 +612,10 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	slices.Sort(sortedLocales)
 
 	buf.WriteString("var supportedLocales = ")
-	buf.WriteString(formatStringSlice("choros.LanguageCode", sortedLocales))
+	buf.WriteString(formatStringSlice("string", sortedLocales))
 	buf.WriteString("\n\n")
 
-	buf.WriteString("var parentLocales = map[choros.LanguageCode]choros.LanguageCode{\n")
+	buf.WriteString("var parentLocales = map[string]string{\n")
 	for _, k := range sortedMapKeys(parentLocales) {
 		fmt.Fprintf(&buf, "\t%q: %q,\n", k, parentLocales[k])
 	}
@@ -624,7 +624,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	byLocaleName := make(map[string]map[string]string, len(sortedLocales))
 	byAnyName := make(map[string]string)
 
-	buf.WriteString("var byLocale = map[choros.LanguageCode]map[choros.Alpha2]Entry{\n")
+	buf.WriteString("var byLocale = map[string]map[choros.Alpha2]Entry{\n")
 	for _, loc := range sortedLocales {
 		fmt.Fprintf(&buf, "\t%q: {\n", loc)
 		perCountry := data.Countries[loc]
@@ -666,7 +666,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var byLocaleName = map[choros.LanguageCode]map[string]choros.Alpha2{\n")
+	buf.WriteString("var byLocaleName = map[string]map[string]choros.Alpha2{\n")
 	for _, loc := range sortedLocales {
 		fmt.Fprintf(&buf, "\t%q: {\n", loc)
 		idx := byLocaleName[loc]
@@ -683,7 +683,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var regionsByLocale = map[choros.LanguageCode]map[choros.RegionCode]string{\n")
+	buf.WriteString("var regionsByLocale = map[string]map[choros.RegionCode]string{\n")
 	for _, loc := range sortedLocales {
 		perReg := data.Regions[loc]
 		if len(perReg) == 0 {
@@ -697,7 +697,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var groupsByLocale = map[choros.LanguageCode]map[group.Code]string{\n")
+	buf.WriteString("var groupsByLocale = map[string]map[group.Code]string{\n")
 	for _, loc := range sortedLocales {
 		perGrp := data.Groups[loc]
 		if len(perGrp) == 0 {
@@ -711,7 +711,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var currenciesByLocale = map[choros.LanguageCode]map[choros.CurrencyCode]string{\n")
+	buf.WriteString("var currenciesByLocale = map[string]map[choros.CurrencyCode]string{\n")
 	for _, loc := range sortedLocales {
 		perCur := data.Currencies[loc]
 		if len(perCur) == 0 {
@@ -725,7 +725,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var languagesByLocale = map[choros.LanguageCode]map[choros.LanguageCode]string{\n")
+	buf.WriteString("var languagesByLocale = map[string]map[choros.LanguageCode]string{\n")
 	for _, loc := range sortedLocales {
 		perLang := data.Languages[loc]
 		if len(perLang) == 0 {
@@ -739,7 +739,7 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var scriptsByLocale = map[choros.LanguageCode]map[locale.ScriptCode]string{\n")
+	buf.WriteString("var scriptsByLocale = map[string]map[locale.ScriptCode]string{\n")
 	for _, loc := range sortedLocales {
 		perScript := data.Scripts[loc]
 		if len(perScript) == 0 {

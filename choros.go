@@ -157,8 +157,8 @@ func ByDemonym(demonym string) (Country, bool) {
 	return Country{}, false
 }
 
-// ByRegionM49 returns all countries belonging to the given UN M.49 region or subregion code.
-func ByRegionM49(code RegionCode) []Country {
+// ByRegion returns all countries belonging to the given UN M.49 region or subregion code.
+func ByRegion(code RegionCode) []Country {
 	codes, ok := byRegion[code]
 	if !ok {
 		codes = byRegion[RegionCode(strings.TrimSpace(string(code)))]
@@ -191,6 +191,8 @@ func ByCallingCode(code CallingCode) []Country {
 // ByPhoneNumber matches an international phone number (e.g. "+55 11 99999-9999",
 // "+1-809-555-1234", "442079460958") against ITU-T E.164 calling codes using
 // longest-prefix matching, returning the matching countries and matched CallingCode.
+// For full E.164 validation and shared calling-code disambiguation (e.g. +1 NANP),
+// use phone.ParseE164 in package choros/phone.
 func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 	s := strings.TrimSpace(phone)
 	s = strings.TrimPrefix(s, "+")

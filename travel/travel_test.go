@@ -54,6 +54,9 @@ func TestTravel(t *testing.T) {
 	if len(left) < 50 {
 		t.Fatalf("expected >=50 left-driving entries, got %d", len(left))
 	}
+	if len(travel.ByDrivingSide(" LEFT ")) != len(left) {
+		t.Fatal("expected ByDrivingSide to normalize case and whitespace")
+	}
 
 	typeN := travel.ByPlugType("n")
 	if !slices.ContainsFunc(typeN, func(i travel.Info) bool { return i.Country == "BR" }) {

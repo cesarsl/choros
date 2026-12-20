@@ -43,26 +43,34 @@ type Format struct {
 
 // Input provides structured address fields for Render and Validate.
 type Input struct {
-	Name              string
-	Organization      string
-	StreetLines       []string
-	DependentLocality string
-	City              string
-	State             string
-	PostalCode        string
-	SortingCode       string
+	Name              string   `json:"name,omitempty"`
+	Organization      string   `json:"organization,omitempty"`
+	StreetLines       []string `json:"street_lines,omitempty"`
+	DependentLocality string   `json:"dependent_locality,omitempty"`
+	City              string   `json:"city,omitempty"`
+	State             string   `json:"state,omitempty"`
+	PostalCode        string   `json:"postal_code,omitempty"`
+	SortingCode       string   `json:"sorting_code,omitempty"`
 }
 
-// Single-line fields shared by rendering and validation.
-func (in Input) values() map[Field]string {
-	return map[Field]string{
-		FieldName:              in.Name,
-		FieldOrganization:      in.Organization,
-		FieldDependentLocality: in.DependentLocality,
-		FieldCity:              in.City,
-		FieldState:             in.State,
-		FieldPostalCode:        in.PostalCode,
-		FieldSortingCode:       in.SortingCode,
+func (in Input) fieldValue(field Field) string {
+	switch field {
+	case FieldName:
+		return in.Name
+	case FieldOrganization:
+		return in.Organization
+	case FieldDependentLocality:
+		return in.DependentLocality
+	case FieldCity:
+		return in.City
+	case FieldState:
+		return in.State
+	case FieldPostalCode:
+		return in.PostalCode
+	case FieldSortingCode:
+		return in.SortingCode
+	default:
+		return ""
 	}
 }
 
@@ -143,16 +151,12 @@ func Render(country choros.Alpha2, in Input) []string {
 	if !ok {
 		f = Format{Template: "%N%n%O%n%A%n%C"}
 	}
-	upper := make(map[Field]bool, len(f.Uppercase))
-	for _, u := range f.Uppercase {
-		upper[u] = true
-	}
-	val := func(field Field, s string) string {
+	formatField := func(field Field, s string) string {
 		s = strings.TrimSpace(s)
 		if s == "" {
 			return ""
 		}
-		if upper[field] {
+		if slices.Contains(f.Uppercase, field) {
 			return strings.ToUpper(s)
 		}
 		return s
@@ -160,21 +164,28 @@ func Render(country choros.Alpha2, in Input) []string {
 
 	var streetLines []string
 	for _, line := range in.StreetLines {
-		if trimmed := val(FieldStreet, line); trimmed != "" {
+		if trimmed := formatField(FieldStreet, line); trimmed != "" {
 			streetLines = append(streetLines, trimmed)
 		}
 	}
 
-	hasAnyInput := len(streetLines) > 0
-	values := in.values()
-	for field, value := range values {
-		v := val(field, value)
-		values[field] = v
-		if v != "" {
-			hasAnyInput = true
-		}
+	formatted := Input{
+		Name:              formatField(FieldName, in.Name),
+		Organization:      formatField(FieldOrganization, in.Organization),
+		DependentLocality: formatField(FieldDependentLocality, in.DependentLocality),
+		City:              formatField(FieldCity, in.City),
+		State:             formatField(FieldState, in.State),
+		PostalCode:        formatField(FieldPostalCode, in.PostalCode),
+		SortingCode:       formatField(FieldSortingCode, in.SortingCode),
 	}
-	if !hasAnyInput {
+	if len(streetLines) == 0 &&
+		formatted.Name == "" &&
+		formatted.Organization == "" &&
+		formatted.DependentLocality == "" &&
+		formatted.City == "" &&
+		formatted.State == "" &&
+		formatted.PostalCode == "" &&
+		formatted.SortingCode == "" {
 		return nil
 	}
 
@@ -186,14 +197,14 @@ func Render(country choros.Alpha2, in Input) []string {
 			out = append(out, streetLines...)
 			continue
 		}
-		if rendered := renderTemplateLine(rawLine, values, streetJoined); rendered != "" {
+		if rendered := renderTemplateLine(rawLine, formatted, streetJoined); rendered != "" {
 			out = append(out, rendered)
 		}
 	}
 	return out
 }
 
-func renderTemplateLine(tmpl string, values map[Field]string, streetJoined string) string {
+func renderTemplateLine(tmpl string, in Input, streetJoined string) string {
 	var b strings.Builder
 	var pending []byte
 	sawToken := false
@@ -205,7 +216,7 @@ func renderTemplateLine(tmpl string, values map[Field]string, streetJoined strin
 			sawToken = true
 			tok := Field(tmpl[i+1 : i+2])
 			i++
-			v := values[tok]
+			v := in.fieldValue(tok)
 			if tok == FieldStreet {
 				v = streetJoined
 			}

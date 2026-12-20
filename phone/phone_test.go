@@ -1,6 +1,7 @@
 package phone_test
 
 import (
+	"errors"
 	"slices"
 	"testing"
 
@@ -92,6 +93,9 @@ func TestParseE164AndDisambiguation(t *testing.T) {
 	for _, bad := range invalids {
 		if phone.ValidateE164(bad) {
 			t.Errorf("expected ValidateE164(%q) == false", bad)
+		}
+		if _, err := phone.ParseE164(bad); !errors.Is(err, phone.ErrInvalidNumber) {
+			t.Errorf("ParseE164(%q) err = %v, want ErrInvalidNumber", bad, err)
 		}
 	}
 }

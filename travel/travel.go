@@ -61,7 +61,10 @@ func ByCountry(country choros.Alpha2) (Info, bool) {
 
 // ByDrivingSide returns all countries driving on the given side ("left" or "right").
 func ByDrivingSide(side DrivingSide) []Info {
-	codes := byDrivingSide[side]
+	codes, ok := byDrivingSide[side]
+	if !ok {
+		codes = byDrivingSide[DrivingSide(strings.ToLower(strings.TrimSpace(string(side))))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}

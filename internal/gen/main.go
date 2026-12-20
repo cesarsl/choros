@@ -295,6 +295,10 @@ func runGenerator(rootDir, dataDir string) error {
 			code = l.Alpha2
 			aliases[l.Alpha3] = l.Alpha2
 		}
+		// Skip ISO 639-2 reserved range placeholders such as "qaa-qtz".
+		if len(code) != 2 && len(code) != 3 {
+			continue
+		}
 		if l.Bibliographic != "" && l.Bibliographic != code {
 			aliases[l.Bibliographic] = code
 		}
@@ -314,6 +318,9 @@ func runGenerator(rootDir, dataDir string) error {
 		if l.Alpha2 != "" {
 			code = l.Alpha2
 			aliases[l.Alpha3] = l.Alpha2
+		}
+		if len(code) != 2 && len(code) != 3 {
+			continue
 		}
 		if existing, ok := langMap[code]; ok {
 			existing.Scope = l.Scope

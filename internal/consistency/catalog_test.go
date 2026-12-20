@@ -1,6 +1,8 @@
 package consistency_test
 
 import (
+	"encoding/json"
+	"reflect"
 	"slices"
 	"testing"
 
@@ -141,6 +143,55 @@ func checkHolidayCalendar(t *testing.T, cal holidays.Calendar) {
 			if !slices.ContainsFunc(sources, func(s holidays.Source) bool { return s.URL == h.Source }) {
 				t.Errorf("holiday source %q missing from cal.Sources()", h.Source)
 			}
+		}
+	}
+}
+
+func checkJSONRoundTrip[T any](t *testing.T, label string, items []T) {
+	t.Helper()
+	data, err := json.Marshal(items)
+	if err != nil {
+		t.Fatalf("%s: json.Marshal: %v", label, err)
+	}
+	var got []T
+	if err := json.Unmarshal(data, &got); err != nil {
+		t.Fatalf("%s: json.Unmarshal: %v", label, err)
+	}
+	if !reflect.DeepEqual(got, items) {
+		t.Fatalf("%s: JSON round-trip mismatch", label)
+	}
+}
+
+func TestCatalogJSONRoundTrip(t *testing.T) {
+	checkJSONRoundTrip(t, "choros.All", choros.All())
+	checkJSONRoundTrip(t, "address.All", address.All())
+	checkJSONRoundTrip(t, "currency.All", currency.All())
+	checkJSONRoundTrip(t, "group.All", group.All())
+	checkJSONRoundTrip(t, "historic.All", historic.All())
+	checkJSONRoundTrip(t, "locale.AllLanguages", locale.AllLanguages())
+	checkJSONRoundTrip(t, "locale.AllScripts", locale.AllScripts())
+	checkJSONRoundTrip(t, "phone.All", phone.All())
+	checkJSONRoundTrip(t, "preferences.All", preferences.All())
+	checkJSONRoundTrip(t, "subdivision.All", subdivision.All())
+	checkJSONRoundTrip(t, "timezone.All", timezone.All())
+	checkJSONRoundTrip(t, "travel.All", travel.All())
+
+	for _, country := range holidays.SupportedCountries() {
+		cal := holidays.ForCountry(country)
+		checkJSONRoundTrip(t, "holidays.Sources("+string(country)+")", cal.Sources())
+		for _, year := range cal.Coverage() {
+			checkJSONRoundTrip(t, "holidays("+string(country)+")", cal.Holidays(year))
+		}
+	}
+	for _, sub := range holidays.SupportedSubdivisions() {
+		cal := holidays.ForSubdivision(sub)
+		for _, year := range cal.Coverage() {
+			checkJSONRoundTrip(t, "holidays("+string(sub)+")", cal.Holidays(year))
+		}
+	}
+	for _, loc := range names.SupportedLocales() {
+		if _, err := locale.ParseBCP47(loc); err != nil {
+			t.Errorf("names.SupportedLocales() entry %q failed ParseBCP47: %v", loc, err)
 		}
 	}
 }
