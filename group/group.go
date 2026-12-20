@@ -152,11 +152,6 @@ func ByCountry(country choros.Alpha2) []Group {
 	return out
 }
 
-// Of returns all groups to which the given country belongs.
-func Of(country choros.Alpha2) []Group {
-	return ByCountry(country)
-}
-
 // All returns a deep-copied slice of all country groupings sorted by Code.
 func All() []Group {
 	out := make([]Group, len(allGroups))

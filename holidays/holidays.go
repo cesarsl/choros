@@ -237,27 +237,16 @@ func Coverage(country choros.Alpha2) []int {
 	return ForCountry(country).Coverage()
 }
 
-// Sources returns the official source documents for country, sorted by URL.
+// Sources returns the distinct official source documents referenced by the
+// national calendar for country across all covered years, sorted by URL.
 func Sources(country choros.Alpha2) []Source {
-	c := ForCountry(country).Country()
-	if c == "" {
-		return nil
-	}
-	seen := map[Source]bool{}
-	var out []Source
-	for _, s := range sources {
-		if s.Country == c && !seen[s] {
-			seen[s] = true
-			out = append(out, s)
-		}
-	}
-	sortSources(out)
-	return out
+	return ForCountry(country).Sources()
 }
 
 // ByCountry returns all available national entries in date order, including
-// optional days. For GB only dates common to all divisions are included.
-// It returns nil for an unsupported country or year.
+// optional days. For GB and ES only national dates common to all divisions or
+// autonomous communities are included. It returns nil for an unsupported
+// country or year.
 func ByCountry(country choros.Alpha2, year int) []Holiday {
 	return ForCountry(country).Holidays(year)
 }

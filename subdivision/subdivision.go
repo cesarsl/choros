@@ -123,11 +123,6 @@ func ByCountry(country choros.Alpha2) []Subdivision {
 	return out
 }
 
-// Of returns all ISO 3166-2 subdivisions belonging to the given country.
-func Of(country choros.Alpha2) []Subdivision {
-	return ByCountry(country)
-}
-
 // ByName finds a subdivision within a country by name (case- and diacritic-insensitive).
 func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 	key := textfold.Fold(name)

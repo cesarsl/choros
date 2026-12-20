@@ -27,7 +27,7 @@ func ExampleNearest() {
 
 func ExampleConvert() {
 	utc := time.Date(2026, time.July, 1, 15, 0, 0, 0, time.UTC)
-	local, err := timezone.Convert(utc, "US/Eastern")
+	local, err := timezone.Convert("US/Eastern", utc)
 	if err == nil {
 		offset, _ := timezone.OffsetAt("America/New_York", utc)
 		dst, _ := timezone.IsDST("America/New_York", utc)

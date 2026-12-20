@@ -16,8 +16,8 @@ func ExampleCountry() {
 	// DE(pt)=Alemanha SA(es-CO)=Arabia Saudita
 }
 
-func ExampleByAnyName() {
-	c, ok := names.ByAnyName("Deutschland")
+func ExampleCountryByAnyName() {
+	c, ok := names.CountryByAnyName("Deutschland")
 	if ok {
 		fmt.Println(c.Alpha2)
 	}

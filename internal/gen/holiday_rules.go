@@ -14,7 +14,6 @@ var reviewedSources = map[string]calendarSource{
 	"DE-2026": {"DE", "https://www.bundesbank.de/resource/blob/764518/84d26dc9e3e0cc1e6e3042290df060ff/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
 	"DE-2027": {"DE", "https://www.bundesbank.de/resource/blob/764518/3629a4cd43381209f860d4e5a190fede/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
 	"DE-BMI":  {"DE", "https://www.bmi.bund.de/DE/themen/verfassung/staatliche-symbole/nationale-feiertage/nationale-feiertage-node.html", ""},
-	"BR-9093": {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l9093.htm", "1995-09-12"},
 	"BR-AC":   {"BR", "https://legis.ac.gov.br/", ""},
 	"BR-AL":   {"BR", "https://sapl.al.al.leg.br/", ""},
 	"BR-AM":   {"BR", "https://sapl.al.am.leg.br/", ""},

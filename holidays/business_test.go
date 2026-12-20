@@ -91,7 +91,7 @@ func TestSubdivisionBusinessDayArithmetic(t *testing.T) {
 	for _, code := range []subdivision.Code{"GB-ENG", "GB-WLS", "GB-SCT", "GB-NIR"} {
 		cals = append(cals, holidays.ForSubdivision(code))
 	}
-	for _, s := range subdivision.Of(choros.DE) {
+	for _, s := range subdivision.ByCountry(choros.DE) {
 		cals = append(cals, holidays.ForSubdivision(s.Code))
 	}
 	for _, s := range subdivision.ByCountry(choros.BR) {

@@ -19,7 +19,7 @@ func TestTransition(t *testing.T) {
 		{transition.Add(-time.Second), -5 * time.Hour, false, 1},
 		{transition, -4 * time.Hour, true, 3},
 	} {
-		local, err := timezone.Convert(tc.instant, "US/Eastern")
+		local, err := timezone.Convert("US/Eastern", tc.instant)
 		if err != nil || !local.Equal(tc.instant) || local.Hour() != tc.hour || local.Location().String() != "America/New_York" {
 			t.Fatalf("Convert: %v %v", local, err)
 		}
@@ -36,7 +36,7 @@ func TestTransition(t *testing.T) {
 
 func TestZoneConversion(t *testing.T) {
 	start := time.Date(2024, 1, 1, 22, 30, 0, 123, time.UTC)
-	local, err := timezone.Convert(start, "Asia/Calcutta")
+	local, err := timezone.Convert("Asia/Calcutta", start)
 	if err != nil || local.Day() != 2 || local.Hour() != 4 || !local.Equal(start) {
 		t.Fatal(local, err)
 	}
@@ -44,12 +44,12 @@ func TestZoneConversion(t *testing.T) {
 		t.Fatal(offset, err)
 	}
 	for _, id := range []string{"UTC", "Etc/UTC"} {
-		if got, err := timezone.Convert(local, id); err != nil || got != start {
+		if got, err := timezone.Convert(id, local); err != nil || got != start {
 			t.Fatal(got, err)
 		}
 	}
 	for _, id := range []string{"", "Local", "Unknown/Zone"} {
-		if _, err := timezone.Convert(start, id); err == nil {
+		if _, err := timezone.Convert(id, start); err == nil {
 			t.Errorf("Convert accepted %q", id)
 		}
 		if _, err := timezone.OffsetAt(id, start); err == nil {

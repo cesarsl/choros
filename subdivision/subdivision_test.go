@@ -19,7 +19,7 @@ func TestSubdivisions(t *testing.T) {
 		t.Fatalf("unexpected country for BR-SP: %+v", sp)
 	}
 
-	brSubs := subdivision.Of(choros.BR)
+	brSubs := subdivision.ByCountry(choros.BR)
 	if len(brSubs) < 27 {
 		t.Fatalf("expected >=27 BR subdivisions, got %d", len(brSubs))
 	}
@@ -70,7 +70,7 @@ func TestSubdivisions(t *testing.T) {
 	if err := json.Unmarshal([]byte(`"XX-99"`), &code); err == nil {
 		t.Fatal("expected error for invalid subdivision code")
 	}
-	if len(subdivision.ByCountry("br")) != 27 || len(subdivision.ByCountry("br")) != len(subdivision.Of(choros.BR)) {
+	if len(subdivision.ByCountry("br")) != 27 {
 		t.Fatal("unexpected ByCountry(br) count")
 	}
 	if sub, ok := subdivision.ByCode(" br-sp "); !ok || sub.Code != "BR-SP" {

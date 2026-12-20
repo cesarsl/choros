@@ -145,7 +145,7 @@ func main() {
 	friday := time.Date(2024, 3, 8, 15, 0, 0, 0, time.UTC)
 	monday := preferences.AddBusinessDays(choros.US, friday, 1)
 	fmt.Println(preferences.BusinessDaysBetween(choros.US, friday, monday)) // 1
-	local, err := timezone.Convert(monday, "US/Eastern")
+	local, err := timezone.Convert("US/Eastern", monday)
 	if err == nil {
 		fmt.Println(local.Format(time.RFC3339)) // 2024-03-11T11:00:00-04:00
 	}
@@ -198,7 +198,7 @@ For working-date arithmetic, call `IsBusinessDay`, `AddBusinessDays` or `Busines
 
 ### Refreshing holiday snapshots
 
-Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured documents, validate and normalize them into CSV, update the SHA-256 manifest and regenerate the offline catalog. The holiday workflow checks daily and prepares a review PR on Mondays or manual dispatch. The workflow also runs `go run ./internal/gen -check-holiday-notices` to flag new holiday ordinances on the current and previous years’ MGI indexes for review. Incorporating new documents requires updating the adapter. Germany, Portugal and Brazilian state rules are maintained separately in `internal/gen/holiday_rules.go`. No future Brazilian calendar is inferred from earlier years.
+Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured documents, validate and normalize them into CSV, update the SHA-256 manifest and regenerate the offline catalog. The holiday workflow checks daily and prepares a review PR on Mondays or manual dispatch. The workflow also runs `go run ./internal/gen -check-holiday-notices` to flag new holiday ordinances on the current and previous years’ MGI indexes for review. Incorporating new documents requires updating the adapter. Statutory calendars (`AT`, `BE`, `BR-*` state extras, `CA` / `CA-*`, `DE` / `DE-*`, `IT`, `MX`, `NL`, `NZ`, and `PT`) are maintained separately in `internal/gen/holiday_rules.go`. No future Brazilian calendar is inferred from earlier years.
 
 ## Business days and timezones
 
@@ -217,9 +217,9 @@ Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured docu
 ## Design Notes
 
 - **Immutable static catalog:** All lookup and query functions return defensive copies of slice fields (`Aliases`, `CallingCodes`, `Currencies`, `Languages`, `Countries`, `Successors`), so mutating returned values never corrupts package state.
-- **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` in the root package use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`). For per-locale display names and localized `ByName` / `ByAnyName` lookups across 24 CLDR locales with BCP 47 + CLDR parentLocales fallback (`zh-Hant-TW` → `zh-Hant` → `zh`, `es-CO` → `es-419` → `es`, `es-ES` → `es`, `pt-PT` → `pt`), import `github.com/cesarsl/choros/names`.
+- **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` in the root package use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`). For per-locale display names and localized `CountryByName` / `CountryByAnyName` (as well as currency, language, and script) lookups across 24 CLDR locales with BCP 47 + CLDR parentLocales fallback (`zh-Hant-TW` → `zh-Hant` → `zh`, `es-CO` → `es-419` → `es`, `es-ES` → `es`, `pt-PT` → `pt`), import `github.com/cesarsl/choros/names`.
 - **Explicit user-assigned codes:** Widely used ISO 3166-1 user-assigned entries such as `XK` (Kosovo) are included with `Country.UserAssigned == true` and `Alpha2("XK").IsUserAssigned() == true`. Call `choros.Official()` to get strictly official ISO 3166-1 entries only.
-- **Standard library codecs & SQL integration:** All validated domain code types (`Alpha2`, `Alpha3`, `Numeric`, `RegionCode`, `CallingCode`, `CurrencyCode`, `LanguageCode`, `ScriptCode`, `subdivision.Code`, `historic.Code`, `timezone.ID`, `locale.Tag`, and `group.Code`) implement `encoding.TextMarshaler`/`TextUnmarshaler`, `encoding.TextAppender` (`AppendText`), `encoding/json` (`Marshaler`/`Unmarshaler`), Go 1.27 `encoding/json/v2` streaming (`MarshalerTo`/`UnmarshalerFrom`, build-tagged for Go 1.27+ while keeping Go 1.24 compatibility), and `database/sql` (`Scanner` + `driver.Valuer`, compatible with `sql.Null[T]`). All collection packages also expose zero-slice-allocation `iter.Seq` iterators (`AllSeq`, `OfficialSeq`, etc.).
+- **Standard library codecs & SQL integration:** All domain code types (`Alpha2`, `Alpha3`, `Numeric`, `RegionCode`, `CallingCode`, `subdivision.Code`, `historic.Code`, `timezone.ID`, `locale.Tag`, and `group.Code` validate catalog membership via `IsValid`; root-level `CurrencyCode`, `LanguageCode`, and `ScriptCode` validate syntax via `IsValidFormat`, with catalog membership in `choros/currency` and `choros/locale`) implement `encoding.TextMarshaler`/`TextUnmarshaler`, `encoding.TextAppender` (`AppendText`), `encoding/json` (`Marshaler`/`Unmarshaler`), Go 1.27 `encoding/json/v2` streaming (`MarshalerTo`/`UnmarshalerFrom`, build-tagged for Go 1.27+ while keeping Go 1.24 compatibility), and `database/sql` (`Scanner` + `driver.Valuer`, compatible with `sql.Null[T]`). All collection packages also expose zero-slice-allocation `iter.Seq` iterators (`AllSeq`, `OfficialSeq`, etc.).
 
 ## Code Generation
 

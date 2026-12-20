@@ -7,7 +7,6 @@ var sources = map[string]Source{
 	"BE-WET":   {Country: "BE", URL: "https://www.belgium.be/nl/over_belgie/land/belgie_in_een_notendop/feestdagen", Published: ""},
 	"BOE-2026": {Country: "ES", URL: "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2025-21667", Published: "2025-10-28"},
 	"BOE-2027": {Country: "ES", URL: "https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-21254", Published: "2026-10-13"},
-	"BR-9093":  {Country: "BR", URL: "https://www.planalto.gov.br/ccivil_03/leis/l9093.htm", Published: "1995-09-12"},
 	"BR-AC":    {Country: "BR", URL: "https://legis.ac.gov.br/", Published: ""},
 	"BR-AL":    {Country: "BR", URL: "https://sapl.al.al.leg.br/", Published: ""},
 	"BR-AM":    {Country: "BR", URL: "https://sapl.al.am.leg.br/", Published: ""},

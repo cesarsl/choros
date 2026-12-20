@@ -162,7 +162,7 @@ func TestGermanLaenderAndBrazilianUFs(t *testing.T) {
 		t.Fatalf("unexpected US-CA calendar: %+v", unsupported)
 	}
 
-	deSubs := subdivision.Of(choros.DE)
+	deSubs := subdivision.ByCountry(choros.DE)
 	if len(deSubs) != 16 {
 		t.Fatalf("expected 16 DE Länder, got %d", len(deSubs))
 	}
@@ -208,7 +208,7 @@ func TestGermanLaenderAndBrazilianUFs(t *testing.T) {
 		t.Fatal("unexpected German Land holiday checks")
 	}
 
-	brSubs := subdivision.Of(choros.BR)
+	brSubs := subdivision.ByCountry(choros.BR)
 	if len(brSubs) != 27 {
 		t.Fatalf("expected 27 BR UFs, got %d", len(brSubs))
 	}

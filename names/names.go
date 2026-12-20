@@ -265,9 +265,9 @@ func Tag(tag locale.Tag, lang choros.LanguageCode) (string, bool) {
 	return base + " (" + strings.Join(qualifiers, ", ") + ")", true
 }
 
-// ByName looks up a choros.Country by its localized name, short name, or variant in the
+// CountryByName looks up a choros.Country by its localized name, short name, or variant in the
 // given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
-func ByName(name string, lang choros.LanguageCode) (choros.Country, bool) {
+func CountryByName(name string, lang choros.LanguageCode) (choros.Country, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return choros.Country{}, false
@@ -299,9 +299,9 @@ func ByName(name string, lang choros.LanguageCode) (choros.Country, bool) {
 	return choros.Country{}, false
 }
 
-// ByAnyName looks up a choros.Country by its localized name across all supported locales
+// CountryByAnyName looks up a choros.Country by its localized name across all supported locales
 // (case- and diacritic-insensitive, Unicode-aware) in O(1) time.
-func ByAnyName(name string) (choros.Country, bool) {
+func CountryByAnyName(name string) (choros.Country, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return choros.Country{}, false

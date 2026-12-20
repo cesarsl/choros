@@ -8,7 +8,7 @@ import (
 
 // Convert returns the same instant in a canonical zone, legacy alias or UTC.
 // It uses the timezone rules available to time.LoadLocation.
-func Convert(t time.Time, id string) (time.Time, error) {
+func Convert(id string, t time.Time) (time.Time, error) {
 	switch strings.TrimSpace(id) {
 	case "UTC", "Etc/UTC":
 		return t.UTC(), nil
@@ -26,7 +26,7 @@ func Convert(t time.Time, id string) (time.Time, error) {
 
 // OffsetAt returns the zone's signed offset east of UTC at instant t.
 func OffsetAt(id string, t time.Time) (time.Duration, error) {
-	local, err := Convert(t, id)
+	local, err := Convert(id, t)
 	if err != nil {
 		return 0, err
 	}
@@ -36,7 +36,7 @@ func OffsetAt(id string, t time.Time) (time.Duration, error) {
 
 // IsDST reports whether daylight saving time is in effect in id at instant t.
 func IsDST(id string, t time.Time) (bool, error) {
-	local, err := Convert(t, id)
+	local, err := Convert(id, t)
 	if err != nil {
 		return false, err
 	}

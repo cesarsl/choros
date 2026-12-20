@@ -61,50 +61,50 @@ func TestLocalizedNames(t *testing.T) {
 }
 
 func TestLocalizedByName(t *testing.T) {
-	c, ok := names.ByName("alemanha", "pt")
+	c, ok := names.CountryByName("alemanha", "pt")
 	if !ok || c.Alpha2 != "DE" {
 		t.Fatalf("ByName(alemanha, pt) = (%+v, %v), want DE", c, ok)
 	}
 
 	// Script and regional overrides (including diacritic-insensitive lookup).
-	pl, ok := names.ByName("Polónia", "pt-PT")
+	pl, ok := names.CountryByName("Polónia", "pt-PT")
 	if !ok || pl.Alpha2 != "PL" {
 		t.Fatalf("ByName(Polónia, pt-PT) = (%+v, %v), want PL", pl, ok)
 	}
-	plFolded, ok := names.ByName("Polonia", "pt-PT")
+	plFolded, ok := names.CountryByName("Polonia", "pt-PT")
 	if !ok || plFolded.Alpha2 != "PL" {
 		t.Fatalf("ByName(Polonia, pt-PT) = (%+v, %v), want PL", plFolded, ok)
 	}
-	if c, ok := names.ByAnyName("Aland"); !ok || c.Alpha2 != "AX" {
+	if c, ok := names.CountryByAnyName("Aland"); !ok || c.Alpha2 != "AX" {
 		t.Fatalf("ByAnyName(Aland) = (%+v, %v), want AX", c, ok)
 	}
-	deHant, ok := names.ByName("德國", "zh-Hant-TW")
+	deHant, ok := names.CountryByName("德國", "zh-Hant-TW")
 	if !ok || deHant.Alpha2 != "DE" {
 		t.Fatalf("ByName(德國, zh-Hant-TW) = (%+v, %v), want DE", deHant, ok)
 	}
-	saLatAm, ok := names.ByName("Arabia Saudita", "es-CO")
+	saLatAm, ok := names.CountryByName("Arabia Saudita", "es-CO")
 	if !ok || saLatAm.Alpha2 != "SA" {
 		t.Fatalf("ByName(Arabia Saudita, es-CO) = (%+v, %v), want SA", saLatAm, ok)
 	}
 
 	// Short form lookup in locale.
-	us, ok := names.ByName("EUA", "pt")
+	us, ok := names.CountryByName("EUA", "pt")
 	if !ok || us.Alpha2 != "US" {
 		t.Fatalf("ByName(EUA, pt) = (%+v, %v), want US", us, ok)
 	}
 
 	// Cross-locale lookup.
 	for _, query := range []string{"Deutschland", "Allemagne", "Alemanha", "ドイツ", "Германия", "德國"} {
-		got, ok := names.ByAnyName(query)
+		got, ok := names.CountryByAnyName(query)
 		if !ok || got.Alpha2 != "DE" {
 			t.Errorf("ByAnyName(%q) = (%s, %v), want DE", query, got.Alpha2, ok)
 		}
 	}
 
-	if _, ok := names.ByName("Atlantis", "pt"); ok {
+	if _, ok := names.CountryByName("Atlantis", "pt"); ok {
 		t.Fatal("expected Atlantis to fail")
 	}
-	if _, ok := names.ByName("Brazil", "zz"); ok {
+	if _, ok := names.CountryByName("Brazil", "zz"); ok {
 		t.Fatal("expected unknown locale zz to fail")
 	}
 
@@ -341,10 +341,10 @@ func FuzzNamesGetAndByName(f *testing.F) {
 		_, _ = names.Script(locale.ScriptCode(code), l)
 		_, _ = names.NativeCountry(choros.Alpha2(code))
 		_, _ = names.NativeLanguage(choros.LanguageCode(code))
-		if c, ok := names.ByName(name, l); ok && !c.Alpha2.IsValid() {
+		if c, ok := names.CountryByName(name, l); ok && !c.Alpha2.IsValid() {
 			t.Fatalf("ByName(%q, %q) returned invalid Alpha2 %q", name, lang, c.Alpha2)
 		}
-		if c, ok := names.ByAnyName(name); ok && !c.Alpha2.IsValid() {
+		if c, ok := names.CountryByAnyName(name); ok && !c.Alpha2.IsValid() {
 			t.Fatalf("ByAnyName(%q) returned invalid Alpha2 %q", name, c.Alpha2)
 		}
 		if cur, ok := names.CurrencyByAnyName(name); ok && !currency.IsValid(cur.Code) {

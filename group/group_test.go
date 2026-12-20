@@ -33,7 +33,7 @@ func TestGroups(t *testing.T) {
 		t.Fatal("unexpected G7/G20/ASEAN membership check")
 	}
 
-	brGroups := group.Of("BR")
+	brGroups := group.ByCountry("BR")
 	if !slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "MERCOSUR" }) ||
 		!slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "G20" }) ||
 		!slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "BRICS" }) ||
@@ -89,7 +89,7 @@ func TestGroups(t *testing.T) {
 	if err := gc.Scan("UNKNOWN_BLOC"); err == nil {
 		t.Fatal("expected error scanning invalid group")
 	}
-	if !group.IsMember("ch", "schengen") || len(group.ByCountry("ch")) == 0 || len(group.ByCountry("ch")) != len(group.Of(choros.CH)) {
+	if !group.IsMember("ch", "schengen") || len(group.ByCountry("ch")) == 0 || len(group.ByCountry("ch")) != len(group.ByCountry(choros.CH)) {
 		t.Fatal("unexpected case-insensitive group ByCountry/IsMember")
 	}
 }
