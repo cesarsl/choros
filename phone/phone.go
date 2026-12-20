@@ -218,6 +218,9 @@ func FormatE164(country choros.Alpha2, national string) (string, bool) {
 // national number for defaultCountry (with or without its trunk prefix, e.g.
 // GB "020 7946 0958", BR "(11) 96123-4567").
 // A valid international-prefix interpretation takes priority over a domestic match.
+// If the domestic pattern fails, another territory sharing the calling code
+// must match a known number type. Only simple trunk prefixes are stripped.
+// Domestic mobile transformations in Argentina and Belarus are unsupported.
 // Numbers starting with '+' delegate directly to ParseE164. Returned errors wrap ErrInvalidNumber.
 func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	s := strings.TrimSpace(raw)
@@ -262,7 +265,36 @@ func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 			Type:        classifyDigits(m, nat),
 		}, nil
 	}
+	// A shared dialing plan can reach a territory whose national pattern
+	// differs from the origin's. Prefer the dialed trunk form, but also
+	// accept the national digits alone. General length matches are too broad.
+	if len(byCallingCode[m.CallingCode]) > 1 {
+		if national, found := strings.CutPrefix(digits, m.NationalPrefix); found && m.NationalPrefix != "" {
+			if n, ok := sharedDestination(m, national); ok {
+				return n, nil
+			}
+		}
+		if n, ok := sharedDestination(m, digits); ok {
+			return n, nil
+		}
+	}
 	return Number{}, fmt.Errorf("%w: %q is not valid for %s", ErrInvalidNumber, raw, m.Country)
+}
+
+func sharedDestination(origin Metadata, national string) (Number, bool) {
+	if !validE164Length(len(origin.CallingCode) + len(national)) {
+		return Number{}, false
+	}
+	candidates, err := ParseE164Candidates("+" + string(origin.CallingCode) + national)
+	if err != nil {
+		return Number{}, false
+	}
+	for _, n := range candidates {
+		if n.Country != origin.Country && n.Type != Unknown {
+			return n, true
+		}
+	}
+	return Number{}, false
 }
 
 // ValidateE164 reports whether raw is a valid international E.164 telephone number.

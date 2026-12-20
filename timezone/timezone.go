@@ -272,7 +272,12 @@ func ToWindows(id ID) (string, bool) {
 
 // Nearest returns the canonical IANA timezone whose reference coordinates are closest
 // to coords, along with the great-circle distance in kilometers.
+// For nonfinite coordinates or values outside ±90° latitude and ±180°
+// longitude, both return values are zero.
 func Nearest(coords choros.Coordinates) (Zone, float64) {
+	if !(math.Abs(coords.Latitude) <= 90 && math.Abs(coords.Longitude) <= 180) {
+		return Zone{}, 0
+	}
 	if len(allZones) == 0 {
 		return Zone{}, 0
 	}

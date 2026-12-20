@@ -3,6 +3,18 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [v1.20261220.7] - 2026-12-20
+
+### Fixed
+- `ByRegion` includes descendants of World (001), Sub-Saharan Africa (202) and Latin America and the Caribbean (419), with each country listed once.
+- `ByLanguage` and `locale.MatchAcceptLanguage` recognize ISO 639 aliases, including exclusions. Negotiation preserves the supported tag spelling.
+- `phone.Parse` can resolve dial strings for another territory with the same calling code when a number type matches. `FormatInternational` checks the full E.164 digit count.
+- Language tags reject repeated variants. Language negotiation skips entries with malformed weights.
+- `geo.Nearest` and `timezone.Nearest` return zero values for nonfinite or out-of-range coordinates.
+
+### Added
+- Advisory public API comparisons in CI for both supported Go toolchains, plus a runnable consumer audit.
+
 ## [v1.20261220.6] - 2026-12-20
 
 ### Performance

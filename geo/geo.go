@@ -114,7 +114,12 @@ func Bearing(a, b choros.Alpha2) (float64, bool) {
 
 // Nearest returns the country or territory whose reference coordinates are closest
 // to coords, along with the great-circle distance in kilometers.
+// For nonfinite coordinates or values outside ±90° latitude and ±180°
+// longitude, both return values are zero.
 func Nearest(coords choros.Coordinates) (choros.Country, float64) {
+	if !(math.Abs(coords.Latitude) <= 90 && math.Abs(coords.Longitude) <= 180) {
+		return choros.Country{}, 0
+	}
 	var best choros.Country
 	found := false
 	bestDist := math.MaxFloat64

@@ -131,3 +131,14 @@ func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
 	repoRoot := filepath.Join("..", "..")
 	checkGeneratedMatch(t, outRoot, repoRoot, files)
 }
+
+func TestInvalidRegionAncestry(t *testing.T) {
+	for _, regions := range [][]regionDef{
+		{{Code: "001", Parent: "999"}},
+		{{Code: "001", Parent: "002"}, {Code: "002", Parent: "001"}},
+	} {
+		if err := emitCountries(filepath.Join(t.TempDir(), "data_gen.go"), nil, regions, nil); err == nil {
+			t.Errorf("accepted invalid regions: %+v", regions)
+		}
+	}
+}

@@ -359,7 +359,7 @@ func TestInternationalDialingRoundTrip(t *testing.T) {
 		}
 		want := "+" + string(to.CallingCode) + to.ExampleNumber
 		for _, from := range all {
-			if from.CallingCode == to.CallingCode || from.InternationalPrefix == "" {
+			if from.Country == to.Country || (from.CallingCode != to.CallingCode && from.InternationalPrefix == "") {
 				continue
 			}
 			dial, ok := phone.FormatDialing(from.Country, to.Country, to.ExampleNumber)
@@ -381,5 +381,22 @@ func BenchmarkParse(b *testing.B) {
 				phone.Parse(input, choros.GB)
 			}
 		})
+	}
+}
+
+func TestSharedCodeFallback(t *testing.T) {
+	for _, raw := range []string{"1 268 464 1234", "2684641234"} {
+		n, err := phone.Parse(raw, "AI")
+		if err != nil || n.E164 != "+12684641234" || n.Country != "AG" {
+			t.Errorf("Parse(%q, AI) = %+v %v", raw, n, err)
+		}
+	}
+	for _, raw := range []string{"1 200 000 0000", "1 268 000 0000", "1 123 456 7890", "011 000 000"} {
+		if n, err := phone.Parse(raw, "AI"); !errors.Is(err, phone.ErrInvalidNumber) {
+			t.Errorf("accepted %q as %s", raw, n)
+		}
+	}
+	if _, ok := phone.FormatInternational("DE", "21234567890123"); ok {
+		t.Error("international display exceeds 15 digits")
 	}
 }

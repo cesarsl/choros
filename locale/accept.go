@@ -57,8 +57,8 @@ func (t Tag) Maximize() Tag {
 	lookupLang := lang
 	if lookupLang == "" {
 		lookupLang = "und"
-	} else if canon, ok := langAliases[LanguageCode(lookupLang)]; ok {
-		lookupLang = string(canon)
+	} else {
+		lookupLang = string(canonicalLanguage(LanguageCode(lookupLang)))
 	}
 
 	var matched string
@@ -147,9 +147,29 @@ type WeightedTag struct {
 	Wildcard bool    `json:"wildcard,omitempty"`
 }
 
+// HTTP weights are 0 or 1 with up to three fractional digits. ParseFloat
+// alone would also accept signs, exponents and hexadecimal notation.
+func parseWeight(param string) (float64, bool) {
+	key, raw, ok := strings.Cut(strings.TrimSpace(param), "=")
+	if !ok || !strings.EqualFold(key, "q") {
+		return 0, false
+	}
+	whole, fraction, _ := strings.Cut(raw, ".")
+	if (whole != "0" && whole != "1") || len(fraction) > 3 {
+		return 0, false
+	}
+	for _, digit := range fraction {
+		if digit < '0' || digit > '9' || (whole == "1" && digit != '0') {
+			return 0, false
+		}
+	}
+	q, err := strconv.ParseFloat(raw, 64)
+	return q, err == nil
+}
+
 // ParseAcceptLanguage parses an HTTP Accept-Language header (RFC 9110) into
 // weighted entries sorted by descending quality, preserving header order on ties.
-// Malformed tags or out-of-range q-values are skipped.
+// Entries with malformed tags or weights are skipped.
 func ParseAcceptLanguage(header string) []WeightedTag {
 	if strings.TrimSpace(header) == "" {
 		return nil
@@ -162,23 +182,15 @@ func ParseAcceptLanguage(header string) []WeightedTag {
 		}
 		tagPart := item
 		q := 1.0
-		valid := true
 		if semi := strings.IndexByte(item, ';'); semi >= 0 {
 			tagPart = strings.TrimSpace(item[:semi])
-			params := item[semi+1:]
-			for param := range strings.SplitSeq(params, ";") {
-				param = strings.TrimSpace(param)
-				if k, v, ok := strings.Cut(param, "="); ok && strings.EqualFold(strings.TrimSpace(k), "q") {
-					parsed, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
-					if err != nil || !(parsed >= 0 && parsed <= 1) {
-						valid = false
-						break
-					}
-					q = parsed
-				}
+			var ok bool
+			q, ok = parseWeight(item[semi+1:])
+			if !ok {
+				continue
 			}
 		}
-		if !valid || tagPart == "" {
+		if tagPart == "" {
 			continue
 		}
 		if tagPart == "*" {
@@ -225,6 +237,7 @@ func rangeSpecificity(p WeightedTag, supported Tag) int {
 // MatchAcceptLanguage negotiates the best matching Tag from supported against an
 // HTTP Accept-Language header using BCP 47 + CLDR likely-subtags matching:
 // exact tag -> maximized (language+script+region) -> language+script -> language -> wildcard.
+// Language aliases compare equally. The returned tag retains its supported spelling.
 // A q=0 range excludes a tag unless a more specific positive range matches it.
 func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 	if len(supported) == 0 {
@@ -235,6 +248,10 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 		return Tag{}, false
 	}
 
+	for i := range prefs {
+		prefs[i].Tag.Language = canonicalLanguage(prefs[i].Tag.Language)
+	}
+
 	type supEntry struct {
 		raw   Tag
 		canon string
@@ -243,13 +260,15 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 	sups := make([]supEntry, 0, len(supported))
 	hasExclusions := prefs[len(prefs)-1].Quality == 0
 	for _, s := range supported {
-		maximized := s.Maximize()
+		normalized := s
+		normalized.Language = canonicalLanguage(LanguageCode(strings.ToLower(string(s.Language))))
+		maximized := normalized.Maximize()
 		if hasExclusions {
 			// Maximize may replace "und" with a likely language. Keep the
 			// explicit language when deciding which ranges apply.
 			match := maximized
-			if s.Language == "und" {
-				match.Language = s.Language
+			if normalized.Language == "und" {
+				match.Language = normalized.Language
 			}
 			allow, deny := -1, -1
 			for _, p := range prefs {
@@ -264,7 +283,7 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 				continue
 			}
 		}
-		sups = append(sups, supEntry{raw: s, canon: s.String(), max: maximized})
+		sups = append(sups, supEntry{raw: s, canon: normalized.String(), max: maximized})
 	}
 	if len(sups) == 0 {
 		return Tag{}, false

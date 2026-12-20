@@ -24,6 +24,15 @@ func TestCoverageBoundaries(t *testing.T) {
 	}
 	years := holidays.Coverage(choros.BR)
 	last = last.AddDate(years[len(years)-1]-2026, 0, 0)
+	nextYear := last.AddDate(0, 0, 1)
+	forward, err := holidays.BusinessDaysBetween(choros.BR, last, nextYear)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reverse, err := holidays.ForCountry(choros.BR).BusinessDaysBetween(nextYear, last)
+	if err != nil || reverse != -forward {
+		t.Fatalf("reverse boundary: %d %v, forward=%d", reverse, err, forward)
+	}
 	for _, n := range []int{1, math.MaxInt} {
 		if got, err := holidays.AddBusinessDays(choros.BR, last, n); !errors.Is(err, holidays.ErrNoCoverage) || !got.IsZero() {
 			t.Fatal(got, err)

@@ -234,6 +234,7 @@ func firstGroupIndex(tmpl string) int {
 // FormatInternational formats a valid national number for country in standard
 // international display format using Google libphonenumber's <numberFormat> rules
 // (e.g. BR "11961234567" -> "+55 11 96123-4567", US "6502530000" -> "+1 650-253-0000").
+// The full number must fit the E.164 digit limit.
 // Rules marked intlFormat="NA" fall back to "+<callingCode> <national>".
 func FormatInternational(country choros.Alpha2, national string) (string, bool) {
 	m, ok := lookupMeta(country)
@@ -241,7 +242,7 @@ func FormatInternational(country choros.Alpha2, national string) (string, bool) 
 		return "", false
 	}
 	digits, ok := normalizeNationalInput(m, national)
-	if !ok {
+	if !ok || !validE164Length(len(m.CallingCode)+len(digits)) {
 		return "", false
 	}
 	rule, pat, found := matchFormatRule(m, digits)

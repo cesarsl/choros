@@ -202,6 +202,14 @@ func main() {
 
 </details>
 
+## Lookup conventions
+
+- `choros.ByRegion` includes all descendant regions in alpha-2 order. For example, `419` includes Brazil through South America, and `001` includes the entire country catalog.
+- `choros.ByLanguage` and `locale.MatchAcceptLanguage` recognize three-letter language aliases such as `por` for `pt`. Negotiation returns the original supported tag. Exclusions apply across aliases.
+- `locale.ParseBCP47` supports language, script, region and unique variants. Extensions and private-use subtags are unsupported. `ParseAcceptLanguage` skips malformed entries, including weights with more than three decimal places.
+- Code lookups generally normalize input. Use canonical values for `IsValid`. For example, `ByAlpha2("br")` succeeds while `Alpha2("br").IsValid()` is false. Omit absent codes when serializing or use nullable SQL fields.
+- `geo.Nearest` and `timezone.Nearest` return a zero result and zero distance for invalid coordinates. Check the returned ID because a valid location can also be zero kilometers away.
+
 ## Ranked search
 
 `choros/search` provides ranked, diacritic-insensitive, typo-tolerant lookup across seven catalogs:
@@ -264,6 +272,8 @@ Use `holidays.ForCountry(country)` or `holidays.ForSubdivision(region)` to obtai
 
 `ByCountry` and `Calendar.Holidays` return nil for unsupported requests. Use `Holiday.EnglishName()` for an English label with fallback to the local name. Entries use local-language names and midnight UTC to represent civil dates. Compare date components directly. `IsHoliday` and `NextHoliday` use the input's local date, skip optional days and return false outside coverage. `NextHoliday` is strictly after the input date.
 
+To persist a calendar, store `cal.String()` and reconstruct it with `ForCountry` or `ForSubdivision`. Marshaling the handle itself produces `{}`. Equal dates in `BusinessDaysBetween` still require coverage for that year.
+
 For working-date arithmetic, call `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays` or `BusinessDaysBetween` on a `Calendar` (for example `holidays.ForSubdivision("DE-BY")` or `holidays.ForSubdivision("BR-SP")`), or use the package-level country shortcuts `holidays.IsBusinessDay`, `holidays.NextBusinessDay`, `holidays.AddBusinessDays` and `holidays.BusinessDaysBetween`. These skip the parent country's CLDR weekends and non-optional holidays. Check `errors.Is(err, holidays.ErrNoCoverage)` if a required year is unavailable, or preflight a year with `HasCoverage`. Addition requires the start year and all years visited. Counting uses the half-open interval from the earlier date up to the later date, with a negative result for reversed dates.
 
 ### Refreshing holiday snapshots
@@ -276,11 +286,11 @@ Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured docu
 
 `AddBusinessDaysFunc` checks a caller-supplied holiday function on working days only. It returns the zero time after 3,660 consecutive rejected working days. Check `IsZero()` when using a custom holiday calendar.
 
-`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC` case-insensitively. Both UTC identifiers round-trip through JSON and SQL. They have no geographic record in `ByID`. Unrecognized zones (including from `ID.LoadLocation`) return errors wrapping `timezone.ErrUnknownZone`. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
+`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC` case-insensitively. Both UTC identifiers round-trip through JSON and SQL. For geographic aliases use `Resolve` or `Canonical`. For `ID.LoadLocation` use a canonical ID or UTC identifier. They have no geographic record in `ByID`. Unrecognized zones (including from `ID.LoadLocation`) return errors wrapping `timezone.ErrUnknownZone`. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
 
 ## Validation and formatting
 
-- `phone.ParseE164` returns the first result from `ParseE164Candidates` (invalid inputs wrap `phone.ErrInvalidNumber`). `phone.Parse(raw, defaultCountry)` also accepts domestic national numbers (with or without a trunk prefix) and `defaultCountry`'s international dialing prefix, while `phone.FormatE164` converts valid national input to canonical E.164. When both interpretations are valid, `Parse` prefers the international prefix. Use `FormatE164` for explicitly domestic input. The 15-digit limit includes the country calling code. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
+- `phone.ParseE164` returns the first result from `ParseE164Candidates` (invalid inputs wrap `phone.ErrInvalidNumber`). `phone.Parse(raw, defaultCountry)` also accepts domestic national numbers (with or without a trunk prefix) and `defaultCountry`'s international dialing prefix, while `phone.FormatE164` converts valid national input to canonical E.164. When both interpretations are valid, `Parse` prefers the international prefix. Use `FormatE164` for explicitly domestic input. The 15-digit limit includes the country calling code and also applies to international display formatting. When the origin pattern fails, shared-code dialing requires a known number type in another territory. Simple trunk prefixes are supported. Domestic mobile transformations for Argentina and Belarus can prevent national display strings from parsing. Use canonical E.164 for storage. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
 - `currency.FormatMinor` uses the destination country's CLDR standard pattern for grouping, symbol placement and negative amounts. It keeps the catalog symbol, Latin digits and ordinary spaces between the amount and symbol. Use `currency.FormatMinorWithSymbol` or `names.FormatMinor(amountMinor, code, country, locale)` to apply a CLDR localized currency symbol. Output can change across locales, including right-to-left marks and a trailing symbol in Bahrain.
 - `address.Validate` returns all missing required fields and checks supplied postal codes where a pattern exists. A nil result means these checks passed. Delivery and street existence are outside its scope.
 

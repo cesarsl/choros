@@ -2,6 +2,7 @@ package consistency_test
 
 import (
 	"encoding/json"
+	"math"
 	"reflect"
 	"slices"
 	"testing"
@@ -249,6 +250,62 @@ func TestCatalogJSONRoundTrip(t *testing.T) {
 			if back, ok := timezone.FromWindows(win); !ok || !back.IsValid() {
 				t.Errorf("timezone.FromWindows(%q) for %s = (%q, %v)", win, z.ID, back, ok)
 			}
+		}
+	}
+}
+
+func TestRegionDescendants(t *testing.T) {
+	want := make(map[choros.RegionCode][]choros.Alpha2)
+	for c := range choros.AllSeq() {
+		seen := make(map[choros.RegionCode]bool)
+		for _, code := range []choros.RegionCode{c.Region, c.Subregion} {
+			for code != "" && !seen[code] {
+				seen[code] = true
+				want[code] = append(want[code], c.Alpha2)
+				r, ok := choros.RegionByCode(code)
+				if !ok {
+					t.Fatalf("%s: unknown region %s", c.Alpha2, code)
+				}
+				code = r.Parent
+			}
+		}
+	}
+	for code, countries := range want {
+		var got []choros.Alpha2
+		for _, c := range choros.ByRegion(code) {
+			got = append(got, c.Alpha2)
+		}
+		if !slices.Equal(got, countries) {
+			t.Errorf("ByRegion(%s): got %d countries, want %d in alpha-2 order", code, len(got), len(countries))
+		}
+	}
+}
+
+func TestLanguageCountryAliases(t *testing.T) {
+	for l := range locale.AllLanguagesSeq() {
+		if l.Alpha3 == "" || l.Alpha3 == string(l.Code) {
+			continue
+		}
+		var countries []choros.Alpha2
+		for _, c := range choros.ByLanguage(choros.LanguageCode(l.Alpha3)) {
+			countries = append(countries, c.Alpha2)
+		}
+		if !slices.Equal(countries, l.Countries) {
+			t.Errorf("ByLanguage(%s) = %v, want %v", l.Alpha3, countries, l.Countries)
+		}
+	}
+	if !reflect.DeepEqual(choros.ByLanguage(" GER "), choros.ByLanguage("de")) {
+		t.Error("bibliographic language alias failed")
+	}
+}
+
+func TestInvalidNearest(t *testing.T) {
+	for _, c := range []choros.Coordinates{{Latitude: math.NaN()}, {Longitude: math.Inf(-1)}, {Latitude: 91}, {Longitude: -181}} {
+		if got, d := geo.Nearest(c); got.Alpha2 != "" || d != 0 {
+			t.Errorf("geo.Nearest(%v) = %s %v", c, got.Alpha2, d)
+		}
+		if got, d := timezone.Nearest(c); got.ID != "" || d != 0 {
+			t.Errorf("timezone.Nearest(%v) = %s %v", c, got.ID, d)
 		}
 	}
 }

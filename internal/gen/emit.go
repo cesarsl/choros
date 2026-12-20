@@ -114,15 +114,27 @@ type genCountry struct {
 	UserAssigned  bool
 }
 
-func emitCountries(path string, countries []genCountry, regions []regionDef) error {
+func emitCountries(path string, countries []genCountry, regions []regionDef, aliases map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "choros")
 
+	parents := make(map[string]string, len(regions))
 	buf.WriteString("var regionsByCode = map[RegionCode]Region{\n")
 	for _, r := range regions {
+		parents[r.Code] = r.Parent
 		fmt.Fprintf(&buf, "\t%q: {Code: %q, Name: %q, Parent: %q},\n", r.Code, r.Code, r.Name, r.Parent)
 	}
 	buf.WriteString("}\n\n")
+
+	for _, r := range regions {
+		seen := make(map[string]bool)
+		for code := r.Code; code != ""; code = parents[code] {
+			if _, ok := parents[code]; !ok || seen[code] {
+				return fmt.Errorf("invalid region ancestry for %s at %s", r.Code, code)
+			}
+			seen[code] = true
+		}
+	}
 
 	buf.WriteString("var allCountries = []Country{\n")
 	idxA2 := make(map[string]int, len(countries))
@@ -231,11 +243,14 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 		for _, alias := range c.Aliases {
 			addNameKey(alias)
 		}
-		if c.Region != "" {
-			byRegion[c.Region] = append(byRegion[c.Region], c.Alpha2)
-		}
-		if c.Subregion != "" && c.Subregion != c.Region {
-			byRegion[c.Subregion] = append(byRegion[c.Subregion], c.Alpha2)
+		// The two chains can share ancestors. Each country occurs once per region.
+		seen := make(map[string]bool)
+		for _, code := range []string{c.Region, c.Subregion} {
+			for code != "" && !seen[code] {
+				seen[code] = true
+				byRegion[code] = append(byRegion[code], c.Alpha2)
+				code = parents[code]
+			}
 		}
 		for _, cc := range c.CallingCodes {
 			byCallingCode[cc] = append(byCallingCode[cc], c.Alpha2)
@@ -267,6 +282,11 @@ func emitCountries(path string, countries []genCountry, regions []regionDef) err
 	emitSliceMap(&buf, "byRegion", "RegionCode", "Alpha2", byRegion)
 	emitSliceMap(&buf, "byCallingCode", "CallingCode", "Alpha2", byCallingCode)
 	emitSliceMap(&buf, "byCurrency", "CurrencyCode", "Alpha2", byCurrency)
+	for alias, canonical := range aliases {
+		if codes := byLanguage[canonical]; len(codes) > 0 {
+			byLanguage[alias] = codes
+		}
+	}
 	emitSliceMap(&buf, "byLanguage", "LanguageCode", "Alpha2", byLanguage)
 
 	return writeFormattedGo(path, buf.Bytes())

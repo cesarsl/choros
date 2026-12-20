@@ -32,6 +32,12 @@ The Go 1.27 CI job publishes a statement coverage summary. It checks a 93% minim
 
 Run `make fuzz` to exercise each fuzz target available on your Go version for five seconds with two workers. For a longer session, use `make fuzz FUZZTIME=30s FUZZWORKERS=4`. Keep failing inputs as regression cases.
 
+## Public API review
+
+Run `sh internal/api.sh` with release tags available locally, or pass a baseline such as `sh internal/api.sh v1.20261220.1`. CI compares the current checkout with the nearest reachable v1 release tag under both supported toolchains. Each summary shows exported declaration changes, including constants, struct fields, tags, comparability and declared methods.
+
+The report is advisory. Parameter renames can produce harmless differences. Review behavior and wire formats separately. Run `go run docs/api-audit.go` for the cross-package checks described in the [audit](docs/api-audit.md). Prefer keeping existing entry points and documenting replacements before removing a public symbol.
+
 ## Updating Standards Data
 
 All `*_gen.go` files are generated from checksum-verified snapshots in `internal/gen/data/` tracked by `internal/gen/data/MANIFEST.json`.

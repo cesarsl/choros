@@ -156,7 +156,7 @@ func ByDemonym(demonym string) (Country, bool) {
 	return Country{}, false
 }
 
-// ByRegion returns all countries belonging to the given UN M.49 region or subregion code.
+// ByRegion returns all countries in a UN M.49 region, including its descendants, in alpha-2 order.
 func ByRegion(code RegionCode) []Country {
 	codes, ok := byRegion[code]
 	if !ok {
@@ -250,8 +250,9 @@ func ByCurrency(code CurrencyCode) []Country {
 }
 
 // ByLanguage returns all countries where the given ISO 639 language code is an
-// official or de facto official nationwide language. For regional official languages
-// or speaker-share demographics, use locale.OfficialIn or locale.SpokenIn.
+// official or de facto official nationwide language. ISO 639-2/3 aliases are accepted.
+// For regional official languages or speaker-share demographics, use
+// locale.OfficialIn or locale.SpokenIn.
 func ByLanguage(code LanguageCode) []Country {
 	codes, ok := byLanguage[code]
 	if !ok {

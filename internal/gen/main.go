@@ -196,9 +196,6 @@ func runGenerator(rootDir, dataDir string) error {
 	slices.SortFunc(countries, func(a, b genCountry) int {
 		return cmp.Compare(a.Alpha2, b.Alpha2)
 	})
-	if err := emitCountries(filepath.Join(rootDir, "data_gen.go"), countries, m49Regions); err != nil {
-		return err
-	}
 	countryConsts := make([]constEntry, len(countries))
 	for i, c := range countries {
 		countryConsts[i] = constEntry{Ident: c.Alpha2, Value: c.Alpha2, Comment: c.Name}
@@ -351,6 +348,11 @@ func runGenerator(rootDir, dataDir string) error {
 			Type:      l.Type,
 			Countries: cList,
 		}
+	}
+
+	// The country language index also accepts ISO 639-2/3 aliases.
+	if err := emitCountries(filepath.Join(rootDir, "data_gen.go"), countries, m49Regions, aliases); err != nil {
+		return err
 	}
 
 	langs := make([]genLanguage, 0, len(langMap))

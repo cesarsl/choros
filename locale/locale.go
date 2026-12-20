@@ -163,6 +163,20 @@ func (t Tag) IsValid() bool {
 			return false
 		}
 	}
+	return uniqueVariants(t.Variants)
+}
+
+func uniqueVariants(variants []string) bool {
+	if len(variants) < 2 {
+		return true
+	}
+	seen := make(map[string]bool, len(variants))
+	for _, v := range variants {
+		if seen[v] {
+			return false
+		}
+		seen[v] = true
+	}
 	return true
 }
 
@@ -270,7 +284,8 @@ func isValidVariant(s string) bool {
 // ParseBCP47 parses and validates a BCP 47 language tag (supporting '-' or '_' separators,
 // e.g. "pt-Latn-BR", "en_US", "es-419"). Language, script, and region subtags are validated
 // against the ISO 639, ISO 15924, ISO 3166-1, and UN M.49 catalogs, and variants follow
-// RFC 5646 syntax. Returned errors wrap ErrInvalidTag.
+// RFC 5646 syntax without repetition. Extensions and private-use subtags
+// are unsupported. Returned errors wrap ErrInvalidTag.
 func ParseBCP47(tag string) (Tag, error) {
 	raw := strings.TrimSpace(tag)
 	if raw == "" {
@@ -331,6 +346,9 @@ func ParseBCP47(tag string) (Tag, error) {
 		}
 	}
 
+	if !uniqueVariants(out.Variants) {
+		return Tag{}, fmt.Errorf("%w: repeated variant in %q", ErrInvalidTag, tag)
+	}
 	return out, nil
 }
 
@@ -356,14 +374,17 @@ func cloneLanguage(l Language) Language {
 	return l
 }
 
+func canonicalLanguage(code LanguageCode) LanguageCode {
+	if canonical, ok := langAliases[code]; ok {
+		return canonical
+	}
+	return code
+}
+
 // ByLanguage returns the Language matching the given ISO 639-1, 639-2, or 639-3 code in O(1) time.
 func ByLanguage(code LanguageCode) (Language, bool) {
 	normalized := LanguageCode(strings.ToLower(strings.TrimSpace(string(code))))
-	canonical, ok := langAliases[normalized]
-	if ok {
-		normalized = canonical
-	}
-	idx, ok := byLanguage[normalized]
+	idx, ok := byLanguage[canonicalLanguage(normalized)]
 	if !ok {
 		return Language{}, false
 	}

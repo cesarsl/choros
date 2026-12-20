@@ -90,6 +90,8 @@ func (e entry) holiday(year int, region subdivision.Code) Holiday {
 
 // Calendar represents a national (ISO 3166-1) or regional (ISO 3166-2)
 // holiday calendar. A zero or unknown Calendar has no coverage.
+// Persist the code from Calendar.String, then use ForCountry or ForSubdivision
+// to reconstruct the handle. Encoding the handle itself as JSON yields {}.
 type Calendar struct {
 	area    string
 	label   string

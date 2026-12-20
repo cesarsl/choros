@@ -420,3 +420,44 @@ func TestVariantExclusion(t *testing.T) {
 		t.Fatalf("excluding variant also affected base: (%s, %v)", got, ok)
 	}
 }
+
+func TestNegotiationAliases(t *testing.T) {
+	for l := range locale.AllLanguagesSeq() {
+		if l.Alpha3 == "" || l.Alpha3 == string(l.Code) {
+			continue
+		}
+		alias := locale.LanguageCode(l.Alpha3)
+		for _, pair := range [][2]locale.LanguageCode{{alias, l.Code}, {l.Code, alias}} {
+			supported := []locale.Tag{{Language: pair[1]}}
+			if got, ok := locale.MatchAcceptLanguage(string(pair[0])+", *;q=0", supported); !ok || got.Language != pair[1] {
+				t.Fatalf("%s did not match %s: %v %v", pair[0], pair[1], got, ok)
+			}
+			if _, ok := locale.MatchAcceptLanguage(string(pair[0])+";q=0, *", supported); ok {
+				t.Fatalf("%s did not exclude %s", pair[0], pair[1])
+			}
+		}
+	}
+	de := locale.Tag{Language: "de", Region: "DE"}
+	if got, ok := locale.MatchAcceptLanguage("ger-DE, deu;q=0", []locale.Tag{de}); !ok || got.String() != "de-DE" {
+		t.Fatalf("bibliographic alias: %v %v", got, ok)
+	}
+}
+
+func TestMalformedLanguageInput(t *testing.T) {
+	for _, raw := range []string{"de-1996-1996", "sl-rozaj-biske-ROZAJ"} {
+		if _, err := locale.ParseBCP47(raw); !errors.Is(err, locale.ErrInvalidTag) {
+			t.Errorf("accepted %q", raw)
+		}
+	}
+	if (locale.Tag{Language: "de", Variants: []string{"1996", "1996"}}).IsValid() {
+		t.Error("accepted repeated variant")
+	}
+	for _, raw := range []string{"q=1e-2", "q=0x1p0", "q", "q=0.2222", "q=1.001", "q=.2", "q=-0", "q=0;q=1", "q="} {
+		if got := locale.ParseAcceptLanguage("de;" + raw + ", fr"); len(got) != 1 || got[0].Tag.Language != "fr" {
+			t.Errorf("%s: %v", raw, got)
+		}
+	}
+	if got := locale.ParseAcceptLanguage("de;q=0., en; Q=1.000, pt;q=0.125"); len(got) != 3 || got[0].Quality != 1 || got[1].Quality != 0.125 || got[2].Quality != 0 {
+		t.Fatal(got)
+	}
+}
