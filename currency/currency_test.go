@@ -124,3 +124,48 @@ func BenchmarkCurrencyByCode(b *testing.B) {
 		}
 	}
 }
+
+func TestCatalogIsolation(t *testing.T) {
+	all := currency.All()
+	i := 0
+	for cur := range currency.AllSeq() {
+		if i >= len(all) || all[i].Code != cur.Code || !slices.Equal(all[i].Countries, cur.Countries) {
+			t.Fatalf("catalog and iterator disagree at index %d", i)
+		}
+		if len(cur.Countries) > 0 {
+			want := cur.Countries[0]
+			cur.Countries[0] = ""
+			if all[i].Countries[0] != want {
+				t.Fatalf("%s: All and AllSeq share countries", cur.Code)
+			}
+			all[i].Countries[0] = ""
+			if got := currency.CountriesFor(cur.Code); len(got) == 0 || got[0] != want {
+				t.Fatalf("%s: caller mutated catalog", cur.Code)
+			}
+		}
+		i++
+	}
+	if i != len(all) || i == 0 {
+		t.Fatalf("iterator yielded %d of %d currencies", i, len(all))
+	}
+}
+
+func TestUnknownCurrencyLookups(t *testing.T) {
+	if _, ok := currency.ByCode("!"); ok {
+		t.Error("invalid code accepted")
+	}
+	if _, ok := currency.ByNumeric("xyz"); ok {
+		t.Error("invalid numeric code accepted")
+	}
+	for _, name := range []string{" ", "unknown currency"} {
+		if _, ok := currency.ByName(name); ok {
+			t.Errorf("unknown name %q accepted", name)
+		}
+	}
+	if currency.ByCountry("ZZ") != nil || currency.CountriesFor("!") != nil {
+		t.Error("expected no results for unknown codes")
+	}
+	if !slices.Equal(currency.HistoricalByCountry(" br "), currency.HistoricalByCountry("BR")) {
+		t.Error("historical country lookup failed to normalize input")
+	}
+}

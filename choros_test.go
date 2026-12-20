@@ -748,3 +748,58 @@ func TestCodeJSONAndStringers(t *testing.T) {
 		t.Fatal("expected invalid ScriptCode formats to fail")
 	}
 }
+
+func TestCodeDecodeErrorsPreserveValue(t *testing.T) {
+	type code interface {
+		json.Marshaler
+		json.Unmarshaler
+		encoding.TextUnmarshaler
+		sql.Scanner
+		String() string
+	}
+	for _, tc := range []struct {
+		dst  code
+		want string
+	}{
+		{new(choros.Alpha2), "BR"},
+		{new(choros.Alpha3), "BRA"},
+		{new(choros.Numeric), "076"},
+		{new(choros.RegionCode), "005"},
+		{new(choros.CallingCode), "55"},
+		{new(choros.CurrencyCode), "BRL"},
+		{new(choros.LanguageCode), "pt"},
+		{new(choros.ScriptCode), "Latn"},
+	} {
+		// Exercise the JSON methods directly even when the standard library
+		// selects the streaming JSON v2 interfaces.
+		input := []byte(`"` + tc.want + `"`)
+		if err := tc.dst.UnmarshalJSON(input); err != nil {
+			t.Fatal(err)
+		}
+		if got, err := tc.dst.MarshalJSON(); err != nil || !bytes.Equal(got, input) {
+			t.Fatalf("%T: encoded %s, want %s (err=%v)", tc.dst, got, input, err)
+		}
+		for _, err := range []error{
+			tc.dst.UnmarshalJSON([]byte("42")),
+			tc.dst.UnmarshalJSON([]byte(`"!"`)),
+			tc.dst.UnmarshalText([]byte("!")),
+			tc.dst.Scan(nil),
+			tc.dst.Scan([]byte("!")),
+		} {
+			if err == nil || tc.dst.String() != tc.want {
+				t.Fatalf("%T: invalid input left %q, err=%v", tc.dst, tc.dst.String(), err)
+			}
+		}
+	}
+}
+
+func TestCoordinatesAcrossDateLine(t *testing.T) {
+	a := choros.Coordinates{Longitude: 179}
+	b := choros.Coordinates{Longitude: -179}
+	if miles := a.DistanceMiles(b); !(miles > 138 && miles < 139) {
+		t.Errorf("two degrees along equator = %v miles", miles)
+	}
+	if a.Bearing(b) != 90 || b.Bearing(a) != 270 {
+		t.Errorf("unexpected bearings %v and %v", a.Bearing(b), b.Bearing(a))
+	}
+}

@@ -24,6 +24,14 @@ go generate ./...
 go test -bench=. -benchmem ./...
 ```
 
+## Coverage and fuzzing
+
+Run `make coverage` to include cross-package tests and write `coverage.out`. Inspect individual functions with `go tool cover -func=coverage.out` or open the source report with `go tool cover -html=coverage.out`.
+
+The Go 1.27 CI job publishes a statement coverage summary. It checks a 93% minimum for the public packages combined and 76% for the generator. To run the same checks locally, use `MIN_PUBLIC_COVERAGE=93 MIN_GEN_COVERAGE=76 make coverage`.
+
+Run `make fuzz` to exercise each fuzz target available on your Go version for five seconds with two workers. For a longer session, use `make fuzz FUZZTIME=30s FUZZWORKERS=4`. Keep failing inputs as regression cases.
+
 ## Updating Standards Data
 
 All `*_gen.go` files are generated from checksum-verified snapshots in `internal/gen/data/` tracked by `internal/gen/data/MANIFEST.json`.

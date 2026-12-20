@@ -141,3 +141,35 @@ func BenchmarkSubdivisionByCode(b *testing.B) {
 		}
 	}
 }
+
+func TestUnknownSubdivision(t *testing.T) {
+	const unknown subdivision.Code = "ZZ-XYZ"
+	if _, ok := subdivision.ByCode(unknown); ok || unknown.Country() != "" {
+		t.Error("accepted subdivision of unknown country")
+	}
+	if subdivision.ByCountry("ZZ") != nil || subdivision.TopLevel("ZZ") != nil ||
+		subdivision.Children(unknown) != nil || subdivision.ByCategory("ZZ", "State") != nil ||
+		subdivision.ByCategory("BR", " ") != nil {
+		t.Error("unexpected subdivisions for unknown country, parent or blank category")
+	}
+	for _, name := range []string{" ", "Unknown subdivision"} {
+		if _, ok := subdivision.ByName("BR", name); ok {
+			t.Errorf("unexpected match for %q", name)
+		}
+	}
+}
+
+func TestCodeJSONMethods(t *testing.T) {
+	var code subdivision.Code
+	if err := code.UnmarshalJSON([]byte(`"br-sp"`)); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := code.MarshalJSON(); err != nil || string(got) != `"BR-SP"` {
+		t.Fatalf("unexpected encoded subdivision %s, err=%v", got, err)
+	}
+	for _, input := range []string{"42", `"ZZ-XYZ"`} {
+		if err := code.UnmarshalJSON([]byte(input)); err == nil || code != "BR-SP" {
+			t.Errorf("decoding %s left %q, err=%v", input, code, err)
+		}
+	}
+}
