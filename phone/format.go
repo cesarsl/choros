@@ -56,7 +56,8 @@ type typeKey struct {
 var typeRegexpCache regcache.Cache[typeKey]
 
 // Classify identifies the Type of national for country according to
-// Google libphonenumber's type-specific national number patterns.
+// Google libphonenumber's type-specific national number patterns, accepting
+// numbers with or without a leading trunk prefix.
 // Countries where fixed-line and mobile share identical patterns (such as US
 // and CA) return FixedOrMobile. Unknown or non-matching numbers return Unknown.
 func Classify(country choros.Alpha2, national string) Type {
@@ -64,8 +65,8 @@ func Classify(country choros.Alpha2, national string) Type {
 	if !ok {
 		return Unknown
 	}
-	digits, ok := cleanDigits(national)
-	if !ok || digits == "" {
+	digits, ok := normalizeNationalInput(m, national)
+	if !ok {
 		return Unknown
 	}
 	return classifyDigits(m, digits)
@@ -211,12 +212,23 @@ func FormatNational(country choros.Alpha2, national string) (string, bool) {
 		return m.NationalPrefix + digits, true
 	}
 	tmpl := rule.format
-	if rule.npRule != "" && strings.Contains(tmpl, "$1") {
-		expanded := strings.ReplaceAll(rule.npRule, "$NP", m.NationalPrefix)
-		expanded = strings.ReplaceAll(expanded, "$FG", "${1}")
-		tmpl = strings.Replace(tmpl, "$1", expanded, 1)
+	if rule.npRule != "" {
+		if idx := firstGroupIndex(tmpl); idx >= 0 {
+			expanded := strings.ReplaceAll(rule.npRule, "$NP", m.NationalPrefix)
+			expanded = strings.ReplaceAll(expanded, "$FG", "${"+tmpl[idx+1:idx+2]+"}")
+			tmpl = tmpl[:idx] + expanded + tmpl[idx+2:]
+		}
 	}
 	return pat.ReplaceAllString(digits, tmpl), true
+}
+
+func firstGroupIndex(tmpl string) int {
+	for i := 0; i+1 < len(tmpl); i++ {
+		if tmpl[i] == '$' && tmpl[i+1] >= '1' && tmpl[i+1] <= '9' {
+			return i
+		}
+	}
+	return -1
 }
 
 // FormatInternational formats a valid national number for country in standard

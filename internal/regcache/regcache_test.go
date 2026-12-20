@@ -14,6 +14,10 @@ func TestCache(t *testing.T) {
 	if !c.MatchPrefix("lead", `809|829`, "8095550100") || c.MatchPrefix("lead", `809|829`, "2125550100") {
 		t.Fatal("unexpected MatchPrefix result")
 	}
+	// Same key in MatchFull and MatchPrefix must not collide.
+	if !c.MatchPrefix("digits", `\d{3}`, "1234") || c.MatchFull("digits", `\d{3}`, "1234") {
+		t.Fatal("MatchFull and MatchPrefix collided on shared key")
+	}
 	if c.MatchFull("bad", `[`, "x") {
 		t.Fatal("expected invalid pattern to return false")
 	}

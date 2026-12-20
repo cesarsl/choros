@@ -199,17 +199,18 @@ func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 	if s == "" {
 		return nil, "", false
 	}
-	var digits [16]byte
+	var digits [15]byte
 	n := 0
 	for i := 0; i < len(s); i++ {
 		c := s[i]
 		switch {
 		case c >= '0' && c <= '9':
-			if n < len(digits) {
-				digits[n] = c
-				n++
+			if n >= len(digits) {
+				return nil, "", false
 			}
-		case c == ' ' || c == '-' || c == '(' || c == ')' || c == '.':
+			digits[n] = c
+			n++
+		case c == ' ' || c == '-' || c == '(' || c == ')' || c == '.' || c == '\t':
 			continue
 		default:
 			return nil, "", false
@@ -249,7 +250,9 @@ func ByCurrency(code CurrencyCode) []Country {
 	return out
 }
 
-// ByLanguage returns all countries where the given ISO 639 language code is spoken/official.
+// ByLanguage returns all countries where the given ISO 639 language code is an
+// official or de facto official nationwide language. For regional official languages
+// or speaker-share demographics, use locale.OfficialIn or locale.SpokenIn.
 func ByLanguage(code LanguageCode) []Country {
 	codes, ok := byLanguage[code]
 	if !ok {

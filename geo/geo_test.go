@@ -88,6 +88,16 @@ func TestSpatialCalculations(t *testing.T) {
 	if _, ok := geo.DistanceKm("XX", "BR"); ok {
 		t.Fatal("expected ok=false for invalid country")
 	}
+	// Territories without reference coordinates (0, 0) must return ok=false.
+	if _, ok := geo.DistanceKm(choros.BV, choros.US); ok {
+		t.Fatal("expected ok=false for DistanceKm with zero-coordinate territory BV")
+	}
+	if _, ok := geo.DistanceMiles(choros.HM, choros.AU); ok {
+		t.Fatal("expected ok=false for DistanceMiles with zero-coordinate territory HM")
+	}
+	if _, ok := geo.Bearing(choros.BV, choros.NO); ok {
+		t.Fatal("expected ok=false for Bearing with zero-coordinate territory BV")
+	}
 
 	// Bearing from equator/prime meridian due east -> 90 deg, due north -> 0 deg.
 	origin := choros.Coordinates{Latitude: 0, Longitude: 0}

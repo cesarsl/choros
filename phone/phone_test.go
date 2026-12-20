@@ -111,6 +111,13 @@ func TestFormatDialing(t *testing.T) {
 		{choros.AU, choros.GB, "020 7946 0958", "0011442079460958"},
 		{choros.GB, choros.GB, "20 7946 0958", "02079460958"},
 		{choros.GB, choros.GB, "020 7946 0958", "02079460958"},
+		{choros.US, choros.CA, "506-234-5678", "15062345678"},
+		{choros.GB, choros.JE, "7797 712345", "07797712345"},
+		{choros.AU, choros.CX, "412 345 678", "0412345678"},
+		{choros.SG, choros.US, "650-253-0000", "00116502530000"},
+		{choros.TW, choros.JP, "3-1234-5678", "00281312345678"},
+		{choros.CL, choros.BR, "11 96123-4567", "005511961234567"},
+		{choros.IL, choros.US, "650-253-0000", "0016502530000"},
 	}
 	for _, tc := range tests {
 		got, ok := phone.FormatDialing(tc.from, tc.to, tc.national)
@@ -178,11 +185,14 @@ func TestClassifyAndFormat(t *testing.T) {
 		want     phone.Type
 	}{
 		{choros.BR, "11961234567", phone.Mobile},
+		{choros.BR, "011961234567", phone.Mobile},
 		{choros.BR, "1134567890", phone.FixedLine},
 		{choros.BR, "8001234567", phone.TollFree},
 		{choros.US, "6502530000", phone.FixedOrMobile},
+		{choros.US, "1-650-253-0000", phone.FixedOrMobile},
 		{choros.US, "8005551234", phone.TollFree},
 		{choros.GB, "2079460958", phone.FixedLine},
+		{choros.GB, "020 7946 0958", phone.FixedLine},
 		{choros.GB, "7400123456", phone.Mobile},
 		{choros.JP, "312345678", phone.FixedLine},
 		{choros.JP, "9012345678", phone.Mobile},
@@ -193,6 +203,9 @@ func TestClassifyAndFormat(t *testing.T) {
 		if got := phone.Classify(tc.country, tc.national); got != tc.want {
 			t.Errorf("Classify(%s, %q) = %q, want %q", tc.country, tc.national, got, tc.want)
 		}
+	}
+	if !phone.ValidateNational(choros.BR, "011961234567") || !phone.ValidateNational(choros.GB, "020 7946 0958") {
+		t.Fatal("ValidateNational should accept numbers with a leading trunk prefix")
 	}
 
 	fmtTests := []struct {
@@ -209,6 +222,7 @@ func TestClassifyAndFormat(t *testing.T) {
 		{choros.JP, "312345678", "03-1234-5678", "+81 3-1234-5678"},
 		{choros.FR, "142685300", "01 42 68 53 00", "+33 1 42 68 53 00"},
 		{choros.PT, "213456789", "21 345 6789", "+351 21 345 6789"},
+		{choros.AR, "91123456789", "011 15-2345-6789", "+54 9 11 2345-6789"},
 	}
 	for _, tc := range fmtTests {
 		nat, ok := phone.FormatNational(tc.country, tc.national)

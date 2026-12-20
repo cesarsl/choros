@@ -105,6 +105,9 @@ func AddBusinessDaysFunc(country choros.Alpha2, t time.Time, n int, isHoliday fu
 	rejected := 0
 	for n != 0 {
 		t = AddBusinessDays(country, t, step)
+		if t.IsZero() {
+			return time.Time{}
+		}
 		if isHoliday(t) {
 			rejected++
 			if rejected == 3660 {

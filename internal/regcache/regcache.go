@@ -6,24 +6,29 @@ import (
 	"sync"
 )
 
-// Cache compiles and stores regular expressions keyed by K.
+type cacheKey[K comparable] struct {
+	key    K
+	prefix bool
+}
+
+// Cache compiles and stores regular expressions keyed by K and match mode.
 type Cache[K comparable] struct {
 	m sync.Map
 }
 
 // MatchFull compiles "^(?:"+pattern+")$" once per key and reports whether s matches.
 func (c *Cache[K]) MatchFull(key K, pattern, s string) bool {
-	re, ok := c.get(key, "^(?:"+pattern+")$")
+	re, ok := c.get(cacheKey[K]{key: key}, "^(?:"+pattern+")$")
 	return ok && re.MatchString(s)
 }
 
 // MatchPrefix compiles "^(?:"+pattern+")" once per key and reports whether s matches.
 func (c *Cache[K]) MatchPrefix(key K, pattern, s string) bool {
-	re, ok := c.get(key, "^(?:"+pattern+")")
+	re, ok := c.get(cacheKey[K]{key: key, prefix: true}, "^(?:"+pattern+")")
 	return ok && re.MatchString(s)
 }
 
-func (c *Cache[K]) get(key K, expr string) (*regexp.Regexp, bool) {
+func (c *Cache[K]) get(key cacheKey[K], expr string) (*regexp.Regexp, bool) {
 	if cached, ok := c.m.Load(key); ok {
 		return cached.(*regexp.Regexp), true
 	}

@@ -1172,11 +1172,22 @@ func parseLibphonenumberMetadata(dataDir string, validAlpha2 map[string]bool) ([
 		idd := strings.ReplaceAll(strings.TrimSpace(t.PreferredInternationalPrefix), "~", "")
 		if !isDigits(idd) {
 			rawIDD := strings.ReplaceAll(strings.TrimSpace(t.InternationalPrefix), "~", "")
-			if isDigits(rawIDD) {
+			switch {
+			case isDigits(rawIDD):
 				idd = rawIDD
-			} else if strings.HasPrefix(rawIDD, "00") {
+			case strings.HasPrefix(rawIDD, "00"):
 				idd = "00"
-			} else {
+			case rawIDD != "":
+				idd = ""
+				if re, err := regexp.Compile("^(?:" + rawIDD + ")$"); err == nil {
+					for _, cand := range []string{"00", "001", "002", "011"} {
+						if re.MatchString(cand) {
+							idd = cand
+							break
+						}
+					}
+				}
+			default:
 				idd = ""
 			}
 		}

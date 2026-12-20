@@ -50,6 +50,8 @@ func IsLandlocked(country choros.Alpha2) bool {
 }
 
 // IsIsland reports whether country is a recognized country/territory with no land borders.
+// Note: this tests borderlessness rather than island geography, so territories on shared
+// islands (e.g. GB, IE, ID, CY) return false while borderless continents (AU, AQ) return true.
 func IsIsland(country choros.Alpha2) bool {
 	c := normCountry(country)
 	return c.IsValid() && len(byCountry[c]) == 0
@@ -71,33 +73,40 @@ func LandlockedSeq() iter.Seq[choros.Alpha2] {
 	}
 }
 
+func hasCoords(c choros.Coordinates) bool {
+	return c.Latitude != 0 || c.Longitude != 0
+}
+
 // DistanceKm returns the great-circle distance in kilometers between the reference
-// coordinates of countries a and b.
+// coordinates of countries a and b. Returns false if either country is unknown or
+// lacks reference coordinates.
 func DistanceKm(a, b choros.Alpha2) (float64, bool) {
 	ca, okA := choros.ByAlpha2(a)
 	cb, okB := choros.ByAlpha2(b)
-	if !okA || !okB {
+	if !okA || !okB || !hasCoords(ca.Coordinates) || !hasCoords(cb.Coordinates) {
 		return 0, false
 	}
 	return ca.Coordinates.DistanceKm(cb.Coordinates), true
 }
 
 // DistanceMiles returns the great-circle distance in statute miles between the reference
-// coordinates of countries a and b.
+// coordinates of countries a and b. Returns false if either country is unknown or
+// lacks reference coordinates.
 func DistanceMiles(a, b choros.Alpha2) (float64, bool) {
 	ca, okA := choros.ByAlpha2(a)
 	cb, okB := choros.ByAlpha2(b)
-	if !okA || !okB {
+	if !okA || !okB || !hasCoords(ca.Coordinates) || !hasCoords(cb.Coordinates) {
 		return 0, false
 	}
 	return ca.Coordinates.DistanceMiles(cb.Coordinates), true
 }
 
 // Bearing returns the initial compass bearing in degrees [0, 360) from country a to country b.
+// Returns false if either country is unknown or lacks reference coordinates.
 func Bearing(a, b choros.Alpha2) (float64, bool) {
 	ca, okA := choros.ByAlpha2(a)
 	cb, okB := choros.ByAlpha2(b)
-	if !okA || !okB {
+	if !okA || !okB || !hasCoords(ca.Coordinates) || !hasCoords(cb.Coordinates) {
 		return 0, false
 	}
 	return ca.Coordinates.Bearing(cb.Coordinates), true

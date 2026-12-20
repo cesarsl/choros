@@ -79,6 +79,17 @@ func TestHolidayCallback(t *testing.T) {
 	if got.Day() != 1 {
 		t.Fatal(got)
 	}
+
+	// Overflow inside AddBusinessDays must stop immediately without invoking the callback on zero time.
+	nearMax := time.Unix(math.MaxInt64-62135596800-3600, 0).UTC()
+	if res := preferences.AddBusinessDaysFunc(choros.US, nearMax, 5, func(d time.Time) bool {
+		if d.IsZero() {
+			t.Fatal("callback invoked with zero time")
+		}
+		return false
+	}); !res.IsZero() {
+		t.Fatalf("expected zero time on overflow, got %v", res)
+	}
 }
 
 func TestBusinessDaysDST(t *testing.T) {

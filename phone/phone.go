@@ -103,18 +103,16 @@ func matchNational(m Metadata, national string) bool {
 	return nationalRegexpCache.MatchFull(m.Country, m.NationalPattern, national)
 }
 
-// ValidateNational reports whether national is a valid national significant number
-// for country according to libphonenumber's lengths and general national pattern.
+// ValidateNational reports whether national is a valid national number for
+// country according to libphonenumber's lengths and general national pattern,
+// accepting numbers with or without a leading trunk prefix.
 func ValidateNational(country choros.Alpha2, national string) bool {
 	m, ok := lookupMeta(country)
 	if !ok {
 		return false
 	}
-	digits, ok := cleanDigits(national)
-	if !ok || digits == "" {
-		return false
-	}
-	return matchNational(m, digits)
+	_, ok = normalizeNationalInput(m, national)
+	return ok
 }
 
 // ParseE164 parses and validates an international E.164 phone number (must start with '+',
@@ -210,20 +208,11 @@ func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 	if !okFrom || !okTo {
 		return "", false
 	}
-	digits, ok := cleanDigits(national)
-	if !ok || digits == "" {
+	digits, ok := normalizeNationalInput(toMeta, national)
+	if !ok {
 		return "", false
 	}
-
-	// Only strip a trunk prefix if the input is not already a significant number.
-	if !matchNational(toMeta, digits) {
-		var found bool
-		digits, found = strings.CutPrefix(digits, toMeta.NationalPrefix)
-		if !found || toMeta.NationalPrefix == "" || !matchNational(toMeta, digits) {
-			return "", false
-		}
-	}
-	if fromMeta.Country == toMeta.Country {
+	if fromMeta.Country == toMeta.Country || (fromMeta.CallingCode != "" && fromMeta.CallingCode == toMeta.CallingCode) {
 		return fromMeta.NationalPrefix + digits, true
 	}
 	if fromMeta.InternationalPrefix == "" || toMeta.CallingCode == "" {
