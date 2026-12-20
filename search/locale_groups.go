@@ -4,23 +4,16 @@ import (
 	"cmp"
 	"slices"
 	"strings"
-	"sync"
-	"unicode/utf8"
 
 	"github.com/cesarsl/choros/group"
+	"github.com/cesarsl/choros/internal/lazy"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
 )
 
 type labeledEntry[K ~string] struct {
 	code   K
-	labels []string
-}
-
-func addLabel(labels *[]string, label string) {
-	if s := normalize(label); s != "" && !slices.Contains(*labels, s) {
-		*labels = append(*labels, s)
-	}
+	labels labelSet
 }
 
 func rankLabeled[K ~string, T any](
@@ -34,16 +27,9 @@ func rankLabeled[K ~string, T any](
 		rank int
 	}
 	var hits []hit
-	length := utf8.RuneCountInString(q)
-	word := " " + q
+	matcher := newMatcher(q)
 	for _, item := range entries {
-		best := noMatch
-		for _, label := range item.labels {
-			best = min(best, rank(q, word, label, length))
-			if best == 0 {
-				break
-			}
-		}
+		best := matcher.best(item.labels)
 		if best != noMatch {
 			hits = append(hits, hit{item.code, best})
 		}
@@ -66,24 +52,24 @@ func rankLabeled[K ~string, T any](
 	return out
 }
 
-var languagesIndex = sync.OnceValue(func() []labeledEntry[locale.LanguageCode] {
+var languagesIndex = lazy.Value[[]labeledEntry[locale.LanguageCode]]{Build: func() []labeledEntry[locale.LanguageCode] {
 	locales := names.SupportedLocales()
 	var out []labeledEntry[locale.LanguageCode]
 	for l := range locale.AllLanguagesSeq() {
 		item := labeledEntry[locale.LanguageCode]{code: l.Code}
-		addLabel(&item.labels, l.Name)
+		item.labels.add(l.Name)
 		if native, ok := names.NativeLanguage(l.Code); ok {
-			addLabel(&item.labels, native)
+			item.labels.add(native)
 		}
 		for _, loc := range locales {
 			if localized, ok := names.Language(l.Code, loc); ok {
-				addLabel(&item.labels, localized)
+				item.labels.add(localized)
 			}
 		}
 		out = append(out, item)
 	}
 	return out
-})
+}}
 
 // Languages returns a fresh, deduplicated slice of ISO 639 languages matching
 // query. Exact ISO 639-1/2/3 codes take precedence over text. Text matches
@@ -104,7 +90,7 @@ func Languages(query string) []locale.Language {
 	if q == "" {
 		return nil
 	}
-	return rankLabeled(q, languagesIndex(), func(a, b locale.LanguageCode) int {
+	return rankLabeled(q, languagesIndex.Get(), func(a, b locale.LanguageCode) int {
 		if c := cmp.Compare(len(a), len(b)); c != 0 {
 			return c
 		}
@@ -112,21 +98,21 @@ func Languages(query string) []locale.Language {
 	}, locale.ByLanguage)
 }
 
-var scriptsIndex = sync.OnceValue(func() []labeledEntry[locale.ScriptCode] {
+var scriptsIndex = lazy.Value[[]labeledEntry[locale.ScriptCode]]{Build: func() []labeledEntry[locale.ScriptCode] {
 	locales := names.SupportedLocales()
 	var out []labeledEntry[locale.ScriptCode]
 	for s := range locale.AllScriptsSeq() {
 		item := labeledEntry[locale.ScriptCode]{code: s.Code}
-		addLabel(&item.labels, s.Name)
+		item.labels.add(s.Name)
 		for _, loc := range locales {
 			if localized, ok := names.Script(s.Code, loc); ok {
-				addLabel(&item.labels, localized)
+				item.labels.add(localized)
 			}
 		}
 		out = append(out, item)
 	}
 	return out
-})
+}}
 
 // Scripts returns a fresh, deduplicated slice of ISO 15924 scripts matching
 // query. Exact 4-letter script codes take precedence over text. Text matches
@@ -146,26 +132,26 @@ func Scripts(query string) []locale.Script {
 	if q == "" {
 		return nil
 	}
-	return rankLabeled(q, scriptsIndex(), cmp.Compare[locale.ScriptCode], locale.ByScript)
+	return rankLabeled(q, scriptsIndex.Get(), cmp.Compare[locale.ScriptCode], locale.ByScript)
 }
 
-var groupsIndex = sync.OnceValue(func() []labeledEntry[group.Code] {
+var groupsIndex = lazy.Value[[]labeledEntry[group.Code]]{Build: func() []labeledEntry[group.Code] {
 	locales := names.SupportedLocales()
 	var out []labeledEntry[group.Code]
 	for g := range group.AllSeq() {
 		item := labeledEntry[group.Code]{code: g.Code}
-		addLabel(&item.labels, string(g.Code))
-		addLabel(&item.labels, g.Name)
-		addLabel(&item.labels, string(g.Category))
+		item.labels.add(string(g.Code))
+		item.labels.add(g.Name)
+		item.labels.add(string(g.Category))
 		for _, loc := range locales {
 			if localized, ok := names.Group(g.Code, loc); ok {
-				addLabel(&item.labels, localized)
+				item.labels.add(localized)
 			}
 		}
 		out = append(out, item)
 	}
 	return out
-})
+}}
 
 // Groups returns a fresh, deduplicated slice of geopolitical and economic groups
 // matching query. Exact group codes (e.g. "EU", "MERCOSUR") take precedence over
@@ -184,5 +170,5 @@ func Groups(query string) []group.Group {
 	if q == "" {
 		return nil
 	}
-	return rankLabeled(q, groupsIndex(), cmp.Compare[group.Code], group.ByCode)
+	return rankLabeled(q, groupsIndex.Get(), cmp.Compare[group.Code], group.ByCode)
 }

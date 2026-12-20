@@ -8,18 +8,18 @@ import (
 	"cmp"
 	"slices"
 	"strings"
-	"sync"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/internal/lazy"
 	"github.com/cesarsl/choros/internal/textfold"
 	"github.com/cesarsl/choros/names"
 )
 
 type countryNames struct {
 	code   choros.Alpha2
-	labels []string
+	labels labelSet
 }
 
 func normalize(text string) string {
@@ -29,16 +29,12 @@ func normalize(text string) string {
 }
 
 // Build once on the first text query. Identifier lookups use the root indexes.
-var index = sync.OnceValue(func() []countryNames {
+var index = lazy.Value[[]countryNames]{Build: func() []countryNames {
 	locales := names.SupportedLocales()
 	var out []countryNames
 	for c := range choros.AllSeq() {
-		item := countryNames{code: c.Alpha2}
-		add := func(label string) {
-			if s := normalize(label); s != "" && !slices.Contains(item.labels, s) {
-				item.labels = append(item.labels, s)
-			}
-		}
+		item := countryNames{code: c.Alpha2, labels: make(labelSet, 0, len(locales))}
+		add := item.labels.add
 		add(c.Name)
 		add(c.OfficialName)
 		add(c.Demonym)
@@ -58,7 +54,7 @@ var index = sync.OnceValue(func() []countryNames {
 		out = append(out, item)
 	}
 	return out
-})
+}}
 
 func exact(s string) []choros.Country {
 	if strings.HasPrefix(s, ".") {
@@ -145,16 +141,9 @@ func Countries(query string) []choros.Country {
 		rank int
 	}
 	var hits []hit
-	length := utf8.RuneCountInString(q)
-	word := " " + q
-	for _, item := range index() {
-		best := noMatch
-		for _, label := range item.labels {
-			best = min(best, rank(q, word, label, length))
-			if best == 0 {
-				break
-			}
-		}
+	matcher := newMatcher(q)
+	for _, item := range index.Get() {
+		best := matcher.best(item.labels)
 		if best != noMatch {
 			hits = append(hits, hit{item.code, best})
 		}
@@ -211,4 +200,57 @@ func oneEdit(a, b string) bool {
 		a, b = a[i:], b[j:]
 	}
 	return utf8.RuneCountInString(a)+utf8.RuneCountInString(b) == 1
+}
+
+// A missing rune rules out a substring match. A single edit can remove at
+// most one distinct query rune. Collisions only cause extra rank checks.
+func runeMask(s string) uint64 {
+	var mask uint64
+	for _, r := range s {
+		mask |= 1 << (r & 63)
+	}
+	return mask
+}
+
+type label struct {
+	text string
+	mask uint64
+}
+
+type labelSet []label
+
+func (labels *labelSet) add(raw string) {
+	s := normalize(raw)
+	if s == "" {
+		return
+	}
+	l := label{s, runeMask(s)}
+	if !slices.Contains(*labels, l) {
+		*labels = append(*labels, l)
+	}
+}
+
+type matcher struct {
+	q, word string
+	length  int
+	mask    uint64
+}
+
+func newMatcher(q string) matcher {
+	return matcher{q, " " + q, utf8.RuneCountInString(q), runeMask(q)}
+}
+
+func (m *matcher) best(labels labelSet) int {
+	best := noMatch
+	for _, l := range labels {
+		missing := m.mask &^ l.mask
+		if missing != 0 && (m.length < 4 || missing&(missing-1) != 0) {
+			continue
+		}
+		best = min(best, rank(m.q, m.word, l.text, m.length))
+		if best == 0 {
+			break
+		}
+	}
+	return best
 }

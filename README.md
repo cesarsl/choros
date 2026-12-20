@@ -214,7 +214,7 @@ func main() {
 - `search.Scripts(query)` — Matches ISO 15924 4-letter codes, English names, and CLDR localized names across all 24 locales.
 - `search.Groups(query)` — Matches group codes (`EU`, `MERCOSUR`), English names, categories (`economic`, `regional`), and CLDR localized names (`EU`, `EZ`, `UN`).
 
-Text matches rank exact labels first, followed by prefixes, word prefixes, substrings, and one-edit typos (insertion, deletion, substitution, or adjacent transposition) for queries of four or more characters. Indexes build lazily on first use.
+Text matches rank exact labels first, followed by prefixes, word prefixes, substrings, and one-edit typos (insertion, deletion, substitution, or adjacent transposition) for queries of four or more characters. Indexes build lazily on first use. See the [performance report](docs/performance.md) for binary sizes, startup costs, and first versus repeated query timings.
 
 ## Holiday coverage
 

@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: ${{ matrix.go-version }}
@@ -52,6 +53,13 @@ jobs:
         shell: bash
         run: |
           make coverage | tee /dev/stderr | grep '^|' >> "$GITHUB_STEP_SUMMARY"
+      - name: Compare consumer performance
+        if: matrix.go-version == '1.27'
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/parent" HEAD^
+          (cd "$RUNNER_TEMP/parent" && python3 "$GITHUB_WORKSPACE/internal/footprint.py") > "$RUNNER_TEMP/before.csv"
+          python3 internal/footprint.py > "$RUNNER_TEMP/after.csv"
+          python3 internal/footprint.py --report "$RUNNER_TEMP/before.csv" "$RUNNER_TEMP/after.csv" >> "$GITHUB_STEP_SUMMARY"
       - name: Vulnerability check
         if: matrix.go-version == '1.27'
         continue-on-error: true

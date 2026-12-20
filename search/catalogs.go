@@ -4,12 +4,11 @@ import (
 	"cmp"
 	"slices"
 	"strings"
-	"sync"
-	"unicode/utf8"
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/address"
 	"github.com/cesarsl/choros/currency"
+	"github.com/cesarsl/choros/internal/lazy"
 	"github.com/cesarsl/choros/names"
 	"github.com/cesarsl/choros/subdivision"
 	"github.com/cesarsl/choros/timezone"
@@ -18,7 +17,7 @@ import (
 type currencyEntry struct {
 	code   currency.Code
 	active bool
-	labels []string
+	labels labelSet
 }
 
 type currencyCatalog struct {
@@ -27,7 +26,7 @@ type currencyCatalog struct {
 	bySymbolLower map[string][]currency.Code
 }
 
-var currenciesIndex = sync.OnceValue(func() currencyCatalog {
+var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog {
 	locales := names.SupportedLocales()
 	cat := currencyCatalog{
 		bySymbol:      make(map[string][]currency.Code),
@@ -48,13 +47,10 @@ var currenciesIndex = sync.OnceValue(func() currencyCatalog {
 	for c := range currency.AllSeq() {
 		item := currencyEntry{
 			code:   c.Code,
+			labels: make(labelSet, 0, len(locales)),
 			active: len(c.Countries) > 0,
 		}
-		add := func(label string) {
-			if s := normalize(label); s != "" && !slices.Contains(item.labels, s) {
-				item.labels = append(item.labels, s)
-			}
-		}
+		add := item.labels.add
 		add(c.Name)
 		for _, lang := range locales {
 			if localized, ok := names.Currency(c.Code, lang); ok {
@@ -85,7 +81,7 @@ var currenciesIndex = sync.OnceValue(func() currencyCatalog {
 	sortCodes(cat.bySymbol)
 	sortCodes(cat.bySymbolLower)
 	return cat
-})
+}}
 
 // Currencies returns a fresh, deduplicated slice of ISO 4217 currencies matching
 // query. Exact 3-letter alpha codes, 3-digit numeric codes, and currency symbols
@@ -108,7 +104,7 @@ func Currencies(query string) []currency.Currency {
 			return []currency.Currency{c}
 		}
 	}
-	cat := currenciesIndex()
+	cat := currenciesIndex.Get()
 	codes := cat.bySymbol[raw]
 	if len(codes) == 0 {
 		codes = cat.bySymbolLower[strings.ToLower(raw)]
@@ -133,16 +129,9 @@ func Currencies(query string) []currency.Currency {
 		rank   int
 	}
 	var hits []hit
-	length := utf8.RuneCountInString(q)
-	word := " " + q
+	matcher := newMatcher(q)
 	for _, item := range cat.entries {
-		best := noMatch
-		for _, label := range item.labels {
-			best = min(best, rank(q, word, label, length))
-			if best == 0 {
-				break
-			}
-		}
+		best := matcher.best(item.labels)
 		if best != noMatch {
 			hits = append(hits, hit{item.code, item.active, best})
 		}
@@ -172,7 +161,7 @@ func Currencies(query string) []currency.Currency {
 
 type subdivisionEntry struct {
 	code   subdivision.Code
-	labels []string
+	labels labelSet
 }
 
 type subdivisionCatalog struct {
@@ -180,18 +169,14 @@ type subdivisionCatalog struct {
 	byCountry map[choros.Alpha2][]subdivisionEntry
 }
 
-var subdivisionsIndex = sync.OnceValue(func() subdivisionCatalog {
+var subdivisionsIndex = lazy.Value[subdivisionCatalog]{Build: func() subdivisionCatalog {
 	cat := subdivisionCatalog{
 		byCountry: make(map[choros.Alpha2][]subdivisionEntry),
 	}
 	byCodeIdx := make(map[subdivision.Code]int)
 	for s := range subdivision.AllSeq() {
 		item := subdivisionEntry{code: s.Code}
-		add := func(label string) {
-			if norm := normalize(label); norm != "" && !slices.Contains(item.labels, norm) {
-				item.labels = append(item.labels, norm)
-			}
-		}
+		add := item.labels.add
 		add(s.Name)
 		// Split bracketed alternate names such as "Catalunya [Cataluña]".
 		if before, rest, ok := strings.Cut(s.Name, "["); ok {
@@ -222,11 +207,7 @@ var subdivisionsIndex = sync.OnceValue(func() subdivisionCatalog {
 			if !ok {
 				continue
 			}
-			add := func(label string) {
-				if norm := normalize(label); norm != "" && !slices.Contains(cat.all[idx].labels, norm) {
-					cat.all[idx].labels = append(cat.all[idx].labels, norm)
-				}
-			}
+			add := cat.all[idx].labels.add
 			add(as.Name)
 			add(as.LatinName)
 		}
@@ -238,7 +219,7 @@ var subdivisionsIndex = sync.OnceValue(func() subdivisionCatalog {
 		}
 	}
 	return cat
-})
+}}
 
 // Subdivisions returns a fresh, deduplicated slice of ISO 3166-2 subdivisions
 // matching query. When countries are provided, results are restricted to those
@@ -296,7 +277,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 		return nil
 	}
 
-	cat := subdivisionsIndex()
+	cat := subdivisionsIndex.Get()
 	var pool []subdivisionEntry
 	if len(filter) == 0 {
 		pool = cat.all
@@ -313,16 +294,9 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 		rank int
 	}
 	var hits []hit
-	length := utf8.RuneCountInString(q)
-	word := " " + q
+	matcher := newMatcher(q)
 	for _, item := range pool {
-		best := noMatch
-		for _, label := range item.labels {
-			best = min(best, rank(q, word, label, length))
-			if best == 0 {
-				break
-			}
-		}
+		best := matcher.best(item.labels)
 		if best != noMatch {
 			hits = append(hits, hit{item.code, best})
 		}
@@ -344,19 +318,17 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 type tzEntry struct {
 	id        timezone.ID
 	countries []choros.Alpha2
-	labels    []string
+	labels    labelSet
 }
 
 type tzCatalog struct {
 	entries       []tzEntry
-	countryLabels map[choros.Alpha2][]string
+	countryLabels map[choros.Alpha2]labelSet
 }
 
-func addZoneLabels(dst *[]string, id string) {
+func addZoneLabels(dst *labelSet, id string) {
 	add := func(label string) {
-		if s := normalize(strings.ReplaceAll(label, "_", " ")); s != "" && !slices.Contains(*dst, s) {
-			*dst = append(*dst, s)
-		}
+		dst.add(strings.ReplaceAll(label, "_", " "))
 	}
 	add(id)
 	parts := strings.Split(id, "/")
@@ -368,9 +340,9 @@ func addZoneLabels(dst *[]string, id string) {
 	}
 }
 
-var timezonesIndex = sync.OnceValue(func() tzCatalog {
-	countryIdx := index()
-	cLabels := make(map[choros.Alpha2][]string, len(countryIdx))
+var timezonesIndex = lazy.Value[tzCatalog]{Build: func() tzCatalog {
+	countryIdx := index.Get()
+	cLabels := make(map[choros.Alpha2]labelSet, len(countryIdx))
 	for _, item := range countryIdx {
 		cLabels[item.code] = item.labels
 	}
@@ -390,20 +362,14 @@ var timezonesIndex = sync.OnceValue(func() tzCatalog {
 		}
 		for _, lang := range locales {
 			if city, ok := names.TimezoneCity(z.ID, lang); ok {
-				if s := normalize(city); s != "" && !slices.Contains(item.labels, s) {
-					item.labels = append(item.labels, s)
-				}
+				item.labels.add(city)
 			}
 		}
-		if z.Comment != "" {
-			if s := normalize(z.Comment); s != "" && !slices.Contains(item.labels, s) {
-				item.labels = append(item.labels, s)
-			}
-		}
+		item.labels.add(z.Comment)
 		cat.entries = append(cat.entries, item)
 	}
 	return cat
-})
+}}
 
 // Timezones returns a fresh, deduplicated slice of canonical IANA timezones
 // matching query. Exact canonical IDs and legacy IANA backward aliases (such as
@@ -419,7 +385,7 @@ func Timezones(query string) []timezone.Zone {
 	if z, ok := timezone.Resolve(raw); ok {
 		return []timezone.Zone{z}
 	}
-	cat := timezonesIndex()
+	cat := timezonesIndex.Get()
 
 	q := normalize(raw)
 	if q == "" {
@@ -430,33 +396,19 @@ func Timezones(query string) []timezone.Zone {
 		rank int
 	}
 	var hits []hit
-	length := utf8.RuneCountInString(q)
-	word := " " + q
+	matcher := newMatcher(q)
 	const secondaryOffset = noMatch
 	for _, item := range cat.entries {
-		best := noMatch * 2
-		for _, label := range item.labels {
-			if r := rank(q, word, label, length); r < noMatch {
-				best = min(best, r)
-				if best == 0 {
-					break
-				}
-			}
-		}
-		if best == noMatch*2 {
+		best := matcher.best(item.labels)
+		if best == noMatch {
+			secondary := noMatch
 			for _, c := range item.countries {
-				for _, label := range cat.countryLabels[c] {
-					if r := rank(q, word, label, length); r < noMatch {
-						best = min(best, r+secondaryOffset)
-						if best == secondaryOffset {
-							break
-						}
-					}
-				}
-				if best == secondaryOffset {
+				secondary = min(secondary, matcher.best(cat.countryLabels[c]))
+				if secondary == 0 {
 					break
 				}
 			}
+			best = secondaryOffset + secondary
 		}
 		if best < noMatch*2 {
 			hits = append(hits, hit{item.id, best})

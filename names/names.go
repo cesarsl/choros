@@ -8,11 +8,11 @@ package names
 import (
 	"slices"
 	"strings"
-	"sync"
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/group"
+	"github.com/cesarsl/choros/internal/lazy"
 	"github.com/cesarsl/choros/internal/textfold"
 	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/timezone"
@@ -25,10 +25,27 @@ type Entry struct {
 	Variant string `json:"variant,omitempty"`
 }
 
-// fallbackChain builds an ordered, deduplicated list of candidate locale keys
+// Cache only the bundled locales. User-supplied tags cannot grow this map.
+// The returned chains are read-only.
+var supportedChains = lazy.Value[map[string][]string]{Build: func() map[string][]string {
+	chains := make(map[string][]string, len(supportedLocales))
+	for _, tag := range supportedLocales {
+		chains[tag] = buildFallbackChain(tag)
+	}
+	return chains
+}}
+
+func fallbackChain(tag string) []string {
+	if chain, ok := supportedChains.Get()[tag]; ok {
+		return chain
+	}
+	return buildFallbackChain(tag)
+}
+
+// buildFallbackChain builds an ordered, deduplicated list of candidate locale keys
 // from most specific to least specific using BCP 47 subtags and CLDR parentLocales:
 // exact -> parentLocales[exact] -> lang-Script -> lang-Region -> (zh-TW/HK/MO -> zh-Hant) -> lang.
-func fallbackChain(tag string) []string {
+func buildFallbackChain(tag string) []string {
 	raw := strings.TrimSpace(tag)
 	if raw == "" {
 		return nil
@@ -414,114 +431,114 @@ func buildReverseIndex[K ~string](
 	return idx
 }
 
-var regionReverse = sync.OnceValue(func() reverseIndex[choros.RegionCode] {
+var regionReverse = lazy.Value[reverseIndex[choros.RegionCode]]{Build: func() reverseIndex[choros.RegionCode] {
 	return buildReverseIndex(regionsByLocale, func(candidate, existing choros.RegionCode) bool {
 		return false
 	})
-})
+}}
 
-var groupReverse = sync.OnceValue(func() reverseIndex[group.Code] {
+var groupReverse = lazy.Value[reverseIndex[group.Code]]{Build: func() reverseIndex[group.Code] {
 	return buildReverseIndex(groupsByLocale, func(candidate, existing group.Code) bool {
 		return false
 	})
-})
+}}
 
-var currencyReverse = sync.OnceValue(func() reverseIndex[currency.Code] {
+var currencyReverse = lazy.Value[reverseIndex[currency.Code]]{Build: func() reverseIndex[currency.Code] {
 	return buildReverseIndex(currenciesByLocale, func(candidate, existing currency.Code) bool {
 		return len(currency.CountriesFor(candidate)) > 0 && len(currency.CountriesFor(existing)) == 0
 	})
-})
+}}
 
-var languageReverse = sync.OnceValue(func() reverseIndex[locale.LanguageCode] {
+var languageReverse = lazy.Value[reverseIndex[locale.LanguageCode]]{Build: func() reverseIndex[locale.LanguageCode] {
 	return buildReverseIndex(languagesByLocale, func(candidate, existing locale.LanguageCode) bool {
 		return len(candidate) < len(existing)
 	})
-})
+}}
 
-var scriptReverse = sync.OnceValue(func() reverseIndex[locale.ScriptCode] {
+var scriptReverse = lazy.Value[reverseIndex[locale.ScriptCode]]{Build: func() reverseIndex[locale.ScriptCode] {
 	return buildReverseIndex(scriptsByLocale, func(candidate, existing locale.ScriptCode) bool {
 		return false
 	})
-})
+}}
 
-var timezoneCityReverse = sync.OnceValue(func() reverseIndex[timezone.ID] {
+var timezoneCityReverse = lazy.Value[reverseIndex[timezone.ID]]{Build: func() reverseIndex[timezone.ID] {
 	return buildReverseIndex(timezoneCitiesByLocale, func(candidate, existing timezone.ID) bool {
 		_, candOK := timezone.ByID(candidate)
 		_, existOK := timezone.ByID(existing)
 		return candOK && !existOK
 	})
-})
+}}
 
 // RegionByName looks up a choros.Region by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func RegionByName(name, loc string) (choros.Region, bool) {
-	return lookupByLocale(regionReverse().byLocale, name, loc, choros.RegionByCode)
+	return lookupByLocale(regionReverse.Get().byLocale, name, loc, choros.RegionByCode)
 }
 
 // RegionByAnyName looks up a choros.Region by its localized CLDR display name
 // across all supported locales (case- and diacritic-insensitive).
 func RegionByAnyName(name string) (choros.Region, bool) {
-	return lookupByAny(regionReverse().byAny, name, choros.RegionByCode)
+	return lookupByAny(regionReverse.Get().byAny, name, choros.RegionByCode)
 }
 
 // GroupByName looks up a group.Group by its localized CLDR display name
 // ("EU", "EZ", "UN") in the given BCP 47 locale (resolving via the fallback chain,
 // case- and diacritic-insensitive).
 func GroupByName(name, loc string) (group.Group, bool) {
-	return lookupByLocale(groupReverse().byLocale, name, loc, group.ByCode)
+	return lookupByLocale(groupReverse.Get().byLocale, name, loc, group.ByCode)
 }
 
 // GroupByAnyName looks up a group.Group by its localized CLDR display name
 // ("EU", "EZ", "UN") across all supported locales (case- and diacritic-insensitive).
 func GroupByAnyName(name string) (group.Group, bool) {
-	return lookupByAny(groupReverse().byAny, name, group.ByCode)
+	return lookupByAny(groupReverse.Get().byAny, name, group.ByCode)
 }
 
 // CurrencyByName looks up a currency.Currency by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func CurrencyByName(name, loc string) (currency.Currency, bool) {
-	return lookupByLocale(currencyReverse().byLocale, name, loc, currency.ByCode)
+	return lookupByLocale(currencyReverse.Get().byLocale, name, loc, currency.ByCode)
 }
 
 // CurrencyByAnyName looks up a currency.Currency by its localized CLDR display name
 // across all supported locales (case- and diacritic-insensitive).
 func CurrencyByAnyName(name string) (currency.Currency, bool) {
-	return lookupByAny(currencyReverse().byAny, name, currency.ByCode)
+	return lookupByAny(currencyReverse.Get().byAny, name, currency.ByCode)
 }
 
 // LanguageByName looks up a locale.Language by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func LanguageByName(name, loc string) (locale.Language, bool) {
-	return lookupByLocale(languageReverse().byLocale, name, loc, locale.ByLanguage)
+	return lookupByLocale(languageReverse.Get().byLocale, name, loc, locale.ByLanguage)
 }
 
 // LanguageByAnyName looks up a locale.Language by its localized CLDR display name
 // across all supported locales (case- and diacritic-insensitive).
 func LanguageByAnyName(name string) (locale.Language, bool) {
-	return lookupByAny(languageReverse().byAny, name, locale.ByLanguage)
+	return lookupByAny(languageReverse.Get().byAny, name, locale.ByLanguage)
 }
 
 // ScriptByName looks up a locale.Script by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func ScriptByName(name, loc string) (locale.Script, bool) {
-	return lookupByLocale(scriptReverse().byLocale, name, loc, locale.ByScript)
+	return lookupByLocale(scriptReverse.Get().byLocale, name, loc, locale.ByScript)
 }
 
 // ScriptByAnyName looks up a locale.Script by its localized CLDR display name
 // across all supported locales (case- and diacritic-insensitive).
 func ScriptByAnyName(name string) (locale.Script, bool) {
-	return lookupByAny(scriptReverse().byAny, name, locale.ByScript)
+	return lookupByAny(scriptReverse.Get().byAny, name, locale.ByScript)
 }
 
 // TimezoneCityByName looks up a timezone.Zone by its localized CLDR exemplar
 // city name in the given BCP 47 locale (resolving via the fallback chain,
 // case- and diacritic-insensitive).
 func TimezoneCityByName(name, loc string) (timezone.Zone, bool) {
-	return lookupByLocale(timezoneCityReverse().byLocale, name, loc, timezone.ByID)
+	return lookupByLocale(timezoneCityReverse.Get().byLocale, name, loc, timezone.ByID)
 }
 
 // TimezoneCityByAnyName looks up a timezone.Zone by its localized CLDR exemplar
 // city name across all supported locales (case- and diacritic-insensitive).
 func TimezoneCityByAnyName(name string) (timezone.Zone, bool) {
-	return lookupByAny(timezoneCityReverse().byAny, name, timezone.ByID)
+	return lookupByAny(timezoneCityReverse.Get().byAny, name, timezone.ByID)
 }

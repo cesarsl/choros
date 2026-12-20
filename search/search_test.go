@@ -324,3 +324,20 @@ func FuzzSearch(f *testing.F) {
 		_ = search.Groups(q)
 	})
 }
+
+func BenchmarkLanguages(b *testing.B) {
+	for _, query := range []string{"alemao", "portu", "日本語", "Portuguse"} {
+		b.Run(query, func(b *testing.B) {
+			search.Languages(query)
+			for b.Loop() {
+				search.Languages(query)
+			}
+		})
+	}
+}
+
+func BenchmarkCountryCode(b *testing.B) {
+	for b.Loop() {
+		search.Countries("BR")
+	}
+}

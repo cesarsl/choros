@@ -3,6 +3,16 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [v1.20261220.6] - 2026-12-20
+
+### Performance
+- Search skips labels that cannot match the query, preserving ranking and typo handling. Warm language and timezone searches took 83% and 89% less time on the measured inputs. Search indexes retain additional memory for character masks.
+- The names package reuses fallback chains for the 24 supported locales. Other tags are resolved on demand.
+- Go can now omit unused search and reverse lookup indexes. The measured country search executable shrank from 6.11 MB to 2.73 MB.
+
+### Added
+- Reproducible consumer measurements and automatic performance comparisons in the Go 1.27 CI summary.
+
 ## [v1.20261220.5] - 2026-12-20
 
 ### Added
