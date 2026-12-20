@@ -197,4 +197,59 @@ var englishNames = map[string]string{
 	"スポーツの日": "Sports Day",
 	"文化の日":   "Culture Day",
 	"勤労感謝の日": "Labour Thanksgiving Day",
+
+	// Austria
+	"Staatsfeiertag":   "Labour Day",
+	"Nationalfeiertag": "National Day",
+	"Mariä Empfängnis": "Immaculate Conception",
+	"Christtag":        "Christmas Day",
+	"Stefanitag":       "Saint Stephen's Day",
+
+	// Belgium
+	"Nieuwjaar":                   "New Year's Day",
+	"Paasmaandag":                 "Easter Monday",
+	"Feest van de Arbeid":         "Labour Day",
+	"Onze-Lieve-Heer-Hemelvaart":  "Ascension Day",
+	"Pinkstermaandag":             "Whit Monday",
+	"Nationale feestdag":          "Belgian National Day",
+	"Onze-Lieve-Vrouw-Hemelvaart": "Assumption of Mary",
+	"Wapenstilstand":              "Armistice Day",
+	"Kerstmis":                    "Christmas Day",
+
+	// Italy
+	"Capodanno":              "New Year's Day",
+	"Epifania":               "Epiphany",
+	"Pasqua":                 "Easter Sunday",
+	"Lunedì dell'Angelo":     "Easter Monday",
+	"Festa della Liberazione": "Liberation Day",
+	"Festa del Lavoro":       "Labour Day",
+	"Festa della Repubblica": "Republic Day",
+	"Assunzione di Maria":    "Assumption of Mary",
+	"San Francesco d'Assisi": "Feast of Saint Francis of Assisi",
+	"Ognissanti":             "All Saints' Day",
+	"Immacolata Concezione":  "Immaculate Conception",
+	"Natale":                 "Christmas Day",
+	"Santo Stefano":          "Saint Stephen's Day",
+
+	// Mexico
+	"Día de la Constitución Mexicana":         "Constitution Day",
+	"Natalicio de Benito Juárez":              "Benito Juárez's Birthday",
+	"Día del Trabajo":                         "Labour Day",
+	"Día de la Independencia":                 "Independence Day",
+	"Transmisión del Poder Ejecutivo Federal": "Presidential Inauguration Day",
+	"Día de la Revolución Mexicana":           "Revolution Day",
+	"Navidad":                                 "Christmas Day",
+
+	// Netherlands
+	"Nieuwjaarsdag":    "New Year's Day",
+	"Goede Vrijdag":    "Good Friday",
+	"Eerste Paasdag":   "Easter Sunday",
+	"Tweede Paasdag":   "Easter Monday",
+	"Koningsdag":       "King's Day",
+	"Bevrijdingsdag":   "Liberation Day",
+	"Hemelvaartsdag":   "Ascension Day",
+	"Eerste Pinksterdag": "Whit Sunday",
+	"Tweede Pinksterdag": "Whit Monday",
+	"Eerste Kerstdag":  "Christmas Day",
+	"Tweede Kerstdag":  "Second Day of Christmas",
 }

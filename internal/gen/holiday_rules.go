@@ -52,6 +52,14 @@ var reviewedSources = map[string]calendarSource{
 	"CA-QC":   {"CA", "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/list-paid-statutory-holidays", ""},
 	"CA-SK":   {"CA", "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays", ""},
 	"CA-YT":   {"CA", "https://yukon.ca/en/find-yukon-statutory-holiday", ""},
+	"AT-ARG":  {"AT", "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008541", ""},
+	"BE-WET":  {"BE", "https://www.belgium.be/nl/over_belgie/land/belgie_in_een_notendop/feestdagen", ""},
+	"IT-260":  {"IT", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1949-05-27;260", "1949-05-27"},
+	"IT-151":  {"IT", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-10-08;151", "2025-10-10"},
+	"MX-LFT":  {"MX", "https://www.diputados.gob.mx/LeyesBiblio/ref/lft.htm", ""},
+	"NL-ATW":  {"NL", "https://wetten.overheid.nl/BWBR0002448/", ""},
+	"NZ-HA":   {"NZ", "https://www.legislation.govt.nz/act/public/2003/0129/latest/whole.html", ""},
+	"NZ-MAT":  {"NZ", "https://www.legislation.govt.nz/act/public/2022/0014/latest/whole.html", "2022-04-12"},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -543,8 +551,221 @@ func canadaProvince(code string, year int) []event {
 	}
 }
 
+// Austria nationwide statutory holidays under Arbeitsruhegesetz § 7 Abs. 2.
+func austria(year int) []event {
+	easter := easterSunday(year)
+	fixed := func(md, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "AT-ARG", name: name, status: "Calculated"}
+	}
+	movable := func(offset int, name string) event {
+		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name)
+	}
+	return []event{
+		fixed("01-01", "Neujahr"),
+		fixed("01-06", "Heilige Drei Könige"),
+		movable(1, "Ostermontag"),
+		fixed("05-01", "Staatsfeiertag"),
+		movable(39, "Christi Himmelfahrt"),
+		movable(50, "Pfingstmontag"),
+		movable(60, "Fronleichnam"),
+		fixed("08-15", "Mariä Himmelfahrt"),
+		fixed("10-26", "Nationalfeiertag"),
+		fixed("11-01", "Allerheiligen"),
+		fixed("12-08", "Mariä Empfängnis"),
+		fixed("12-25", "Christtag"),
+		fixed("12-26", "Stefanitag"),
+	}
+}
+
+// Belgium nationwide statutory holidays (10 wettelijke feestdagen).
+func belgium(year int) []event {
+	easter := easterSunday(year)
+	fixed := func(md, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "BE-WET", name: name, status: "Calculated"}
+	}
+	movable := func(offset int, name string) event {
+		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name)
+	}
+	return []event{
+		fixed("01-01", "Nieuwjaar"),
+		movable(1, "Paasmaandag"),
+		fixed("05-01", "Feest van de Arbeid"),
+		movable(39, "Onze-Lieve-Heer-Hemelvaart"),
+		movable(50, "Pinkstermaandag"),
+		fixed("07-21", "Nationale feestdag"),
+		fixed("08-15", "Onze-Lieve-Vrouw-Hemelvaart"),
+		fixed("11-01", "Allerheiligen"),
+		fixed("11-11", "Wapenstilstand"),
+		fixed("12-25", "Kerstmis"),
+	}
+}
+
+// Italy nationwide statutory holidays under Law 260/1949 and Law 151/2025
+// (which reinstated October 4, San Francesco d'Assisi, effective 2026).
+func italy(year int) []event {
+	easter := easterSunday(year)
+	fixed := func(md, name, src string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: src, name: name, status: "Calculated"}
+	}
+	movable := func(offset int, name string) event {
+		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name, "IT-260")
+	}
+	return []event{
+		fixed("01-01", "Capodanno", "IT-260"),
+		fixed("01-06", "Epifania", "IT-260"),
+		movable(0, "Pasqua"),
+		movable(1, "Lunedì dell'Angelo"),
+		fixed("04-25", "Festa della Liberazione", "IT-260"),
+		fixed("05-01", "Festa del Lavoro", "IT-260"),
+		fixed("06-02", "Festa della Repubblica", "IT-260"),
+		fixed("08-15", "Assunzione di Maria", "IT-260"),
+		fixed("10-04", "San Francesco d'Assisi", "IT-151"),
+		fixed("11-01", "Ognissanti", "IT-260"),
+		fixed("12-08", "Immacolata Concezione", "IT-260"),
+		fixed("12-25", "Natale", "IT-260"),
+		fixed("12-26", "Santo Stefano", "IT-260"),
+	}
+}
+
+// Mexico statutory holidays under Ley Federal del Trabajo Art. 74, including
+// sexennial October 1 presidential inauguration years (2024, 2030, ...).
+func mexico(year int) []event {
+	ev := func(date, name string, observed bool) event {
+		return event{date: date, kind: "National", source: "MX-LFT", name: name, observed: observed, status: "Calculated"}
+	}
+	feb1Mon := nthWeekday(year, time.February, time.Monday, 1)
+	mar3Mon := nthWeekday(year, time.March, time.Monday, 3)
+	nov3Mon := nthWeekday(year, time.November, time.Monday, 3)
+	out := []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Año Nuevo", false),
+		ev(feb1Mon, "Día de la Constitución Mexicana", feb1Mon != fmt.Sprintf("%d-02-05", year)),
+		ev(mar3Mon, "Natalicio de Benito Juárez", mar3Mon != fmt.Sprintf("%d-03-21", year)),
+		ev(fmt.Sprintf("%d-05-01", year), "Día del Trabajo", false),
+		ev(fmt.Sprintf("%d-09-16", year), "Día de la Independencia", false),
+	}
+	if (year-2024)%6 == 0 {
+		out = append(out, ev(fmt.Sprintf("%d-10-01", year), "Transmisión del Poder Ejecutivo Federal", false))
+	}
+	out = append(out,
+		ev(nov3Mon, "Día de la Revolución Mexicana", nov3Mon != fmt.Sprintf("%d-11-20", year)),
+		ev(fmt.Sprintf("%d-12-25", year), "Navidad", false),
+	)
+	return out
+}
+
+// Netherlands public holidays under Algemene termijnenwet Art. 3. Goede Vrijdag
+// and non-lustrum Bevrijdingsdag years are marked Optional because they are not
+// general statutory days off across all collective agreements.
+func netherlands(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, kind, note string, observed bool) event {
+		return event{date: date, kind: kind, source: "NL-ATW", name: name, note: note, observed: observed, status: "Calculated"}
+	}
+	movable := func(offset int, name, kind, note string) event {
+		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name, kind, note, false)
+	}
+	kings := time.Date(year, time.April, 27, 0, 0, 0, 0, time.UTC)
+	kingsObs := false
+	if kings.Weekday() == time.Sunday {
+		kings = kings.AddDate(0, 0, -1)
+		kingsObs = true
+	}
+	libKind, libNote := "Optional", "Algemene vrije dag in lustrumjaren (elke 5 jaar)"
+	if year%5 == 0 {
+		libKind, libNote = "National", ""
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Nieuwjaarsdag", "National", "", false),
+		movable(-2, "Goede Vrijdag", "Optional", "Gelijk gesteld in Algemene termijnenwet; niet algemeen vrij"),
+		movable(0, "Eerste Paasdag", "National", ""),
+		movable(1, "Tweede Paasdag", "National", ""),
+		ev(kings.Format(time.DateOnly), "Koningsdag", "National", "", kingsObs),
+		ev(fmt.Sprintf("%d-05-05", year), "Bevrijdingsdag", libKind, libNote, false),
+		movable(39, "Hemelvaartsdag", "National", ""),
+		movable(49, "Eerste Pinksterdag", "National", ""),
+		movable(50, "Tweede Pinksterdag", "National", ""),
+		ev(fmt.Sprintf("%d-12-25", year), "Eerste Kerstdag", "National", "", false),
+		ev(fmt.Sprintf("%d-12-26", year), "Tweede Kerstdag", "National", "", false),
+	}
+}
+
+// New Zealand statutory Mondayisation (Holidays Act 2003 ss. 45 & 45A) for a
+// Monday–Friday schedule.
+func nzMondayise(year int, month time.Month, day int) (string, bool) {
+	d := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+	switch d.Weekday() {
+	case time.Saturday:
+		return d.AddDate(0, 0, 2).Format(time.DateOnly), true
+	case time.Sunday:
+		return d.AddDate(0, 0, 1).Format(time.DateOnly), true
+	default:
+		return d.Format(time.DateOnly), false
+	}
+}
+
+// New Zealand paired Mondayisation/Tuesdayisation for Jan 1–2 and Dec 25–26.
+func nzMondayisePair(year int, month time.Month, day1 int) (d1 string, obs1 bool, d2 string, obs2 bool) {
+	first := time.Date(year, month, day1, 0, 0, 0, 0, time.UTC)
+	second := first.AddDate(0, 0, 1)
+	switch first.Weekday() {
+	case time.Friday:
+		// First is Friday (stays), second is Saturday (shifts to Monday).
+		return first.Format(time.DateOnly), false, second.AddDate(0, 0, 2).Format(time.DateOnly), true
+	case time.Saturday:
+		// First is Saturday (shifts to Monday), second is Sunday (shifts to Tuesday).
+		return first.AddDate(0, 0, 2).Format(time.DateOnly), true, second.AddDate(0, 0, 2).Format(time.DateOnly), true
+	case time.Sunday:
+		// First is Sunday (shifts to Monday), second is Monday (shifts to Tuesday).
+		return first.AddDate(0, 0, 1).Format(time.DateOnly), true, second.AddDate(0, 0, 1).Format(time.DateOnly), true
+	default:
+		return first.Format(time.DateOnly), false, second.Format(time.DateOnly), false
+	}
+}
+
+// Official Matariki public holiday dates under Te Kāhui o Matariki Public Holiday Act 2022.
+var nzMatarikiDates = map[int]string{
+	2026: "2026-07-10",
+	2027: "2027-06-25",
+	2028: "2028-07-14",
+	2029: "2029-07-06",
+	2030: "2030-06-21",
+}
+
+// New Zealand national public holidays (Holidays Act 2003 + Matariki Act 2022)
+// for a Monday–Friday schedule (Mondayised/Tuesdayised weekend dates).
+func newZealand(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, src, status string, observed bool) event {
+		return event{date: date, kind: "National", source: src, name: name, observed: observed, status: status}
+	}
+	ny1, ny1Obs, ny2, ny2Obs := nzMondayisePair(year, time.January, 1)
+	waitangi, waitangiObs := nzMondayise(year, time.February, 6)
+	anzac, anzacObs := nzMondayise(year, time.April, 25)
+	xmas, xmasObs, box, boxObs := nzMondayisePair(year, time.December, 25)
+	out := []event{
+		ev(ny1, "New Year's Day", "NZ-HA", "Calculated", ny1Obs),
+		ev(ny2, "Day after New Year's Day", "NZ-HA", "Calculated", ny2Obs),
+		ev(waitangi, "Waitangi Day", "NZ-HA", "Calculated", waitangiObs),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Good Friday", "NZ-HA", "Calculated", false),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Easter Monday", "NZ-HA", "Calculated", false),
+		ev(anzac, "Anzac Day", "NZ-HA", "Calculated", anzacObs),
+		ev(nthWeekday(year, time.June, time.Monday, 1), "King's Birthday", "NZ-HA", "Calculated", false),
+	}
+	if mat, ok := nzMatarikiDates[year]; ok {
+		out = append(out, ev(mat, "Matariki", "NZ-MAT", "Confirmed", false))
+	}
+	out = append(out,
+		ev(nthWeekday(year, time.October, time.Monday, 4), "Labour Day", "NZ-HA", "Calculated", false),
+		ev(xmas, "Christmas Day", "NZ-HA", "Calculated", xmasObs),
+		ev(box, "Boxing Day", "NZ-HA", "Calculated", boxObs),
+	)
+	return out
+}
+
 func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
-	areas := map[string]map[int][]event{"PT": {}, "DE": {}, "CA": {}}
+	areas := map[string]map[int][]event{
+		"AT": {}, "BE": {}, "CA": {}, "DE": {}, "IT": {}, "MX": {}, "NL": {}, "NZ": {}, "PT": {},
+	}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
 	}
@@ -552,6 +773,12 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas[prov] = map[int][]event{}
 	}
 	for year := 2026; year <= 2030; year++ {
+		areas["AT"][year] = austria(year)
+		areas["BE"][year] = belgium(year)
+		areas["IT"][year] = italy(year)
+		areas["MX"][year] = mexico(year)
+		areas["NL"][year] = netherlands(year)
+		areas["NZ"][year] = newZealand(year)
 		areas["PT"][year] = portugal(year)
 		natDE := germanyNational(year)
 		areas["DE"][year] = natDE

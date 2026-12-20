@@ -63,7 +63,11 @@ func TestHolidayArithmetic(t *testing.T) {
 	if got, err := holidays.AddBusinessDays(choros.US, us, 1); err != nil || got.Format(time.DateOnly) != "2028-01-03" {
 		t.Fatal(got, err)
 	}
-	for _, country := range []choros.Alpha2{choros.BR, choros.CA, choros.DE, choros.ES, choros.FR, choros.GB, choros.JP, choros.PT, choros.US} {
+	for _, country := range []choros.Alpha2{
+		choros.AT, choros.BE, choros.BR, choros.CA, choros.DE, choros.ES,
+		choros.FR, choros.GB, choros.IT, choros.JP, choros.MX, choros.NL,
+		choros.NZ, choros.PT, choros.US,
+	} {
 		a := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 		b := a.AddDate(1, 0, 0)
 		count := 0

@@ -1,11 +1,8 @@
-// Package holidays provides offline snapshots of official holiday calendars.
-// Coverage is specific to each country's publishing authority. In particular,
-// US dates are federal employee observances, GB dates are bank holidays,
-// FR covers metropolitan France, DE covers nationwide and Land statutory
-// holidays, PT follows the Labour Code, BR covers federal and state statutory
-// calendars, CA covers federal and provincial/territorial statutory holidays,
-// ES follows the BOE national and autonomous community schedules, and JP
-// follows the Cabinet Office national holiday schedule.
+// Package holidays provides offline snapshots of official and statutory holiday
+// calendars across 15 countries (AT, BE, BR, CA, DE, ES, FR, GB, IT, JP, MX,
+// NL, NZ, PT, US) and 79 subdivisions (BR states, CA provinces/territories,
+// DE Länder, ES autonomous communities/cities, and GB divisions). Coverage is
+// specific to each country's publishing authority or labour statute.
 package holidays
 
 import (

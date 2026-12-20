@@ -155,6 +155,16 @@ func TestRegionalRuleHelpers(t *testing.T) {
 	if got := nthWeekday(2026, time.August, time.Monday, 3); got != "2026-08-17" {
 		t.Fatalf("Yukon Discovery Day 2026 = %s, want 2026-08-17", got)
 	}
+
+	// New Zealand paired Mondayisation/Tuesdayisation.
+	d1, o1, d2, o2 := nzMondayisePair(2027, time.December, 25)
+	if d1 != "2027-12-27" || !o1 || d2 != "2027-12-28" || !o2 {
+		t.Fatalf("nzMondayisePair(2027-12-25) = (%s,%v,%s,%v)", d1, o1, d2, o2)
+	}
+	d1, o1, d2, o2 = nzMondayisePair(2026, time.December, 25)
+	if d1 != "2026-12-25" || o1 || d2 != "2026-12-28" || !o2 {
+		t.Fatalf("nzMondayisePair(2026-12-25) = (%s,%v,%s,%v)", d1, o1, d2, o2)
+	}
 }
 
 func TestJapanAndSpainAdapters(t *testing.T) {

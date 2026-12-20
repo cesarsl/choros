@@ -379,3 +379,63 @@ func TestSpainCanadaJapan(t *testing.T) {
 		t.Fatal("unexpected Canadian provincial/territorial holiday checks")
 	}
 }
+
+func TestAdditionalStatutoryCountries(t *testing.T) {
+	wantYears := []int{2026, 2027, 2028, 2029, 2030}
+	wantCounts := map[choros.Alpha2]int{
+		choros.AT: 13,
+		choros.BE: 10,
+		choros.IT: 13,
+		choros.MX: 7, // 8 in 2030
+		choros.NL: 11,
+		choros.NZ: 11,
+	}
+	for country, baseCount := range wantCounts {
+		cal := holidays.ForCountry(country)
+		if !slices.Equal(cal.Coverage(), wantYears) {
+			t.Fatalf("%s coverage: %v", country, cal.Coverage())
+		}
+		for _, year := range wantYears {
+			want := baseCount
+			if country == choros.MX && year == 2030 {
+				want = 8
+			}
+			list := cal.Holidays(year)
+			if len(list) != want {
+				t.Fatalf("%s %d: got %d holidays, want %d", country, year, len(list), want)
+			}
+			for _, h := range list {
+				if h.Country != country || h.Subdivision != "" {
+					t.Fatalf("%s %d: bad entry %+v", country, year, h)
+				}
+				if country != choros.NZ && h.EnglishName() == h.Name {
+					t.Fatalf("%s %d: missing English translation for %q", country, year, h.Name)
+				}
+			}
+		}
+	}
+
+	// Italy: Law 151/2025 reinstated Oct 4 (San Francesco d'Assisi) effective 2026.
+	if !holidays.IsHoliday(choros.IT, time.Date(2027, 10, 4, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("IT missing reinstated Oct 4 San Francesco d'Assisi holiday")
+	}
+	// Mexico: Oct 1 presidential inauguration in 2030, not 2026.
+	if holidays.IsHoliday(choros.MX, time.Date(2026, 10, 1, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.MX, time.Date(2030, 10, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("MX Oct 1 sexennial inauguration rule mismatch")
+	}
+	// Netherlands: Bevrijdingsdag is Optional in 2026–2029 and National in 2030 (lustrum year).
+	if holidays.IsHoliday(choros.NL, time.Date(2026, 5, 5, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.NL, time.Date(2030, 5, 5, 0, 0, 0, 0, time.UTC)) ||
+		holidays.IsHoliday(choros.NL, time.Date(2026, 4, 3, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("NL Optional/National classification mismatch")
+	}
+	// New Zealand: Matariki 2026-07-10 Confirmed, Anzac Day 2026 Mondayised to Apr 27,
+	// Christmas/Boxing Day 2027 Mondayised/Tuesdayised to Dec 27 & Dec 28.
+	if !holidays.IsHoliday(choros.NZ, time.Date(2026, 7, 10, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.NZ, time.Date(2026, 4, 27, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.NZ, time.Date(2027, 12, 27, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.NZ, time.Date(2027, 12, 28, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("NZ Matariki / Mondayisation checks failed")
+	}
+}
