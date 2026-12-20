@@ -18,6 +18,12 @@ func TestSubdivisions(t *testing.T) {
 	if sp.Country != "BR" || sp.Code.Country() != "BR" {
 		t.Fatalf("unexpected country for BR-SP: %+v", sp)
 	}
+	if subdivision.Code("br-sp").Country() != "BR" {
+		t.Fatalf("Code(br-sp).Country() = %q, want BR", subdivision.Code("br-sp").Country())
+	}
+	if subdivision.Code("hello-world").Country() != "" || subdivision.Code("XX-99").Country() != "" {
+		t.Fatal("expected invalid Code.Country() to return empty Alpha2")
+	}
 
 	brSubs := subdivision.ByCountry(choros.BR)
 	if len(brSubs) < 27 {
@@ -32,6 +38,16 @@ func TestSubdivisions(t *testing.T) {
 	byFolded, ok := subdivision.ByName("BR", "Sao Paulo")
 	if !ok || byFolded.Code != "BR-SP" {
 		t.Fatalf("ByName(BR, Sao Paulo) = %+v, ok=%v", byFolded, ok)
+	}
+	// Bracketed alternate and comma-qualified subdivision names.
+	if ct, ok := subdivision.ByName(choros.ES, "Cataluña"); !ok || ct.Code != "ES-CT" {
+		t.Fatalf("ByName(ES, Cataluña) = (%+v, %v), want ES-CT", ct, ok)
+	}
+	if bcn, ok := subdivision.ByName(choros.ES, "Barcelona"); !ok || bcn.Code != "ES-B" {
+		t.Fatalf("ByName(ES, Barcelona) = (%+v, %v), want ES-B", bcn, ok)
+	}
+	if mad, ok := subdivision.ByName(choros.ES, "Madrid"); !ok || (mad.Code != "ES-M" && mad.Code != "ES-MD") {
+		t.Fatalf("ByName(ES, Madrid) = (%+v, %v), want ES-M or ES-MD", mad, ok)
 	}
 
 	// Hierarchy helpers: TopLevel, Children, ByCategory, AllSeq.

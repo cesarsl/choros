@@ -44,14 +44,34 @@ type CountryLanguage struct {
 	Status            LanguageStatus `json:"status,omitempty"`
 }
 
+// LanguageScope identifies the ISO 639-3 scope classification of a language code.
+type LanguageScope string
+
+const (
+	ScopeIndividual    LanguageScope = "I" // Individual language
+	ScopeMacrolanguage LanguageScope = "M" // Macrolanguage (e.g. Arabic, Chinese)
+	ScopeSpecial       LanguageScope = "S" // Special code (e.g. "und", "mul", "zxx")
+)
+
+// LanguageType identifies the ISO 639-3 language status classification.
+type LanguageType string
+
+const (
+	TypeLiving      LanguageType = "L" // Living language
+	TypeExtinct     LanguageType = "E" // Extinct language
+	TypeHistorical  LanguageType = "H" // Historical language
+	TypeConstructed LanguageType = "C" // Constructed language (e.g. Esperanto)
+	TypeSpecial     LanguageType = "S" // Special code
+)
+
 // Language represents an ISO 639 language entry.
 type Language struct {
 	Code      LanguageCode    `json:"code"`
 	Alpha2    string          `json:"alpha2,omitempty"`
 	Alpha3    string          `json:"alpha3,omitempty"`
 	Name      string          `json:"name"`
-	Scope     string          `json:"scope,omitempty"`
-	Type      string          `json:"type,omitempty"`
+	Scope     LanguageScope   `json:"scope,omitempty"`
+	Type      LanguageType    `json:"type,omitempty"`
 	Countries []choros.Alpha2 `json:"countries,omitempty"`
 }
 
@@ -117,6 +137,33 @@ type Tag struct {
 	Region    choros.Alpha2
 	RegionM49 choros.RegionCode
 	Variants  []string
+}
+
+// IsValid reports whether t is a canonical BCP 47 tag whose language, script,
+// and region subtags exist in the catalog and whose variants conform to RFC 5646
+// variant syntax.
+func (t Tag) IsValid() bool {
+	if !IsValidLanguage(t.Language) {
+		return false
+	}
+	if t.Script != "" && !IsValidScript(t.Script) {
+		return false
+	}
+	if t.Region != "" && t.RegionM49 != "" {
+		return false
+	}
+	if t.Region != "" && !t.Region.IsValid() {
+		return false
+	}
+	if t.RegionM49 != "" && !t.RegionM49.IsValid() {
+		return false
+	}
+	for _, v := range t.Variants {
+		if !isValidVariant(v) || v != strings.ToLower(v) {
+			return false
+		}
+	}
+	return true
 }
 
 // String formats Tag in canonical BCP 47 form (e.g. "pt-Latn-BR").
@@ -201,8 +248,14 @@ func (t *Tag) Scan(src any) error {
 	return codec.ScanString(src, "locale.Tag", t.UnmarshalText)
 }
 
-func isValidSubtag(s string) bool {
-	if len(s) < 1 || len(s) > 8 {
+// isValidVariant validates an RFC 5646 variant subtag: 5-8 ASCII alphanumerics
+// or 4 ASCII alphanumerics starting with a digit (e.g. "1996", "valencia").
+func isValidVariant(s string) bool {
+	if len(s) == 4 {
+		if s[0] < '0' || s[0] > '9' {
+			return false
+		}
+	} else if len(s) < 5 || len(s) > 8 {
 		return false
 	}
 	for i := 0; i < len(s); i++ {
@@ -215,7 +268,9 @@ func isValidSubtag(s string) bool {
 }
 
 // ParseBCP47 parses and validates a BCP 47 language tag (supporting '-' or '_' separators,
-// e.g. "pt-Latn-BR", "en_US", "es-419"). Returned errors wrap ErrInvalidTag.
+// e.g. "pt-Latn-BR", "en_US", "es-419"). Language, script, and region subtags are validated
+// against the ISO 639, ISO 15924, ISO 3166-1, and UN M.49 catalogs, and variants follow
+// RFC 5646 syntax. Returned errors wrap ErrInvalidTag.
 func ParseBCP47(tag string) (Tag, error) {
 	raw := strings.TrimSpace(tag)
 	if raw == "" {
@@ -231,10 +286,10 @@ func ParseBCP47(tag string) (Tag, error) {
 		}
 		switch stage {
 		case 0:
-			// Primary language subtag: 2 or 3 ASCII letters.
+			// Primary language subtag: recognized ISO 639 2- or 3-letter code.
 			lang := LanguageCode(strings.ToLower(part))
-			if !lang.IsValidFormat() {
-				return Tag{}, fmt.Errorf("%w: invalid language subtag %q in %q", ErrInvalidTag, part, tag)
+			if !lang.IsValidFormat() || !IsValidLanguage(lang) {
+				return Tag{}, fmt.Errorf("%w: unknown language subtag %q in %q", ErrInvalidTag, part, tag)
 			}
 			out.Language = lang
 			stage = 1
@@ -262,15 +317,15 @@ func ParseBCP47(tag string) (Tag, error) {
 				}
 				out.RegionM49 = m49
 			default:
-				if !isValidSubtag(part) {
-					return Tag{}, fmt.Errorf("%w: invalid subtag %q in %q", ErrInvalidTag, part, tag)
+				if !isValidVariant(part) {
+					return Tag{}, fmt.Errorf("%w: invalid variant subtag %q in %q", ErrInvalidTag, part, tag)
 				}
 				out.Variants = append(out.Variants, strings.ToLower(part))
 			}
 			stage = 3
 		default:
-			if !isValidSubtag(part) {
-				return Tag{}, fmt.Errorf("%w: invalid subtag %q in %q", ErrInvalidTag, part, tag)
+			if !isValidVariant(part) {
+				return Tag{}, fmt.Errorf("%w: invalid variant subtag %q in %q", ErrInvalidTag, part, tag)
 			}
 			out.Variants = append(out.Variants, strings.ToLower(part))
 		}
@@ -334,7 +389,9 @@ func normCountry(country choros.Alpha2) choros.Alpha2 {
 	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
 }
 
-// ByCountry returns all languages associated with the given country.
+// ByCountry returns nationwide official and de facto official languages associated
+// with the given country (matching choros.Country.Languages). For regional official
+// languages or full speaker-share demographics, use OfficialIn or SpokenIn.
 func ByCountry(country choros.Alpha2) []Language {
 	codes := byCountry[normCountry(country)]
 	if len(codes) == 0 {

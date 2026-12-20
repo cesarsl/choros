@@ -33,6 +33,8 @@ func TestLocalizedNames(t *testing.T) {
 		{"DE", "ja", "ドイツ"},
 		{"DE", "zh", "德国"},
 		{"DE", "zh-Hans", "德国"},
+		{"DE", "zh-Hans-TW", "德国"},
+		{"DE", "zh-Hans-HK", "德国"},
 		{"DE", "zh-Hant", "德國"},
 		{"DE", "zh-Hant-TW", "德國"},
 		{"DE", "zh-TW", "德國"},
@@ -93,11 +95,25 @@ func TestLocalizedByName(t *testing.T) {
 		t.Fatalf("ByName(EUA, pt) = (%+v, %v), want US", us, ok)
 	}
 
-	// Cross-locale lookup.
+	// Cross-locale lookup (including native endonyms beyond the 24 display locales).
 	for _, query := range []string{"Deutschland", "Allemagne", "Alemanha", "ドイツ", "Германия", "德國"} {
 		got, ok := names.CountryByAnyName(query)
 		if !ok || got.Alpha2 != "DE" {
 			t.Errorf("ByAnyName(%q) = (%s, %v), want DE", query, got.Alpha2, ok)
+		}
+	}
+	for query, want := range map[string]choros.Alpha2{
+		"Ελλάδα":       choros.GR,
+		"Magyarország": choros.HU,
+		"Magyarorszag": choros.HU,
+		"Ísland":       choros.IS,
+		"Hrvatska":     choros.HR,
+		"Česko":        choros.CZ,
+		"България":     choros.BG,
+		"საქართველო":   choros.GE,
+	} {
+		if got, ok := names.CountryByAnyName(query); !ok || got.Alpha2 != want {
+			t.Errorf("CountryByAnyName(%q) = (%s, %v), want %s", query, got.Alpha2, ok, want)
 		}
 	}
 

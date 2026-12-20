@@ -74,6 +74,9 @@ func fallbackChain(tag string) []string {
 		if p, ok := parentLocales[ls]; ok {
 			add(p)
 		}
+		if lang == "zh" && script == "Hans" {
+			add("zh")
+		}
 	}
 	if region != "" {
 		lr := lang + "-" + region
@@ -81,7 +84,7 @@ func fallbackChain(tag string) []string {
 		if p, ok := parentLocales[lr]; ok {
 			add(p)
 		}
-		if lang == "zh" && (region == "TW" || region == "HK" || region == "MO") {
+		if lang == "zh" && script == "" && (region == "TW" || region == "HK" || region == "MO") {
 			add("zh-Hant")
 		}
 	}
@@ -262,6 +265,7 @@ func NativeLanguage(code locale.LanguageCode) (string, bool) {
 // Tag formats a parsed BCP 47 locale.Tag into a localized display name in loc
 // using CLDR language, script, and country/region names (e.g. "pt-BR" in "en"
 // -> "Portuguese (Brazil)", "zh-Hant-TW" in "en" -> "Chinese (Traditional, Taiwan)").
+// Variant subtags are omitted.
 func Tag(tag locale.Tag, loc string) (string, bool) {
 	base, ok := Language(tag.Language, loc)
 	if !ok {
@@ -348,7 +352,7 @@ func CountryByName(name, loc string) (choros.Country, bool) {
 }
 
 // CountryByAnyName looks up a choros.Country by its localized name across all supported locales
-// (case- and diacritic-insensitive, Unicode-aware) in O(1) time.
+// or its CLDR native endonym (case- and diacritic-insensitive, Unicode-aware) in O(1) time.
 func CountryByAnyName(name string) (choros.Country, bool) {
 	return lookupByAny(byAnyName, name, choros.ByAlpha2)
 }

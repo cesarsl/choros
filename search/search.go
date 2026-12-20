@@ -51,6 +51,9 @@ var index = sync.OnceValue(func() []countryNames {
 				add(entry.Variant)
 			}
 		}
+		if native, ok := names.NativeCountry(c.Alpha2); ok {
+			add(native)
+		}
 		out = append(out, item)
 	}
 	return out
@@ -75,18 +78,30 @@ func exact(s string) []choros.Country {
 			}
 			return nil
 		}
-		if c, ok := choros.ByAlpha3(choros.Alpha3(s)); ok {
-			return []choros.Country{c}
-		}
 		var matches []choros.Country
-		if c, ok := choros.ByIOC(s); ok {
+		var extras []choros.Country
+		if c, ok := choros.ByAlpha3(choros.Alpha3(s)); ok {
 			matches = append(matches, c)
 		}
-		if c, ok := choros.ByFIFA(s); ok && (len(matches) == 0 || matches[0].Alpha2 != c.Alpha2) {
-			matches = append(matches, c)
+		addExtra := func(c choros.Country, ok bool) {
+			if !ok {
+				return
+			}
+			if len(matches) > 0 && matches[0].Alpha2 == c.Alpha2 {
+				return
+			}
+			if slices.ContainsFunc(extras, func(e choros.Country) bool { return e.Alpha2 == c.Alpha2 }) {
+				return
+			}
+			extras = append(extras, c)
 		}
+		addExtra(choros.ByIOC(s))
+		addExtra(choros.ByFIFA(s))
+		if len(extras) > 1 {
+			slices.SortFunc(extras, func(a, b choros.Country) int { return cmp.Compare(a.Alpha2, b.Alpha2) })
+		}
+		matches = append(matches, extras...)
 		if len(matches) > 0 {
-			slices.SortFunc(matches, func(a, b choros.Country) int { return cmp.Compare(a.Alpha2, b.Alpha2) })
 			return matches
 		}
 	case 8:

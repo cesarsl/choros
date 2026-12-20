@@ -44,10 +44,13 @@ func TestZoneConversion(t *testing.T) {
 	if offset, err := timezone.OffsetAt("Asia/Kolkata", start); err != nil || offset != 330*time.Minute {
 		t.Fatal(offset, err)
 	}
-	for _, id := range []string{"UTC", "Etc/UTC"} {
+	for _, id := range []string{"UTC", "utc", "Etc/UTC", "etc/utc"} {
 		if got, err := timezone.Convert(id, local); err != nil || got != start {
 			t.Fatal(got, err)
 		}
+	}
+	if got, err := timezone.Convert("us/eastern", start); err != nil || got.Location().String() != "America/New_York" {
+		t.Fatalf("Convert(us/eastern) = (%v, %v)", got, err)
 	}
 	for _, id := range []string{"", "Local", "Unknown/Zone"} {
 		if _, err := timezone.Convert(id, start); !errors.Is(err, timezone.ErrUnknownZone) {

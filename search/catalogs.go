@@ -22,14 +22,28 @@ type currencyEntry struct {
 }
 
 type currencyCatalog struct {
-	entries  []currencyEntry
-	bySymbol map[string][]currency.Code
+	entries       []currencyEntry
+	bySymbol      map[string][]currency.Code
+	bySymbolLower map[string][]currency.Code
 }
 
 var currenciesIndex = sync.OnceValue(func() currencyCatalog {
 	locales := names.SupportedLocales()
 	cat := currencyCatalog{
-		bySymbol: make(map[string][]currency.Code),
+		bySymbol:      make(map[string][]currency.Code),
+		bySymbolLower: make(map[string][]currency.Code),
+	}
+	addSymbol := func(sym string, code currency.Code) {
+		if sym == "" {
+			return
+		}
+		if !slices.Contains(cat.bySymbol[sym], code) {
+			cat.bySymbol[sym] = append(cat.bySymbol[sym], code)
+		}
+		lower := strings.ToLower(sym)
+		if !slices.Contains(cat.bySymbolLower[lower], code) {
+			cat.bySymbolLower[lower] = append(cat.bySymbolLower[lower], code)
+		}
 	}
 	for c := range currency.AllSeq() {
 		item := currencyEntry{
@@ -48,40 +62,38 @@ var currenciesIndex = sync.OnceValue(func() currencyCatalog {
 			}
 		}
 		cat.entries = append(cat.entries, item)
-		if c.Symbol != "" {
-			if !slices.Contains(cat.bySymbol[c.Symbol], c.Code) {
-				cat.bySymbol[c.Symbol] = append(cat.bySymbol[c.Symbol], c.Code)
-			}
-		}
+		addSymbol(c.Symbol, c.Code)
 		for _, lang := range locales {
-			if sym, ok := names.CurrencySymbol(c.Code, lang); ok && !slices.Contains(cat.bySymbol[sym], c.Code) {
-				cat.bySymbol[sym] = append(cat.bySymbol[sym], c.Code)
+			if sym, ok := names.CurrencySymbol(c.Code, lang); ok {
+				addSymbol(sym, c.Code)
 			}
 		}
 	}
-	for sym, codes := range cat.bySymbol {
-		slices.SortFunc(codes, func(a, b currency.Code) int {
-			aActive := len(currency.CountriesFor(a)) > 0
-			bActive := len(currency.CountriesFor(b)) > 0
-			if aActive != bActive {
-				if aActive {
-					return -1
+	sortCodes := func(m map[string][]currency.Code) {
+		for sym, codes := range m {
+			slices.SortFunc(codes, func(a, b currency.Code) int {
+				aCount := len(currency.CountriesFor(a))
+				bCount := len(currency.CountriesFor(b))
+				if aCount != bCount {
+					return cmp.Compare(bCount, aCount)
 				}
-				return 1
-			}
-			return cmp.Compare(a, b)
-		})
-		cat.bySymbol[sym] = codes
+				return cmp.Compare(a, b)
+			})
+			m[sym] = codes
+		}
 	}
+	sortCodes(cat.bySymbol)
+	sortCodes(cat.bySymbolLower)
 	return cat
 })
 
 // Currencies returns a fresh, deduplicated slice of ISO 4217 currencies matching
 // query. Exact 3-letter alpha codes, 3-digit numeric codes, and currency symbols
-// take precedence over text. Text matches search English ISO 4217 names and all
-// 24 CLDR locales, ranked by exact, prefix, word prefix, substring, and one-edit
-// typo (for queries of at least four letters). Ties prefer active currencies,
-// then sort by currency code.
+// (exact case first, then case-insensitive, ordered by country adoption count
+// descending then code) take precedence over text. Text matches search English
+// ISO 4217 names and all 24 CLDR locales, ranked by exact, prefix, word prefix,
+// substring, and one-edit typo (for queries of at least four letters). Ties
+// prefer active currencies, then sort by currency code.
 func Currencies(query string) []currency.Currency {
 	raw := strings.TrimSpace(query)
 	if raw == "" {
@@ -97,7 +109,11 @@ func Currencies(query string) []currency.Currency {
 		}
 	}
 	cat := currenciesIndex()
-	if codes := cat.bySymbol[raw]; len(codes) > 0 {
+	codes := cat.bySymbol[raw]
+	if len(codes) == 0 {
+		codes = cat.bySymbolLower[strings.ToLower(raw)]
+	}
+	if len(codes) > 0 {
 		out := make([]currency.Currency, 0, len(codes))
 		for _, code := range codes {
 			if c, ok := currency.ByCode(code); ok {
@@ -333,7 +349,6 @@ type tzEntry struct {
 
 type tzCatalog struct {
 	entries       []tzEntry
-	exactByLower  map[string]timezone.ID
 	countryLabels map[choros.Alpha2][]string
 }
 
@@ -361,7 +376,6 @@ var timezonesIndex = sync.OnceValue(func() tzCatalog {
 	}
 
 	cat := tzCatalog{
-		exactByLower:  make(map[string]timezone.ID),
 		countryLabels: cLabels,
 	}
 	locales := names.SupportedLocales()
@@ -370,10 +384,8 @@ var timezonesIndex = sync.OnceValue(func() tzCatalog {
 			id:        z.ID,
 			countries: z.Countries,
 		}
-		cat.exactByLower[strings.ToLower(string(z.ID))] = z.ID
 		addZoneLabels(&item.labels, string(z.ID))
 		for _, alias := range timezone.Aliases(z.ID) {
-			cat.exactByLower[strings.ToLower(alias)] = z.ID
 			addZoneLabels(&item.labels, alias)
 		}
 		for _, lang := range locales {
@@ -408,11 +420,6 @@ func Timezones(query string) []timezone.Zone {
 		return []timezone.Zone{z}
 	}
 	cat := timezonesIndex()
-	if id, ok := cat.exactByLower[strings.ToLower(raw)]; ok {
-		if z, found := timezone.ByID(id); found {
-			return []timezone.Zone{z}
-		}
-	}
 
 	q := normalize(raw)
 	if q == "" {

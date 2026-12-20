@@ -20,12 +20,18 @@ type Code string
 // String returns the string representation of the Code.
 func (s Code) String() string { return string(s) }
 
-// Country returns the parent ISO 3166-1 alpha-2 country code prefix, if well-formed.
+// Country returns the parent ISO 3166-1 alpha-2 country code prefix,
+// or "" if s does not start with a recognized country code followed by '-'.
 func (s Code) Country() choros.Alpha2 {
-	if idx := strings.IndexByte(string(s), '-'); idx > 0 {
-		return choros.Alpha2(s[:idx])
+	prefix, _, ok := strings.Cut(string(s), "-")
+	if !ok {
+		return ""
 	}
-	return ""
+	a2 := choros.Alpha2(strings.ToUpper(strings.TrimSpace(prefix)))
+	if !a2.IsValid() {
+		return ""
+	}
+	return a2
 }
 
 // IsValid reports whether s is a recognized ISO 3166-2 subdivision code.
@@ -124,14 +130,32 @@ func ByCountry(country choros.Alpha2) []Subdivision {
 }
 
 // ByName finds a subdivision within a country by name (case- and diacritic-insensitive).
+// Exact names take precedence over bracketed alternate names (such as "Cataluña"
+// in "Catalunya [Cataluña]") and leading names before comma qualifiers (such as
+// "Madrid" in "Madrid, Comunidad de").
 func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 	key := textfold.Fold(name)
 	if key == "" {
 		return Subdivision{}, false
 	}
-	for _, c := range byCountry[normCountry(country)] {
+	codes := byCountry[normCountry(country)]
+	for _, c := range codes {
 		sub := allSubdivisions[byCode[c]]
 		if textfold.Fold(sub.Name) == key {
+			return sub, true
+		}
+	}
+	for _, c := range codes {
+		sub := allSubdivisions[byCode[c]]
+		if before, rest, ok := strings.Cut(sub.Name, "["); ok {
+			if textfold.Fold(before) == key {
+				return sub, true
+			}
+			if alt, _, ok := strings.Cut(rest, "]"); ok && textfold.Fold(alt) == key {
+				return sub, true
+			}
+		}
+		if before, _, ok := strings.Cut(sub.Name, ","); ok && textfold.Fold(before) == key {
 			return sub, true
 		}
 	}

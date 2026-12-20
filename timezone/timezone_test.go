@@ -4,6 +4,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"encoding/json"
+	"errors"
 	"slices"
 	"testing"
 
@@ -26,6 +27,36 @@ func TestTimezones(t *testing.T) {
 	loc, err := sp.ID.LoadLocation()
 	if err != nil || loc.String() != "America/Sao_Paulo" {
 		t.Fatalf("LoadLocation() = %v, err=%v", loc, err)
+	}
+	if utc, err := timezone.ID("UTC").LoadLocation(); err != nil || utc.String() != "UTC" {
+		t.Fatalf("LoadLocation(UTC) = %v, err=%v", utc, err)
+	}
+	if _, err := timezone.ID("Mars/Olympus_Mons").LoadLocation(); !errors.Is(err, timezone.ErrUnknownZone) {
+		t.Fatalf("LoadLocation(invalid) err = %v, want ErrUnknownZone", err)
+	}
+
+	// Case-insensitive lookups and unmarshaling normalize to canonical ID.
+	if spLower, ok := timezone.ByID("america/sao_paulo"); !ok || spLower.ID != "America/Sao_Paulo" {
+		t.Fatalf("ByID(america/sao_paulo) = (%+v, %v)", spLower, ok)
+	}
+	if canon, ok := timezone.Canonical("us/eastern"); !ok || canon != "America/New_York" {
+		t.Fatalf("Canonical(us/eastern) = (%q, %v)", canon, ok)
+	}
+	if res, ok := timezone.Resolve("asia/calcutta"); !ok || res.ID != "Asia/Kolkata" {
+		t.Fatalf("Resolve(asia/calcutta) = (%+v, %v)", res, ok)
+	}
+	if !timezone.IsAlias("us/eastern") || timezone.IsAlias("america/sao_paulo") {
+		t.Fatal("unexpected case-insensitive IsAlias result")
+	}
+	if len(timezone.Aliases("america/sao_paulo")) == 0 {
+		t.Fatal("expected Aliases(america/sao_paulo) to match case-insensitively")
+	}
+	if !slices.Contains(timezone.CountriesFor("europe/zurich"), "CH") {
+		t.Fatal("expected CountriesFor(europe/zurich) to match case-insensitively")
+	}
+	var normID timezone.ID
+	if err := json.Unmarshal([]byte(`"america/new_york"`), &normID); err != nil || normID != "America/New_York" {
+		t.Fatalf("case-insensitive JSON unmarshal = %q, err=%v", normID, err)
 	}
 
 	brZones := timezone.ByCountry(choros.Alpha2("BR"))

@@ -18,11 +18,16 @@ func TestCountries(t *testing.T) {
 		"br": choros.BR, "bRa": choros.BR, "076": choros.BR, "Brazilian": choros.BR, "日本": choros.JP,
 		"cote d ivoire": choros.CI, "São Tomé": choros.ST, "Tu\u0308rkiye": choros.TR,
 		".uk": choros.GB, ".br": choros.BR, "KSA": choros.SA, "RSA": choros.ZA, "SUI": choros.CH,
+		"Ελλάδα": choros.GR, "Magyarország": choros.HU, "Ísland": choros.IS, "Hrvatska": choros.HR, "Česko": choros.CZ,
 	} {
 		got := search.Countries(q)
 		if len(got) == 0 || got[0].Alpha2 != want {
 			t.Errorf("%q: want %s first, got %v", q, want, codes(got))
 		}
+	}
+	// BRN collides between Brunei (ISO alpha-3) and Bahrain (IOC); both must be returned with ISO alpha-3 first.
+	if brn := codes(search.Countries("BRN")); !slices.Equal(brn, []choros.Alpha2{choros.BN, choros.BH}) {
+		t.Errorf("Countries(BRN) = %v, want [BN BH]", brn)
 	}
 	for _, q := range []string{"", "  ", "!?", "🇿🇿", "+999", "zzzzzzzzzz"} {
 		if got := search.Countries(q); got != nil {
@@ -74,6 +79,8 @@ func TestCurrencies(t *testing.T) {
 		"brl":              currency.BRL,
 		"986":              currency.BRL,
 		"R$":               currency.BRL,
+		"r$":               currency.BRL,
+		"us$":              currency.USD,
 		"€":                currency.EUR,
 		"Real brasileiro":  currency.BRL,
 		"dolar americano":  currency.USD,
@@ -91,8 +98,11 @@ func TestCurrencies(t *testing.T) {
 			t.Errorf("Currencies(%q): want %s first, got %v", q, want, gotCodes)
 		}
 	}
-	if shared := search.Currencies("$"); len(shared) < 5 {
-		t.Fatalf("expected multiple currencies for $, got %d", len(shared))
+	if shared := search.Currencies("$"); len(shared) < 5 || shared[0].Code != currency.USD {
+		t.Fatalf("expected USD first among multiple currencies for $, got %+v", shared)
+	}
+	if pounds := search.Currencies("£"); len(pounds) == 0 || pounds[0].Code != currency.GBP {
+		t.Fatalf("expected GBP first for £, got %+v", pounds)
 	}
 	// Defensive copy check.
 	brl := search.Currencies("BRL")[0]

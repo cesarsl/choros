@@ -9,6 +9,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/cesarsl/choros"
@@ -28,9 +29,14 @@ func (z ID) IsValid() bool {
 }
 
 // LoadLocation loads the standard library *time.Location for this ID.
+// Accepts canonical IDs as well as "UTC" and "Etc/UTC".
+// Unrecognized zone identifiers wrap ErrUnknownZone.
 func (z ID) LoadLocation() (*time.Location, error) {
+	if z == "UTC" || z == "Etc/UTC" {
+		return time.UTC, nil
+	}
 	if !z.IsValid() {
-		return nil, fmt.Errorf("timezone: invalid IANA zone ID %q", string(z))
+		return nil, fmt.Errorf("%w %q", ErrUnknownZone, string(z))
 	}
 	return time.LoadLocation(string(z))
 }
@@ -47,11 +53,11 @@ func (z ID) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (z *ID) UnmarshalText(text []byte) error {
-	candidate := ID(strings.TrimSpace(string(text)))
-	if !candidate.IsValid() {
+	canon, ok := lookupCanonicalID(ID(text))
+	if !ok {
 		return fmt.Errorf("timezone: invalid IANA zone ID %q", string(text))
 	}
-	*z = candidate
+	*z = canon
 	return nil
 }
 
@@ -92,22 +98,60 @@ func cloneZone(z Zone) Zone {
 	return z
 }
 
-// ByID returns the Zone matching the given canonical IANA timezone ID in O(1) time.
-func ByID(id ID) (Zone, bool) {
-	idx, ok := byID[id]
-	if !ok {
-		idx, ok = byID[ID(strings.TrimSpace(string(id)))]
-		if !ok {
-			return Zone{}, false
-		}
+type lowerMaps struct {
+	byID    map[string]ID
+	byAlias map[string]ID
+}
+
+var lowerIndex = sync.OnceValue(func() lowerMaps {
+	m := lowerMaps{
+		byID:    make(map[string]ID, len(allZones)),
+		byAlias: make(map[string]ID, len(aliasToCanonical)),
 	}
-	return cloneZone(allZones[idx]), true
+	for _, z := range allZones {
+		m.byID[strings.ToLower(string(z.ID))] = z.ID
+	}
+	for alias, canon := range aliasToCanonical {
+		m.byAlias[strings.ToLower(alias)] = canon
+	}
+	return m
+})
+
+func lookupCanonicalID(id ID) (ID, bool) {
+	if _, ok := byID[id]; ok {
+		return id, true
+	}
+	trimmed := strings.TrimSpace(string(id))
+	if trimmed == "" {
+		return "", false
+	}
+	if _, ok := byID[ID(trimmed)]; ok {
+		return ID(trimmed), true
+	}
+	canon, ok := lowerIndex().byID[strings.ToLower(trimmed)]
+	return canon, ok
+}
+
+// ByID returns the Zone matching the given canonical IANA timezone ID
+// (case-insensitive) in O(1) time.
+func ByID(id ID) (Zone, bool) {
+	canon, ok := lookupCanonicalID(id)
+	if !ok {
+		return Zone{}, false
+	}
+	return cloneZone(allZones[byID[canon]]), true
 }
 
 // Canonical resolves an IANA timezone identifier (canonical or legacy alias from IANA
-// backward, e.g. "Asia/Calcutta" -> "Asia/Kolkata", "US/Eastern" -> "America/New_York",
+// backward, case-insensitive, e.g. "Asia/Calcutta" -> "Asia/Kolkata", "us/eastern" -> "America/New_York",
 // "Europe/Kiev" -> "Europe/Kyiv") to its canonical ID in O(1) time.
 func Canonical(id string) (ID, bool) {
+	if _, ok := byID[ID(id)]; ok {
+		return ID(id), true
+	}
+	if canon, ok := aliasToCanonical[id]; ok {
+		return canon, true
+	}
 	trimmed := strings.TrimSpace(id)
 	if trimmed == "" {
 		return "", false
@@ -115,33 +159,54 @@ func Canonical(id string) (ID, bool) {
 	if _, ok := byID[ID(trimmed)]; ok {
 		return ID(trimmed), true
 	}
-	if canonical, ok := aliasToCanonical[trimmed]; ok {
-		return canonical, true
+	if canon, ok := aliasToCanonical[trimmed]; ok {
+		return canon, true
+	}
+	lower := strings.ToLower(trimmed)
+	idx := lowerIndex()
+	if canon, ok := idx.byID[lower]; ok {
+		return canon, true
+	}
+	if canon, ok := idx.byAlias[lower]; ok {
+		return canon, true
 	}
 	return "", false
 }
 
-// Resolve looks up a Zone by either its canonical IANA ID or a legacy IANA backward alias.
+// Resolve looks up a Zone by either its canonical IANA ID or a legacy IANA backward alias
+// (case-insensitive).
 func Resolve(id string) (Zone, bool) {
 	canonical, ok := Canonical(id)
 	if !ok {
 		return Zone{}, false
 	}
-	return ByID(canonical)
+	return cloneZone(allZones[byID[canonical]]), true
 }
 
-// IsAlias reports whether id is a recognized legacy IANA timezone alias (not a canonical ID).
+// IsAlias reports whether id is a recognized legacy IANA timezone alias (not a canonical ID),
+// case-insensitively.
 func IsAlias(id string) bool {
-	_, ok := aliasToCanonical[strings.TrimSpace(id)]
+	if _, ok := aliasToCanonical[id]; ok {
+		return true
+	}
+	trimmed := strings.TrimSpace(id)
+	if trimmed == "" {
+		return false
+	}
+	if _, ok := aliasToCanonical[trimmed]; ok {
+		return true
+	}
+	_, ok := lowerIndex().byAlias[strings.ToLower(trimmed)]
 	return ok
 }
 
 // Aliases returns a copy of all legacy IANA backward aliases that map to the given canonical ID.
 func Aliases(id ID) []string {
-	if list, ok := canonicalToAliases[id]; ok {
-		return slices.Clone(list)
+	canon, ok := lookupCanonicalID(id)
+	if !ok {
+		return nil
 	}
-	return slices.Clone(canonicalToAliases[ID(strings.TrimSpace(string(id)))])
+	return slices.Clone(canonicalToAliases[canon])
 }
 
 // Nearest returns the canonical IANA timezone whose reference coordinates are closest
@@ -181,14 +246,11 @@ func ByCountry(country choros.Alpha2) []Zone {
 
 // CountriesFor returns a copy of the ISO 3166-1 alpha-2 country codes overlapping the given timezone.
 func CountriesFor(id ID) []choros.Alpha2 {
-	idx, ok := byID[id]
+	canon, ok := lookupCanonicalID(id)
 	if !ok {
-		idx, ok = byID[ID(strings.TrimSpace(string(id)))]
-		if !ok {
-			return nil
-		}
+		return nil
 	}
-	return slices.Clone(allZones[idx].Countries)
+	return slices.Clone(allZones[byID[canon]].Countries)
 }
 
 // All returns a deep-copied slice of all canonical IANA timezones in the dataset.

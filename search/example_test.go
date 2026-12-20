@@ -8,7 +8,7 @@ import (
 )
 
 func ExampleCountries() {
-	for _, query := range []string{"Brazli", "Deutschland", "🇯🇵"} {
+	for _, query := range []string{"Brazli", "Deutschland", "Ελλάδα", "🇯🇵"} {
 		matches := search.Countries(query)
 		if len(matches) > 0 {
 			fmt.Printf("%s -> %s (%s)\n", query, matches[0].Alpha2, matches[0].Name)
@@ -17,18 +17,20 @@ func ExampleCountries() {
 	// Output:
 	// Brazli -> BR (Brazil)
 	// Deutschland -> DE (Germany)
+	// Ελλάδα -> GR (Greece)
 	// 🇯🇵 -> JP (Japan)
 }
 
 func ExampleCurrencies() {
-	for _, q := range []string{"R$", "Real brasileiro", "日本円"} {
+	for _, q := range []string{"$", "r$", "Real brasileiro", "日本円"} {
 		matches := search.Currencies(q)
 		if len(matches) > 0 {
 			fmt.Printf("%s -> %s\n", q, matches[0].Code)
 		}
 	}
 	// Output:
-	// R$ -> BRL
+	// $ -> USD
+	// r$ -> BRL
 	// Real brasileiro -> BRL
 	// 日本円 -> JPY
 }

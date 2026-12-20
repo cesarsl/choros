@@ -13,7 +13,7 @@ import (
 
 func TestLocaleAndBCP47(t *testing.T) {
 	pt, ok := locale.ByLanguage("pt")
-	if !ok || pt.Alpha3 != "por" {
+	if !ok || pt.Alpha3 != "por" || pt.Scope != locale.ScopeIndividual || pt.Type != locale.TypeLiving {
 		t.Fatalf("ByLanguage(pt) = %+v, ok=%v", pt, ok)
 	}
 	// Alias from ISO 639-2/3 to 639-1.
@@ -55,6 +55,8 @@ func TestLocaleAndBCP47(t *testing.T) {
 		{"zh", "zh-Hans-CN"},
 		{"sr-ME", "sr-Latn-ME"},
 		{"en", "en-Latn-US"},
+		{"ara", "ara-Arab-EG"},
+		{"por", "por-Latn-BR"},
 	}
 	for _, tc := range maxTests {
 		parsed, err := locale.ParseBCP47(tc.in)
@@ -89,6 +91,22 @@ func TestLocaleAndBCP47(t *testing.T) {
 	parsedAL := locale.ParseAcceptLanguage("fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5")
 	if len(parsedAL) != 5 || parsedAL[0].Tag.String() != "fr-CH" || parsedAL[0].Quality != 1.0 || !parsedAL[4].Wildcard {
 		t.Fatalf("unexpected ParseAcceptLanguage result: %+v", parsedAL)
+	}
+	// NaN / Inf / out-of-range q-values must be rejected.
+	if badAL := locale.ParseAcceptLanguage("en;q=NaN, fr;q=Inf, de;q=-Inf, pt;q=1.5"); len(badAL) != 0 {
+		t.Fatalf("expected invalid q-values to be skipped, got %+v", badAL)
+	}
+	// WeightedTag including wildcard must round-trip through JSON.
+	alJSON, err := json.Marshal(parsedAL)
+	if err != nil {
+		t.Fatalf("json.Marshal(WeightedTag): %v", err)
+	}
+	var roundTripAL []locale.WeightedTag
+	if err := json.Unmarshal(alJSON, &roundTripAL); err != nil {
+		t.Fatalf("json.Unmarshal(WeightedTag): %v (raw=%s)", err, alJSON)
+	}
+	if len(roundTripAL) != len(parsedAL) || !roundTripAL[4].Wildcard || roundTripAL[4].Quality != 0.5 {
+		t.Fatalf("WeightedTag JSON round-trip mismatch: %+v", roundTripAL)
 	}
 
 	mustTag := func(s string) locale.Tag {
@@ -168,9 +186,28 @@ func TestLocaleAndBCP47(t *testing.T) {
 	if !locale.IsValidScript(locale.ScriptLatn) || locale.IsValidScript("latn") || locale.IsValidScript("Xxxx") {
 		t.Fatal("unexpected IsValidScript behavior")
 	}
-	for _, bad := range []string{"", "en-Xxxx", "en-XX", "en-999", "en-!@#$", "en-toolongvariant"} {
+	for _, bad := range []string{"", "zz", "xyz-US", "en-Xxxx", "en-XX", "en-999", "en-US-GB", "en-1", "en-!@#$", "en-toolongvariant"} {
 		if _, err := locale.ParseBCP47(bad); !errors.Is(err, locale.ErrInvalidTag) {
 			t.Errorf("ParseBCP47(%q) err = %v, want ErrInvalidTag", bad, err)
+		}
+	}
+	if !tag.IsValid() || !m49Tag.IsValid() {
+		t.Fatalf("expected parsed tags to report IsValid() == true: %+v, %+v", tag, m49Tag)
+	}
+	if de1996, err := locale.ParseBCP47("de-CH-1996"); err != nil || !de1996.IsValid() {
+		t.Fatalf("ParseBCP47(de-CH-1996) = (%+v, %v)", de1996, err)
+	}
+	for _, invalid := range []locale.Tag{
+		{},
+		{Language: "zz"},
+		{Language: "en", Script: "Xxxx"},
+		{Language: "en", Region: "XX"},
+		{Language: "en", Region: "US", RegionM49: "001"},
+		{Language: "en", Variants: []string{"ab"}},
+		{Language: "en", Variants: []string{"Valencia"}},
+	} {
+		if invalid.IsValid() {
+			t.Errorf("expected Tag %+v to report IsValid() == false", invalid)
 		}
 	}
 }
@@ -231,6 +268,7 @@ func TestLikelyScriptAndTagDirection(t *testing.T) {
 
 	for raw, wantRTL := range map[string]bool{
 		"ar":         true,
+		"ara":        true,
 		"ar-EG":      true,
 		"he-IL":      true,
 		"fa":         true,
@@ -277,6 +315,9 @@ func FuzzParseBCP47(f *testing.F) {
 		tag, err := locale.ParseBCP47(raw)
 		if err != nil {
 			return
+		}
+		if !tag.IsValid() {
+			t.Fatalf("ParseBCP47(%q) returned invalid Tag: %+v", raw, tag)
 		}
 		formatted := tag.String()
 		reparsed, err := locale.ParseBCP47(formatted)

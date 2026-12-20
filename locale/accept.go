@@ -57,6 +57,8 @@ func (t Tag) Maximize() Tag {
 	lookupLang := lang
 	if lookupLang == "" {
 		lookupLang = "und"
+	} else if canon, ok := langAliases[LanguageCode(lookupLang)]; ok {
+		lookupLang = string(canon)
 	}
 
 	var matched string
@@ -140,7 +142,7 @@ func (t Tag) Minimize() Tag {
 
 // WeightedTag represents a single entry in an HTTP Accept-Language header.
 type WeightedTag struct {
-	Tag      Tag     `json:"tag"`
+	Tag      Tag     `json:"tag,omitzero"`
 	Quality  float64 `json:"quality"`
 	Wildcard bool    `json:"wildcard,omitempty"`
 }
@@ -168,7 +170,7 @@ func ParseAcceptLanguage(header string) []WeightedTag {
 				param = strings.TrimSpace(param)
 				if k, v, ok := strings.Cut(param, "="); ok && strings.EqualFold(strings.TrimSpace(k), "q") {
 					parsed, err := strconv.ParseFloat(strings.TrimSpace(v), 64)
-					if err != nil || parsed < 0 || parsed > 1 {
+					if err != nil || !(parsed >= 0 && parsed <= 1) {
 						valid = false
 						break
 					}
