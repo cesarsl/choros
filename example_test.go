@@ -5,7 +5,6 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/finance"
 	"github.com/cesarsl/choros/geo"
 	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/historic"
@@ -51,10 +50,9 @@ func Example_subpackages() {
 	ptName, _ := names.Country("DE", "pt")
 	inEU := group.IsMember("DE", "EU")
 	brBordersAR := geo.SharesBorder("BR", "AR")
-	ibanOK := finance.ValidateIBAN("DE89 3704 0044 0532 0130 00")
 
-	fmt.Printf("sub=%s cur=%s(%s) tag=%s hist=%s tz=%s de_pt=%s eu=%v border=%v iban=%v\n",
-		sp.Name, brl.Code, brl.Symbol, tag, su.Alpha2, tz.ID, ptName, inEU, brBordersAR, ibanOK)
+	fmt.Printf("sub=%s cur=%s(%s) tag=%s hist=%s tz=%s de_pt=%s eu=%v border=%v\n",
+		sp.Name, brl.Code, brl.Symbol, tag, su.Alpha2, tz.ID, ptName, inEU, brBordersAR)
 	// Output:
-	// sub=São Paulo cur=BRL(R$) tag=pt-Latn-BR hist=SU tz=America/Sao_Paulo de_pt=Alemanha eu=true border=true iban=true
+	// sub=São Paulo cur=BRL(R$) tag=pt-Latn-BR hist=SU tz=America/Sao_Paulo de_pt=Alemanha eu=true border=true
 }

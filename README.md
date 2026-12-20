@@ -20,7 +20,6 @@
 - **ISO 6709 & Geographic Topology**: Capital/centroid coordinates with Haversine `DistanceKm`/`DistanceMiles`/`Bearing` and `Nearest`, plus land borders (`Neighbors`, `SharesBorder`), `IsLandlocked`, and `IsIsland` (`choros/geo`)
 - **IANA Time Zone Database**: Canonical timezones linked to countries and coordinates, legacy IANA `backward` alias resolution (`Canonical`, `Resolve`, `Aliases`), instant conversion (`Convert`, `OffsetAt`, `IsDST`), and `Nearest` lookup (`choros/timezone`)
 - **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more with typed constants (`group.EU`, `group.SCHENGEN`) (`choros/group`)
-- **ISO 13616 IBAN, ISO 9362 BIC/SWIFT & VAT/Tax ID Validation**: 88 IBAN country specifications with Mod-97-10 validation, `ComputeIBAN`, & print formatting, BIC/SWIFT parsing (`ParseBIC`/`ValidateBIC`), plus 51 country VAT/Tax ID validators including mathematical check digits for 19 countries (`choros/finance`)
 - **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`), and `Render` from Google `libaddressinput` (`choros/address`)
 - **Unicode CLDR Localized Names**: Per-locale country, UN M.49 region (`Region`), CLDR group (`Group`), ISO 4217 currency (`Currency`), and ISO 639 language (`Language`) display names plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
@@ -46,7 +45,6 @@ import (
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/address"
 	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/finance"
 	"github.com/cesarsl/choros/geo"
 	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/historic"
@@ -112,11 +110,6 @@ func main() {
 
 	// Geography & land borders
 	fmt.Printf("US neighbors=%v CH landlocked=%v\n", geo.Neighbors("US"), geo.IsLandlocked("CH"))
-
-	// IBAN & VAT/Tax ID validation
-	iban, _ := finance.ParseIBAN("de89-3704 0044 0532 0130 00")
-	fmt.Printf("IBAN=%s SEPA=%v BR CNPJ valid=%v\n",
-		iban.Print, finance.IsSEPA(iban.Country), finance.ValidateVAT("BR", "11.222.333/0001-81"))
 
 	// Regional preferences & structured postal address validation
 	prefs, _ := preferences.ByCountry(choros.BR)

@@ -12,16 +12,15 @@
 // Subpackages cover specialized domains with zero external dependencies:
 //   - choros/address: Google libaddressinput postal address formats, regexes, and rendering
 //   - choros/currency: ISO 4217 currencies, minor units, symbols, and historical currencies
-//   - choros/finance: ISO 13616 IBAN (Mod-97), ISO 9362 BIC/SWIFT, and country VAT/Tax ID validation
 //   - choros/geo: land borders, landlocked/island topology, distances, bearings, and Nearest
 //   - choros/group: geopolitical and economic blocs (EU, EZ, UN, EEA, Schengen, Mercosur, G7, ...)
 //   - choros/holidays: holiday calendars, business days, coverage and sources
 //   - choros/historic: ISO 3166-3 formerly used country codes and successors
 //   - choros/locale: ISO 639 languages, ISO 15924 scripts (LTR/RTL), BCP 47, LikelySubtags, Accept-Language
-//   - choros/names: Unicode CLDR localized country, region, and group names across 24 locales
+//   - choros/names: Unicode CLDR localized country, region, group, currency, and language names across 24 locales
 //   - choros/phone: Google libphonenumber E.164 parsing, validation, and dialing rules
 //   - choros/preferences: CLDR regional defaults (units, clock, week, business days, date, calendar, numbering)
-//   - choros/search: ranked multilingual country lookup with typo tolerance
+//   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, and timezones
 //   - choros/subdivision: ISO 3166-2 subdivisions with hierarchy and diacritic-insensitive search
 //   - choros/timezone: canonical IANA timezones, legacy aliases, instant conversion, UTC offsets, DST, and Nearest
 //   - choros/travel: emergency numbers (libphonenumber), driving side, and electrical standards
