@@ -62,6 +62,9 @@ func TestTravel(t *testing.T) {
 	if !slices.ContainsFunc(typeN, func(i travel.Info) bool { return i.Country == "BR" }) {
 		t.Fatal("expected BR in ByPlugType(n)")
 	}
+	if len(travel.ByPlugType(travel.PlugN)) != len(typeN) {
+		t.Fatal("ByPlugType(PlugN) mismatch with ByPlugType(n)")
+	}
 
 	all := travel.All()
 	if len(all) < 235 {

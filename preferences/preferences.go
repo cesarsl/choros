@@ -56,6 +56,27 @@ const (
 	DateOrderYMD DateOrder = "YMD"
 )
 
+// Calendar identifies the CLDR default calendar system for a country.
+type Calendar string
+
+const (
+	CalendarGregorian Calendar = "gregorian"
+	CalendarBuddhist  Calendar = "buddhist"
+	CalendarPersian   Calendar = "persian"
+)
+
+// NumberingSystem identifies the CLDR default decimal numbering system for a country.
+type NumberingSystem string
+
+const (
+	NumberingLatin      NumberingSystem = "latn"
+	NumberingArabic     NumberingSystem = "arab"
+	NumberingArabicExt  NumberingSystem = "arabext"
+	NumberingBengali    NumberingSystem = "beng"
+	NumberingDevanagari NumberingSystem = "deva"
+	NumberingMyanmar    NumberingSystem = "mymr"
+)
+
 // Preferences holds CLDR regional defaults for a country or territory.
 type Preferences struct {
 	Country           choros.Alpha2       `json:"country"`
@@ -70,8 +91,8 @@ type Preferences struct {
 	HourCycle         HourCycle           `json:"hour_cycle"`
 	DateOrder         DateOrder           `json:"date_order"`
 	DateFormat        string              `json:"date_format"`
-	Calendar          string              `json:"calendar"`
-	NumberingSystem   string              `json:"numbering_system"`
+	Calendar          Calendar            `json:"calendar"`
+	NumberingSystem   NumberingSystem     `json:"numbering_system"`
 	FirstDayOfWeek    time.Weekday        `json:"first_day_of_week"`
 	WeekendStart      time.Weekday        `json:"weekend_start"`
 	WeekendEnd        time.Weekday        `json:"weekend_end"`

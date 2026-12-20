@@ -22,3 +22,12 @@ func ExampleIsEmergencyNumber() {
 	// US 911: true
 	// BR 190: true
 }
+
+func ExampleByPlugType() {
+	for _, info := range travel.ByPlugType(travel.PlugN) {
+		fmt.Println(info.Country)
+	}
+	// Output:
+	// BR
+	// ZA
+}

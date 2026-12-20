@@ -677,6 +677,22 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
+	for _, a2 := range sortedMapKeys(data.NativeCountries) {
+		native := data.NativeCountries[a2]
+		if native == "" {
+			continue
+		}
+		k := strings.ToLower(native)
+		if _, exists := byAnyName[k]; !exists {
+			byAnyName[k] = a2
+		}
+		if folded := textfold.Fold(native); folded != "" && folded != k {
+			if _, exists := byAnyName[folded]; !exists {
+				byAnyName[folded] = a2
+			}
+		}
+	}
+
 	buf.WriteString("var byAnyName = map[string]choros.Alpha2{\n")
 	for _, k := range sortedMapKeys(byAnyName) {
 		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byAnyName[k])
@@ -875,7 +891,7 @@ func emitTravel(path string, items []genTravel) error {
 			fmt.Fprintf(&buf, ", Frequency: %d", t.Frequency)
 		}
 		if len(t.PlugTypes) > 0 {
-			fmt.Fprintf(&buf, ", PlugTypes: %s", formatStringSlice("string", t.PlugTypes))
+			fmt.Fprintf(&buf, ", PlugTypes: %s", formatStringSlice("PlugType", t.PlugTypes))
 		}
 		if len(t.EmergencyNumbers) > 0 {
 			fmt.Fprintf(&buf, ", EmergencyNumbers: %s", formatStringSlice("string", t.EmergencyNumbers))
@@ -896,7 +912,7 @@ func emitTravel(path string, items []genTravel) error {
 
 	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
 	emitSliceMap(&buf, "byDrivingSide", "DrivingSide", "choros.Alpha2", byDrivingSide)
-	emitSliceMap(&buf, "byPlugType", "string", "choros.Alpha2", byPlugType)
+	emitSliceMap(&buf, "byPlugType", "PlugType", "choros.Alpha2", byPlugType)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -1041,7 +1057,7 @@ func emitAddress(path string, items []genAddress) error {
 		}
 		fmt.Fprintf(&buf, "\t%q: {\n", a.Country)
 		for _, s := range a.Subdivisions {
-			fmt.Fprintf(&buf, "\t\t{Key: %q", s.Key)
+			fmt.Fprintf(&buf, "\t\t{Country: %q, Key: %q", a.Country, s.Key)
 			if s.Code != "" {
 				fmt.Fprintf(&buf, ", Code: %q", s.Code)
 			}

@@ -84,19 +84,19 @@ func TestPreferences(t *testing.T) {
 
 	// CLDR Calendar & NumberingSystem.
 	brPrefs, _ := preferences.ByCountry(choros.BR)
-	if brPrefs.Calendar != "gregorian" || brPrefs.NumberingSystem != "latn" {
+	if brPrefs.Calendar != preferences.CalendarGregorian || brPrefs.NumberingSystem != preferences.NumberingLatin {
 		t.Fatalf("unexpected BR calendar/numbering: %+v", brPrefs)
 	}
 	th, ok := preferences.ByCountry(choros.TH)
-	if !ok || th.Calendar != "buddhist" || th.NumberingSystem != "latn" {
+	if !ok || th.Calendar != preferences.CalendarBuddhist || th.NumberingSystem != preferences.NumberingLatin {
 		t.Fatalf("unexpected TH calendar/numbering: %+v", th)
 	}
 	ir, ok := preferences.ByCountry(choros.IR)
-	if !ok || ir.Calendar != "persian" || ir.NumberingSystem != "arabext" {
+	if !ok || ir.Calendar != preferences.CalendarPersian || ir.NumberingSystem != preferences.NumberingArabicExt {
 		t.Fatalf("unexpected IR calendar/numbering: %+v", ir)
 	}
 	eg, ok := preferences.ByCountry(choros.EG)
-	if !ok || eg.NumberingSystem != "arab" {
+	if !ok || eg.NumberingSystem != preferences.NumberingArabic {
 		t.Fatalf("unexpected EG calendar/numbering: %+v", eg)
 	}
 

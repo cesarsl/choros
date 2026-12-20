@@ -48,6 +48,7 @@ type Format struct {
 // linking administrative keys and localized/Latin names to ISO 3166-2 codes (when available)
 // and postal-code prefix patterns.
 type SubdivisionFormat struct {
+	Country           choros.Alpha2    `json:"country"`
 	Key               string           `json:"key"`
 	Code              subdivision.Code `json:"code,omitempty"`
 	Name              string           `json:"name,omitempty"`

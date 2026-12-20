@@ -24,3 +24,11 @@ func ExampleByCode() {
 	// Output:
 	// Group of Seven: [CA DE FR GB IT JP US]
 }
+
+func ExampleByCategory() {
+	for _, g := range group.ByCategory(group.CategoryMilitary) {
+		fmt.Printf("%s (%s)\n", g.Code, g.Name)
+	}
+	// Output:
+	// NATO (North Atlantic Treaty Organization)
+}

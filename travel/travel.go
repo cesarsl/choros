@@ -21,6 +21,27 @@ const (
 	DrivingRight DrivingSide = "right"
 )
 
+// PlugType identifies a standard IEC mains electrical plug type (A through O).
+type PlugType string
+
+const (
+	PlugA PlugType = "A"
+	PlugB PlugType = "B"
+	PlugC PlugType = "C"
+	PlugD PlugType = "D"
+	PlugE PlugType = "E"
+	PlugF PlugType = "F"
+	PlugG PlugType = "G"
+	PlugH PlugType = "H"
+	PlugI PlugType = "I"
+	PlugJ PlugType = "J"
+	PlugK PlugType = "K"
+	PlugL PlugType = "L"
+	PlugM PlugType = "M"
+	PlugN PlugType = "N"
+	PlugO PlugType = "O"
+)
+
 // Info holds emergency telephone numbers, driving side, and electrical power standards
 // for a country or territory.
 type Info struct {
@@ -28,7 +49,7 @@ type Info struct {
 	DrivingSide      DrivingSide   `json:"driving_side,omitempty"`
 	Voltage          int           `json:"voltage,omitempty"`
 	Frequency        int           `json:"frequency,omitempty"`
-	PlugTypes        []string      `json:"plug_types,omitempty"`
+	PlugTypes        []PlugType    `json:"plug_types,omitempty"`
 	EmergencyNumbers []string      `json:"emergency_numbers,omitempty"`
 	EmergencyPattern string        `json:"emergency_pattern,omitempty"`
 }
@@ -75,10 +96,12 @@ func ByDrivingSide(side DrivingSide) []Info {
 	return out
 }
 
-// ByPlugType returns all countries using the given IEC power plug type (e.g. "A", "C", "G", "N").
-func ByPlugType(plug string) []Info {
-	key := strings.ToUpper(strings.TrimSpace(plug))
-	codes := byPlugType[key]
+// ByPlugType returns all countries using the given IEC power plug type (e.g. PlugA, PlugC, PlugG, PlugN).
+func ByPlugType(plug PlugType) []Info {
+	codes, ok := byPlugType[plug]
+	if !ok {
+		codes = byPlugType[PlugType(strings.ToUpper(strings.TrimSpace(string(plug))))]
+	}
 	if len(codes) == 0 {
 		return nil
 	}
@@ -123,7 +146,7 @@ func IsEmergencyNumber(country choros.Alpha2, number string) bool {
 		c := number[i]
 		if c >= '0' && c <= '9' {
 			cleaned.WriteByte(c)
-		} else if c != ' ' && c != '-' {
+		} else if c != ' ' && c != '-' && c != '\t' {
 			return false
 		}
 	}

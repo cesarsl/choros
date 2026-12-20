@@ -169,6 +169,9 @@ func TestCatalogJSONRoundTrip(t *testing.T) {
 		if subs := address.Subdivisions(f.Country); len(subs) > 0 {
 			checkJSONRoundTrip(t, "address.Subdivisions("+string(f.Country)+")", subs)
 			for _, s := range subs {
+				if s.Country != f.Country {
+					t.Errorf("address.Subdivisions(%s): mismatched Country %q", f.Country, s.Country)
+				}
 				if s.Code != "" && (!s.Code.IsValid() || s.Code.Country() != f.Country) {
 					t.Errorf("address.Subdivisions(%s): invalid code %q", f.Country, s.Code)
 				}

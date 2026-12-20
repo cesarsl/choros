@@ -70,11 +70,22 @@ func (g *Code) Scan(src any) error {
 	return codec.ScanString(src, "group.Code", g.UnmarshalText)
 }
 
+// Category classifies the broad purpose of a geopolitical or economic grouping.
+type Category string
+
+const (
+	CategoryCustoms   Category = "customs"
+	CategoryEconomic  Category = "economic"
+	CategoryMilitary  Category = "military"
+	CategoryPolitical Category = "political"
+	CategoryRegional  Category = "regional"
+)
+
 // Group represents a geopolitical, economic, customs, or regional bloc.
 type Group struct {
 	Code     Code            `json:"code"`
 	Name     string          `json:"name"`
-	Category string          `json:"category,omitempty"`
+	Category Category        `json:"category,omitempty"`
 	Members  []choros.Alpha2 `json:"members"`
 }
 
@@ -148,6 +159,22 @@ func ByCountry(country choros.Alpha2) []Group {
 	out := make([]Group, len(codes))
 	for i, code := range codes {
 		out[i] = cloneGroup(allGroups[byCode[code]])
+	}
+	return out
+}
+
+// ByCategory returns all country groupings matching category (case-insensitive,
+// e.g. CategoryEconomic, CategoryRegional) sorted by Code.
+func ByCategory(category Category) []Group {
+	cat := Category(strings.ToLower(strings.TrimSpace(string(category))))
+	if cat == "" {
+		return nil
+	}
+	var out []Group
+	for _, g := range allGroups {
+		if g.Category == cat {
+			out = append(out, cloneGroup(g))
+		}
 	}
 	return out
 }

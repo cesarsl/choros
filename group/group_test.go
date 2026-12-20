@@ -55,6 +55,18 @@ func TestGroups(t *testing.T) {
 		t.Fatalf("unexpected MemberCountries(G7): len=%d", len(g7Countries))
 	}
 
+	// ByCategory check.
+	econ := group.ByCategory(group.CategoryEconomic)
+	if len(econ) == 0 || !slices.ContainsFunc(econ, func(g group.Group) bool { return g.Code == group.EU }) {
+		t.Fatalf("unexpected ByCategory(economic): %+v", econ)
+	}
+	if len(group.ByCategory(" ECONOMIC ")) != len(econ) {
+		t.Fatal("expected case- and whitespace-insensitive ByCategory")
+	}
+	if group.ByCategory("") != nil || group.ByCategory("nonexistent") != nil {
+		t.Fatal("expected nil for empty or unknown category")
+	}
+
 	// AllSeq parity with All.
 	all := group.All()
 	count := 0
