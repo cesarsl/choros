@@ -604,7 +604,7 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string) erro
 	return writeFormattedGo(path, buf.Bytes())
 }
 
-func emitNames(path string, locales []string, data genLocalizedTerritories, parentLocales map[string]string) error {
+func emitNames(path string, locales []string, data genLocalizedNames, parentLocales map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "names", "github.com/cesarsl/choros", "github.com/cesarsl/choros/group")
 
@@ -706,6 +706,34 @@ func emitNames(path string, locales []string, data genLocalizedTerritories, pare
 		fmt.Fprintf(&buf, "\t%q: {\n", loc)
 		for _, g := range sortedMapKeys(perGrp) {
 			fmt.Fprintf(&buf, "\t\t%q: %q,\n", g, perGrp[g])
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var currenciesByLocale = map[choros.LanguageCode]map[choros.CurrencyCode]string{\n")
+	for _, loc := range sortedLocales {
+		perCur := data.Currencies[loc]
+		if len(perCur) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", loc)
+		for _, code := range sortedMapKeys(perCur) {
+			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perCur[code])
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var languagesByLocale = map[choros.LanguageCode]map[choros.LanguageCode]string{\n")
+	for _, loc := range sortedLocales {
+		perLang := data.Languages[loc]
+		if len(perLang) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", loc)
+		for _, code := range sortedMapKeys(perLang) {
+			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perLang[code])
 		}
 		buf.WriteString("\t},\n")
 	}

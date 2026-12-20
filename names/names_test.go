@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/names"
 )
@@ -121,6 +122,89 @@ func TestLocalizedByName(t *testing.T) {
 	}
 	if _, ok := names.Group(group.G7, "en"); ok {
 		t.Fatal("expected non-CLDR group G7 to return ok=false")
+	}
+}
+
+func TestCurrencyAndLanguageNames(t *testing.T) {
+	// Forward currency display names with BCP 47 fallback and case normalization.
+	curTests := []struct {
+		code currency.Code
+		lang choros.LanguageCode
+		want string
+	}{
+		{currency.BRL, "pt", "Real brasileiro"},
+		{currency.BRL, "pt-BR", "Real brasileiro"},
+		{currency.BRL, "pt-PT", "real brasileiro"},
+		{currency.USD, "pt", "Dólar americano"},
+		{currency.USD, "pt-PT", "dólar dos Estados Unidos"},
+		{currency.USD, "en", "US Dollar"},
+		{currency.JPY, "ja", "日本円"},
+		{currency.EUR, "de", "Euro"},
+		{"brl", "en", "Brazilian Real"},
+	}
+	for _, tc := range curTests {
+		got, ok := names.Currency(tc.code, tc.lang)
+		if !ok || got != tc.want {
+			t.Errorf("Currency(%q, %q) = (%q, %v), want (%q, true)", tc.code, tc.lang, got, ok, tc.want)
+		}
+	}
+	if _, ok := names.Currency("ZZZ", "en"); ok {
+		t.Fatal("expected unknown currency ZZZ to return false")
+	}
+
+	// Reverse currency lookups (locale-scoped, fallback, diacritic-folded, cross-locale, active preference).
+	if c, ok := names.CurrencyByName("real brasileiro", "pt-BR"); !ok || c.Code != currency.BRL {
+		t.Fatalf("CurrencyByName(real brasileiro, pt-BR) = (%+v, %v), want BRL", c, ok)
+	}
+	if c, ok := names.CurrencyByName("dolar americano", "pt"); !ok || c.Code != currency.USD {
+		t.Fatalf("CurrencyByName(dolar americano, pt) = (%+v, %v), want USD", c, ok)
+	}
+	if c, ok := names.CurrencyByAnyName("日本円"); !ok || c.Code != currency.JPY {
+		t.Fatalf("CurrencyByAnyName(日本円) = (%+v, %v), want JPY", c, ok)
+	}
+	if c, ok := names.CurrencyByAnyName("Venezuelan Bolivar"); !ok || c.Code != currency.VES {
+		t.Fatalf("CurrencyByAnyName(Venezuelan Bolivar) = (%+v, %v), want VES", c, ok)
+	}
+	if _, ok := names.CurrencyByName("Fake Coin", "en"); ok {
+		t.Fatal("expected Fake Coin to fail")
+	}
+
+	// Forward language display names with BCP 47 fallback and ISO 639-2/3 alias normalization.
+	langTests := []struct {
+		code choros.LanguageCode
+		lang choros.LanguageCode
+		want string
+	}{
+		{"pt", "en", "Portuguese"},
+		{"por", "en", "Portuguese"},
+		{"de", "pt", "alemão"},
+		{"ja", "pt-BR", "japonês"},
+		{"en", "zh-Hant-TW", "英文"},
+		{"pt", "ja", "ポルトガル語"},
+		{"es", "fr", "espagnol"},
+	}
+	for _, tc := range langTests {
+		got, ok := names.Language(tc.code, tc.lang)
+		if !ok || got != tc.want {
+			t.Errorf("Language(%q, %q) = (%q, %v), want (%q, true)", tc.code, tc.lang, got, ok, tc.want)
+		}
+	}
+	if _, ok := names.Language("zzz", "en"); ok {
+		t.Fatal("expected unknown language zzz to return false")
+	}
+
+	// Reverse language lookups.
+	if l, ok := names.LanguageByName("alemao", "pt"); !ok || l.Code != "de" {
+		t.Fatalf("LanguageByName(alemao, pt) = (%+v, %v), want de", l, ok)
+	}
+	if l, ok := names.LanguageByName("英文", "zh-TW"); !ok || l.Code != "en" {
+		t.Fatalf("LanguageByName(英文, zh-TW) = (%+v, %v), want en", l, ok)
+	}
+	if l, ok := names.LanguageByAnyName("ポルトガル語"); !ok || l.Code != "pt" {
+		t.Fatalf("LanguageByAnyName(ポルトガル語) = (%+v, %v), want pt", l, ok)
+	}
+	if _, ok := names.LanguageByAnyName("KlingoneseXYZ"); ok {
+		t.Fatal("expected KlingoneseXYZ to fail")
 	}
 }
 

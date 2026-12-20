@@ -132,6 +132,12 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef str
 	if err := fetchAddressFormats(dataDir, client); err != nil {
 		return err
 	}
+	if err := fetchCurrencyNames(dataDir, cldrRef, client); err != nil {
+		return err
+	}
+	if err := fetchLanguageNames(dataDir, cldrRef, client); err != nil {
+		return err
+	}
 	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, sources)
 }
 
@@ -250,6 +256,139 @@ func fetchDateFormats(dataDir, cldrRef string, client *http.Client) error {
 	b = append(b, '\n')
 	dest := filepath.Join(dataDir, "cldr_date_formats.json")
 	fmt.Printf("wrote %d CLDR date formats -> %s\n", len(formats), dest)
+	return os.WriteFile(dest, b, 0o644)
+}
+
+func fetchCurrencyNames(dataDir, cldrRef string, client *http.Client) error {
+	var rawCurs rawISO4217
+	if err := readJSONFile(filepath.Join(dataDir, "iso_4217.json"), &rawCurs); err != nil {
+		return err
+	}
+	valid := make(map[string]bool, len(rawCurs.Items))
+	for _, c := range rawCurs.Items {
+		valid[c.Alpha3] = true
+	}
+
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-numbers-full/main", cldrRef)
+	out := make(map[string]map[string]string, len(supportedNameLocales))
+	for _, loc := range supportedNameLocales {
+		url := fmt.Sprintf("%s/%s/currencies.json", base, loc)
+		resp, err := client.Get(url)
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", url, err)
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if readErr != nil {
+			return fmt.Errorf("read %s: %w", url, readErr)
+		}
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+		}
+		var raw struct {
+			Main map[string]struct {
+				Numbers struct {
+					Currencies map[string]struct {
+						DisplayName string `json:"displayName"`
+					} `json:"currencies"`
+				} `json:"numbers"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(body, &raw); err != nil {
+			return fmt.Errorf("parse %s: %w", url, err)
+		}
+		entry, ok := raw.Main[loc]
+		if !ok {
+			return fmt.Errorf("parse %s: missing main.%s", url, loc)
+		}
+		perLoc := make(map[string]string, len(valid))
+		for code, cur := range entry.Numbers.Currencies {
+			if valid[code] && cur.DisplayName != "" {
+				perLoc[code] = cur.DisplayName
+			}
+		}
+		out[loc] = perLoc
+	}
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_currency_names.json")
+	fmt.Printf("wrote %d CLDR currency name locales -> %s\n", len(out), dest)
+	return os.WriteFile(dest, b, 0o644)
+}
+
+func fetchLanguageNames(dataDir, cldrRef string, client *http.Client) error {
+	var rawLangs2 rawISO639_2
+	if err := readJSONFile(filepath.Join(dataDir, "iso_639-2.json"), &rawLangs2); err != nil {
+		return err
+	}
+	var rawLangs3 rawISO639_3
+	if err := readJSONFile(filepath.Join(dataDir, "iso_639-3.json"), &rawLangs3); err != nil {
+		return err
+	}
+	valid := make(map[string]bool, len(rawLangs2.Items)+len(rawLangs3.Items))
+	for _, l := range rawLangs2.Items {
+		if l.Alpha2 != "" {
+			valid[l.Alpha2] = true
+		} else {
+			valid[l.Alpha3] = true
+		}
+	}
+	for _, l := range rawLangs3.Items {
+		if l.Alpha2 != "" {
+			valid[l.Alpha2] = true
+		} else {
+			valid[l.Alpha3] = true
+		}
+	}
+
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
+	out := make(map[string]map[string]string, len(supportedNameLocales))
+	for _, loc := range supportedNameLocales {
+		url := fmt.Sprintf("%s/%s/languages.json", base, loc)
+		resp, err := client.Get(url)
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", url, err)
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if readErr != nil {
+			return fmt.Errorf("read %s: %w", url, readErr)
+		}
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+		}
+		var raw struct {
+			Main map[string]struct {
+				LocaleDisplayNames struct {
+					Languages map[string]string `json:"languages"`
+				} `json:"localeDisplayNames"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(body, &raw); err != nil {
+			return fmt.Errorf("parse %s: %w", url, err)
+		}
+		entry, ok := raw.Main[loc]
+		if !ok {
+			return fmt.Errorf("parse %s: missing main.%s", url, loc)
+		}
+		perLoc := make(map[string]string)
+		for code, name := range entry.LocaleDisplayNames.Languages {
+			if valid[code] && name != "" {
+				perLoc[code] = name
+			}
+		}
+		out[loc] = perLoc
+	}
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_language_names.json")
+	fmt.Printf("wrote %d CLDR language name locales -> %s\n", len(out), dest)
 	return os.WriteFile(dest, b, 0o644)
 }
 

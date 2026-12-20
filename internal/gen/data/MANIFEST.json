@@ -13,9 +13,17 @@
       "sha256": "c187138fb1a91508056924caa7e11a63d4d579c2f34176949afa817f7ed63715",
       "size": 71167
     },
+    "cldr_currency_names.json": {
+      "sha256": "0765a04e80f45a91a7341c5091b774f400f929bab538d491f1f2df96a1096089",
+      "size": 144903
+    },
     "cldr_date_formats.json": {
       "sha256": "dd9a839d17f1080dce64935715cbbd0561993bbb27caaaff730765149643e6bb",
       "size": 2251
+    },
+    "cldr_language_names.json": {
+      "sha256": "84e58e9689cc140ffccb33a90dfd1ceff0d0b6d345777b80e6eae2f275aa9262",
+      "size": 375239
     },
     "cldr_likely_subtags.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/likelySubtags.json",

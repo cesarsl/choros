@@ -5,7 +5,10 @@ import (
 	"testing"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/search"
+	"github.com/cesarsl/choros/subdivision"
+	"github.com/cesarsl/choros/timezone"
 )
 
 func TestCountries(t *testing.T) {
@@ -63,5 +66,127 @@ func BenchmarkCountries(b *testing.B) {
 	search.Countries("Brasil")
 	for b.Loop() {
 		search.Countries("Brazli")
+	}
+}
+
+func TestCurrencies(t *testing.T) {
+	for q, want := range map[string]currency.Code{
+		"brl":              currency.BRL,
+		"986":              currency.BRL,
+		"R$":               currency.BRL,
+		"€":                currency.EUR,
+		"Real brasileiro":  currency.BRL,
+		"dolar americano":  currency.USD,
+		"日本円":              currency.JPY,
+		"euor":             currency.EUR,
+		"Bolivar Soberano": currency.VES,
+		"libra esterlina":  currency.GBP,
+	} {
+		got := search.Currencies(q)
+		if len(got) == 0 || got[0].Code != want {
+			var gotCodes []currency.Code
+			for _, c := range got {
+				gotCodes = append(gotCodes, c.Code)
+			}
+			t.Errorf("Currencies(%q): want %s first, got %v", q, want, gotCodes)
+		}
+	}
+	if shared := search.Currencies("$"); len(shared) < 5 {
+		t.Fatalf("expected multiple currencies for $, got %d", len(shared))
+	}
+	// Defensive copy check.
+	brl := search.Currencies("BRL")[0]
+	brl.Countries[0] = choros.US
+	if search.Currencies("BRL")[0].Countries[0] != choros.BR {
+		t.Fatal("mutated currency result")
+	}
+	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
+		if got := search.Currencies(q); got != nil {
+			t.Errorf("Currencies(%q) matched %v", q, got)
+		}
+	}
+}
+
+func TestSubdivisions(t *testing.T) {
+	if got := search.Subdivisions("br-sp"); len(got) != 1 || got[0].Code != "BR-SP" {
+		t.Fatalf("Subdivisions(br-sp) = %+v", got)
+	}
+	if got := search.Subdivisions("SP", choros.BR); len(got) != 1 || got[0].Code != "BR-SP" {
+		t.Fatalf("Subdivisions(SP, BR) = %+v", got)
+	}
+	if got := search.Subdivisions("CA", choros.US); len(got) != 1 || got[0].Code != "US-CA" {
+		t.Fatalf("Subdivisions(CA, US) = %+v", got)
+	}
+	if got := search.Subdivisions("US-CA", choros.BR); got != nil {
+		t.Fatalf("Subdivisions(US-CA, BR) = %+v, want nil", got)
+	}
+	if got := search.Subdivisions("São Paulo"); len(got) == 0 || got[0].Code != "BR-SP" {
+		t.Fatalf("Subdivisions(São Paulo) = %+v", got)
+	}
+	if got := search.Subdivisions("sao paulo", choros.BR); len(got) == 0 || got[0].Code != "BR-SP" {
+		t.Fatalf("Subdivisions(sao paulo, BR) = %+v", got)
+	}
+	if got := search.Subdivisions("Cataluña", choros.ES); len(got) == 0 || got[0].Code != "ES-CT" {
+		t.Fatalf("Subdivisions(Cataluña, ES) = %+v", got)
+	}
+	if got := search.Subdivisions("Californai", choros.US); len(got) == 0 || got[0].Code != "US-CA" {
+		t.Fatalf("Subdivisions(Californai, US) = %+v", got)
+	}
+	if got := search.Subdivisions("Georgia", choros.US); len(got) != 1 || got[0].Code != "US-GA" {
+		t.Fatalf("Subdivisions(Georgia, US) = %+v", got)
+	}
+	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
+		if got := search.Subdivisions(q); got != nil {
+			t.Errorf("Subdivisions(%q) matched %v", q, got)
+		}
+	}
+	if got := search.Subdivisions("SP", "ZZ"); got != nil {
+		t.Errorf("Subdivisions with invalid country filter returned %+v", got)
+	}
+	// Multi-country filter.
+	multi := search.Subdivisions("BA", choros.BR, choros.ES)
+	if len(multi) != 2 || multi[0].Code != "BR-BA" || multi[1].Code != "ES-BA" {
+		t.Fatalf("Subdivisions(BA, BR, ES) = %+v", multi)
+	}
+	var _ subdivision.Code = multi[0].Code
+}
+
+func TestTimezones(t *testing.T) {
+	for q, want := range map[string]timezone.ID{
+		"America/Sao_Paulo": "America/Sao_Paulo",
+		"america/sao_paulo": "America/Sao_Paulo",
+		"Asia/Calcutta":     "Asia/Kolkata",
+		"us/eastern":        "America/New_York",
+		"São Paulo":         "America/Sao_Paulo",
+		"calcutta":          "Asia/Kolkata",
+		"kiev":              "Europe/Kyiv",
+		"tokoy":             "Asia/Tokyo",
+		"日本":                "Asia/Tokyo",
+		"new york":          "America/New_York",
+	} {
+		got := search.Timezones(q)
+		if len(got) == 0 || got[0].ID != want {
+			var ids []timezone.ID
+			for _, z := range got {
+				ids = append(ids, z.ID)
+			}
+			t.Errorf("Timezones(%q): want %s first, got %v", q, want, ids)
+		}
+	}
+	// Country name matches all zones in that country.
+	brZones := search.Timezones("Brasil")
+	if !slices.ContainsFunc(brZones, func(z timezone.Zone) bool { return z.ID == "America/Sao_Paulo" }) {
+		t.Fatalf("Timezones(Brasil) missing America/Sao_Paulo: %v", brZones)
+	}
+	// Defensive copy check.
+	sp := search.Timezones("America/Sao_Paulo")[0]
+	sp.Countries[0] = choros.US
+	if search.Timezones("America/Sao_Paulo")[0].Countries[0] != choros.BR {
+		t.Fatal("mutated timezone result")
+	}
+	for _, q := range []string{"", "  ", "!?", "zzzzzzzzzz"} {
+		if got := search.Timezones(q); got != nil {
+			t.Errorf("Timezones(%q) matched %v", q, got)
+		}
 	}
 }

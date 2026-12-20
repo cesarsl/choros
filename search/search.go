@@ -1,5 +1,6 @@
-// Package search finds countries by identifier, flag, calling code or name
-// across all locales available in choros/names.
+// Package search provides ranked, typo-tolerant lookup across countries,
+// subdivisions, currencies, and IANA timezones using identifiers, symbols,
+// aliases, and localized CLDR names from choros/names.
 package search
 
 import (

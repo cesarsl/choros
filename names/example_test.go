@@ -22,3 +22,19 @@ func ExampleByAnyName() {
 	// Output:
 	// DE
 }
+
+func ExampleCurrency() {
+	brl, _ := names.Currency("BRL", "pt")
+	jpy, _ := names.Currency("JPY", "ja")
+	fmt.Printf("BRL(pt)=%s JPY(ja)=%s\n", brl, jpy)
+	// Output:
+	// BRL(pt)=Real brasileiro JPY(ja)=日本円
+}
+
+func ExampleLanguage() {
+	de, _ := names.Language("de", "pt")
+	pt, _ := names.Language("por", "en")
+	fmt.Printf("de(pt)=%s por(en)=%s\n", de, pt)
+	// Output:
+	// de(pt)=alemão por(en)=Portuguese
+}

@@ -22,10 +22,10 @@
 - **Geopolitical & Economic Groupings**: `EU`, `EZ` (Eurozone), `UN` (from CLDR `territoryContainment`), plus `EEA`, `EFTA`, `SCHENGEN`, `SEPA`, `MERCOSUR`, `USMCA`, `ASEAN`, `G7`, `G20`, `OECD`, `NATO`, `BRICS`, `COMMONWEALTH`, and more with typed constants (`group.EU`, `group.SCHENGEN`) (`choros/group`)
 - **ISO 13616 IBAN, ISO 9362 BIC/SWIFT & VAT/Tax ID Validation**: 88 IBAN country specifications with Mod-97-10 validation, `ComputeIBAN`, & print formatting, BIC/SWIFT parsing (`ParseBIC`/`ValidateBIC`), plus 51 country VAT/Tax ID validators including mathematical check digits for 19 countries (`choros/finance`)
 - **Structured Postal Address Metadata**: Country-level address format templates, required/uppercase fields, postal code regexes/examples, localized field types (`ZIP`/`CEP`/`Postcode`, `State`/`Province`/`Prefecture`), field validation (`Validate`), and `Render` from Google `libaddressinput` (`choros/address`)
-- **Unicode CLDR Localized Names**: Per-locale country, UN M.49 region (`Region`), and CLDR group (`Group`) display names plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
+- **Unicode CLDR Localized Names**: Per-locale country, UN M.49 region (`Region`), CLDR group (`Group`), ISO 4217 currency (`Currency`), and ISO 639 language (`Language`) display names plus case-/diacritic-insensitive reverse lookups across 24 CLDR locales (20 base languages + `en-GB`, `es-419`, `pt-PT`, `zh-Hant`) with BCP 47 fallback (`choros/names`)
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, default calendar (`gregorian`, `buddhist`, `persian`, etc.), default numbering system (`latn`, `arab`, `arabext`), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
 - **Public holidays** — Published and calculated calendars for Brazil (national and all 27 federative units), Canada (federal and all 13 provinces and territories), France, Germany (nationwide and all 16 *Länder*), Japan, Portugal, Spain (national and all 19 autonomous communities and cities), the UK (`GB-ENG`, `GB-WLS`, `GB-SCT`, `GB-NIR`) and the US, with national and regional `Calendar` business-day arithmetic and source URLs (`choros/holidays`).
-- **Country search** — Ranked multilingual search by names, codes, demonyms, flags and calling codes (`choros/search`).
+- **Ranked search** — Multilingual, typo-tolerant lookup across countries (`Countries`), ISO 3166-2 subdivisions (`Subdivisions`), ISO 4217 currencies (`Currencies`), and IANA timezones (`Timezones`) (`choros/search`).
 - **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and IEC power plug types (`choros/travel`)
 
 ## Installation
@@ -163,11 +163,16 @@ func main() {
 }
 ```
 
-## Country search
+## Ranked search
 
-`search.Countries` returns a ranked slice of countries. Exact ISO identifiers (`BR`, `BRA`, `076`), flags (`🇯🇵`) and calling codes (`+55`) take precedence. Shared calling codes return all matching countries.
+`choros/search` provides ranked, diacritic-insensitive, typo-tolerant lookup across four catalogs:
 
-Text queries use English and localized names, aliases and demonyms across the supported CLDR locales. Try `Deutschland`, `sao tome` or `Brazilian`. Exact names rank first, followed by prefixes, word prefixes and substrings. Queries of four or more characters also allow one insertion, deletion, substitution or adjacent transposition. Ties sort by alpha-2 code. The first text lookup builds the index.
+- `search.Countries(query)` — Exact ISO alpha/numeric codes, IOC/FIFA codes, `.ccTLD`s, flags (`🇯🇵`) and `+calling` codes take precedence over multilingual CLDR names, aliases and demonyms.
+- `search.Subdivisions(query, countries...)` — Matches ISO 3166-2 codes, optional country-scoped local suffixes (`search.Subdivisions("CA", choros.US)`), and subdivision names (including bracketed alternates such as `Cataluña`).
+- `search.Currencies(query)` — Matches ISO 4217 alpha/numeric codes, symbols (`R$`, `€`), and English/localized CLDR currency names across all 24 locales, preferring active currencies on ties.
+- `search.Timezones(query)` — Matches canonical IANA IDs, legacy IANA aliases (`Asia/Calcutta`, `US/Eastern`), city names (`São Paulo`, `kiev`), zone comments, and (at secondary priority) localized country names.
+
+Text matches rank exact labels first, followed by prefixes, word prefixes, substrings, and one-edit typos (insertion, deletion, substitution, or adjacent transposition) for queries of four or more characters. Indexes build lazily on first use.
 
 ## Holiday coverage
 

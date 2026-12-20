@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net/http"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -15,6 +16,7 @@ func main() {
 	notices := flag.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
 	refresh := flag.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP and US holiday snapshots")
 	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
+	fetchNames := flag.Bool("fetch-names", false, "download CLDR localized currency and language name snapshots into internal/gen/data")
 	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
 	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
 	isoCodesRef := flag.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
@@ -43,6 +45,16 @@ func main() {
 		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef); err != nil {
 			log.Fatalf("fetch failed: %v", err)
 		}
+	}
+	if *fetchNames {
+		client := &http.Client{Timeout: 30 * time.Second}
+		if err := fetchCurrencyNames(dataDir, *cldrRef, client); err != nil {
+			log.Fatalf("fetch-names currencies failed: %v", err)
+		}
+		if err := fetchLanguageNames(dataDir, *cldrRef, client); err != nil {
+			log.Fatalf("fetch-names languages failed: %v", err)
+		}
+		*writeMan = true
 	}
 	if *writeMan {
 		sources := buildUpstreamSources(*isoCodesRef, *cldrRef, *libphoneRef)
@@ -407,12 +419,20 @@ func runGenerator(rootDir, dataDir string) error {
 		return err
 	}
 
-	// 7. Localized Country, Region & Group Names (CLDR localenames-full + parentLocales)
+	// 7. Localized Country, Region, Group, Currency & Language Names (CLDR + parentLocales)
 	validRegions := make(map[string]bool, len(m49Regions))
 	for _, r := range m49Regions {
 		validRegions[r.Code] = true
 	}
-	locNames, err := parseCLDRTerritoryNames(dataDir, supportedNameLocales, seenAlpha2, validRegions)
+	validCurrencies := make(map[string]bool, len(currencies))
+	for _, c := range currencies {
+		validCurrencies[c.Code] = true
+	}
+	validLanguages := make(map[string]bool, len(langs))
+	for _, l := range langs {
+		validLanguages[l.Code] = true
+	}
+	locNames, err := parseCLDRNames(dataDir, supportedNameLocales, seenAlpha2, validRegions, validCurrencies, validLanguages)
 	if err != nil {
 		return err
 	}

@@ -559,19 +559,23 @@ func parseCLDRLikelySubtags(dataDir string) (map[string]string, error) {
 	return out, nil
 }
 
-type genLocalizedTerritories struct {
-	Countries map[string]map[string]genNameEntry
-	Regions   map[string]map[string]string
-	Groups    map[string]map[string]string
+type genLocalizedNames struct {
+	Countries  map[string]map[string]genNameEntry
+	Regions    map[string]map[string]string
+	Groups     map[string]map[string]string
+	Currencies map[string]map[string]string
+	Languages  map[string]map[string]string
 }
 
-// parseCLDRTerritoryNames parses internal/gen/data/cldr_territories_<loc>.json for
-// each supported locale and returns localized country, UN M.49 region, and CLDR group names.
-func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2, validRegions map[string]bool) (genLocalizedTerritories, error) {
-	out := genLocalizedTerritories{
-		Countries: make(map[string]map[string]genNameEntry, len(locales)),
-		Regions:   make(map[string]map[string]string, len(locales)),
-		Groups:    make(map[string]map[string]string, len(locales)),
+// parseCLDRNames parses localized territory, region, group, currency, and language
+// display names across each supported locale.
+func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions, validCurrencies, validLanguages map[string]bool) (genLocalizedNames, error) {
+	out := genLocalizedNames{
+		Countries:  make(map[string]map[string]genNameEntry, len(locales)),
+		Regions:    make(map[string]map[string]string, len(locales)),
+		Groups:     make(map[string]map[string]string, len(locales)),
+		Currencies: make(map[string]map[string]string, len(locales)),
+		Languages:  make(map[string]map[string]string, len(locales)),
 	}
 	validGroups := map[string]bool{"EU": true, "EZ": true, "UN": true}
 	for _, loc := range locales {
@@ -623,6 +627,34 @@ func parseCLDRTerritoryNames(dataDir string, locales []string, validAlpha2, vali
 		out.Countries[loc] = perCountry
 		out.Regions[loc] = perRegion
 		out.Groups[loc] = perGroup
+	}
+
+	var rawCurNames map[string]map[string]string
+	if err := readJSONFile(filepath.Join(dataDir, "cldr_currency_names.json"), &rawCurNames); err != nil {
+		return out, err
+	}
+	for _, loc := range locales {
+		perCur := make(map[string]string, len(rawCurNames[loc]))
+		for code, name := range rawCurNames[loc] {
+			if validCurrencies[code] && name != "" {
+				perCur[code] = name
+			}
+		}
+		out.Currencies[loc] = perCur
+	}
+
+	var rawLangNames map[string]map[string]string
+	if err := readJSONFile(filepath.Join(dataDir, "cldr_language_names.json"), &rawLangNames); err != nil {
+		return out, err
+	}
+	for _, loc := range locales {
+		perLang := make(map[string]string, len(rawLangNames[loc]))
+		for code, name := range rawLangNames[loc] {
+			if validLanguages[code] && name != "" {
+				perLang[code] = name
+			}
+		}
+		out.Languages[loc] = perLang
 	}
 	return out, nil
 }

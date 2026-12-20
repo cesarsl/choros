@@ -1,15 +1,19 @@
-// Package names provides per-locale country and territory display names from Unicode CLDR
-// across 24 locales (20 base languages plus en-GB, es-419, pt-PT, and zh-Hant), with
-// BCP 47 fallback resolution and Unicode case-insensitive reverse lookups.
+// Package names provides per-locale country, region, group, currency, and language
+// display names from Unicode CLDR across 24 locales (20 base languages plus en-GB,
+// es-419, pt-PT, and zh-Hant), with BCP 47 fallback resolution and Unicode
+// case-/diacritic-insensitive reverse lookups.
 package names
 
 import (
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/cesarsl/choros/locale"
 )
 
 // Entry holds the localized CLDR display names for a country or territory in a given locale.
@@ -92,6 +96,23 @@ func SupportedLocales() []choros.LanguageCode {
 	return slices.Clone(supportedLocales)
 }
 
+func lookupLocale[K comparable, V any](table map[choros.LanguageCode]map[K]V, key K, lang choros.LanguageCode) (V, bool) {
+	if entries, ok := table[lang]; ok {
+		if v, found := entries[key]; found {
+			return v, true
+		}
+	}
+	for _, cand := range fallbackChain(lang) {
+		if entries, ok := table[cand]; ok {
+			if v, found := entries[key]; found {
+				return v, true
+			}
+		}
+	}
+	var zero V
+	return zero, false
+}
+
 // Get returns the localized Entry for the given country and BCP 47 language tag,
 // resolving script and region subtags via a BCP 47 fallback chain (for example,
 // "zh-Hant-TW" -> "zh-Hant" -> "zh", or "es-CO" -> "es").
@@ -99,19 +120,7 @@ func Get(code choros.Alpha2, lang choros.LanguageCode) (Entry, bool) {
 	if !code.IsValid() {
 		code = choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))
 	}
-	if entries, ok := byLocale[lang]; ok {
-		if e, found := entries[code]; found {
-			return e, true
-		}
-	}
-	for _, cand := range fallbackChain(lang) {
-		if entries, ok := byLocale[cand]; ok {
-			if e, found := entries[code]; found {
-				return e, true
-			}
-		}
-	}
-	return Entry{}, false
+	return lookupLocale(byLocale, code, lang)
 }
 
 // Country returns the primary localized display name for the given country and BCP 47 tag.
@@ -142,19 +151,7 @@ func Region(code choros.RegionCode, lang choros.LanguageCode) (string, bool) {
 	if !code.IsValid() {
 		code = choros.RegionCode(strings.TrimSpace(string(code)))
 	}
-	if entries, ok := regionsByLocale[lang]; ok {
-		if name, found := entries[code]; found {
-			return name, true
-		}
-	}
-	for _, cand := range fallbackChain(lang) {
-		if entries, ok := regionsByLocale[cand]; ok {
-			if name, found := entries[code]; found {
-				return name, true
-			}
-		}
-	}
-	return "", false
+	return lookupLocale(regionsByLocale, code, lang)
 }
 
 // Group returns the localized CLDR display name for CLDR-recognized grouping codes
@@ -163,17 +160,31 @@ func Group(code group.Code, lang choros.LanguageCode) (string, bool) {
 	if !code.IsValid() {
 		code = group.Code(strings.ToUpper(strings.TrimSpace(string(code))))
 	}
-	if entries, ok := groupsByLocale[lang]; ok {
-		if name, found := entries[code]; found {
-			return name, true
-		}
+	return lookupLocale(groupsByLocale, code, lang)
+}
+
+// Currency returns the localized CLDR display name for the given ISO 4217 currency code
+// (e.g. "BRL" in "pt" -> "Real brasileiro", "JPY" in "ja" -> "日本円") using BCP 47 fallback.
+func Currency(code currency.Code, lang choros.LanguageCode) (string, bool) {
+	if name, ok := lookupLocale(currenciesByLocale, code, lang); ok {
+		return name, true
 	}
-	for _, cand := range fallbackChain(lang) {
-		if entries, ok := groupsByLocale[cand]; ok {
-			if name, found := entries[code]; found {
-				return name, true
-			}
-		}
+	norm := currency.Code(strings.ToUpper(strings.TrimSpace(string(code))))
+	if norm == code {
+		return "", false
+	}
+	return lookupLocale(currenciesByLocale, norm, lang)
+}
+
+// Language returns the localized CLDR display name for the given ISO 639 language code
+// (e.g. "pt" in "en" -> "Portuguese", "de" in "pt" -> "alemão") using BCP 47 fallback.
+// ISO 639-2/3 aliases (such as "por" for "pt") are resolved to their canonical code.
+func Language(code choros.LanguageCode, lang choros.LanguageCode) (string, bool) {
+	if name, ok := lookupLocale(languagesByLocale, code, lang); ok {
+		return name, true
+	}
+	if l, ok := locale.ByLanguage(code); ok && l.Code != code {
+		return lookupLocale(languagesByLocale, l.Code, lang)
 	}
 	return "", false
 }
@@ -228,4 +239,147 @@ func ByAnyName(name string) (choros.Country, bool) {
 		}
 	}
 	return choros.Country{}, false
+}
+
+type reverseIndex[K comparable] struct {
+	byLocale map[choros.LanguageCode]map[string]K
+	byAny    map[string]K
+}
+
+func buildReverseIndex[K ~string](
+	table map[choros.LanguageCode]map[K]string,
+	prefer func(candidate, existing K) bool,
+) reverseIndex[K] {
+	idx := reverseIndex[K]{
+		byLocale: make(map[choros.LanguageCode]map[string]K, len(supportedLocales)),
+		byAny:    make(map[string]K),
+	}
+	insert := func(m map[string]K, k string, code K) {
+		if existing, exists := m[k]; !exists || prefer(code, existing) {
+			m[k] = code
+		}
+	}
+	for _, loc := range supportedLocales {
+		entries := table[loc]
+		codes := make([]K, 0, len(entries))
+		for code := range entries {
+			codes = append(codes, code)
+		}
+		slices.Sort(codes)
+		locIdx := make(map[string]K, len(codes)*2)
+		for _, code := range codes {
+			name := entries[code]
+			if name == "" {
+				continue
+			}
+			k := strings.ToLower(name)
+			insert(locIdx, k, code)
+			insert(idx.byAny, k, code)
+			if folded := textfold.Fold(name); folded != "" && folded != k {
+				insert(locIdx, folded, code)
+				insert(idx.byAny, folded, code)
+			}
+		}
+		idx.byLocale[loc] = locIdx
+	}
+	return idx
+}
+
+func lookupReverse[K comparable](m map[string]K, key, folded string) (K, bool) {
+	if code, ok := m[key]; ok {
+		return code, true
+	}
+	if folded != key {
+		if code, ok := m[folded]; ok {
+			return code, true
+		}
+	}
+	var zero K
+	return zero, false
+}
+
+var currencyReverse = sync.OnceValue(func() reverseIndex[currency.Code] {
+	return buildReverseIndex(currenciesByLocale, func(candidate, existing currency.Code) bool {
+		return len(currency.CountriesFor(candidate)) > 0 && len(currency.CountriesFor(existing)) == 0
+	})
+})
+
+var languageReverse = sync.OnceValue(func() reverseIndex[choros.LanguageCode] {
+	return buildReverseIndex(languagesByLocale, func(candidate, existing choros.LanguageCode) bool {
+		return len(candidate) < len(existing)
+	})
+})
+
+// CurrencyByName looks up a currency.Currency by its localized CLDR display name in
+// the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
+func CurrencyByName(name string, lang choros.LanguageCode) (currency.Currency, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return currency.Currency{}, false
+	}
+	folded := textfold.Fold(key)
+	rev := currencyReverse()
+	if m, ok := rev.byLocale[lang]; ok {
+		if code, found := lookupReverse(m, key, folded); found {
+			return currency.ByCode(code)
+		}
+	}
+	for _, cand := range fallbackChain(lang) {
+		if m, ok := rev.byLocale[cand]; ok {
+			if code, found := lookupReverse(m, key, folded); found {
+				return currency.ByCode(code)
+			}
+		}
+	}
+	return currency.Currency{}, false
+}
+
+// CurrencyByAnyName looks up a currency.Currency by its localized CLDR display name
+// across all supported locales (case- and diacritic-insensitive).
+func CurrencyByAnyName(name string) (currency.Currency, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return currency.Currency{}, false
+	}
+	if code, found := lookupReverse(currencyReverse().byAny, key, textfold.Fold(key)); found {
+		return currency.ByCode(code)
+	}
+	return currency.Currency{}, false
+}
+
+// LanguageByName looks up a locale.Language by its localized CLDR display name in
+// the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
+func LanguageByName(name string, lang choros.LanguageCode) (locale.Language, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return locale.Language{}, false
+	}
+	folded := textfold.Fold(key)
+	rev := languageReverse()
+	if m, ok := rev.byLocale[lang]; ok {
+		if code, found := lookupReverse(m, key, folded); found {
+			return locale.ByLanguage(code)
+		}
+	}
+	for _, cand := range fallbackChain(lang) {
+		if m, ok := rev.byLocale[cand]; ok {
+			if code, found := lookupReverse(m, key, folded); found {
+				return locale.ByLanguage(code)
+			}
+		}
+	}
+	return locale.Language{}, false
+}
+
+// LanguageByAnyName looks up a locale.Language by its localized CLDR display name
+// across all supported locales (case- and diacritic-insensitive).
+func LanguageByAnyName(name string) (locale.Language, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return locale.Language{}, false
+	}
+	if code, found := lookupReverse(languageReverse().byAny, key, textfold.Fold(key)); found {
+		return locale.ByLanguage(code)
+	}
+	return locale.Language{}, false
 }

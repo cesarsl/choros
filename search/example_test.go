@@ -3,6 +3,7 @@ package search_test
 import (
 	"fmt"
 
+	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/search"
 )
 
@@ -17,4 +18,38 @@ func ExampleCountries() {
 	// Brazli -> BR (Brazil)
 	// Deutschland -> DE (Germany)
 	// 🇯🇵 -> JP (Japan)
+}
+
+func ExampleCurrencies() {
+	for _, q := range []string{"R$", "Real brasileiro", "日本円"} {
+		matches := search.Currencies(q)
+		if len(matches) > 0 {
+			fmt.Printf("%s -> %s\n", q, matches[0].Code)
+		}
+	}
+	// Output:
+	// R$ -> BRL
+	// Real brasileiro -> BRL
+	// 日本円 -> JPY
+}
+
+func ExampleSubdivisions() {
+	sp := search.Subdivisions("São Paulo", choros.BR)
+	ca := search.Subdivisions("CA", choros.US)
+	fmt.Printf("%s %s\n", sp[0].Code, ca[0].Code)
+	// Output:
+	// BR-SP US-CA
+}
+
+func ExampleTimezones() {
+	for _, q := range []string{"São Paulo", "calcutta", "tokoy"} {
+		matches := search.Timezones(q)
+		if len(matches) > 0 {
+			fmt.Printf("%s -> %s\n", q, matches[0].ID)
+		}
+	}
+	// Output:
+	// São Paulo -> America/Sao_Paulo
+	// calcutta -> Asia/Kolkata
+	// tokoy -> Asia/Tokyo
 }
