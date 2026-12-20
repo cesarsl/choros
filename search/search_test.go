@@ -190,3 +190,55 @@ func TestTimezones(t *testing.T) {
 		}
 	}
 }
+
+func BenchmarkCurrencies(b *testing.B) {
+	search.Currencies("Real brasileiro")
+	b.ReportAllocs()
+	for b.Loop() {
+		search.Currencies("Real brasileiro")
+	}
+}
+
+func BenchmarkSubdivisions(b *testing.B) {
+	search.Subdivisions("São Paulo", choros.BR)
+	b.ReportAllocs()
+	for b.Loop() {
+		search.Subdivisions("São Paulo", choros.BR)
+	}
+}
+
+func BenchmarkTimezones(b *testing.B) {
+	search.Timezones("São Paulo")
+	b.ReportAllocs()
+	for b.Loop() {
+		search.Timezones("São Paulo")
+	}
+}
+
+func FuzzSearch(f *testing.F) {
+	for _, seed := range []string{"Brasil", "Brazli", "R$", "São Paulo", "calcutta", "日本", "US-CA", "+55", "", "\xff"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, q string) {
+		for _, c := range search.Countries(q) {
+			if !c.Alpha2.IsValid() {
+				t.Fatalf("Countries(%q) returned invalid Alpha2 %q", q, c.Alpha2)
+			}
+		}
+		for _, cur := range search.Currencies(q) {
+			if !currency.IsValid(cur.Code) {
+				t.Fatalf("Currencies(%q) returned invalid currency %q", q, cur.Code)
+			}
+		}
+		for _, sub := range search.Subdivisions(q, choros.BR) {
+			if sub.Country != choros.BR {
+				t.Fatalf("Subdivisions(%q, BR) leaked country %s", q, sub.Country)
+			}
+		}
+		for _, tz := range search.Timezones(q) {
+			if !tz.ID.IsValid() {
+				t.Fatalf("Timezones(%q) returned invalid ID %q", q, tz.ID)
+			}
+		}
+	})
+}

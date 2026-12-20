@@ -298,6 +298,24 @@ func BenchmarkNamesGet(b *testing.B) {
 	}
 }
 
+func BenchmarkNamesCurrency(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, ok := names.Currency(currency.BRL, "pt"); !ok {
+			b.Fatal("expected BRL/pt")
+		}
+	}
+}
+
+func BenchmarkNativeCountry(b *testing.B) {
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, ok := names.NativeCountry(choros.GR); !ok {
+			b.Fatal("expected GR")
+		}
+	}
+}
+
 func FuzzNamesGetAndByName(f *testing.F) {
 	for _, seed := range []struct {
 		code string
@@ -314,14 +332,29 @@ func FuzzNamesGetAndByName(f *testing.F) {
 		f.Add(seed.code, seed.lang, seed.name)
 	}
 	f.Fuzz(func(t *testing.T, code, lang, name string) {
-		_, _ = names.Get(choros.Alpha2(code), choros.LanguageCode(lang))
-		_, _ = names.Country(choros.Alpha2(code), choros.LanguageCode(lang))
-		_, _ = names.Short(choros.Alpha2(code), choros.LanguageCode(lang))
-		if c, ok := names.ByName(name, choros.LanguageCode(lang)); ok && !c.Alpha2.IsValid() {
+		l := choros.LanguageCode(lang)
+		_, _ = names.Get(choros.Alpha2(code), l)
+		_, _ = names.Country(choros.Alpha2(code), l)
+		_, _ = names.Short(choros.Alpha2(code), l)
+		_, _ = names.Currency(currency.Code(code), l)
+		_, _ = names.Language(choros.LanguageCode(code), l)
+		_, _ = names.Script(locale.ScriptCode(code), l)
+		_, _ = names.NativeCountry(choros.Alpha2(code))
+		_, _ = names.NativeLanguage(choros.LanguageCode(code))
+		if c, ok := names.ByName(name, l); ok && !c.Alpha2.IsValid() {
 			t.Fatalf("ByName(%q, %q) returned invalid Alpha2 %q", name, lang, c.Alpha2)
 		}
 		if c, ok := names.ByAnyName(name); ok && !c.Alpha2.IsValid() {
 			t.Fatalf("ByAnyName(%q) returned invalid Alpha2 %q", name, c.Alpha2)
+		}
+		if cur, ok := names.CurrencyByAnyName(name); ok && !currency.IsValid(cur.Code) {
+			t.Fatalf("CurrencyByAnyName(%q) returned invalid code %q", name, cur.Code)
+		}
+		if _, ok := names.LanguageByAnyName(name); ok {
+			_ = ok
+		}
+		if _, ok := names.ScriptByAnyName(name); ok {
+			_ = ok
 		}
 	})
 }

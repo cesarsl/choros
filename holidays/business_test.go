@@ -190,3 +190,39 @@ func TestSubdivisionBusinessDayArithmetic(t *testing.T) {
 		t.Fatalf("expected ErrNoCoverage for BR-ZZ, got %v", err)
 	}
 }
+
+func BenchmarkCalendarIsHoliday(b *testing.B) {
+	cal := holidays.ForSubdivision("DE-BY")
+	d := time.Date(2026, 1, 6, 12, 0, 0, 0, time.UTC)
+	b.ReportAllocs()
+	for b.Loop() {
+		if !cal.IsHoliday(d) {
+			b.Fatal("expected Epiphany")
+		}
+	}
+}
+
+func BenchmarkCalendarAddBusinessDays(b *testing.B) {
+	cal := holidays.ForSubdivision("BR-SP")
+	start := time.Date(2026, 7, 8, 9, 0, 0, 0, time.UTC)
+	b.ReportAllocs()
+	for b.Loop() {
+		if _, err := cal.AddBusinessDays(start, 10); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
+func FuzzForSubdivision(f *testing.F) {
+	for _, seed := range []string{"BR-SP", "de-by", "ES-CT", "CA-QC", "GB-SCT", "US-CA", "", "??"} {
+		f.Add(seed)
+	}
+	d := time.Date(2026, 7, 9, 0, 0, 0, 0, time.UTC)
+	f.Fuzz(func(t *testing.T, code string) {
+		cal := holidays.ForSubdivision(subdivision.Code(code))
+		_ = cal.String()
+		_ = cal.Coverage()
+		_ = cal.IsHoliday(d)
+		_, _ = cal.IsBusinessDay(d)
+	})
+}

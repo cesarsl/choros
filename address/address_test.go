@@ -3,6 +3,7 @@ package address_test
 import (
 	"slices"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/address"
@@ -197,4 +198,28 @@ func TestValidate(t *testing.T) {
 	if got := address.Validate("XX", in); !slices.Equal(got, []address.Issue{{Code: address.UnknownCountry}}) {
 		t.Errorf("unknown country: %v", got)
 	}
+}
+
+func FuzzRenderAndValidate(f *testing.F) {
+	f.Add("JP", "154-0023", "Tokyo", "Setagaya", "Wakabayashi 1-1")
+	f.Add("US", "94043", "Mountain View", "CA", "1600 Amphitheatre Pkwy")
+	f.Add("AX", "22100", "Mariehamn", "", "Torggatan 1")
+	f.Add("XX", "", "", "", "")
+	f.Fuzz(func(t *testing.T, cc, zip, city, state, street string) {
+		in := address.Input{
+			PostalCode:  zip,
+			City:        city,
+			State:       state,
+			StreetLines: []string{street},
+		}
+		_ = address.Validate(choros.Alpha2(cc), in)
+		lines := address.Render(choros.Alpha2(cc), in)
+		if utf8.ValidString(zip) && utf8.ValidString(city) && utf8.ValidString(state) && utf8.ValidString(street) {
+			for _, line := range lines {
+				if !utf8.ValidString(line) {
+					t.Fatalf("Render(%q) produced invalid UTF-8: %q", cc, line)
+				}
+			}
+		}
+	})
 }
