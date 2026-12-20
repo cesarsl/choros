@@ -11,9 +11,10 @@ import (
 type IssueCode string
 
 const (
-	IssueUnknownCountry    IssueCode = "unknown_country"
-	IssueMissingRequired   IssueCode = "missing_required"
-	IssueInvalidPostalCode IssueCode = "invalid_postal_code"
+	IssueUnknownCountry          IssueCode = "unknown_country"
+	IssueMissingRequired         IssueCode = "missing_required"
+	IssueInvalidPostalCode       IssueCode = "invalid_postal_code"
+	IssuePostalCodeStateMismatch IssueCode = "postal_code_state_mismatch"
 )
 
 // Issue identifies an invalid field. Field is empty for IssueUnknownCountry.
@@ -23,8 +24,9 @@ type Issue struct {
 }
 
 // Validate reports missing fields in template requirement order, followed by
-// any malformed postal code. It returns nil on success. It does not verify
-// deliverability or check codes for countries without a postal pattern.
+// any malformed postal code or subdivision/postal-code prefix mismatch. It
+// returns nil on success. It does not verify deliverability or check codes for
+// countries without a postal pattern.
 func Validate(country choros.Alpha2, in Input) []Issue {
 	f, ok := lookupFormat(country)
 	if !ok {
@@ -41,8 +43,12 @@ func Validate(country choros.Alpha2, in Input) []Issue {
 		}
 		issues = append(issues, Issue{Field: field, Code: IssueMissingRequired})
 	}
-	if f.PostalCodePattern != "" && strings.TrimSpace(in.PostalCode) != "" && !ValidatePostalCode(f.Country, in.PostalCode) {
-		issues = append(issues, Issue{Field: FieldPostalCode, Code: IssueInvalidPostalCode})
+	if f.PostalCodePattern != "" && strings.TrimSpace(in.PostalCode) != "" {
+		if !ValidatePostalCode(f.Country, in.PostalCode) {
+			issues = append(issues, Issue{Field: FieldPostalCode, Code: IssueInvalidPostalCode})
+		} else if strings.TrimSpace(in.State) != "" && !ValidateSubdivisionPostalCode(f.Country, in.State, in.PostalCode) {
+			issues = append(issues, Issue{Field: FieldPostalCode, Code: IssuePostalCodeStateMismatch})
+		}
 	}
 	return issues
 }

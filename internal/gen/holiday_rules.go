@@ -10,55 +10,66 @@ import (
 // These sources are reviewed legislation and annual publications. They are
 // separate from the rolling feeds downloaded by fetchCalendars.
 var reviewedSources = map[string]calendarSource{
-	"PT-234":  {"PT", "https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209", "2016-04-01"},
-	"DE-2026": {"DE", "https://www.bundesbank.de/resource/blob/764518/84d26dc9e3e0cc1e6e3042290df060ff/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
-	"DE-2027": {"DE", "https://www.bundesbank.de/resource/blob/764518/3629a4cd43381209f860d4e5a190fede/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
-	"DE-BMI":  {"DE", "https://www.bmi.bund.de/DE/themen/verfassung/staatliche-symbole/nationale-feiertage/nationale-feiertage-node.html", ""},
-	"BR-AC":   {"BR", "https://legis.ac.gov.br/", ""},
-	"BR-AL":   {"BR", "https://sapl.al.al.leg.br/", ""},
-	"BR-AM":   {"BR", "https://sapl.al.am.leg.br/", ""},
-	"BR-AP":   {"BR", "https://al.ap.gov.br/", ""},
-	"BR-BA":   {"BR", "https://www.feiradesantana.ba.gov.br/servico.asp?id=20&link=segov%2Fferiados.asp", ""},
-	"BR-CE":   {"BR", "https://www.al.ce.gov.br/", ""},
-	"BR-DF":   {"BR", "https://www.sinj.df.gov.br/sinj/Norma/48692/Lei_963_12_12_1995.html", "1995-12-12"},
-	"BR-ES":   {"BR", "https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI110102019.html", "2019-07-04"},
-	"BR-MA":   {"BR", "https://legislacao.al.ma.leg.br/", ""},
-	"BR-MS":   {"BR", "https://aacpdappls.net.ms.gov.br/appls/legislacao/", ""},
-	"BR-PA":   {"BR", "https://sapl.alepa.pa.gov.br/", ""},
-	"BR-PB":   {"BR", "https://sapl.al.pb.leg.br/", ""},
-	"BR-PE":   {"BR", "https://legis.alepe.pe.gov.br/texto.aspx?id=27164", "2017-06-08"},
-	"BR-PI":   {"BR", "https://sapl.al.pi.leg.br/", ""},
-	"BR-RJ":   {"BR", "https://www.alerj.rj.gov.br/", ""},
-	"BR-RN":   {"BR", "https://www.al.rn.leg.br/", ""},
-	"BR-RO":   {"BR", "https://sapl.al.ro.leg.br/", ""},
-	"BR-RR":   {"BR", "https://al.rr.leg.br/", ""},
-	"BR-RS":   {"BR", "https://www.al.rs.gov.br/legis/", ""},
-	"BR-SC":   {"BR", "https://leis.alesc.sc.gov.br/html/2004/12906_2004_lei.html", "2004-01-22"},
-	"BR-SE":   {"BR", "https://aleselegis.al.se.leg.br/", ""},
-	"BR-SP":   {"BR", "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html", "1997-03-05"},
-	"BR-TO":   {"BR", "https://www.al.to.leg.br/", ""},
-	"CA-CLC":  {"CA", "https://laws-lois.justice.gc.ca/eng/acts/L-2/page-22.html", ""},
-	"CA-AB":   {"CA", "https://www.alberta.ca/alberta-general-holidays", ""},
-	"CA-BC":   {"CA", "https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/statutory-holidays", ""},
-	"CA-MB":   {"CA", "https://www.gov.mb.ca/labour/standards/doc,gen-holidays-after-april-30-07,factsheet.html", ""},
-	"CA-NB":   {"CA", "https://www2.gnb.ca/content/gnb/en/departments/post-secondary_education_training_and_labour/People/content/EmploymentStandards/PublicHolidays.html", ""},
-	"CA-NL":   {"CA", "https://www.gov.nl.ca/ecc/labour/nonunion/paid-public-holidays/", ""},
-	"CA-NS":   {"CA", "https://novascotia.ca/lae/employmentrights/holidaychart.asp", ""},
-	"CA-NT":   {"CA", "https://www.ece.gov.nt.ca/en/services/employment-standards/statutory-holidays", ""},
-	"CA-NU":   {"CA", "https://www.nu-lso.ca/general-holidays", ""},
-	"CA-ON":   {"CA", "https://www.ontario.ca/document/your-guide-employment-standards-act-0/public-holidays", ""},
-	"CA-PE":   {"CA", "https://www.princeedwardisland.ca/en/information/workforce-advanced-learning-and-population/paid-holidays", ""},
-	"CA-QC":   {"CA", "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/list-paid-statutory-holidays", ""},
-	"CA-SK":   {"CA", "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays", ""},
-	"CA-YT":   {"CA", "https://yukon.ca/en/find-yukon-statutory-holiday", ""},
-	"AT-ARG":  {"AT", "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008541", ""},
-	"BE-WET":  {"BE", "https://www.belgium.be/nl/over_belgie/land/belgie_in_een_notendop/feestdagen", ""},
-	"IT-260":  {"IT", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1949-05-27;260", "1949-05-27"},
-	"IT-151":  {"IT", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-10-08;151", "2025-10-10"},
-	"MX-LFT":  {"MX", "https://www.diputados.gob.mx/LeyesBiblio/ref/lft.htm", ""},
-	"NL-ATW":  {"NL", "https://wetten.overheid.nl/BWBR0002448/", ""},
-	"NZ-HA":   {"NZ", "https://www.legislation.govt.nz/act/public/2003/0129/latest/whole.html", ""},
-	"NZ-MAT":  {"NZ", "https://www.legislation.govt.nz/act/public/2022/0014/latest/whole.html", "2022-04-12"},
+	"PT-234":   {"PT", "https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209", "2016-04-01"},
+	"DE-2026":  {"DE", "https://www.bundesbank.de/resource/blob/764518/84d26dc9e3e0cc1e6e3042290df060ff/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
+	"DE-2027":  {"DE", "https://www.bundesbank.de/resource/blob/764518/3629a4cd43381209f860d4e5a190fede/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
+	"DE-BMI":   {"DE", "https://www.bmi.bund.de/DE/themen/verfassung/staatliche-symbole/nationale-feiertage/nationale-feiertage-node.html", ""},
+	"BR-AC":    {"BR", "https://legis.ac.gov.br/", ""},
+	"BR-AL":    {"BR", "https://sapl.al.al.leg.br/", ""},
+	"BR-AM":    {"BR", "https://sapl.al.am.leg.br/", ""},
+	"BR-AP":    {"BR", "https://al.ap.gov.br/", ""},
+	"BR-BA":    {"BR", "https://www.feiradesantana.ba.gov.br/servico.asp?id=20&link=segov%2Fferiados.asp", ""},
+	"BR-CE":    {"BR", "https://www.al.ce.gov.br/", ""},
+	"BR-DF":    {"BR", "https://www.sinj.df.gov.br/sinj/Norma/48692/Lei_963_12_12_1995.html", "1995-12-12"},
+	"BR-ES":    {"BR", "https://www3.al.es.gov.br/Arquivo/Documents/legislacao/html/LEI110102019.html", "2019-07-04"},
+	"BR-MA":    {"BR", "https://legislacao.al.ma.leg.br/", ""},
+	"BR-MS":    {"BR", "https://aacpdappls.net.ms.gov.br/appls/legislacao/", ""},
+	"BR-PA":    {"BR", "https://sapl.alepa.pa.gov.br/", ""},
+	"BR-PB":    {"BR", "https://sapl.al.pb.leg.br/", ""},
+	"BR-PE":    {"BR", "https://legis.alepe.pe.gov.br/texto.aspx?id=27164", "2017-06-08"},
+	"BR-PI":    {"BR", "https://sapl.al.pi.leg.br/", ""},
+	"BR-RJ":    {"BR", "https://www.alerj.rj.gov.br/", ""},
+	"BR-RN":    {"BR", "https://www.al.rn.leg.br/", ""},
+	"BR-RO":    {"BR", "https://sapl.al.ro.leg.br/", ""},
+	"BR-RR":    {"BR", "https://al.rr.leg.br/", ""},
+	"BR-RS":    {"BR", "https://www.al.rs.gov.br/legis/", ""},
+	"BR-SC":    {"BR", "https://leis.alesc.sc.gov.br/html/2004/12906_2004_lei.html", "2004-01-22"},
+	"BR-SE":    {"BR", "https://aleselegis.al.se.leg.br/", ""},
+	"BR-SP":    {"BR", "https://www.al.sp.gov.br/repositorio/legislacao/lei/1997/compilacao-lei-9497-05.03.1997.html", "1997-03-05"},
+	"BR-TO":    {"BR", "https://www.al.to.leg.br/", ""},
+	"CA-CLC":   {"CA", "https://laws-lois.justice.gc.ca/eng/acts/L-2/page-22.html", ""},
+	"CA-AB":    {"CA", "https://www.alberta.ca/alberta-general-holidays", ""},
+	"CA-BC":    {"CA", "https://www2.gov.bc.ca/gov/content/employment-business/employment-standards-advice/employment-standards/statutory-holidays", ""},
+	"CA-MB":    {"CA", "https://www.gov.mb.ca/labour/standards/doc,gen-holidays-after-april-30-07,factsheet.html", ""},
+	"CA-NB":    {"CA", "https://www2.gnb.ca/content/gnb/en/departments/post-secondary_education_training_and_labour/People/content/EmploymentStandards/PublicHolidays.html", ""},
+	"CA-NL":    {"CA", "https://www.gov.nl.ca/ecc/labour/nonunion/paid-public-holidays/", ""},
+	"CA-NS":    {"CA", "https://novascotia.ca/lae/employmentrights/holidaychart.asp", ""},
+	"CA-NT":    {"CA", "https://www.ece.gov.nt.ca/en/services/employment-standards/statutory-holidays", ""},
+	"CA-NU":    {"CA", "https://www.nu-lso.ca/general-holidays", ""},
+	"CA-ON":    {"CA", "https://www.ontario.ca/document/your-guide-employment-standards-act-0/public-holidays", ""},
+	"CA-PE":    {"CA", "https://www.princeedwardisland.ca/en/information/workforce-advanced-learning-and-population/paid-holidays", ""},
+	"CA-QC":    {"CA", "https://www.cnesst.gouv.qc.ca/en/working-conditions/leave/statutory-holidays/list-paid-statutory-holidays", ""},
+	"CA-SK":    {"CA", "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays", ""},
+	"CA-YT":    {"CA", "https://yukon.ca/en/find-yukon-statutory-holiday", ""},
+	"AT-ARG":   {"AT", "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008541", ""},
+	"BE-WET":   {"BE", "https://www.belgium.be/nl/over_belgie/land/belgie_in_een_notendop/feestdagen", ""},
+	"IT-260":   {"IT", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:1949-05-27;260", "1949-05-27"},
+	"IT-151":   {"IT", "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:legge:2025-10-08;151", "2025-10-10"},
+	"MX-LFT":   {"MX", "https://www.diputados.gob.mx/LeyesBiblio/ref/lft.htm", ""},
+	"NL-ATW":   {"NL", "https://wetten.overheid.nl/BWBR0002448/", ""},
+	"NZ-HA":    {"NZ", "https://www.legislation.govt.nz/act/public/2003/0129/latest/whole.html", ""},
+	"NZ-MAT":   {"NZ", "https://www.legislation.govt.nz/act/public/2022/0014/latest/whole.html", "2022-04-12"},
+	"CL-BCN":   {"CL", "https://www.bcn.cl/leychile/navegar?idNorma=1098409", ""},
+	"CL-21357": {"CL", "https://www.bcn.cl/leychile/navegar?idNorma=1161547", "2021-06-19"},
+	"DK-LOV":   {"DK", "https://www.retsinformation.dk/eli/lta/2023/214", "2023-03-06"},
+	"FI-FIN":   {"FI", "https://almanakka.helsinki.fi/en/flag-days-and-holidays-in-finland.html", ""},
+	"IE-OWTA":  {"IE", "https://www.irishstatutebook.ie/eli/1997/act/20/enacted/en/html", "1997-05-07"},
+	"IE-SI50":  {"IE", "https://www.irishstatutebook.ie/eli/2022/si/50/made/en/html", "2022-02-07"},
+	"NO-LOV":   {"NO", "https://lovdata.no/dokument/NL/lov/1995-02-24-12", ""},
+	"NO-MAY":   {"NO", "https://lovdata.no/dokument/NL/lov/1947-04-26-1", ""},
+	"PL-1951":  {"PL", "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19510040028", ""},
+	"PL-2024":  {"PL", "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20240001965", "2024-12-30"},
+	"SE-SFS":   {"SE", "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-1989253-om-allmanna-helgdagar_sfs-1989-253/", ""},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -761,9 +772,266 @@ func newZealand(year int) []event {
 	return out
 }
 
+// Chile statutory solstice dates for Día Nacional de los Pueblos Indígenas
+// (Ley 21.357, Southern Hemisphere winter solstice in CLT UTC-4).
+var clIndigenousDates = map[int]string{
+	2026: "2026-06-21",
+	2027: "2027-06-21",
+	2028: "2028-06-20",
+	2029: "2029-06-20",
+	2030: "2030-06-21",
+}
+
+// Ley 19.668 Monday-shifting rule for June 29 and October 12.
+func clMondayShift(year int, month time.Month, day int) (string, bool) {
+	d := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+	switch d.Weekday() {
+	case time.Tuesday:
+		return d.AddDate(0, 0, -1).Format(time.DateOnly), true
+	case time.Wednesday:
+		return d.AddDate(0, 0, -2).Format(time.DateOnly), true
+	case time.Thursday:
+		return d.AddDate(0, 0, -3).Format(time.DateOnly), true
+	case time.Friday:
+		return d.AddDate(0, 0, 3).Format(time.DateOnly), true
+	default:
+		return d.Format(time.DateOnly), false
+	}
+}
+
+// Ley 20.299 Friday-shifting rule for October 31.
+func clOct31Shift(year int) (string, bool) {
+	d := time.Date(year, time.October, 31, 0, 0, 0, 0, time.UTC)
+	switch d.Weekday() {
+	case time.Tuesday:
+		return d.AddDate(0, 0, -4).Format(time.DateOnly), true
+	case time.Wednesday:
+		return d.AddDate(0, 0, 2).Format(time.DateOnly), true
+	default:
+		return d.Format(time.DateOnly), false
+	}
+}
+
+func chile(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, src string, observed bool) event {
+		return event{date: date, kind: "National", source: src, name: name, observed: observed, status: "Calculated"}
+	}
+	out := []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Año Nuevo", "CL-BCN", false),
+	}
+	// Ley 20.983: Jan 2 is a holiday when Jan 1 falls on Sunday.
+	if time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC).Weekday() == time.Sunday {
+		out = append(out, ev(fmt.Sprintf("%d-01-02", year), "Feriado adicional Año Nuevo", "CL-BCN", true))
+	}
+	sp, spObs := clMondayShift(year, time.June, 29)
+	col, colObs := clMondayShift(year, time.October, 12)
+	oct31, oct31Obs := clOct31Shift(year)
+	out = append(out,
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Viernes Santo", "CL-BCN", false),
+		ev(easter.AddDate(0, 0, -1).Format(time.DateOnly), "Sábado Santo", "CL-BCN", false),
+		ev(fmt.Sprintf("%d-05-01", year), "Día Nacional del Trabajo", "CL-BCN", false),
+		ev(fmt.Sprintf("%d-05-21", year), "Día de las Glorias Navales", "CL-BCN", false),
+	)
+	if ind, ok := clIndigenousDates[year]; ok {
+		out = append(out, ev(ind, "Día Nacional de los Pueblos Indígenas", "CL-21357", false))
+	}
+	out = append(out,
+		ev(sp, "San Pedro y San Pablo", "CL-BCN", spObs),
+		ev(fmt.Sprintf("%d-07-16", year), "Día de la Virgen del Carmen", "CL-BCN", false),
+		ev(fmt.Sprintf("%d-08-15", year), "Asunción de la Virgen", "CL-BCN", false),
+	)
+	// Ley 20.983: Sep 17 is a holiday when Sep 18 and 19 fall on Saturday and Sunday.
+	if time.Date(year, time.September, 18, 0, 0, 0, 0, time.UTC).Weekday() == time.Saturday {
+		out = append(out, ev(fmt.Sprintf("%d-09-17", year), "Feriado adicional Fiestas Patrias", "CL-BCN", true))
+	}
+	out = append(out,
+		ev(fmt.Sprintf("%d-09-18", year), "Independencia Nacional", "CL-BCN", false),
+		ev(fmt.Sprintf("%d-09-19", year), "Día de las Glorias del Ejército", "CL-BCN", false),
+		ev(col, "Encuentro de Dos Mundos", "CL-BCN", colObs),
+		ev(oct31, "Día Nacional de las Iglesias Evangélicas y Protestantes", "CL-BCN", oct31Obs),
+		ev(fmt.Sprintf("%d-11-01", year), "Todos los Santos", "CL-BCN", false),
+		ev(fmt.Sprintf("%d-12-08", year), "Inmaculada Concepción", "CL-BCN", false),
+		ev(fmt.Sprintf("%d-12-25", year), "Navidad", "CL-BCN", false),
+	)
+	return out
+}
+
+// First Saturday falling on or after the given month/day.
+func saturdayFrom(year int, month time.Month, day int) string {
+	d := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+	offset := (int(time.Saturday) - int(d.Weekday()) + 7) % 7
+	return d.AddDate(0, 0, offset).Format(time.DateOnly)
+}
+
+func lastWeekday(year int, month time.Month, wd time.Weekday) string {
+	d := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC)
+	offset := (int(d.Weekday()) - int(wd) + 7) % 7
+	return d.AddDate(0, 0, -offset).Format(time.DateOnly)
+}
+
+func denmark(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "DK-LOV", name: name, status: "Calculated"}
+	}
+	mov := func(offset int, name string) event {
+		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Nytårsdag"),
+		mov(-3, "Skærtorsdag"),
+		mov(-2, "Langfredag"),
+		mov(0, "Påskedag"),
+		mov(1, "Anden påskedag"),
+		mov(39, "Kristi himmelfartsdag"),
+		mov(49, "Pinsedag"),
+		mov(50, "Anden pinsedag"),
+		ev(fmt.Sprintf("%d-12-25", year), "Juledag"),
+		ev(fmt.Sprintf("%d-12-26", year), "Anden juledag"),
+	}
+}
+
+func finland(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "FI-FIN", name: name, status: "Calculated"}
+	}
+	mov := func(offset int, name string) event {
+		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Uudenvuodenpäivä"),
+		ev(fmt.Sprintf("%d-01-06", year), "Loppiainen"),
+		mov(-2, "Pitkäperjantai"),
+		mov(0, "Pääsiäispäivä"),
+		mov(1, "2. pääsiäispäivä"),
+		ev(fmt.Sprintf("%d-05-01", year), "Vappu"),
+		mov(39, "Helatorstai"),
+		mov(49, "Helluntaipäivä"),
+		ev(saturdayFrom(year, time.June, 20), "Juhannuspäivä"),
+		ev(saturdayFrom(year, time.October, 31), "Pyhäinpäivä"),
+		ev(fmt.Sprintf("%d-12-06", year), "Itsenäisyyspäivä"),
+		ev(fmt.Sprintf("%d-12-25", year), "Joulupäivä"),
+		ev(fmt.Sprintf("%d-12-26", year), "Tapaninpäivä"),
+	}
+}
+
+func ireland(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, src string) event {
+		return event{date: date, kind: "National", source: src, name: name, status: "Calculated"}
+	}
+	// S.I. No. 50/2022: St. Brigid's Day is the first Monday in February,
+	// unless February 1 falls on a Friday (in which case Feb 1 itself).
+	stBrigid := nthWeekday(year, time.February, time.Monday, 1)
+	if time.Date(year, time.February, 1, 0, 0, 0, 0, time.UTC).Weekday() == time.Friday {
+		stBrigid = fmt.Sprintf("%d-02-01", year)
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "New Year's Day", "IE-OWTA"),
+		ev(stBrigid, "St. Brigid's Day", "IE-SI50"),
+		ev(fmt.Sprintf("%d-03-17", year), "St. Patrick's Day", "IE-OWTA"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Easter Monday", "IE-OWTA"),
+		ev(nthWeekday(year, time.May, time.Monday, 1), "May Day", "IE-OWTA"),
+		ev(nthWeekday(year, time.June, time.Monday, 1), "June Bank Holiday", "IE-OWTA"),
+		ev(nthWeekday(year, time.August, time.Monday, 1), "August Bank Holiday", "IE-OWTA"),
+		ev(lastWeekday(year, time.October, time.Monday), "October Bank Holiday", "IE-OWTA"),
+		ev(fmt.Sprintf("%d-12-25", year), "Christmas Day", "IE-OWTA"),
+		ev(fmt.Sprintf("%d-12-26", year), "St. Stephen's Day", "IE-OWTA"),
+	}
+}
+
+func norway(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, src string) event {
+		return event{date: date, kind: "National", source: src, name: name, status: "Calculated"}
+	}
+	mov := func(offset int, name string) event {
+		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name, "NO-LOV")
+	}
+	may17 := fmt.Sprintf("%d-05-17", year)
+	whitMonday := mov(50, "Andre pinsedag")
+	constitution := ev(may17, "Grunnlovsdagen", "NO-MAY")
+	out := []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Første nyttårsdag", "NO-LOV"),
+		mov(-3, "Skjærtorsdag"),
+		mov(-2, "Langfredag"),
+		mov(0, "Første påskedag"),
+		mov(1, "Andre påskedag"),
+		ev(fmt.Sprintf("%d-05-01", year), "Arbeidernes dag", "NO-MAY"),
+	}
+	if whitMonday.date == may17 {
+		constitution.note = whitMonday.name
+		out = append(out, constitution)
+	} else {
+		out = append(out, constitution, whitMonday)
+	}
+	out = append(out,
+		mov(39, "Kristi himmelfartsdag"),
+		mov(49, "Første pinsedag"),
+		ev(fmt.Sprintf("%d-12-25", year), "Første juledag", "NO-LOV"),
+		ev(fmt.Sprintf("%d-12-26", year), "Andre juledag", "NO-LOV"),
+	)
+	return out
+}
+
+func poland(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, src string) event {
+		return event{date: date, kind: "National", source: src, name: name, status: "Calculated"}
+	}
+	mov := func(offset int, name string) event {
+		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name, "PL-1951")
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Nowy Rok", "PL-1951"),
+		ev(fmt.Sprintf("%d-01-06", year), "Święto Trzech Króli", "PL-1951"),
+		mov(0, "Wielkanoc"),
+		mov(1, "Poniedziałek Wielkanocny"),
+		ev(fmt.Sprintf("%d-05-01", year), "Święto Państwowe", "PL-1951"),
+		ev(fmt.Sprintf("%d-05-03", year), "Święto Narodowe Trzeciego Maja", "PL-1951"),
+		mov(49, "Zielone Świątki"),
+		mov(60, "Boże Ciało"),
+		ev(fmt.Sprintf("%d-08-15", year), "Wniebowzięcie Najświętszej Maryi Panny", "PL-1951"),
+		ev(fmt.Sprintf("%d-11-01", year), "Wszystkich Świętych", "PL-1951"),
+		ev(fmt.Sprintf("%d-11-11", year), "Narodowe Święto Niepodległości", "PL-1951"),
+		ev(fmt.Sprintf("%d-12-24", year), "Wigilia Bożego Narodzenia", "PL-2024"),
+		ev(fmt.Sprintf("%d-12-25", year), "Pierwszy dzień Bożego Narodzenia", "PL-1951"),
+		ev(fmt.Sprintf("%d-12-26", year), "Drugi dzień Bożego Narodzenia", "PL-1951"),
+	}
+}
+
+func sweden(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "SE-SFS", name: name, status: "Calculated"}
+	}
+	mov := func(offset int, name string) event {
+		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Nyårsdagen"),
+		ev(fmt.Sprintf("%d-01-06", year), "Trettondedag jul"),
+		mov(-2, "Långfredagen"),
+		mov(0, "Påskdagen"),
+		mov(1, "Annandag påsk"),
+		ev(fmt.Sprintf("%d-05-01", year), "Första maj"),
+		mov(39, "Kristi himmelfärdsdag"),
+		mov(49, "Pingstdagen"),
+		ev(fmt.Sprintf("%d-06-06", year), "Sveriges nationaldag"),
+		ev(saturdayFrom(year, time.June, 20), "Midsommardagen"),
+		ev(saturdayFrom(year, time.October, 31), "Alla helgons dag"),
+		ev(fmt.Sprintf("%d-12-25", year), "Juldagen"),
+		ev(fmt.Sprintf("%d-12-26", year), "Annandag jul"),
+	}
+}
+
 func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	areas := map[string]map[int][]event{
-		"AT": {}, "BE": {}, "CA": {}, "DE": {}, "IT": {}, "MX": {}, "NL": {}, "NZ": {}, "PT": {},
+		"AT": {}, "BE": {}, "CA": {}, "CL": {}, "DE": {}, "DK": {}, "FI": {},
+		"IE": {}, "IT": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {}, "PL": {},
+		"PT": {}, "SE": {},
 	}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
@@ -774,11 +1042,18 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	for year := 2026; year <= 2030; year++ {
 		areas["AT"][year] = austria(year)
 		areas["BE"][year] = belgium(year)
+		areas["CL"][year] = chile(year)
+		areas["DK"][year] = denmark(year)
+		areas["FI"][year] = finland(year)
+		areas["IE"][year] = ireland(year)
 		areas["IT"][year] = italy(year)
 		areas["MX"][year] = mexico(year)
 		areas["NL"][year] = netherlands(year)
+		areas["NO"][year] = norway(year)
 		areas["NZ"][year] = newZealand(year)
+		areas["PL"][year] = poland(year)
 		areas["PT"][year] = portugal(year)
+		areas["SE"][year] = sweden(year)
 		natDE := germanyNational(year)
 		areas["DE"][year] = natDE
 		for _, land := range germanLaender {

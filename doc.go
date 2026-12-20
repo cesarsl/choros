@@ -10,14 +10,14 @@
 // Official() or OfficialSeq() when strictly official ISO 3166-1 entries are required.
 //
 // Subpackages cover specialized domains with zero external dependencies:
-//   - choros/address: Google libaddressinput postal address formats, regexes, and rendering
+//   - choros/address: Google libaddressinput postal address formats (native & Latin), subdivision zip prefixes, regexes, and rendering
 //   - choros/currency: ISO 4217 currencies, minor units, symbols, and historical currencies
 //   - choros/geo: land borders, landlocked/island topology, distances, bearings, and Nearest
 //   - choros/group: geopolitical and economic blocs (EU, EZ, UN, EEA, Schengen, Mercosur, G7, ...)
 //   - choros/holidays: holiday calendars, business days, coverage and sources
 //   - choros/historic: ISO 3166-3 formerly used country codes and successors
 //   - choros/locale: ISO 639 languages, ISO 15924 scripts (LTR/RTL), BCP 47, LikelySubtags, Accept-Language
-//   - choros/names: Unicode CLDR localized country, region, group, currency, language, and script names plus native endonyms across 24 locales
+//   - choros/names: Unicode CLDR localized country, region, group, currency (names & symbols), language, script, and timezone city names plus native endonyms across 24 locales
 //   - choros/phone: Google libphonenumber E.164 parsing, validation, and dialing rules
 //   - choros/preferences: CLDR regional defaults (units, clock, week, business days, date, calendar, numbering)
 //   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, and timezones

@@ -1,7 +1,8 @@
 // Package names provides per-locale country, region, group, currency, language,
-// and script display names plus native endonyms from Unicode CLDR across 24
-// locales (20 base languages plus en-GB, es-419, pt-PT, and zh-Hant), with
-// BCP 47 fallback resolution and Unicode case-/diacritic-insensitive reverse lookups.
+// script, and timezone exemplar-city display names, localized currency symbols,
+// and native endonyms from Unicode CLDR across 24 locales (20 base languages plus
+// en-GB, es-419, pt-PT, and zh-Hant), with BCP 47 fallback resolution and Unicode
+// case-/diacritic-insensitive reverse lookups.
 package names
 
 import (
@@ -14,6 +15,7 @@ import (
 	"github.com/cesarsl/choros/group"
 	"github.com/cesarsl/choros/internal/textfold"
 	"github.com/cesarsl/choros/locale"
+	"github.com/cesarsl/choros/timezone"
 )
 
 // Entry holds the localized CLDR display names for a country or territory in a given locale.
@@ -173,6 +175,34 @@ func Currency(code currency.Code, loc string) (string, bool) {
 		return "", false
 	}
 	return lookupLocale(currenciesByLocale, norm, loc)
+}
+
+// CurrencySymbol returns the localized CLDR symbol for the given ISO 4217 currency code
+// (e.g. "USD" in "en" -> "$", "USD" in "pt" -> "US$", "JPY" in "pt" -> "JP¥") using BCP 47
+// fallback. Returns false when CLDR defines no distinct symbol for the locale.
+func CurrencySymbol(code currency.Code, loc string) (string, bool) {
+	if sym, ok := lookupLocale(currencySymbolsByLocale, code, loc); ok {
+		return sym, true
+	}
+	norm := currency.Code(strings.ToUpper(strings.TrimSpace(string(code))))
+	if norm == code {
+		return "", false
+	}
+	return lookupLocale(currencySymbolsByLocale, norm, loc)
+}
+
+// TimezoneCity returns the localized CLDR exemplar city name for an IANA timezone ID
+// (e.g. "America/Sao_Paulo" in "ja" -> "サンパウロ", "America/New_York" in "pt" -> "Nova York")
+// using BCP 47 fallback. Legacy IANA backward aliases are resolved to canonical IDs.
+func TimezoneCity(id timezone.ID, loc string) (string, bool) {
+	if city, ok := lookupLocale(timezoneCitiesByLocale, id, loc); ok {
+		return city, true
+	}
+	canon, ok := timezone.Canonical(string(id))
+	if !ok || canon == id {
+		return "", false
+	}
+	return lookupLocale(timezoneCitiesByLocale, canon, loc)
 }
 
 // Language returns the localized CLDR display name for the given ISO 639 language code

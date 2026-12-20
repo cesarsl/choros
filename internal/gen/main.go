@@ -16,7 +16,8 @@ func main() {
 	notices := flag.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
 	refresh := flag.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP and US holiday snapshots")
 	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
-	fetchNames := flag.Bool("fetch-names", false, "download CLDR localized currency and language name snapshots into internal/gen/data")
+	fetchNames := flag.Bool("fetch-names", false, "download CLDR localized currency, language, script, timezone city, and endonym snapshots into internal/gen/data")
+	fetchAddress := flag.Bool("fetch-address", false, "download Google libaddressinput snapshot (including lfmt and subdivision zip prefixes) into internal/gen/data")
 	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
 	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
 	isoCodesRef := flag.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
@@ -59,6 +60,16 @@ func main() {
 		}
 		if err := fetchEndonyms(dataDir, *cldrRef, client); err != nil {
 			log.Fatalf("fetch-names endonyms failed: %v", err)
+		}
+		if err := fetchTimezoneCities(dataDir, *cldrRef, client); err != nil {
+			log.Fatalf("fetch-names timezone cities failed: %v", err)
+		}
+		*writeMan = true
+	}
+	if *fetchAddress {
+		client := &http.Client{Timeout: 30 * time.Second}
+		if err := fetchAddressFormats(dataDir, client); err != nil {
+			log.Fatalf("fetch-address failed: %v", err)
 		}
 		*writeMan = true
 	}
@@ -449,7 +460,7 @@ func runGenerator(rootDir, dataDir string) error {
 	for _, s := range scripts {
 		validScripts[s.Code] = true
 	}
-	locNames, err := parseCLDRNames(dataDir, supportedNameLocales, seenAlpha2, validRegions, validCurrencies, validLanguages, validScripts)
+	locNames, err := parseCLDRNames(dataDir, supportedNameLocales, seenAlpha2, validRegions, validCurrencies, validLanguages, validScripts, canonicalZones)
 	if err != nil {
 		return err
 	}
@@ -649,6 +660,22 @@ func runGenerator(rootDir, dataDir string) error {
 	}
 
 	// 12. Structured Postal Address Metadata (Google libaddressinput)
+	validSubCodes := make(map[string]bool, len(subs))
+	for _, s := range subs {
+		validSubCodes[s.Code] = true
+	}
+	splitTilde := func(s string) []string {
+		if s == "" {
+			return nil
+		}
+		return strings.Split(s, "~")
+	}
+	at := func(list []string, idx int) string {
+		if idx < len(list) {
+			return list[idx]
+		}
+		return ""
+	}
 	zz := rawAddresses["ZZ"]
 	if zz.Format == "" {
 		zz.Format = "%N%n%O%n%A%n%C"
@@ -716,9 +743,49 @@ func runGenerator(rootDir, dataDir string) error {
 		if first, _, ok := strings.Cut(zipEx, ","); ok {
 			zipEx = first
 		}
+		latinTmpl := raw.LocalFormat
+		if latinTmpl == tmpl {
+			latinTmpl = ""
+		}
+		var addrSubs []genAddressSubdivision
+		if raw.SubKeys != "" {
+			subKeys := splitTilde(raw.SubKeys)
+			subNames := splitTilde(raw.SubNames)
+			subLNames := splitTilde(raw.SubLNames)
+			subISOIDs := splitTilde(raw.SubISOIDs)
+			subZips := splitTilde(raw.SubZips)
+			subZipExs := splitTilde(raw.SubZipExs)
+			addrSubs = make([]genAddressSubdivision, 0, len(subKeys))
+			for i, key := range subKeys {
+				code := ""
+				if isoID := at(subISOIDs, i); isoID != "" {
+					if cand := c.Alpha2 + "-" + isoID; validSubCodes[cand] {
+						code = cand
+					}
+				}
+				if code == "" {
+					if cand := c.Alpha2 + "-" + key; validSubCodes[cand] {
+						code = cand
+					}
+				}
+				subZipEx := at(subZipExs, i)
+				if first, _, ok := strings.Cut(subZipEx, ","); ok {
+					subZipEx = first
+				}
+				addrSubs = append(addrSubs, genAddressSubdivision{
+					Key:               key,
+					Code:              code,
+					Name:              at(subNames, i),
+					LatinName:         at(subLNames, i),
+					PostalCodePattern: at(subZips, i),
+					PostalCodeExample: subZipEx,
+				})
+			}
+		}
 		addrItems = append(addrItems, genAddress{
 			Country:           c.Alpha2,
 			Template:          tmpl,
+			LatinTemplate:     latinTmpl,
 			Required:          splitFields(req),
 			Uppercase:         splitFields(up),
 			PostalCodePattern: raw.Zip,
@@ -727,6 +794,7 @@ func runGenerator(rootDir, dataDir string) error {
 			StateType:         stateType,
 			LocalityType:      locType,
 			SublocalityType:   sublocType,
+			Subdivisions:      addrSubs,
 		})
 	}
 	if err := emitAddress(filepath.Join(rootDir, "address", "data_gen.go"), addrItems); err != nil {

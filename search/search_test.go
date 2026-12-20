@@ -163,6 +163,9 @@ func TestTimezones(t *testing.T) {
 		"tokoy":             "Asia/Tokyo",
 		"日本":                "Asia/Tokyo",
 		"new york":          "America/New_York",
+		"サンパウロ":             "America/Sao_Paulo",
+		"ニューヨーク":            "America/New_York",
+		"Nova York":         "America/New_York",
 	} {
 		got := search.Timezones(q)
 		if len(got) == 0 || got[0].ID != want {

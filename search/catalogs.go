@@ -48,7 +48,14 @@ var currenciesIndex = sync.OnceValue(func() currencyCatalog {
 		}
 		cat.entries = append(cat.entries, item)
 		if c.Symbol != "" {
-			cat.bySymbol[c.Symbol] = append(cat.bySymbol[c.Symbol], c.Code)
+			if !slices.Contains(cat.bySymbol[c.Symbol], c.Code) {
+				cat.bySymbol[c.Symbol] = append(cat.bySymbol[c.Symbol], c.Code)
+			}
+		}
+		for _, lang := range locales {
+			if sym, ok := names.CurrencySymbol(c.Code, lang); ok && !slices.Contains(cat.bySymbol[sym], c.Code) {
+				cat.bySymbol[sym] = append(cat.bySymbol[sym], c.Code)
+			}
 		}
 	}
 	for sym, codes := range cat.bySymbol {
@@ -325,6 +332,7 @@ var timezonesIndex = sync.OnceValue(func() tzCatalog {
 		exactByLower:  make(map[string]timezone.ID),
 		countryLabels: cLabels,
 	}
+	locales := names.SupportedLocales()
 	for z := range timezone.AllSeq() {
 		item := tzEntry{
 			id:        z.ID,
@@ -335,6 +343,13 @@ var timezonesIndex = sync.OnceValue(func() tzCatalog {
 		for _, alias := range timezone.Aliases(z.ID) {
 			cat.exactByLower[strings.ToLower(alias)] = z.ID
 			addZoneLabels(&item.labels, alias)
+		}
+		for _, lang := range locales {
+			if city, ok := names.TimezoneCity(z.ID, lang); ok {
+				if s := normalize(city); s != "" && !slices.Contains(item.labels, s) {
+					item.labels = append(item.labels, s)
+				}
+			}
 		}
 		if z.Comment != "" {
 			if s := normalize(z.Comment); s != "" && !slices.Contains(item.labels, s) {

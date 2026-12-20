@@ -11,6 +11,8 @@ import (
 
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/internal/regcache"
+	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/cesarsl/choros/subdivision"
 )
 
 // Field identifies a structured address component using libaddressinput field tokens.
@@ -31,6 +33,7 @@ const (
 type Format struct {
 	Country           choros.Alpha2 `json:"country"`
 	Template          string        `json:"template"`
+	LatinTemplate     string        `json:"latin_template,omitempty"`
 	Required          []Field       `json:"required,omitempty"`
 	Uppercase         []Field       `json:"uppercase,omitempty"`
 	PostalCodePattern string        `json:"postal_code_pattern,omitempty"`
@@ -39,6 +42,18 @@ type Format struct {
 	StateType         string        `json:"state_type,omitempty"`
 	LocalityType      string        `json:"locality_type,omitempty"`
 	SublocalityType   string        `json:"sublocality_type,omitempty"`
+}
+
+// SubdivisionFormat holds subdivision-level postal metadata from Google libaddressinput,
+// linking administrative keys and localized/Latin names to ISO 3166-2 codes (when available)
+// and postal-code prefix patterns.
+type SubdivisionFormat struct {
+	Key               string           `json:"key"`
+	Code              subdivision.Code `json:"code,omitempty"`
+	Name              string           `json:"name,omitempty"`
+	LatinName         string           `json:"latin_name,omitempty"`
+	PostalCodePattern string           `json:"postal_code_pattern,omitempty"`
+	PostalCodeExample string           `json:"postal_code_example,omitempty"`
 }
 
 // Input provides structured address fields for Render and Validate.
@@ -129,7 +144,59 @@ func RequiresField(country choros.Alpha2, field Field) bool {
 	return slices.Contains(f.Required, field)
 }
 
-var postalRegexpCache regcache.Cache[choros.Alpha2]
+var (
+	postalRegexpCache    regcache.Cache[choros.Alpha2]
+	subPostalRegexpCache regcache.Cache[string]
+)
+
+// Subdivisions returns a copy of the subdivision-level postal metadata for country
+// from Google libaddressinput, or nil when no subdivision list is defined.
+func Subdivisions(country choros.Alpha2) []SubdivisionFormat {
+	f, ok := lookupFormat(country)
+	if !ok {
+		return nil
+	}
+	return slices.Clone(subdivisionsByCountry[f.Country])
+}
+
+func lookupSubdivision(country choros.Alpha2, state string) (SubdivisionFormat, bool) {
+	list := subdivisionsByCountry[country]
+	if len(list) == 0 {
+		return SubdivisionFormat{}, false
+	}
+	trimmed := strings.TrimSpace(state)
+	if trimmed == "" {
+		return SubdivisionFormat{}, false
+	}
+	upper := strings.ToUpper(trimmed)
+	for _, s := range list {
+		if s.Key == trimmed || strings.ToUpper(s.Key) == upper {
+			return s, true
+		}
+		if s.Code != "" {
+			codeStr := string(s.Code)
+			if codeStr == upper {
+				return s, true
+			}
+			if _, suffix, ok := strings.Cut(codeStr, "-"); ok && suffix == upper {
+				return s, true
+			}
+		}
+	}
+	folded := textfold.Fold(trimmed)
+	if folded == "" {
+		return SubdivisionFormat{}, false
+	}
+	for _, s := range list {
+		if s.Name != "" && textfold.Fold(s.Name) == folded {
+			return s, true
+		}
+		if s.LatinName != "" && textfold.Fold(s.LatinName) == folded {
+			return s, true
+		}
+	}
+	return SubdivisionFormat{}, false
+}
 
 // ValidatePostalCode validates code against country's libaddressinput postal code regex.
 func ValidatePostalCode(country choros.Alpha2, code string) bool {
@@ -144,6 +211,25 @@ func ValidatePostalCode(country choros.Alpha2, code string) bool {
 	return postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, trimmed)
 }
 
+// ValidateSubdivisionPostalCode reports whether code satisfies both country's
+// full postal code regex and the subdivision's libaddressinput postal-code prefix
+// pattern when state matches a subdivision that defines one.
+func ValidateSubdivisionPostalCode(country choros.Alpha2, state, code string) bool {
+	f, ok := lookupFormat(country)
+	if !ok || f.PostalCodePattern == "" {
+		return false
+	}
+	trimmed := strings.TrimSpace(code)
+	if trimmed == "" || !postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, trimmed) {
+		return false
+	}
+	sub, ok := lookupSubdivision(f.Country, state)
+	if !ok || sub.PostalCodePattern == "" {
+		return true
+	}
+	return subPostalRegexpCache.MatchPrefix(string(f.Country)+":"+sub.Key, sub.PostalCodePattern, trimmed)
+}
+
 // Render formats a structured Input into display lines following country's
 // libaddressinput template, applying uppercase rules and omitting empty lines.
 func Render(country choros.Alpha2, in Input) []string {
@@ -151,12 +237,31 @@ func Render(country choros.Alpha2, in Input) []string {
 	if !ok {
 		f = Format{Template: "%N%n%O%n%A%n%C"}
 	}
+	return renderWithTemplate(f.Template, f.Uppercase, in)
+}
+
+// RenderLatin formats a structured Input using country's Latin/romanized
+// libaddressinput template (lfmt) when defined (e.g. JP, CN, KR, TW), falling
+// back to Template otherwise.
+func RenderLatin(country choros.Alpha2, in Input) []string {
+	f, ok := lookupFormat(country)
+	if !ok {
+		f = Format{Template: "%N%n%O%n%A%n%C"}
+	}
+	tmpl := f.LatinTemplate
+	if tmpl == "" {
+		tmpl = f.Template
+	}
+	return renderWithTemplate(tmpl, f.Uppercase, in)
+}
+
+func renderWithTemplate(tmpl string, uppercase []Field, in Input) []string {
 	formatField := func(field Field, s string) string {
 		s = strings.TrimSpace(s)
 		if s == "" {
 			return ""
 		}
-		if slices.Contains(f.Uppercase, field) {
+		if slices.Contains(uppercase, field) {
 			return strings.ToUpper(s)
 		}
 		return s
@@ -191,7 +296,7 @@ func Render(country choros.Alpha2, in Input) []string {
 
 	var out []string
 	streetJoined := strings.Join(streetLines, ", ")
-	for rawLine := range strings.SplitSeq(f.Template, "%n") {
+	for rawLine := range strings.SplitSeq(tmpl, "%n") {
 		// Street line token expands into one output line per non-empty street line.
 		if rawLine == "%A" {
 			out = append(out, streetLines...)

@@ -198,6 +198,34 @@ func TestValidate(t *testing.T) {
 	if got := address.Validate("XX", in); !slices.Equal(got, []address.Issue{{Code: address.IssueUnknownCountry}}) {
 		t.Errorf("unknown country: %v", got)
 	}
+
+	// Subdivision-level postal prefix validation.
+	mismatchUS := address.Input{StreetLines: []string{"1 Main St"}, City: "San Francisco", State: "CA", PostalCode: "10001"}
+	if got := address.Validate(choros.US, mismatchUS); !slices.Equal(got, []address.Issue{{Field: address.FieldPostalCode, Code: address.IssuePostalCodeStateMismatch}}) {
+		t.Errorf("US CA/10001 mismatch = %v", got)
+	}
+	if !address.ValidateSubdivisionPostalCode(choros.BR, "SP", "01310-100") || address.ValidateSubdivisionPostalCode(choros.BR, "SP", "20040-002") {
+		t.Fatal("unexpected BR-SP CEP prefix validation")
+	}
+	if !address.ValidateSubdivisionPostalCode(choros.BR, "São Paulo", "13000-000") || !address.ValidateSubdivisionPostalCode(choros.BR, "BR-RJ", "20040-002") {
+		t.Fatal("expected normalized state name / ISO code match")
+	}
+	if !address.ValidateSubdivisionPostalCode(choros.JP, "Tokyo", "154-0023") || address.ValidateSubdivisionPostalCode(choros.JP, "Tokyo", "530-0001") {
+		t.Fatal("unexpected JP Tokyo postal prefix validation")
+	}
+	if subs := address.Subdivisions(choros.BR); len(subs) != 27 || subs[0].Code != "BR-AC" {
+		t.Fatalf("unexpected BR Subdivisions: len=%d first=%+v", len(subs), subs[0])
+	}
+	// RenderLatin uses lfmt when defined (JP), falling back to Template otherwise (US).
+	jpLatin := address.RenderLatin(choros.JP, address.Input{
+		Name:        "Taro Yamada",
+		StreetLines: []string{"1-1 Wakabayashi"},
+		State:       "Tokyo",
+		PostalCode:  "154-0023",
+	})
+	if !slices.Equal(jpLatin, []string{"Taro Yamada", "1-1 Wakabayashi, TOKYO", "154-0023"}) {
+		t.Fatalf("RenderLatin(JP) = %#v", jpLatin)
+	}
 }
 
 func FuzzRenderAndValidate(f *testing.F) {

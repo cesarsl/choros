@@ -207,6 +207,26 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 	if _, ok := names.LanguageByAnyName("KlingoneseXYZ"); ok {
 		t.Fatal("expected KlingoneseXYZ to fail")
 	}
+
+	// Localized currency symbols and timezone exemplar cities.
+	if sym, ok := names.CurrencySymbol(currency.USD, "en"); !ok || sym != "$" {
+		t.Fatalf("CurrencySymbol(USD, en) = (%q, %v), want $", sym, ok)
+	}
+	if sym, ok := names.CurrencySymbol(currency.USD, "pt"); !ok || sym != "US$" {
+		t.Fatalf("CurrencySymbol(USD, pt) = (%q, %v), want US$", sym, ok)
+	}
+	if sym, ok := names.CurrencySymbol("jpy", "pt-BR"); !ok || sym != "JP¥" {
+		t.Fatalf("CurrencySymbol(jpy, pt-BR) = (%q, %v), want JP¥", sym, ok)
+	}
+	if city, ok := names.TimezoneCity("America/Sao_Paulo", "ja"); !ok || city != "サンパウロ" {
+		t.Fatalf("TimezoneCity(America/Sao_Paulo, ja) = (%q, %v)", city, ok)
+	}
+	if city, ok := names.TimezoneCity("America/New_York", "pt"); !ok || city != "Nova York" {
+		t.Fatalf("TimezoneCity(America/New_York, pt) = (%q, %v)", city, ok)
+	}
+	if city, ok := names.TimezoneCity("Asia/Calcutta", "ja"); !ok || city != "コルカタ" {
+		t.Fatalf("TimezoneCity(Asia/Calcutta, ja) = (%q, %v)", city, ok)
+	}
 }
 
 func TestScriptsEndonymsAndTags(t *testing.T) {

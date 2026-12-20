@@ -42,8 +42,8 @@ func TestCoverageBoundaries(t *testing.T) {
 	if _, err := zero.IsBusinessDay(last); !errors.Is(err, holidays.ErrNoCoverage) || err.Error() != "holidays: no calendar coverage in "+last.Format("2006") {
 		t.Fatalf("zero Calendar error = %v", err)
 	}
-	if len(holidays.SupportedCountries()) != 15 {
-		t.Fatalf("SupportedCountries() = %d, want 15", len(holidays.SupportedCountries()))
+	if len(holidays.SupportedCountries()) != 22 {
+		t.Fatalf("SupportedCountries() = %d, want 22", len(holidays.SupportedCountries()))
 	}
 	if len(holidays.SupportedSubdivisions()) != 79 {
 		t.Fatalf("SupportedSubdivisions() = %d, want 79", len(holidays.SupportedSubdivisions()))
@@ -77,9 +77,9 @@ func TestHolidayArithmetic(t *testing.T) {
 		t.Fatal(got, err)
 	}
 	for _, country := range []choros.Alpha2{
-		choros.AT, choros.BE, choros.BR, choros.CA, choros.DE, choros.ES,
-		choros.FR, choros.GB, choros.IT, choros.JP, choros.MX, choros.NL,
-		choros.NZ, choros.PT, choros.US,
+		choros.AT, choros.BE, choros.BR, choros.CA, choros.CL, choros.DE, choros.DK,
+		choros.ES, choros.FI, choros.FR, choros.GB, choros.IE, choros.IT, choros.JP,
+		choros.MX, choros.NL, choros.NO, choros.NZ, choros.PL, choros.PT, choros.SE, choros.US,
 	} {
 		a := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
 		b := a.AddDate(1, 0, 0)
@@ -201,6 +201,37 @@ func TestSubdivisionBusinessDayArithmetic(t *testing.T) {
 	}
 	if _, err := holidays.ForSubdivision("BR-ZZ").AddBusinessDays(a, 1); !errors.Is(err, holidays.ErrNoCoverage) {
 		t.Fatalf("expected ErrNoCoverage for BR-ZZ, got %v", err)
+	}
+}
+
+func TestNewStatutoryCountries(t *testing.T) {
+	// Chile: solstice shifts to June 20 in 2028/2029, Sept 17 extra day in 2027,
+	// Oct 31 shifts to Fri Oct 27 (2028) and Fri Nov 2 (2029), June 29 shifts Mon.
+	for _, date := range []string{"2026-06-21", "2027-09-17", "2028-06-20", "2028-10-27", "2029-06-20", "2029-11-02"} {
+		d, _ := time.Parse(time.DateOnly, date)
+		if !holidays.IsHoliday(choros.CL, d) {
+			t.Errorf("expected CL holiday on %s", date)
+		}
+	}
+	if !holidays.IsHoliday(choros.PL, time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)) {
+		t.Error("expected PL Wigilia (2026-12-24)")
+	}
+	if len(holidays.ByCountry(choros.PL, 2026)) != 14 {
+		t.Errorf("PL 2026 count = %d, want 14", len(holidays.ByCountry(choros.PL, 2026)))
+	}
+	if len(holidays.ByCountry(choros.DK, 2026)) != 10 {
+		t.Errorf("DK 2026 count = %d, want 10 (Store bededag abolished)", len(holidays.ByCountry(choros.DK, 2026)))
+	}
+	if len(holidays.ByCountry(choros.FI, 2026)) != 13 || len(holidays.ByCountry(choros.SE, 2026)) != 13 {
+		t.Error("expected 13 holidays for FI and SE in 2026")
+	}
+	// Ireland S.I. No. 50/2022: St. Brigid's Day is Friday Feb 1 in 2030.
+	if !holidays.IsHoliday(choros.IE, time.Date(2030, 2, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Error("expected IE St. Brigid's Day on 2030-02-01")
+	}
+	// Norway 2027: May 17 (Grunnlovsdagen) coincides with Andre pinsedag.
+	if no2027 := holidays.ByCountry(choros.NO, 2027); len(no2027) != 11 {
+		t.Errorf("NO 2027 count = %d, want 11 (May 17 coincides with Andre pinsedag)", len(no2027))
 	}
 }
 

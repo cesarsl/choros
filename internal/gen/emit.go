@@ -606,7 +606,7 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string) erro
 
 func emitNames(path string, locales []string, data genLocalizedNames, parentLocales map[string]string) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "names", "github.com/cesarsl/choros", "github.com/cesarsl/choros/group", "github.com/cesarsl/choros/locale")
+	emitHeader(&buf, "names", "github.com/cesarsl/choros", "github.com/cesarsl/choros/group", "github.com/cesarsl/choros/locale", "github.com/cesarsl/choros/timezone")
 
 	sortedLocales := slices.Clone(locales)
 	slices.Sort(sortedLocales)
@@ -720,6 +720,34 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 		fmt.Fprintf(&buf, "\t%q: {\n", loc)
 		for _, code := range sortedMapKeys(perCur) {
 			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perCur[code])
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var currencySymbolsByLocale = map[string]map[choros.CurrencyCode]string{\n")
+	for _, loc := range sortedLocales {
+		perSym := data.CurrencySymbols[loc]
+		if len(perSym) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", loc)
+		for _, code := range sortedMapKeys(perSym) {
+			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perSym[code])
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var timezoneCitiesByLocale = map[string]map[timezone.ID]string{\n")
+	for _, loc := range sortedLocales {
+		perTZ := data.TimezoneCities[loc]
+		if len(perTZ) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", loc)
+		for _, id := range sortedMapKeys(perTZ) {
+			fmt.Fprintf(&buf, "\t\t%q: %q,\n", id, perTZ[id])
 		}
 		buf.WriteString("\t},\n")
 	}
@@ -940,9 +968,19 @@ func emitGeo(path string, borders map[string][]string, landlocked []string) erro
 	return writeFormattedGo(path, buf.Bytes())
 }
 
+type genAddressSubdivision struct {
+	Key               string
+	Code              string
+	Name              string
+	LatinName         string
+	PostalCodePattern string
+	PostalCodeExample string
+}
+
 type genAddress struct {
 	Country           string
 	Template          string
+	LatinTemplate     string
 	Required          []string
 	Uppercase         []string
 	PostalCodePattern string
@@ -951,6 +989,7 @@ type genAddress struct {
 	StateType         string
 	LocalityType      string
 	SublocalityType   string
+	Subdivisions      []genAddressSubdivision
 }
 
 func emitAddress(path string, items []genAddress) error {
@@ -961,6 +1000,9 @@ func emitAddress(path string, items []genAddress) error {
 	buf.WriteString("var allFormats = []Format{\n")
 	for i, a := range items {
 		fmt.Fprintf(&buf, "\t{Country: %q, Template: %q", a.Country, a.Template)
+		if a.LatinTemplate != "" {
+			fmt.Fprintf(&buf, ", LatinTemplate: %q", a.LatinTemplate)
+		}
 		if len(a.Required) > 0 {
 			fmt.Fprintf(&buf, ", Required: %s", formatStringSlice("Field", a.Required))
 		}
@@ -991,6 +1033,35 @@ func emitAddress(path string, items []genAddress) error {
 	buf.WriteString("}\n\n")
 
 	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
+
+	buf.WriteString("var subdivisionsByCountry = map[choros.Alpha2][]SubdivisionFormat{\n")
+	for _, a := range items {
+		if len(a.Subdivisions) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", a.Country)
+		for _, s := range a.Subdivisions {
+			fmt.Fprintf(&buf, "\t\t{Key: %q", s.Key)
+			if s.Code != "" {
+				fmt.Fprintf(&buf, ", Code: %q", s.Code)
+			}
+			if s.Name != "" {
+				fmt.Fprintf(&buf, ", Name: %q", s.Name)
+			}
+			if s.LatinName != "" {
+				fmt.Fprintf(&buf, ", LatinName: %q", s.LatinName)
+			}
+			if s.PostalCodePattern != "" {
+				fmt.Fprintf(&buf, ", PostalCodePattern: %q", s.PostalCodePattern)
+			}
+			if s.PostalCodeExample != "" {
+				fmt.Fprintf(&buf, ", PostalCodeExample: %q", s.PostalCodeExample)
+			}
+			buf.WriteString("},\n")
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
 
 	return writeFormattedGo(path, buf.Bytes())
 }

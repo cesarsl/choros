@@ -144,6 +144,9 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef str
 	if err := fetchEndonyms(dataDir, cldrRef, client); err != nil {
 		return err
 	}
+	if err := fetchTimezoneCities(dataDir, cldrRef, client); err != nil {
+		return err
+	}
 	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, sources)
 }
 
@@ -277,6 +280,7 @@ func fetchCurrencyNames(dataDir, cldrRef string, client *http.Client) error {
 
 	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-numbers-full/main", cldrRef)
 	out := make(map[string]map[string]string, len(supportedNameLocales))
+	symbols := make(map[string]map[string]string, len(supportedNameLocales))
 	for _, loc := range supportedNameLocales {
 		url := fmt.Sprintf("%s/%s/currencies.json", base, loc)
 		resp, err := client.Get(url)
@@ -296,6 +300,7 @@ func fetchCurrencyNames(dataDir, cldrRef string, client *http.Client) error {
 				Numbers struct {
 					Currencies map[string]struct {
 						DisplayName string `json:"displayName"`
+						Symbol      string `json:"symbol"`
 					} `json:"currencies"`
 				} `json:"numbers"`
 			} `json:"main"`
@@ -308,12 +313,22 @@ func fetchCurrencyNames(dataDir, cldrRef string, client *http.Client) error {
 			return fmt.Errorf("parse %s: missing main.%s", url, loc)
 		}
 		perLoc := make(map[string]string, len(valid))
+		perSym := make(map[string]string)
 		for code, cur := range entry.Numbers.Currencies {
-			if valid[code] && cur.DisplayName != "" {
+			if !valid[code] {
+				continue
+			}
+			if cur.DisplayName != "" {
 				perLoc[code] = cur.DisplayName
+			}
+			if cur.Symbol != "" && cur.Symbol != code {
+				perSym[code] = cur.Symbol
 			}
 		}
 		out[loc] = perLoc
+		if len(perSym) > 0 {
+			symbols[loc] = perSym
+		}
 	}
 	b, err := json.MarshalIndent(out, "", "  ")
 	if err != nil {
@@ -322,7 +337,17 @@ func fetchCurrencyNames(dataDir, cldrRef string, client *http.Client) error {
 	b = append(b, '\n')
 	dest := filepath.Join(dataDir, "cldr_currency_names.json")
 	fmt.Printf("wrote %d CLDR currency name locales -> %s\n", len(out), dest)
-	return os.WriteFile(dest, b, 0o644)
+	if err := os.WriteFile(dest, b, 0o644); err != nil {
+		return err
+	}
+	sb, err := json.MarshalIndent(symbols, "", "  ")
+	if err != nil {
+		return err
+	}
+	sb = append(sb, '\n')
+	symDest := filepath.Join(dataDir, "cldr_currency_symbols.json")
+	fmt.Printf("wrote %d CLDR currency symbol locales -> %s\n", len(symbols), symDest)
+	return os.WriteFile(symDest, sb, 0o644)
 }
 
 func fetchLanguageNames(dataDir, cldrRef string, client *http.Client) error {
@@ -642,8 +667,102 @@ func fetchEndonyms(dataDir, cldrRef string, client *http.Client) error {
 	return os.WriteFile(dest, b, 0o644)
 }
 
+func extractExemplarCities(node map[string]any, prefix string, validZones map[string]bool, aliases map[string]string, dst map[string]string) {
+	for key, val := range node {
+		child, ok := val.(map[string]any)
+		if !ok {
+			continue
+		}
+		full := key
+		if prefix != "" {
+			full = prefix + "/" + key
+		}
+		if cityRaw, hasCity := child["exemplarCity"]; hasCity {
+			if city, ok := cityRaw.(string); ok && city != "" {
+				canon := full
+				if !validZones[canon] {
+					if mapped, ok := aliases[canon]; ok && validZones[mapped] {
+						canon = mapped
+					} else {
+						continue
+					}
+				}
+				// Prefer the canonical ID's own exemplarCity over a legacy alias entry.
+				if _, exists := dst[canon]; !exists || full == canon {
+					dst[canon] = city
+				}
+			}
+			continue
+		}
+		extractExemplarCities(child, full, validZones, aliases, dst)
+	}
+}
+
+func fetchTimezoneCities(dataDir, cldrRef string, client *http.Client) error {
+	zones, _, err := parseZone1970(dataDir)
+	if err != nil {
+		return err
+	}
+	validZones := make(map[string]bool, len(zones))
+	for _, z := range zones {
+		validZones[z.ID] = true
+	}
+	aliases, err := parseTZBackward(dataDir, validZones)
+	if err != nil {
+		return err
+	}
+
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-dates-full/main", cldrRef)
+	out := make(map[string]map[string]string, len(supportedNameLocales))
+	for _, loc := range supportedNameLocales {
+		url := fmt.Sprintf("%s/%s/timeZoneNames.json", base, loc)
+		resp, err := client.Get(url)
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", url, err)
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if readErr != nil {
+			return fmt.Errorf("read %s: %w", url, readErr)
+		}
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+		}
+		var raw struct {
+			Main map[string]struct {
+				Dates struct {
+					TimeZoneNames struct {
+						Zone map[string]any `json:"zone"`
+					} `json:"timeZoneNames"`
+				} `json:"dates"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(body, &raw); err != nil {
+			return fmt.Errorf("parse %s: %w", url, err)
+		}
+		entry, ok := raw.Main[loc]
+		if !ok {
+			return fmt.Errorf("parse %s: missing main.%s", url, loc)
+		}
+		perLoc := make(map[string]string, len(validZones))
+		extractExemplarCities(entry.Dates.TimeZoneNames.Zone, "", validZones, aliases, perLoc)
+		if len(perLoc) > 0 {
+			out[loc] = perLoc
+		}
+	}
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_timezone_cities.json")
+	fmt.Printf("wrote %d CLDR timezone city locales -> %s\n", len(out), dest)
+	return os.WriteFile(dest, b, 0o644)
+}
+
 type rawAddressEntry struct {
 	Format              string `json:"fmt,omitempty"`
+	LocalFormat         string `json:"lfmt,omitempty"`
 	Require             string `json:"require,omitempty"`
 	Upper               string `json:"upper,omitempty"`
 	Zip                 string `json:"zip,omitempty"`
@@ -652,6 +771,12 @@ type rawAddressEntry struct {
 	StateNameType       string `json:"state_name_type,omitempty"`
 	LocalityNameType    string `json:"locality_name_type,omitempty"`
 	SublocalityNameType string `json:"sublocality_name_type,omitempty"`
+	SubKeys             string `json:"sub_keys,omitempty"`
+	SubNames            string `json:"sub_names,omitempty"`
+	SubLNames           string `json:"sub_lnames,omitempty"`
+	SubISOIDs           string `json:"sub_isoids,omitempty"`
+	SubZips             string `json:"sub_zips,omitempty"`
+	SubZipExs           string `json:"sub_zipexs,omitempty"`
 }
 
 func fetchAddressFormats(dataDir string, client *http.Client) error {

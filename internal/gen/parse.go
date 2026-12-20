@@ -564,22 +564,26 @@ type genLocalizedNames struct {
 	Regions         map[string]map[string]string
 	Groups          map[string]map[string]string
 	Currencies      map[string]map[string]string
+	CurrencySymbols map[string]map[string]string
 	Languages       map[string]map[string]string
 	Scripts         map[string]map[string]string
+	TimezoneCities  map[string]map[string]string
 	NativeCountries map[string]string
 	NativeLanguages map[string]string
 }
 
 // parseCLDRNames parses localized territory, region, group, currency, language,
-// script display names, and native endonyms.
-func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions, validCurrencies, validLanguages, validScripts map[string]bool) (genLocalizedNames, error) {
+// script display names, timezone exemplar cities, and native endonyms.
+func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions, validCurrencies, validLanguages, validScripts, validZones map[string]bool) (genLocalizedNames, error) {
 	out := genLocalizedNames{
 		Countries:       make(map[string]map[string]genNameEntry, len(locales)),
 		Regions:         make(map[string]map[string]string, len(locales)),
 		Groups:          make(map[string]map[string]string, len(locales)),
 		Currencies:      make(map[string]map[string]string, len(locales)),
+		CurrencySymbols: make(map[string]map[string]string, len(locales)),
 		Languages:       make(map[string]map[string]string, len(locales)),
 		Scripts:         make(map[string]map[string]string, len(locales)),
+		TimezoneCities:  make(map[string]map[string]string, len(locales)),
 		NativeCountries: make(map[string]string, len(validAlpha2)),
 		NativeLanguages: make(map[string]string),
 	}
@@ -675,6 +679,34 @@ func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions,
 			}
 		}
 		out.Scripts[loc] = perScript
+	}
+
+	var rawCurSyms map[string]map[string]string
+	if err := readJSONFile(filepath.Join(dataDir, "cldr_currency_symbols.json"), &rawCurSyms); err != nil {
+		return out, err
+	}
+	for _, loc := range locales {
+		perSym := make(map[string]string, len(rawCurSyms[loc]))
+		for code, sym := range rawCurSyms[loc] {
+			if validCurrencies[code] && sym != "" {
+				perSym[code] = sym
+			}
+		}
+		out.CurrencySymbols[loc] = perSym
+	}
+
+	var rawTZCities map[string]map[string]string
+	if err := readJSONFile(filepath.Join(dataDir, "cldr_timezone_cities.json"), &rawTZCities); err != nil {
+		return out, err
+	}
+	for _, loc := range locales {
+		perTZ := make(map[string]string, len(rawTZCities[loc]))
+		for id, city := range rawTZCities[loc] {
+			if validZones[id] && city != "" {
+				perTZ[id] = city
+			}
+		}
+		out.TimezoneCities[loc] = perTZ
 	}
 
 	var endonyms rawEndonyms

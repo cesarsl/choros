@@ -165,6 +165,16 @@ func checkJSONRoundTrip[T any](t *testing.T, label string, items []T) {
 func TestCatalogJSONRoundTrip(t *testing.T) {
 	checkJSONRoundTrip(t, "choros.All", choros.All())
 	checkJSONRoundTrip(t, "address.All", address.All())
+	for _, f := range address.All() {
+		if subs := address.Subdivisions(f.Country); len(subs) > 0 {
+			checkJSONRoundTrip(t, "address.Subdivisions("+string(f.Country)+")", subs)
+			for _, s := range subs {
+				if s.Code != "" && (!s.Code.IsValid() || s.Code.Country() != f.Country) {
+					t.Errorf("address.Subdivisions(%s): invalid code %q", f.Country, s.Code)
+				}
+			}
+		}
+	}
 	checkJSONRoundTrip(t, "currency.All", currency.All())
 	checkJSONRoundTrip(t, "group.All", group.All())
 	checkJSONRoundTrip(t, "historic.All", historic.All())
