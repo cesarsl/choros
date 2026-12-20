@@ -138,6 +138,12 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef str
 	if err := fetchLanguageNames(dataDir, cldrRef, client); err != nil {
 		return err
 	}
+	if err := fetchScriptNames(dataDir, cldrRef, client); err != nil {
+		return err
+	}
+	if err := fetchEndonyms(dataDir, cldrRef, client); err != nil {
+		return err
+	}
 	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, sources)
 }
 
@@ -389,6 +395,250 @@ func fetchLanguageNames(dataDir, cldrRef string, client *http.Client) error {
 	b = append(b, '\n')
 	dest := filepath.Join(dataDir, "cldr_language_names.json")
 	fmt.Printf("wrote %d CLDR language name locales -> %s\n", len(out), dest)
+	return os.WriteFile(dest, b, 0o644)
+}
+
+func fetchScriptNames(dataDir, cldrRef string, client *http.Client) error {
+	var rawScripts rawISO15924
+	if err := readJSONFile(filepath.Join(dataDir, "iso_15924.json"), &rawScripts); err != nil {
+		return err
+	}
+	valid := make(map[string]bool, len(rawScripts.Items))
+	for _, s := range rawScripts.Items {
+		valid[s.Alpha4] = true
+	}
+
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
+	out := make(map[string]map[string]string, len(supportedNameLocales))
+	for _, loc := range supportedNameLocales {
+		url := fmt.Sprintf("%s/%s/scripts.json", base, loc)
+		resp, err := client.Get(url)
+		if err != nil {
+			return fmt.Errorf("fetch %s: %w", url, err)
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		if readErr != nil {
+			return fmt.Errorf("read %s: %w", url, readErr)
+		}
+		if resp.StatusCode != http.StatusOK {
+			return fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+		}
+		var raw struct {
+			Main map[string]struct {
+				LocaleDisplayNames struct {
+					Scripts map[string]string `json:"scripts"`
+				} `json:"localeDisplayNames"`
+			} `json:"main"`
+		}
+		if err := json.Unmarshal(body, &raw); err != nil {
+			return fmt.Errorf("parse %s: %w", url, err)
+		}
+		entry, ok := raw.Main[loc]
+		if !ok {
+			return fmt.Errorf("parse %s: missing main.%s", url, loc)
+		}
+		perLoc := make(map[string]string)
+		for code, name := range entry.LocaleDisplayNames.Scripts {
+			if valid[code] && name != "" {
+				perLoc[code] = name
+			}
+		}
+		out[loc] = perLoc
+	}
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_script_names.json")
+	fmt.Printf("wrote %d CLDR script name locales -> %s\n", len(out), dest)
+	return os.WriteFile(dest, b, 0o644)
+}
+
+type rawEndonyms struct {
+	Countries map[string]string `json:"countries"`
+	Languages map[string]string `json:"languages"`
+}
+
+func fetchEndonyms(dataDir, cldrRef string, client *http.Client) error {
+	cldr, err := parseCLDR(dataDir)
+	if err != nil {
+		return err
+	}
+	var rawCountries rawISO3166_1
+	if err := readJSONFile(filepath.Join(dataDir, "iso_3166-1.json"), &rawCountries); err != nil {
+		return err
+	}
+	var rawLangs2 rawISO639_2
+	if err := readJSONFile(filepath.Join(dataDir, "iso_639-2.json"), &rawLangs2); err != nil {
+		return err
+	}
+
+	// Map each country to the CLDR locale used for its native endonym.
+	countryToLocale := make(map[string]string, len(rawCountries.Items)+len(userAssignedCountries))
+	allCountries := make([]string, 0, len(rawCountries.Items)+len(userAssignedCountries))
+	for _, rc := range rawCountries.Items {
+		allCountries = append(allCountries, rc.Alpha2)
+	}
+	for _, ua := range userAssignedCountries {
+		allCountries = append(allCountries, ua.Alpha2)
+	}
+	neededLocales := map[string]bool{}
+	for _, a2 := range allCountries {
+		pref := cldr.PreferredLanguage[a2]
+		if pref == "" && len(cldr.CountryLanguages[a2]) > 0 {
+			pref = cldr.CountryLanguages[a2][0]
+		}
+		if pref == "" && len(countryExtras[a2].Languages) > 0 {
+			pref = countryExtras[a2].Languages[0]
+		}
+		if pref == "" {
+			pref = "en"
+		}
+		loc := pref
+		if pref == "zh" && (a2 == "TW" || a2 == "HK" || a2 == "MO") {
+			loc = "zh-Hant"
+		} else if pref == "pt" && a2 == "PT" {
+			loc = "pt-PT"
+		}
+		countryToLocale[a2] = loc
+		neededLocales[loc] = true
+	}
+
+	// Also fetch self-names for all ISO 639-1 languages and supported locales.
+	langCandidates := map[string]bool{}
+	for _, l := range rawLangs2.Items {
+		if l.Alpha2 != "" {
+			langCandidates[l.Alpha2] = true
+			neededLocales[l.Alpha2] = true
+		}
+	}
+	for _, loc := range supportedNameLocales {
+		neededLocales[loc] = true
+	}
+	for loc := range neededLocales {
+		if !strings.Contains(loc, "-") {
+			langCandidates[loc] = true
+		}
+	}
+
+	// Fetch territories.json and languages.json concurrently for each needed locale.
+	base := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
+	territoriesByLoc := make(map[string]map[string]string)
+	languagesByLoc := make(map[string]map[string]string)
+
+	var mu sync.Mutex
+	var firstErr error
+	sem := make(chan struct{}, 12)
+	var wg sync.WaitGroup
+
+	fetchJSON := func(url string) ([]byte, int, error) {
+		resp, err := client.Get(url)
+		if err != nil {
+			return nil, 0, err
+		}
+		body, readErr := io.ReadAll(resp.Body)
+		resp.Body.Close()
+		return body, resp.StatusCode, readErr
+	}
+
+	for loc := range neededLocales {
+		wg.Add(1)
+		go func(l string) {
+			defer wg.Done()
+			sem <- struct{}{}
+			defer func() { <-sem }()
+
+			tURL := fmt.Sprintf("%s/%s/territories.json", base, l)
+			if body, status, err := fetchJSON(tURL); err != nil {
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = fmt.Errorf("fetch %s: %w", tURL, err)
+				}
+				mu.Unlock()
+				return
+			} else if status == http.StatusOK {
+				var raw struct {
+					Main map[string]struct {
+						LocaleDisplayNames struct {
+							Territories map[string]string `json:"territories"`
+						} `json:"localeDisplayNames"`
+					} `json:"main"`
+				}
+				if err := json.Unmarshal(body, &raw); err == nil {
+					if entry, ok := raw.Main[l]; ok {
+						mu.Lock()
+						territoriesByLoc[l] = entry.LocaleDisplayNames.Territories
+						mu.Unlock()
+					}
+				}
+			}
+
+			lURL := fmt.Sprintf("%s/%s/languages.json", base, l)
+			if body, status, err := fetchJSON(lURL); err != nil {
+				mu.Lock()
+				if firstErr == nil {
+					firstErr = fmt.Errorf("fetch %s: %w", lURL, err)
+				}
+				mu.Unlock()
+				return
+			} else if status == http.StatusOK {
+				var raw struct {
+					Main map[string]struct {
+						LocaleDisplayNames struct {
+							Languages map[string]string `json:"languages"`
+						} `json:"localeDisplayNames"`
+					} `json:"main"`
+				}
+				if err := json.Unmarshal(body, &raw); err == nil {
+					if entry, ok := raw.Main[l]; ok {
+						mu.Lock()
+						languagesByLoc[l] = entry.LocaleDisplayNames.Languages
+						mu.Unlock()
+					}
+				}
+			}
+		}(loc)
+	}
+	wg.Wait()
+	if firstErr != nil {
+		return firstErr
+	}
+
+	out := rawEndonyms{
+		Countries: make(map[string]string, len(allCountries)),
+		Languages: make(map[string]string, len(langCandidates)),
+	}
+	for _, a2 := range allCountries {
+		loc := countryToLocale[a2]
+		if t := territoriesByLoc[loc]; t != nil {
+			if name := t[a2]; name != "" && name != a2 {
+				out.Countries[a2] = name
+				continue
+			}
+		}
+		if t := territoriesByLoc["en"]; t != nil {
+			if name := t[a2]; name != "" {
+				out.Countries[a2] = name
+			}
+		}
+	}
+	for code := range langCandidates {
+		if l := languagesByLoc[code]; l != nil {
+			if name := l[code]; name != "" && name != code {
+				out.Languages[code] = name
+			}
+		}
+	}
+
+	b, err := json.MarshalIndent(out, "", "  ")
+	if err != nil {
+		return err
+	}
+	b = append(b, '\n')
+	dest := filepath.Join(dataDir, "cldr_endonyms.json")
+	fmt.Printf("wrote CLDR endonyms (%d countries, %d languages) -> %s\n", len(out.Countries), len(out.Languages), dest)
 	return os.WriteFile(dest, b, 0o644)
 }
 

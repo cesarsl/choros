@@ -201,6 +201,42 @@ func TestTagAppendTextAndSQL(t *testing.T) {
 	}
 }
 
+func TestLikelyScriptAndTagDirection(t *testing.T) {
+	if s, ok := locale.LikelyScript("ar"); !ok || s.Code != locale.ScriptArab || !s.IsRTL() {
+		t.Fatalf("LikelyScript(ar) = (%+v, %v)", s, ok)
+	}
+	if s, ok := locale.LikelyScript("por"); !ok || s.Code != locale.ScriptLatn || s.IsRTL() {
+		t.Fatalf("LikelyScript(por) = (%+v, %v)", s, ok)
+	}
+	if s, ok := locale.LikelyScript("ru"); !ok || s.Code != locale.ScriptCyrl {
+		t.Fatalf("LikelyScript(ru) = (%+v, %v)", s, ok)
+	}
+	if _, ok := locale.LikelyScript("zzz"); ok {
+		t.Fatal("expected unknown language to fail LikelyScript")
+	}
+
+	for raw, wantRTL := range map[string]bool{
+		"ar":         true,
+		"ar-EG":      true,
+		"he-IL":      true,
+		"fa":         true,
+		"ur-PK":      true,
+		"en-Arab":    true, // explicit RTL script overrides language default
+		"ar-Latn":    false,
+		"pt-BR":      false,
+		"zh-Hant-TW": false,
+		"ja":         false,
+	} {
+		tag, err := locale.ParseBCP47(raw)
+		if err != nil {
+			t.Fatalf("ParseBCP47(%q): %v", raw, err)
+		}
+		if tag.IsRTL() != wantRTL {
+			t.Errorf("Tag(%q).IsRTL() = %v, want %v (dir=%s)", raw, tag.IsRTL(), wantRTL, tag.ScriptDirection())
+		}
+	}
+}
+
 func BenchmarkByLanguage(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {

@@ -21,6 +21,10 @@
       "sha256": "dd9a839d17f1080dce64935715cbbd0561993bbb27caaaff730765149643e6bb",
       "size": 2251
     },
+    "cldr_endonyms.json": {
+      "sha256": "636ccf0df0dc7cdf42c2eafc5ee872f0b60384271d4f2832b97d877d6182ca84",
+      "size": 10068
+    },
     "cldr_language_names.json": {
       "sha256": "84e58e9689cc140ffccb33a90dfd1ceff0d0b6d345777b80e6eae2f275aa9262",
       "size": 375239
@@ -43,6 +47,10 @@
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-core/supplemental/parentLocales.json",
       "sha256": "e6d0da73b9e49dec3d9b94ed0bc16e7704b2efb769b7094c9c238cd654afb191",
       "size": 5836
+    },
+    "cldr_script_names.json": {
+      "sha256": "7f7adc3dac88ae76f1a6bca186257aede9dd05af52b438bd7d97e9d74dbbf6a1",
+      "size": 115324
     },
     "cldr_territories_ar.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/main/cldr-json/cldr-localenames-full/main/ar/territories.json",

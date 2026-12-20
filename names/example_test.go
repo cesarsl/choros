@@ -3,6 +3,8 @@ package names_test
 import (
 	"fmt"
 
+	"github.com/cesarsl/choros"
+	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
 )
 
@@ -37,4 +39,20 @@ func ExampleLanguage() {
 	fmt.Printf("de(pt)=%s por(en)=%s\n", de, pt)
 	// Output:
 	// de(pt)=alemão por(en)=Portuguese
+}
+
+func ExampleNativeCountry() {
+	gr, _ := names.NativeCountry(choros.GR)
+	jp, _ := names.NativeCountry(choros.JP)
+	fmt.Printf("GR=%s JP=%s\n", gr, jp)
+	// Output:
+	// GR=Ελλάδα JP=日本
+}
+
+func ExampleTag() {
+	tag, _ := locale.ParseBCP47("zh-Hant-TW")
+	label, _ := names.Tag(tag, "en")
+	fmt.Println(label)
+	// Output:
+	// Chinese (Traditional, Taiwan)
 }

@@ -54,6 +54,12 @@ func main() {
 		if err := fetchLanguageNames(dataDir, *cldrRef, client); err != nil {
 			log.Fatalf("fetch-names languages failed: %v", err)
 		}
+		if err := fetchScriptNames(dataDir, *cldrRef, client); err != nil {
+			log.Fatalf("fetch-names scripts failed: %v", err)
+		}
+		if err := fetchEndonyms(dataDir, *cldrRef, client); err != nil {
+			log.Fatalf("fetch-names endonyms failed: %v", err)
+		}
 		*writeMan = true
 	}
 	if *writeMan {
@@ -432,7 +438,11 @@ func runGenerator(rootDir, dataDir string) error {
 	for _, l := range langs {
 		validLanguages[l.Code] = true
 	}
-	locNames, err := parseCLDRNames(dataDir, supportedNameLocales, seenAlpha2, validRegions, validCurrencies, validLanguages)
+	validScripts := make(map[string]bool, len(scripts))
+	for _, s := range scripts {
+		validScripts[s.Code] = true
+	}
+	locNames, err := parseCLDRNames(dataDir, supportedNameLocales, seenAlpha2, validRegions, validCurrencies, validLanguages, validScripts)
 	if err != nil {
 		return err
 	}

@@ -560,22 +560,28 @@ func parseCLDRLikelySubtags(dataDir string) (map[string]string, error) {
 }
 
 type genLocalizedNames struct {
-	Countries  map[string]map[string]genNameEntry
-	Regions    map[string]map[string]string
-	Groups     map[string]map[string]string
-	Currencies map[string]map[string]string
-	Languages  map[string]map[string]string
+	Countries       map[string]map[string]genNameEntry
+	Regions         map[string]map[string]string
+	Groups          map[string]map[string]string
+	Currencies      map[string]map[string]string
+	Languages       map[string]map[string]string
+	Scripts         map[string]map[string]string
+	NativeCountries map[string]string
+	NativeLanguages map[string]string
 }
 
-// parseCLDRNames parses localized territory, region, group, currency, and language
-// display names across each supported locale.
-func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions, validCurrencies, validLanguages map[string]bool) (genLocalizedNames, error) {
+// parseCLDRNames parses localized territory, region, group, currency, language,
+// script display names, and native endonyms.
+func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions, validCurrencies, validLanguages, validScripts map[string]bool) (genLocalizedNames, error) {
 	out := genLocalizedNames{
-		Countries:  make(map[string]map[string]genNameEntry, len(locales)),
-		Regions:    make(map[string]map[string]string, len(locales)),
-		Groups:     make(map[string]map[string]string, len(locales)),
-		Currencies: make(map[string]map[string]string, len(locales)),
-		Languages:  make(map[string]map[string]string, len(locales)),
+		Countries:       make(map[string]map[string]genNameEntry, len(locales)),
+		Regions:         make(map[string]map[string]string, len(locales)),
+		Groups:          make(map[string]map[string]string, len(locales)),
+		Currencies:      make(map[string]map[string]string, len(locales)),
+		Languages:       make(map[string]map[string]string, len(locales)),
+		Scripts:         make(map[string]map[string]string, len(locales)),
+		NativeCountries: make(map[string]string, len(validAlpha2)),
+		NativeLanguages: make(map[string]string),
 	}
 	validGroups := map[string]bool{"EU": true, "EZ": true, "UN": true}
 	for _, loc := range locales {
@@ -655,6 +661,35 @@ func parseCLDRNames(dataDir string, locales []string, validAlpha2, validRegions,
 			}
 		}
 		out.Languages[loc] = perLang
+	}
+
+	var rawScriptNames map[string]map[string]string
+	if err := readJSONFile(filepath.Join(dataDir, "cldr_script_names.json"), &rawScriptNames); err != nil {
+		return out, err
+	}
+	for _, loc := range locales {
+		perScript := make(map[string]string, len(rawScriptNames[loc]))
+		for code, name := range rawScriptNames[loc] {
+			if validScripts[code] && name != "" {
+				perScript[code] = name
+			}
+		}
+		out.Scripts[loc] = perScript
+	}
+
+	var endonyms rawEndonyms
+	if err := readJSONFile(filepath.Join(dataDir, "cldr_endonyms.json"), &endonyms); err != nil {
+		return out, err
+	}
+	for code, name := range endonyms.Countries {
+		if validAlpha2[code] && name != "" {
+			out.NativeCountries[code] = name
+		}
+	}
+	for code, name := range endonyms.Languages {
+		if validLanguages[code] && name != "" {
+			out.NativeLanguages[code] = name
+		}
 	}
 	return out, nil
 }

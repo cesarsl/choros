@@ -72,6 +72,39 @@ func (s Script) IsRTL() bool {
 	return s.Direction == DirectionRTL
 }
 
+// LikelyScript returns the default ISO 15924 Script for a language code using
+// Unicode CLDR likelySubtags (e.g. "ar" -> Arab, "ru" -> Cyrl, "pt" -> Latn).
+func LikelyScript(code LanguageCode) (Script, bool) {
+	lang, ok := ByLanguage(code)
+	if !ok {
+		return Script{}, false
+	}
+	max := Tag{Language: lang.Code}.Maximize()
+	if max.Script == "" {
+		return Script{}, false
+	}
+	return ByScript(max.Script)
+}
+
+// ScriptDirection returns the writing direction (DirectionLTR or DirectionRTL)
+// for t, using its explicit Script if present or its CLDR maximized likely
+// script otherwise.
+func (t Tag) ScriptDirection() Direction {
+	sc := t.Script
+	if sc == "" {
+		sc = t.Maximize().Script
+	}
+	if s, ok := ByScript(sc); ok {
+		return s.Direction
+	}
+	return DirectionLTR
+}
+
+// IsRTL reports whether t's explicit or CLDR likely script is written right-to-left.
+func (t Tag) IsRTL() bool {
+	return t.ScriptDirection() == DirectionRTL
+}
+
 // Tag represents a parsed BCP 47 language tag (e.g. "pt-Latn-BR").
 type Tag struct {
 	Language  LanguageCode      `json:"language"`

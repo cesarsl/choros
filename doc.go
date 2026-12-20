@@ -17,7 +17,7 @@
 //   - choros/holidays: holiday calendars, business days, coverage and sources
 //   - choros/historic: ISO 3166-3 formerly used country codes and successors
 //   - choros/locale: ISO 639 languages, ISO 15924 scripts (LTR/RTL), BCP 47, LikelySubtags, Accept-Language
-//   - choros/names: Unicode CLDR localized country, region, group, currency, and language names across 24 locales
+//   - choros/names: Unicode CLDR localized country, region, group, currency, language, and script names plus native endonyms across 24 locales
 //   - choros/phone: Google libphonenumber E.164 parsing, validation, and dialing rules
 //   - choros/preferences: CLDR regional defaults (units, clock, week, business days, date, calendar, numbering)
 //   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, and timezones

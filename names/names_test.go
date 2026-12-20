@@ -6,6 +6,7 @@ import (
 	"github.com/cesarsl/choros"
 	"github.com/cesarsl/choros/currency"
 	"github.com/cesarsl/choros/group"
+	"github.com/cesarsl/choros/locale"
 	"github.com/cesarsl/choros/names"
 )
 
@@ -205,6 +206,86 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 	}
 	if _, ok := names.LanguageByAnyName("KlingoneseXYZ"); ok {
 		t.Fatal("expected KlingoneseXYZ to fail")
+	}
+}
+
+func TestScriptsEndonymsAndTags(t *testing.T) {
+	// Localized ISO 15924 script names + reverse lookups.
+	for _, tc := range []struct {
+		code locale.ScriptCode
+		lang choros.LanguageCode
+		want string
+	}{
+		{locale.ScriptCyrl, "pt", "cirílico"},
+		{"cyrl", "pt-BR", "cirílico"},
+		{locale.ScriptArab, "en", "Arabic"},
+		{locale.ScriptHant, "en", "Traditional"},
+		{locale.ScriptJpan, "pt", "japonês"},
+	} {
+		got, ok := names.Script(tc.code, tc.lang)
+		if !ok || got != tc.want {
+			t.Errorf("Script(%q, %q) = (%q, %v), want (%q, true)", tc.code, tc.lang, got, ok, tc.want)
+		}
+	}
+	if _, ok := names.Script("Zzzz_bad", "en"); ok {
+		t.Fatal("expected invalid script to fail")
+	}
+	if sc, ok := names.ScriptByName("cirilico", "pt"); !ok || sc.Code != locale.ScriptCyrl {
+		t.Fatalf("ScriptByName(cirilico, pt) = (%+v, %v), want Cyrl", sc, ok)
+	}
+	if sc, ok := names.ScriptByAnyName("アラビア文字"); !ok || sc.Code != locale.ScriptArab {
+		t.Fatalf("ScriptByAnyName(アラビア文字) = (%+v, %v), want Arab", sc, ok)
+	}
+
+	// Native country and language endonyms (including languages beyond the 24 display locales).
+	for code, want := range map[choros.Alpha2]string{
+		choros.BR: "Brasil",
+		choros.DE: "Deutschland",
+		choros.GR: "Ελλάδα",
+		choros.FI: "Suomi",
+		choros.JP: "日本",
+		choros.KR: "대한민국",
+		choros.EG: "مصر",
+		choros.TW: "台灣",
+		"de":      "Deutschland",
+	} {
+		if got, ok := names.NativeCountry(code); !ok || got != want {
+			t.Errorf("NativeCountry(%q) = (%q, %v), want (%q, true)", code, got, ok, want)
+		}
+	}
+	for code, want := range map[choros.LanguageCode]string{
+		"pt":  "português",
+		"por": "português",
+		"de":  "Deutsch",
+		"el":  "Ελληνικά",
+		"fi":  "suomi",
+		"ja":  "日本語",
+		"ar":  "العربية",
+	} {
+		if got, ok := names.NativeLanguage(code); !ok || got != want {
+			t.Errorf("NativeLanguage(%q) = (%q, %v), want (%q, true)", code, got, ok, want)
+		}
+	}
+
+	// BCP 47 Tag localized display formatting.
+	for _, tc := range []struct {
+		raw  string
+		lang choros.LanguageCode
+		want string
+	}{
+		{"pt-BR", "en", "Portuguese (Brazil)"},
+		{"pt-BR", "pt", "português (Brasil)"},
+		{"zh-Hant-TW", "en", "Chinese (Traditional, Taiwan)"},
+		{"es-419", "es", "español (Latinoamérica)"},
+		{"de", "pt", "alemão"},
+	} {
+		tag, err := locale.ParseBCP47(tc.raw)
+		if err != nil {
+			t.Fatalf("ParseBCP47(%q): %v", tc.raw, err)
+		}
+		if got, ok := names.Tag(tag, tc.lang); !ok || got != tc.want {
+			t.Errorf("Tag(%q, %q) = (%q, %v), want (%q, true)", tc.raw, tc.lang, got, ok, tc.want)
+		}
 	}
 }
 

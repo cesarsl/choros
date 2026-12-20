@@ -1,7 +1,7 @@
-// Package names provides per-locale country, region, group, currency, and language
-// display names from Unicode CLDR across 24 locales (20 base languages plus en-GB,
-// es-419, pt-PT, and zh-Hant), with BCP 47 fallback resolution and Unicode
-// case-/diacritic-insensitive reverse lookups.
+// Package names provides per-locale country, region, group, currency, language,
+// and script display names plus native endonyms from Unicode CLDR across 24
+// locales (20 base languages plus en-GB, es-419, pt-PT, and zh-Hant), with
+// BCP 47 fallback resolution and Unicode case-/diacritic-insensitive reverse lookups.
 package names
 
 import (
@@ -189,6 +189,82 @@ func Language(code choros.LanguageCode, lang choros.LanguageCode) (string, bool)
 	return "", false
 }
 
+// Script returns the localized CLDR display name for the given ISO 15924 script code
+// (e.g. "Cyrl" in "pt" -> "cirílico", "Hant" in "en" -> "Traditional") using BCP 47 fallback.
+func Script(code locale.ScriptCode, lang choros.LanguageCode) (string, bool) {
+	if name, ok := lookupLocale(scriptsByLocale, code, lang); ok {
+		return name, true
+	}
+	norm := locale.ScriptCode(textfold.TitleCaseASCII(strings.TrimSpace(string(code))))
+	if norm == code {
+		return "", false
+	}
+	return lookupLocale(scriptsByLocale, norm, lang)
+}
+
+// NativeCountry returns the CLDR native endonym for a country in its preferred
+// official language (e.g. "DE" -> "Deutschland", "GR" -> "Ελλάδα", "JP" -> "日本").
+func NativeCountry(code choros.Alpha2) (string, bool) {
+	if name, ok := nativeCountries[code]; ok {
+		return name, true
+	}
+	norm := choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(code))))
+	if norm == code {
+		return "", false
+	}
+	name, ok := nativeCountries[norm]
+	return name, ok
+}
+
+// NativeLanguage returns the CLDR native endonym for an ISO 639 language code
+// (e.g. "de" -> "Deutsch", "el" -> "Ελληνικά", "ja" -> "日本語"). ISO 639-2/3
+// aliases such as "por" are resolved to their canonical code.
+func NativeLanguage(code choros.LanguageCode) (string, bool) {
+	if name, ok := nativeLanguages[code]; ok {
+		return name, true
+	}
+	if l, ok := locale.ByLanguage(code); ok && l.Code != code {
+		name, ok := nativeLanguages[l.Code]
+		return name, ok
+	}
+	return "", false
+}
+
+// Tag formats a parsed BCP 47 locale.Tag into a localized display name in lang
+// using CLDR language, script, and country/region names (e.g. "pt-BR" in "en"
+// -> "Portuguese (Brazil)", "zh-Hant-TW" in "en" -> "Chinese (Traditional, Taiwan)").
+func Tag(tag locale.Tag, lang choros.LanguageCode) (string, bool) {
+	base, ok := Language(tag.Language, lang)
+	if !ok {
+		return "", false
+	}
+	var qualifiers []string
+	if tag.Script != "" {
+		if sc, ok := Script(tag.Script, lang); ok {
+			qualifiers = append(qualifiers, sc)
+		} else {
+			qualifiers = append(qualifiers, string(tag.Script))
+		}
+	}
+	if tag.Region != "" {
+		if cn, ok := Country(tag.Region, lang); ok {
+			qualifiers = append(qualifiers, cn)
+		} else {
+			qualifiers = append(qualifiers, string(tag.Region))
+		}
+	} else if tag.RegionM49 != "" {
+		if rn, ok := Region(tag.RegionM49, lang); ok {
+			qualifiers = append(qualifiers, rn)
+		} else {
+			qualifiers = append(qualifiers, string(tag.RegionM49))
+		}
+	}
+	if len(qualifiers) == 0 {
+		return base, true
+	}
+	return base + " (" + strings.Join(qualifiers, ", ") + ")", true
+}
+
 // ByName looks up a choros.Country by its localized name, short name, or variant in the
 // given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func ByName(name string, lang choros.LanguageCode) (choros.Country, bool) {
@@ -310,6 +386,12 @@ var languageReverse = sync.OnceValue(func() reverseIndex[choros.LanguageCode] {
 	})
 })
 
+var scriptReverse = sync.OnceValue(func() reverseIndex[locale.ScriptCode] {
+	return buildReverseIndex(scriptsByLocale, func(candidate, existing locale.ScriptCode) bool {
+		return false
+	})
+})
+
 // CurrencyByName looks up a currency.Currency by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func CurrencyByName(name string, lang choros.LanguageCode) (currency.Currency, bool) {
@@ -382,4 +464,41 @@ func LanguageByAnyName(name string) (locale.Language, bool) {
 		return locale.ByLanguage(code)
 	}
 	return locale.Language{}, false
+}
+
+// ScriptByName looks up a locale.Script by its localized CLDR display name in
+// the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
+func ScriptByName(name string, lang choros.LanguageCode) (locale.Script, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return locale.Script{}, false
+	}
+	folded := textfold.Fold(key)
+	rev := scriptReverse()
+	if m, ok := rev.byLocale[lang]; ok {
+		if code, found := lookupReverse(m, key, folded); found {
+			return locale.ByScript(code)
+		}
+	}
+	for _, cand := range fallbackChain(lang) {
+		if m, ok := rev.byLocale[cand]; ok {
+			if code, found := lookupReverse(m, key, folded); found {
+				return locale.ByScript(code)
+			}
+		}
+	}
+	return locale.Script{}, false
+}
+
+// ScriptByAnyName looks up a locale.Script by its localized CLDR display name
+// across all supported locales (case- and diacritic-insensitive).
+func ScriptByAnyName(name string) (locale.Script, bool) {
+	key := strings.ToLower(strings.TrimSpace(name))
+	if key == "" {
+		return locale.Script{}, false
+	}
+	if code, found := lookupReverse(scriptReverse().byAny, key, textfold.Fold(key)); found {
+		return locale.ByScript(code)
+	}
+	return locale.Script{}, false
 }

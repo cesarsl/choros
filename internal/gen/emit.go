@@ -606,7 +606,7 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string) erro
 
 func emitNames(path string, locales []string, data genLocalizedNames, parentLocales map[string]string) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "names", "github.com/cesarsl/choros", "github.com/cesarsl/choros/group")
+	emitHeader(&buf, "names", "github.com/cesarsl/choros", "github.com/cesarsl/choros/group", "github.com/cesarsl/choros/locale")
 
 	sortedLocales := slices.Clone(locales)
 	slices.Sort(sortedLocales)
@@ -736,6 +736,32 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perLang[code])
 		}
 		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var scriptsByLocale = map[choros.LanguageCode]map[locale.ScriptCode]string{\n")
+	for _, loc := range sortedLocales {
+		perScript := data.Scripts[loc]
+		if len(perScript) == 0 {
+			continue
+		}
+		fmt.Fprintf(&buf, "\t%q: {\n", loc)
+		for _, code := range sortedMapKeys(perScript) {
+			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perScript[code])
+		}
+		buf.WriteString("\t},\n")
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var nativeCountries = map[choros.Alpha2]string{\n")
+	for _, code := range sortedMapKeys(data.NativeCountries) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", code, data.NativeCountries[code])
+	}
+	buf.WriteString("}\n\n")
+
+	buf.WriteString("var nativeLanguages = map[choros.LanguageCode]string{\n")
+	for _, code := range sortedMapKeys(data.NativeLanguages) {
+		fmt.Fprintf(&buf, "\t%q: %q,\n", code, data.NativeLanguages[code])
 	}
 	buf.WriteString("}\n\n")
 

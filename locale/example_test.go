@@ -31,3 +31,11 @@ func ExampleByScript() {
 	// Output:
 	// Arabic direction=RTL rtl=true
 }
+
+func ExampleTag_IsRTL() {
+	ar, _ := locale.ParseBCP47("ar-EG")
+	pt, _ := locale.ParseBCP47("pt-BR")
+	fmt.Printf("ar-EG=%v pt-BR=%v\n", ar.IsRTL(), pt.IsRTL())
+	// Output:
+	// ar-EG=true pt-BR=false
+}
