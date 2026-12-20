@@ -105,6 +105,15 @@ func TestCurrencyLookups(t *testing.T) {
 	if got, ok := currency.FormatMinor(math.MinInt64, currency.USD, choros.US); !ok || got == "" || got[0] != '-' {
 		t.Fatalf("FormatMinor(MinInt64) = (%q, %v)", got, ok)
 	}
+	if got, ok := currency.FormatMinorWithSymbol(123456, currency.USD, choros.BR, "US$"); !ok || got != "US$ 1.234,56" {
+		t.Fatalf("FormatMinorWithSymbol(USD, BR, US$) = (%q, %v)", got, ok)
+	}
+	if got, ok := currency.FormatMinorWithSymbol(123456, currency.USD, choros.US, ""); !ok || got != "$1,234.56" {
+		t.Fatalf("FormatMinorWithSymbol empty fallback = (%q, %v)", got, ok)
+	}
+	if _, ok := currency.FormatMinorWithSymbol(100, "ZZZ", choros.US, "$"); ok {
+		t.Fatal("expected unknown currency to fail FormatMinorWithSymbol")
+	}
 }
 
 func BenchmarkCurrencyByCode(b *testing.B) {

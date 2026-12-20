@@ -155,6 +155,31 @@ func TestLocalizedByName(t *testing.T) {
 	if _, ok := names.Group(group.G7, "en"); ok {
 		t.Fatal("expected non-CLDR group G7 to return ok=false")
 	}
+
+	// Timezone exemplar city reverse lookups.
+	if tz, ok := names.TimezoneCityByName("Nova York", "pt"); !ok || tz.ID != "America/New_York" {
+		t.Fatalf("TimezoneCityByName(Nova York, pt) = (%+v, %v), want America/New_York", tz, ok)
+	}
+	if tz, ok := names.TimezoneCityByName("Sao Paulo", "pt-BR"); !ok || tz.ID != "America/Sao_Paulo" {
+		t.Fatalf("TimezoneCityByName(Sao Paulo, pt-BR) = (%+v, %v), want America/Sao_Paulo", tz, ok)
+	}
+	if tz, ok := names.TimezoneCityByAnyName("サンパウロ"); !ok || tz.ID != "America/Sao_Paulo" {
+		t.Fatalf("TimezoneCityByAnyName(サンパウロ) = (%+v, %v), want America/Sao_Paulo", tz, ok)
+	}
+	if _, ok := names.TimezoneCityByName("Atlantis City", "en"); ok {
+		t.Fatal("expected unknown timezone city to fail")
+	}
+
+	// Locale-aware currency formatting via CLDR localized symbols.
+	if got, ok := names.FormatMinor(123456, currency.USD, choros.BR, "pt"); !ok || got != "US$ 1.234,56" {
+		t.Fatalf("names.FormatMinor(USD, BR, pt) = (%q, %v), want US$ 1.234,56", got, ok)
+	}
+	if got, ok := names.FormatMinor(123456, currency.JPY, choros.BR, "pt"); !ok || got != "JP¥ 123.456" {
+		t.Fatalf("names.FormatMinor(JPY, BR, pt) = (%q, %v), want JP¥ 123.456", got, ok)
+	}
+	if _, ok := names.FormatMinor(100, "ZZZ", choros.US, "en"); ok {
+		t.Fatal("expected unknown currency to fail names.FormatMinor")
+	}
 }
 
 func TestCurrencyAndLanguageNames(t *testing.T) {

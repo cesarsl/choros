@@ -21,6 +21,13 @@ import (
 //   - FormatMinor(123456, currency.JPY, choros.JP) -> "¥123,456", true
 //   - FormatMinor(123456, currency.EUR, choros.DE) -> "1.234,56 €", true
 func FormatMinor(amountMinor int64, code Code, country choros.Alpha2) (string, bool) {
+	return FormatMinorWithSymbol(amountMinor, code, country, "")
+}
+
+// FormatMinorWithSymbol formats an integer amount in the currency's minor units
+// like FormatMinor, overriding the catalog symbol when symbol is non-empty.
+// Callers can pass a locale-specific symbol from names.CurrencySymbol.
+func FormatMinorWithSymbol(amountMinor int64, code Code, country choros.Alpha2, symbol string) (string, bool) {
 	idx, ok := lookupIndex(code)
 	if !ok {
 		return "", false
@@ -89,7 +96,10 @@ func FormatMinor(amountMinor int64, code Code, country choros.Alpha2) (string, b
 	}
 	num := numBuf.String()
 
-	sym := cur.Symbol
+	sym := symbol
+	if sym == "" {
+		sym = cur.Symbol
+	}
 	if sym == "" {
 		sym = string(cur.Code)
 	}

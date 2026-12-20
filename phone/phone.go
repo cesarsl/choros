@@ -14,8 +14,8 @@ import (
 	"github.com/cesarsl/choros/internal/regcache"
 )
 
-// ErrInvalidNumber indicates that a phone number is not a valid ITU-T E.164 number.
-var ErrInvalidNumber = errors.New("phone: invalid E.164 number")
+// ErrInvalidNumber indicates that a phone number is not a valid ITU-T E.164 or national number.
+var ErrInvalidNumber = errors.New("phone: invalid phone number")
 
 // Metadata holds country-level dialing rules and validation metadata from libphonenumber.
 type Metadata struct {
@@ -191,6 +191,73 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 		return general, nil
 	}
 	return nil, fmt.Errorf("%w: national number %q is invalid for calling code +%s", ErrInvalidNumber, national, cc)
+}
+
+// FormatE164 validates national for country (accepting numbers with or without a
+// leading trunk prefix) and returns its canonical E.164 representation
+// (e.g. BR "(11) 96123-4567" -> "+5511961234567", GB "020 7946 0958" -> "+442079460958").
+func FormatE164(country choros.Alpha2, national string) (string, bool) {
+	m, ok := lookupMeta(country)
+	if !ok || m.CallingCode == "" {
+		return "", false
+	}
+	digits, ok := normalizeNationalInput(m, national)
+	if !ok {
+		return "", false
+	}
+	return "+" + string(m.CallingCode) + digits, true
+}
+
+// Parse parses and validates a phone number entered either in international E.164
+// format (starting with '+'), with defaultCountry's international dialing prefix
+// (e.g. US "011 55 11 96123-4567", DE "00 55 11 96123-4567"), or as a domestic
+// national number for defaultCountry (with or without its trunk prefix, e.g.
+// GB "020 7946 0958", BR "(11) 96123-4567").
+// Numbers starting with '+' delegate directly to ParseE164. Returned errors wrap ErrInvalidNumber.
+func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		return Number{}, fmt.Errorf("%w: empty input", ErrInvalidNumber)
+	}
+	if strings.HasPrefix(s, "+") {
+		return ParseE164(s)
+	}
+	m, ok := lookupMeta(defaultCountry)
+	if !ok || m.CallingCode == "" {
+		return Number{}, fmt.Errorf("%w: unknown default country %q", ErrInvalidNumber, defaultCountry)
+	}
+	digits, ok := cleanDigits(s)
+	if !ok || digits == "" {
+		return Number{}, fmt.Errorf("%w: invalid digits in %q", ErrInvalidNumber, raw)
+	}
+	if nat, ok := normalizeNationalInput(m, digits); ok {
+		e164 := "+" + string(m.CallingCode) + nat
+		if len(byCallingCode[m.CallingCode]) > 1 {
+			if candidates, err := ParseE164Candidates(e164); err == nil {
+				for _, cand := range candidates {
+					if cand.Country == m.Country {
+						return cand, nil
+					}
+				}
+				return candidates[0], nil
+			}
+		}
+		return Number{
+			Country:     m.Country,
+			CallingCode: m.CallingCode,
+			National:    nat,
+			E164:        e164,
+			Type:        classifyDigits(m, nat),
+		}, nil
+	}
+	if m.InternationalPrefix != "" {
+		if rest, found := strings.CutPrefix(digits, m.InternationalPrefix); found && rest != "" {
+			if n, err := ParseE164("+" + rest); err == nil {
+				return n, nil
+			}
+		}
+	}
+	return Number{}, fmt.Errorf("%w: %q is not valid for %s", ErrInvalidNumber, raw, m.Country)
 }
 
 // ValidateE164 reports whether raw is a valid international E.164 telephone number.

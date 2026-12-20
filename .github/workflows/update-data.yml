@@ -20,7 +20,7 @@ jobs:
           go-version: "1.27"
           check-latest: true
       - name: Fetch upstream snapshots and regenerate
-        run: go run ./internal/gen -fetch
+        run: go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main -libphonenumber-ref=master -tz-ref=main
       - name: Format and verify
         run: |
           gofmt -s -w .

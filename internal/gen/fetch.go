@@ -16,9 +16,10 @@ import (
 )
 
 const (
-	defaultISOCodesRef       = "main"
-	defaultCLDRRef           = "main"
-	defaultLibphonenumberRef = "master"
+	defaultISOCodesRef       = "0fa2d0bfa4a5e7e35c10dc26a892f359f42f22a4"
+	defaultCLDRRef           = "7d2b9cb11cec08f4d333ad73209deb3df0711c3b"
+	defaultLibphonenumberRef = "48eba20d8b96f304d59d0a0f268949cb68b1103f"
+	defaultTZRef             = "8ddc342da873577625dd56cc5769dc168fc03907"
 	manifestFilename         = "MANIFEST.json"
 )
 
@@ -53,10 +54,11 @@ type snapshotManifest struct {
 	ISOCodesRef       string                  `json:"iso_codes_ref"`
 	CLDRRef           string                  `json:"cldr_ref"`
 	LibphonenumberRef string                  `json:"libphonenumber_ref,omitempty"`
+	TZRef             string                  `json:"tz_ref,omitempty"`
 	Files             map[string]manifestFile `json:"files"`
 }
 
-func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef string) map[string]string {
+func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef string) map[string]string {
 	isoBase := fmt.Sprintf("https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/%s/data", isoCodesRef)
 	cldrCoreBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-core/supplemental", cldrRef)
 	cldrNamesBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
@@ -80,7 +82,7 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef string) map[st
 		"libphonenumber_short_numbers.xml":  fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/ShortNumberMetadata.xml", libphonenumberRef),
 		"libphonenumber_phone_metadata.xml": fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/PhoneNumberMetadata.xml", libphonenumberRef),
 		"iana_language_subtags.txt":         "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
-		"tz_backward":                       "https://raw.githubusercontent.com/eggert/tz/main/backward",
+		"tz_backward":                       fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/backward", tzRef),
 	}
 	for _, loc := range supportedNameLocales {
 		sources[fmt.Sprintf("cldr_territories_%s.json", loc)] = fmt.Sprintf("%s/%s/territories.json", cldrNamesBase, loc)
@@ -88,8 +90,8 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef string) map[st
 	return sources
 }
 
-func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef string) error {
-	sources := buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef)
+func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string) error {
+	sources := buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef)
 	names := make([]string, 0, len(sources))
 	for name := range sources {
 		names = append(names, name)
@@ -147,7 +149,7 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef str
 	if err := fetchTimezoneCities(dataDir, cldrRef, client); err != nil {
 		return err
 	}
-	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, sources)
+	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef, sources)
 }
 
 type numberSymbols struct {
@@ -668,7 +670,13 @@ func fetchEndonyms(dataDir, cldrRef string, client *http.Client) error {
 }
 
 func extractExemplarCities(node map[string]any, prefix string, validZones map[string]bool, aliases map[string]string, dst map[string]string) {
-	for key, val := range node {
+	keys := make([]string, 0, len(node))
+	for key := range node {
+		keys = append(keys, key)
+	}
+	slices.Sort(keys)
+	for _, key := range keys {
+		val := node[key]
 		child, ok := val.(map[string]any)
 		if !ok {
 			continue
@@ -886,7 +894,7 @@ func hashFile(path string) (string, int64, error) {
 	return hex.EncodeToString(h.Sum(nil)), n, nil
 }
 
-func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef string, sources map[string]string) error {
+func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string, sources map[string]string) error {
 	for _, id := range []string{"MGI", "BOE-2027", "OPM", "DINUM", "GOV.UK", "CAO-JP"} {
 		source := calendarSources[id]
 		sources[calendarFile(source.country)] = source.url
@@ -899,6 +907,7 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef string, sour
 		ISOCodesRef:       isoCodesRef,
 		CLDRRef:           cldrRef,
 		LibphonenumberRef: libphonenumberRef,
+		TZRef:             tzRef,
 		Files:             make(map[string]manifestFile),
 	}
 	for _, e := range entries {

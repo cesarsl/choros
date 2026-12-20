@@ -23,6 +23,7 @@ func main() {
 	isoCodesRef := flag.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
 	cldrRef := flag.String("cldr-ref", defaultCLDRRef, "git tag or ref for github.com/unicode-org/cldr-json")
 	libphoneRef := flag.String("libphonenumber-ref", defaultLibphonenumberRef, "git tag or ref for github.com/google/libphonenumber")
+	tzRef := flag.String("tz-ref", defaultTZRef, "git tag or ref for github.com/eggert/tz")
 	rootDir := flag.String("root", ".", "repository root directory")
 	flag.Parse()
 	if *notices {
@@ -43,7 +44,7 @@ func main() {
 		*writeMan = true
 	}
 	if *fetch {
-		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef); err != nil {
+		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef); err != nil {
 			log.Fatalf("fetch failed: %v", err)
 		}
 	}
@@ -74,8 +75,8 @@ func main() {
 		*writeMan = true
 	}
 	if *writeMan {
-		sources := buildUpstreamSources(*isoCodesRef, *cldrRef, *libphoneRef)
-		if err := writeManifest(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, sources); err != nil {
+		sources := buildUpstreamSources(*isoCodesRef, *cldrRef, *libphoneRef, *tzRef)
+		if err := writeManifest(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef, sources); err != nil {
 			log.Fatalf("write-manifest failed: %v", err)
 		}
 	}

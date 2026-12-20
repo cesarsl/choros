@@ -194,6 +194,19 @@ func CurrencySymbol(code currency.Code, loc string) (string, bool) {
 	return lookupLocale(currencySymbolsByLocale, norm, loc)
 }
 
+// FormatMinor formats an integer amount in the currency's minor units using
+// country's CLDR standard currency pattern and separators (via
+// currency.FormatMinorWithSymbol) with the localized CLDR currency symbol for loc.
+// When loc defines no distinct symbol, the catalog symbol (or ISO 4217 code) is used.
+//
+// Examples:
+//   - FormatMinor(123456, currency.USD, choros.BR, "pt") -> "US$ 1.234,56", true
+//   - FormatMinor(123456, currency.JPY, choros.BR, "pt") -> "JP¥ 123.456", true
+func FormatMinor(amountMinor int64, code currency.Code, country choros.Alpha2, loc string) (string, bool) {
+	sym, _ := CurrencySymbol(code, loc)
+	return currency.FormatMinorWithSymbol(amountMinor, code, country, sym)
+}
+
 // TimezoneCity returns the localized CLDR exemplar city name for an IANA timezone ID
 // (e.g. "America/Sao_Paulo" in "ja" -> "サンパウロ", "America/New_York" in "pt" -> "Nova York")
 // using BCP 47 fallback. Legacy IANA backward aliases are resolved to canonical IDs.
@@ -431,6 +444,14 @@ var scriptReverse = sync.OnceValue(func() reverseIndex[locale.ScriptCode] {
 	})
 })
 
+var timezoneCityReverse = sync.OnceValue(func() reverseIndex[timezone.ID] {
+	return buildReverseIndex(timezoneCitiesByLocale, func(candidate, existing timezone.ID) bool {
+		_, candOK := timezone.ByID(candidate)
+		_, existOK := timezone.ByID(existing)
+		return candOK && !existOK
+	})
+})
+
 // RegionByName looks up a choros.Region by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
 func RegionByName(name, loc string) (choros.Region, bool) {
@@ -490,4 +511,17 @@ func ScriptByName(name, loc string) (locale.Script, bool) {
 // across all supported locales (case- and diacritic-insensitive).
 func ScriptByAnyName(name string) (locale.Script, bool) {
 	return lookupByAny(scriptReverse().byAny, name, locale.ByScript)
+}
+
+// TimezoneCityByName looks up a timezone.Zone by its localized CLDR exemplar
+// city name in the given BCP 47 locale (resolving via the fallback chain,
+// case- and diacritic-insensitive).
+func TimezoneCityByName(name, loc string) (timezone.Zone, bool) {
+	return lookupByLocale(timezoneCityReverse().byLocale, name, loc, timezone.ByID)
+}
+
+// TimezoneCityByAnyName looks up a timezone.Zone by its localized CLDR exemplar
+// city name across all supported locales (case- and diacritic-insensitive).
+func TimezoneCityByAnyName(name string) (timezone.Zone, bool) {
+	return lookupByAny(timezoneCityReverse().byAny, name, timezone.ByID)
 }

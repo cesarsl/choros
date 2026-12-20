@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to `choros` are documented in this file.
+This project uses CalVer tags (`v1.YYYYMMDD.N`).
+
+## [v1.20261220.3] - 2026-12-20
+
+### Added
+- `phone.Parse(raw, defaultCountry)` for parsing E.164, international-dialing-prefix (IDD), and domestic national numbers (with shared calling-code disambiguation).
+- `phone.FormatE164(country, national)` for validating and formatting national numbers to canonical E.164.
+- `names.TimezoneCityByName` and `names.TimezoneCityByAnyName` reverse lookups across all 24 CLDR locales.
+- `currency.FormatMinorWithSymbol` and `names.FormatMinor` for formatting minor units with a custom or CLDR localized currency symbol.
+- Statutory holiday calendars (2026–2030) for Colombia (`CO`, Ley 51 de 1983 and Ley 2578 de 2026), Czech Republic (`CZ`, Act No. 245/2000 Coll.), Hungary (`HU`, Act I of 2012 § 102(1) including Act LXXII of 2026 Dec 24), Romania (`RO`, Labour Code Art. 139 with Orthodox Easter), and South Africa (`ZA`, Public Holidays Act 36 of 1994 with Sunday-to-Monday rule).
+- Generator end-to-end and manifest verification tests in `internal/gen`.
+
+### Fixed
+- Made `extractExemplarCities` in `internal/gen` sort map keys deterministically so repeated `-fetch` runs do not churn `cldr_timezone_cities.json`.
+
+### Changed
+- Pinned upstream commit SHAs in `internal/gen/fetch.go` and `internal/gen/data/MANIFEST.json` (adding `tz_ref` / `-tz-ref`), while keeping `.github/workflows/update-data.yml` tracking `main`/`master`.
+- Updated `README.md` holiday coverage table and statutory calendar list (including `CL`, `DK`, `FI`, `IE`, `NO`, `PL`, `SE`, and the five newly added calendars).
+- Updated `phone.ErrInvalidNumber` message to `"phone: invalid phone number"` since `Parse` accepts national and IDD inputs in addition to E.164.
+
+## [v1.20261220.2] - 2026-12-20
+
+API consistency audit, E.164 calling code unification, typed enums, case-insensitive timezones, and bug fixes.
+
+### Breaking Changes & Migration Guide
+- **`choros.Nearest` removed** — use `geo.Nearest(coords)`.
+- **`geo.IsIsland` removed** — replaced with `geo.HasLandBorders(country)` (note polarity: `!geo.HasLandBorders(c)` tests borderlessness without implying island geography).
+- **`holidays.BySubdivision` removed** — use `holidays.ForSubdivision(region).Holidays(year)`.
+- **`preferences.Preferences.PostalCodePattern` removed** — use `address.ByCountry(country).PostalCodePattern`.
+- **`choros.ByPhoneNumber`** — capped prefix matching at 3 digits (ITU-T E.164 calling codes are 1–3 digits).
+- **`holidays.Calendar.BusinessDaysBetween`** — now verifies calendar coverage for `start`'s year even when `start` and `end` fall on the same civil date.
+
+### Added
+- `names.RegionByName`, `names.RegionByAnyName`, `names.GroupByName`, and `names.GroupByAnyName`.
+- `geo.HasLandBorders`, `group.ByCategory`, `address.SubdivisionFormat.Country`, and typed enums across `group`, `preferences`, and `travel`.
+
+### Fixed
+- Dialing, formatting, zero-coordinate handling, overflow, and `regcache` bugs across `phone`, `geo`, `preferences`, and `internal/regcache`.
+- Case-insensitive timezone lookups and search ranking alignment across `locale`, `names`, `timezone`, `subdivision`, and `search`.
+
+## [v1.20261220.1] - 2026-12-20
+- Added `phone.Type` classification and `FormatNational`/`FormatInternational`, `address.BySubdivision`, and Latin subdivision search.
+
+## [v1.20261220.0] - 2026-12-20
+- Added `libaddressinput` subdivision postal metadata and `lfmt`, 7 statutory holiday calendars (`CL`, `DK`, `FI`, `IE`, `NO`, `PL`, `SE`), and CLDR timezone exemplar cities and localized currency symbols.
+
+## [v1.20261219.5] - 2026-12-19
+- Refined API symmetry, JSON round-tripping, validation, and sentinel errors.
+
+## [v1.20261219.4] - 2026-12-19
+- Aligned `holidays.Sources`, `timezone.Convert(id, t)`, `names.CountryByName`/`CountryByAnyName`, removed `Of` aliases, and expanded cross-package consistency tests.
+
+## [v1.20261219.3] - 2026-12-19
+- Added `AT`, `BE`, `IT`, `MX`, `NL`, and `NZ` statutory holiday calendars, CLDR script names and native endonyms, `names.Tag`, `locale.Tag.IsRTL`/`LikelyScript`, and expanded benchmarks and fuzz targets.
+
+## [v1.20261219.2] - 2026-12-19
+- Added `JP`, `ES` (national + 19 regions), and `CA` (federal + 13 provinces/territories) holiday calendars, CLDR localized currency/language names, and `search.Subdivisions`/`Currencies`/`Timezones`.
+- Removed `choros/finance` to keep scope focused on geographic and regional standards.
+
+## [v1.20261219.1] - 2026-12-19
+- Added `holidays.Calendar`, all 16 `DE-*` *Länder* and 27 `BR-*` state holiday calendars, address UTF-8 rendering fixes, uniform case-insensitive lookups, and API cleanup.
+
+## [v1.20261219.0] - 2026-12-19
+- Added `choros/holidays`, `choros/search`, timezone conversion, business-day arithmetic, `address.Validate`, CLDR currency patterns, and `phone.ParseE164Candidates`.

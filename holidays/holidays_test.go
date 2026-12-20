@@ -438,4 +438,52 @@ func TestAdditionalStatutoryCountries(t *testing.T) {
 		!holidays.IsHoliday(choros.NZ, time.Date(2027, 12, 28, 0, 0, 0, 0, time.UTC)) {
 		t.Fatal("NZ Matariki / Mondayisation checks failed")
 	}
+
+	// Colombia: Ley 51 de 1983 (Emiliani Monday shifts) + Ley 2578 de 2026 (July 9 -> Mon July 13, 2026).
+	if len(holidays.ByCountry(choros.CO, 2026)) != 19 ||
+		!holidays.IsHoliday(choros.CO, time.Date(2026, 7, 13, 0, 0, 0, 0, time.UTC)) ||
+		holidays.IsHoliday(choros.CO, time.Date(2026, 7, 9, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("CO Ley 2578 / Emiliani checks failed")
+	}
+	// In 2030, Sagrado Corazón (June 28) and San Pedro y San Pablo (June 29) both shift to Monday July 1.
+	if got := holidays.ByCountry(choros.CO, 2030); len(got) != 18 {
+		t.Fatalf("CO 2030 count = %d, want 18 (merged 2030-07-01)", len(got))
+	}
+	// Czech Republic: 13 statutory non-working days (Act No. 245/2000 Coll.), including Dec 24.
+	if got := holidays.ByCountry(choros.CZ, 2026); len(got) != 13 ||
+		!holidays.IsHoliday(choros.CZ, time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.CZ, time.Date(2026, 11, 17, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("CZ 2026 check failed: len=%d", len(got))
+	}
+	// Hungary: 12 statutory public holidays (Act I of 2012 § 102(1), Dec 24 added by Act LXXII of 2026).
+	if got := holidays.ByCountry(choros.HU, 2026); len(got) != 12 ||
+		!holidays.IsHoliday(choros.HU, time.Date(2026, 12, 24, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.HU, time.Date(2026, 8, 20, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("HU 2026 check failed: len=%d", len(got))
+	}
+	// Romania: Orthodox Easter 2026-04-12 and 2027-05-02; Pentecost Monday coincides with June 1 in 2026.
+	if got := holidays.ByCountry(choros.RO, 2026); len(got) != 16 ||
+		!holidays.IsHoliday(choros.RO, time.Date(2026, 4, 12, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.RO, time.Date(2026, 6, 1, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("RO 2026 check failed: len=%d", len(got))
+	}
+	if got := holidays.ByCountry(choros.RO, 2027); len(got) != 17 ||
+		!holidays.IsHoliday(choros.RO, time.Date(2027, 5, 2, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.RO, time.Date(2027, 1, 6, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.RO, time.Date(2027, 1, 7, 0, 0, 0, 0, time.UTC)) {
+		t.Fatalf("RO 2027 check failed: len=%d", len(got))
+	}
+	// South Africa: 2026-08-09 (Women's Day) is a Sunday -> Monday 2026-08-10 is also a public holiday.
+	if !holidays.IsHoliday(choros.ZA, time.Date(2026, 8, 9, 0, 0, 0, 0, time.UTC)) ||
+		!holidays.IsHoliday(choros.ZA, time.Date(2026, 8, 10, 0, 0, 0, 0, time.UTC)) {
+		t.Fatal("ZA Sunday-to-Monday rule failed for 2026-08-09/10")
+	}
+	// Every generated holiday should have a translated or English label (no untranslated non-English fallback check needed).
+	for _, cc := range []choros.Alpha2{choros.CO, choros.CZ, choros.HU, choros.RO, choros.ZA} {
+		for _, h := range holidays.ByCountry(cc, 2026) {
+			if h.EnglishName() == "" {
+				t.Errorf("%s %s: empty EnglishName", cc, h.Date.Format(time.DateOnly))
+			}
+		}
+	}
 }

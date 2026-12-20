@@ -243,3 +243,69 @@ func TestClassifyAndFormat(t *testing.T) {
 		t.Fatalf("unexpected parsed BR mobile Number: %+v", num)
 	}
 }
+
+func TestParseAndFormatE164(t *testing.T) {
+	if got, ok := phone.FormatE164(choros.BR, "(11) 96123-4567"); !ok || got != "+5511961234567" {
+		t.Fatalf("FormatE164(BR) = (%q, %v)", got, ok)
+	}
+	if got, ok := phone.FormatE164("gb", "020 7946 0958"); !ok || got != "+442079460958" {
+		t.Fatalf("FormatE164(gb) = (%q, %v)", got, ok)
+	}
+	if _, ok := phone.FormatE164(choros.BR, "123"); ok {
+		t.Fatal("expected short BR number to fail FormatE164")
+	}
+	if _, ok := phone.FormatE164("XX", "1234567890"); ok {
+		t.Fatal("expected unknown country to fail FormatE164")
+	}
+
+	tests := []struct {
+		raw            string
+		defaultCountry choros.Alpha2
+		wantCountry    choros.Alpha2
+		wantE164       string
+		wantType       phone.Type
+	}{
+		{"+55 11 96123-4567", choros.US, choros.BR, "+5511961234567", phone.Mobile},
+		{"(11) 96123-4567", choros.BR, choros.BR, "+5511961234567", phone.Mobile},
+		{"011 96123-4567", choros.BR, choros.BR, "+5511961234567", phone.Mobile},
+		{"020 7946 0958", choros.GB, choros.GB, "+442079460958", phone.FixedLine},
+		{"(650) 253-0000", choros.US, choros.US, "+16502530000", phone.FixedOrMobile},
+		{"1-650-253-0000", choros.US, choros.US, "+16502530000", phone.FixedOrMobile},
+		{"416-555-0100", choros.CA, choros.CA, "+14165550100", phone.FixedOrMobile},
+		{"416-555-0100", choros.US, choros.CA, "+14165550100", phone.FixedOrMobile}, // shared +1 NANP area code
+		{"809-234-5678", choros.US, choros.DO, "+18092345678", phone.FixedOrMobile}, // shared +1 DO area code
+		{"412 345 678", choros.CX, choros.CX, "+61412345678", phone.Mobile},         // keep defaultCountry when valid candidate
+		{"011 55 11 96123-4567", choros.US, choros.BR, "+5511961234567", phone.Mobile},
+		{"00 55 11 96123-4567", choros.DE, choros.BR, "+5511961234567", phone.Mobile},
+		{"0011 44 20 7946 0958", choros.AU, choros.GB, "+442079460958", phone.FixedLine},
+		{"0 55 11 96123-4567", choros.CV, choros.BR, "+5511961234567", phone.Mobile},
+	}
+	for _, tc := range tests {
+		got, err := phone.Parse(tc.raw, tc.defaultCountry)
+		if err != nil {
+			t.Errorf("Parse(%q, %s) error: %v", tc.raw, tc.defaultCountry, err)
+			continue
+		}
+		if got.Country != tc.wantCountry || got.E164 != tc.wantE164 || got.Type != tc.wantType {
+			t.Errorf("Parse(%q, %s) = %+v, want country=%s e164=%s type=%s",
+				tc.raw, tc.defaultCountry, got, tc.wantCountry, tc.wantE164, tc.wantType)
+		}
+	}
+
+	for _, tc := range []struct {
+		raw     string
+		country choros.Alpha2
+	}{
+		{"", choros.US},
+		{"   ", choros.BR},
+		{"123", choros.BR},
+		{"000-000-0000", choros.US},
+		{"1234567890", "XX"},
+		{"abc", choros.US},
+		{"55 11 96123-4567", choros.BR}, // bare calling code without '+' or IDD
+	} {
+		if _, err := phone.Parse(tc.raw, tc.country); !errors.Is(err, phone.ErrInvalidNumber) {
+			t.Errorf("Parse(%q, %s) err = %v, want ErrInvalidNumber", tc.raw, tc.country, err)
+		}
+	}
+}

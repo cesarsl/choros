@@ -165,6 +165,38 @@ func TestRegionalRuleHelpers(t *testing.T) {
 	if d1 != "2026-12-25" || o1 || d2 != "2026-12-28" || !o2 {
 		t.Fatalf("nzMondayisePair(2026-12-25) = (%s,%v,%s,%v)", d1, o1, d2, o2)
 	}
+
+	// Orthodox Easter (Gregorian calendar) for 2026–2030.
+	wantOrtho := map[int]string{
+		2026: "2026-04-12",
+		2027: "2027-05-02",
+		2028: "2028-04-16",
+		2029: "2029-04-08",
+		2030: "2030-04-28",
+	}
+	for year, want := range wantOrtho {
+		if got := orthodoxEasterSunday(year).Format(time.DateOnly); got != want {
+			t.Errorf("orthodoxEasterSunday(%d) = %s, want %s", year, got, want)
+		}
+	}
+
+	// Colombia Ley Emiliani shift (Monday stays, non-Monday shifts to following Monday).
+	if d, obs := emilianiShift(time.Date(2026, time.July, 9, 0, 0, 0, 0, time.UTC)); d != "2026-07-13" || !obs {
+		t.Fatalf("emilianiShift(2026-07-09) = (%s, %v), want (2026-07-13, true)", d, obs)
+	}
+	if d, obs := emilianiShift(time.Date(2026, time.October, 12, 0, 0, 0, 0, time.UTC)); d != "2026-10-12" || obs {
+		t.Fatalf("emilianiShift(2026-10-12) = (%s, %v), want (2026-10-12, false)", d, obs)
+	}
+
+	// mergeSameDate merges coinciding names into note and sorts chronologically.
+	deduped := mergeSameDate([]event{
+		{date: "2026-06-01", name: "A doua zi de Rusalii"},
+		{date: "2026-05-01", name: "Ziua Muncii"},
+		{date: "2026-06-01", name: "Ziua Copilului"},
+	})
+	if len(deduped) != 2 || deduped[0].date != "2026-05-01" || deduped[1].note != "Ziua Copilului" {
+		t.Fatalf("unexpected mergeSameDate result: %+v", deduped)
+	}
 }
 
 func TestJapanAndSpainAdapters(t *testing.T) {

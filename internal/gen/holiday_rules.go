@@ -70,6 +70,12 @@ var reviewedSources = map[string]calendarSource{
 	"PL-1951":  {"PL", "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU19510040028", ""},
 	"PL-2024":  {"PL", "https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20240001965", "2024-12-30"},
 	"SE-SFS":   {"SE", "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-1989253-om-allmanna-helgdagar_sfs-1989-253/", ""},
+	"CO-51":    {"CO", "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4106", "1983-12-06"},
+	"CO-2578":  {"CO", "https://www.secretariasenado.gov.co/", "2026-06-01"},
+	"CZ-245":   {"CZ", "https://www.zakonyprolidi.cz/cs/2000-245", "2000-08-09"},
+	"HU-MT":    {"HU", "https://net.jogtar.hu/jogszabaly?docid=a1200001.tv", ""},
+	"RO-CM":    {"RO", "https://legislatie.just.ro/", ""},
+	"ZA-PHA":   {"ZA", "https://www.gov.za/documents/public-holidays-act-36-1994", "1994-12-07"},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -1027,11 +1033,215 @@ func sweden(year int) []event {
 	}
 }
 
+// Orthodox Easter Sunday in the Gregorian calendar (Meeus Julian algorithm + 13 days for 1900–2099).
+func orthodoxEasterSunday(year int) time.Time {
+	a := year % 4
+	b := year % 7
+	c := year % 19
+	d := (19*c + 15) % 30
+	e := (2*a + 4*b - d + 34) % 7
+	month := (d + e + 114) / 31
+	day := (d+e+114)%31 + 1
+	return time.Date(year, time.Month(month), day, 0, 0, 0, 0, time.UTC).AddDate(0, 0, 13)
+}
+
+// Shift d to the following Monday if it is not already a Monday (Ley 51 de 1983).
+func emilianiShift(d time.Time) (string, bool) {
+	offset := (int(time.Monday) - int(d.Weekday()) + 7) % 7
+	return d.AddDate(0, 0, offset).Format(time.DateOnly), offset != 0
+}
+
+// mergeSameDate keeps one entry per civil date, preserving coinciding names in note,
+// and sorts the resulting slice in ascending date order.
+func mergeSameDate(raw []event) []event {
+	byDate := make(map[string]int, len(raw))
+	out := make([]event, 0, len(raw))
+	for _, e := range raw {
+		if idx, exists := byDate[e.date]; exists {
+			if out[idx].note == "" {
+				out[idx].note = e.name
+			} else {
+				out[idx].note += "; " + e.name
+			}
+			continue
+		}
+		byDate[e.date] = len(out)
+		out = append(out, e)
+	}
+	slices.SortFunc(out, func(a, b event) int { return strings.Compare(a.date, b.date) })
+	return out
+}
+
+// Colombia statutory holidays under Ley 51 de 1983 (Ley Emiliani) and
+// Ley 2578 de 2026 Art. 6 (adding July 9 Chiquinquirá, effective 2026-06-01).
+// When two shifted feasts fall on the same Monday (e.g. July 1, 2030), both
+// names are preserved on the single entry via Note.
+func colombia(year int) []event {
+	easter := easterSunday(year)
+	fixed := func(month time.Month, day int, name string) event {
+		return event{
+			date:   time.Date(year, month, day, 0, 0, 0, 0, time.UTC).Format(time.DateOnly),
+			kind:   "National",
+			source: "CO-51",
+			name:   name,
+			status: "Calculated",
+		}
+	}
+	mov := func(d time.Time, name, src string) event {
+		shifted, obs := emilianiShift(d)
+		return event{
+			date:     shifted,
+			kind:     "National",
+			source:   src,
+			name:     name,
+			observed: obs,
+			status:   "Calculated",
+		}
+	}
+	return mergeSameDate([]event{
+		fixed(time.January, 1, "Año Nuevo"),
+		mov(time.Date(year, time.January, 6, 0, 0, 0, 0, time.UTC), "Día de los Reyes Magos", "CO-51"),
+		mov(time.Date(year, time.March, 19, 0, 0, 0, 0, time.UTC), "Día de San José", "CO-51"),
+		{date: easter.AddDate(0, 0, -3).Format(time.DateOnly), kind: "National", source: "CO-51", name: "Jueves Santo", status: "Calculated"},
+		{date: easter.AddDate(0, 0, -2).Format(time.DateOnly), kind: "National", source: "CO-51", name: "Viernes Santo", status: "Calculated"},
+		fixed(time.May, 1, "Día del Trabajo"),
+		mov(easter.AddDate(0, 0, 39), "Ascensión del Señor", "CO-51"),
+		mov(easter.AddDate(0, 0, 60), "Corpus Christi", "CO-51"),
+		mov(easter.AddDate(0, 0, 68), "Sagrado Corazón de Jesús", "CO-51"),
+		mov(time.Date(year, time.June, 29, 0, 0, 0, 0, time.UTC), "San Pedro y San Pablo", "CO-51"),
+		mov(time.Date(year, time.July, 9, 0, 0, 0, 0, time.UTC), "Día de Nuestra Señora del Rosario de Chiquinquirá", "CO-2578"),
+		fixed(time.July, 20, "Día de la Independencia"),
+		fixed(time.August, 7, "Batalla de Boyacá"),
+		mov(time.Date(year, time.August, 15, 0, 0, 0, 0, time.UTC), "Asunción de la Virgen", "CO-51"),
+		mov(time.Date(year, time.October, 12, 0, 0, 0, 0, time.UTC), "Día de la Raza", "CO-51"),
+		mov(time.Date(year, time.November, 1, 0, 0, 0, 0, time.UTC), "Todos los Santos", "CO-51"),
+		mov(time.Date(year, time.November, 11, 0, 0, 0, 0, time.UTC), "Independencia de Cartagena", "CO-51"),
+		fixed(time.December, 8, "Inmaculada Concepción"),
+		fixed(time.December, 25, "Navidad"),
+	})
+}
+
+// Czech Republic statutory holidays under Act No. 245/2000 Coll. (13 days, no weekend substitution).
+func czechia(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "CZ-245", name: name, status: "Calculated"}
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Den obnovy samostatného českého státu"),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Velký pátek"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Velikonoční pondělí"),
+		ev(fmt.Sprintf("%d-05-01", year), "Svátek práce"),
+		ev(fmt.Sprintf("%d-05-08", year), "Den vítězství"),
+		ev(fmt.Sprintf("%d-07-05", year), "Den slovanských věrozvěstů Cyrila a Metoděje"),
+		ev(fmt.Sprintf("%d-07-06", year), "Den upálení mistra Jana Husa"),
+		ev(fmt.Sprintf("%d-09-28", year), "Den české státnosti"),
+		ev(fmt.Sprintf("%d-10-28", year), "Den vzniku samostatného československého státu"),
+		ev(fmt.Sprintf("%d-11-17", year), "Den boje za svobodu a demokracii"),
+		ev(fmt.Sprintf("%d-12-24", year), "Štědrý den"),
+		ev(fmt.Sprintf("%d-12-25", year), "1. svátek vánoční"),
+		ev(fmt.Sprintf("%d-12-26", year), "2. svátek vánoční"),
+	}
+}
+
+// Hungary statutory public holidays under Act I of 2012 § 102(1), including
+// December 24 (Szenteste) added permanently by Act LXXII of 2026 (effective 2026-11-14).
+func hungary(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name string) event {
+		return event{date: date, kind: "National", source: "HU-MT", name: name, status: "Calculated"}
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Újév"),
+		ev(fmt.Sprintf("%d-03-15", year), "Nemzeti ünnep"),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Nagypéntek"),
+		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Húsvéthétfő"),
+		ev(fmt.Sprintf("%d-05-01", year), "A munka ünnepe"),
+		ev(easter.AddDate(0, 0, 50).Format(time.DateOnly), "Pünkösdhétfő"),
+		ev(fmt.Sprintf("%d-08-20", year), "Az államalapítás ünnepe"),
+		ev(fmt.Sprintf("%d-10-23", year), "Az 1956-os forradalom ünnepe"),
+		ev(fmt.Sprintf("%d-11-01", year), "Mindenszentek"),
+		ev(fmt.Sprintf("%d-12-24", year), "Szenteste"),
+		ev(fmt.Sprintf("%d-12-25", year), "Karácsony"),
+		ev(fmt.Sprintf("%d-12-26", year), "Karácsony másnapja"),
+	}
+}
+
+// Romania statutory public holidays under Labour Code (Law 53/2003) Art. 139.
+// When Orthodox Easter/Pentecost coincides with a fixed holiday (e.g. June 1 in 2026),
+// both names are preserved on the single civil-date entry via Note.
+func romania(year int) []event {
+	easter := orthodoxEasterSunday(year)
+	raw := []event{
+		{date: fmt.Sprintf("%d-01-01", year), kind: "National", source: "RO-CM", name: "Anul Nou", status: "Calculated"},
+		{date: fmt.Sprintf("%d-01-02", year), kind: "National", source: "RO-CM", name: "A doua zi de Anul Nou", status: "Calculated"},
+		{date: fmt.Sprintf("%d-01-06", year), kind: "National", source: "RO-CM", name: "Boboteaza", status: "Calculated"},
+		{date: fmt.Sprintf("%d-01-07", year), kind: "National", source: "RO-CM", name: "Sfântul Ioan Botezătorul", status: "Calculated"},
+		{date: fmt.Sprintf("%d-01-24", year), kind: "National", source: "RO-CM", name: "Ziua Unirii Principatelor Române", status: "Calculated"},
+		{date: easter.AddDate(0, 0, -2).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "Vinerea Mare", status: "Calculated"},
+		{date: easter.Format(time.DateOnly), kind: "National", source: "RO-CM", name: "Paștele", status: "Calculated"},
+		{date: easter.AddDate(0, 0, 1).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "A doua zi de Paște", status: "Calculated"},
+		{date: fmt.Sprintf("%d-05-01", year), kind: "National", source: "RO-CM", name: "Ziua Muncii", status: "Calculated"},
+		{date: easter.AddDate(0, 0, 49).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "Rusaliile", status: "Calculated"},
+		{date: easter.AddDate(0, 0, 50).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "A doua zi de Rusalii", status: "Calculated"},
+		{date: fmt.Sprintf("%d-06-01", year), kind: "National", source: "RO-CM", name: "Ziua Copilului", status: "Calculated"},
+		{date: fmt.Sprintf("%d-08-15", year), kind: "National", source: "RO-CM", name: "Adormirea Maicii Domnului", status: "Calculated"},
+		{date: fmt.Sprintf("%d-11-30", year), kind: "National", source: "RO-CM", name: "Sfântul Andrei", status: "Calculated"},
+		{date: fmt.Sprintf("%d-12-01", year), kind: "National", source: "RO-CM", name: "Ziua Națională", status: "Calculated"},
+		{date: fmt.Sprintf("%d-12-25", year), kind: "National", source: "RO-CM", name: "Crăciunul", status: "Calculated"},
+		{date: fmt.Sprintf("%d-12-26", year), kind: "National", source: "RO-CM", name: "A doua zi de Crăciun", status: "Calculated"},
+	}
+	return mergeSameDate(raw)
+}
+
+// South Africa statutory public holidays under Public Holidays Act 36 of 1994.
+// Under s 2(1), when a public holiday falls on a Sunday, the following Monday is
+// also a statutory public holiday (marked Observed: true). Presidential declarations
+// under s 2A (when Dec 25 falls on Sunday, as in 2022) do not occur in 2026–2030.
+func southAfrica(year int) []event {
+	easter := easterSunday(year)
+	base := []struct {
+		d    time.Time
+		name string
+	}{
+		{time.Date(year, time.January, 1, 0, 0, 0, 0, time.UTC), "New Year's Day"},
+		{time.Date(year, time.March, 21, 0, 0, 0, 0, time.UTC), "Human Rights Day"},
+		{easter.AddDate(0, 0, -2), "Good Friday"},
+		{easter.AddDate(0, 0, 1), "Family Day"},
+		{time.Date(year, time.April, 27, 0, 0, 0, 0, time.UTC), "Freedom Day"},
+		{time.Date(year, time.May, 1, 0, 0, 0, 0, time.UTC), "Workers' Day"},
+		{time.Date(year, time.June, 16, 0, 0, 0, 0, time.UTC), "Youth Day"},
+		{time.Date(year, time.August, 9, 0, 0, 0, 0, time.UTC), "National Women's Day"},
+		{time.Date(year, time.September, 24, 0, 0, 0, 0, time.UTC), "Heritage Day"},
+		{time.Date(year, time.December, 16, 0, 0, 0, 0, time.UTC), "Day of Reconciliation"},
+		{time.Date(year, time.December, 25, 0, 0, 0, 0, time.UTC), "Christmas Day"},
+		{time.Date(year, time.December, 26, 0, 0, 0, 0, time.UTC), "Day of Goodwill"},
+	}
+	seen := make(map[string]bool, len(base))
+	out := make([]event, 0, len(base)+3)
+	for _, b := range base {
+		ds := b.d.Format(time.DateOnly)
+		seen[ds] = true
+		out = append(out, event{date: ds, kind: "National", source: "ZA-PHA", name: b.name, status: "Calculated"})
+	}
+	for _, b := range base {
+		if b.d.Weekday() == time.Sunday {
+			next := b.d.AddDate(0, 0, 1).Format(time.DateOnly)
+			if !seen[next] {
+				seen[next] = true
+				out = append(out, event{date: next, kind: "National", source: "ZA-PHA", name: b.name, observed: true, status: "Calculated"})
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b event) int { return strings.Compare(a.date, b.date) })
+	return out
+}
+
 func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	areas := map[string]map[int][]event{
-		"AT": {}, "BE": {}, "CA": {}, "CL": {}, "DE": {}, "DK": {}, "FI": {},
-		"IE": {}, "IT": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {}, "PL": {},
-		"PT": {}, "SE": {},
+		"AT": {}, "BE": {}, "CA": {}, "CL": {}, "CO": {}, "CZ": {}, "DE": {}, "DK": {},
+		"FI": {}, "HU": {}, "IE": {}, "IT": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {},
+		"PL": {}, "PT": {}, "RO": {}, "SE": {}, "ZA": {},
 	}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
@@ -1043,8 +1253,11 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas["AT"][year] = austria(year)
 		areas["BE"][year] = belgium(year)
 		areas["CL"][year] = chile(year)
+		areas["CO"][year] = colombia(year)
+		areas["CZ"][year] = czechia(year)
 		areas["DK"][year] = denmark(year)
 		areas["FI"][year] = finland(year)
+		areas["HU"][year] = hungary(year)
 		areas["IE"][year] = ireland(year)
 		areas["IT"][year] = italy(year)
 		areas["MX"][year] = mexico(year)
@@ -1053,7 +1266,9 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas["NZ"][year] = newZealand(year)
 		areas["PL"][year] = poland(year)
 		areas["PT"][year] = portugal(year)
+		areas["RO"][year] = romania(year)
 		areas["SE"][year] = sweden(year)
+		areas["ZA"][year] = southAfrica(year)
 		natDE := germanyNational(year)
 		areas["DE"][year] = natDE
 		for _, land := range germanLaender {
