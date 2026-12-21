@@ -3,10 +3,10 @@
 package names
 
 import (
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/group"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/group"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 var supportedLocales = []string{"ar", "de", "en", "en-GB", "es", "es-419", "fr", "he", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt", "pt-PT", "ru", "sv", "tr", "uk", "vi", "zh", "zh-Hant"}

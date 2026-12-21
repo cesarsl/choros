@@ -3,7 +3,7 @@
 package group
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 var allGroups = []Group{

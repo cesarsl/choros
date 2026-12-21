@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 func cloneCountry(c Country) Country {

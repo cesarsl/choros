@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 func normCountry(country choros.Alpha2) choros.Alpha2 {

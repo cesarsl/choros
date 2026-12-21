@@ -8,8 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/group"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/group"
 )
 
 func TestGroups(t *testing.T) {

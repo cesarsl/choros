@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/travel"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/travel"
 )
 
 func TestTravel(t *testing.T) {

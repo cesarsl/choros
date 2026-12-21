@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/holidays"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/holidays"
 )
 
 func ExampleIsHoliday() {

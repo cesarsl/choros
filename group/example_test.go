@@ -3,7 +3,7 @@ package group_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros/group"
+	"github.com/tabularium-orbis/choros/group"
 )
 
 func ExampleIsMember() {

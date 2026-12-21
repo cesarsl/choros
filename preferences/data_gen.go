@@ -3,7 +3,7 @@
 package preferences
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 	"time"
 )
 

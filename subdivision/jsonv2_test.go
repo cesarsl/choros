@@ -7,7 +7,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"testing"
 
-	"github.com/cesarsl/choros/subdivision"
+	"github.com/tabularium-orbis/choros/subdivision"
 )
 
 func TestSubdivisionJSONv2(t *testing.T) {

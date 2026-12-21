@@ -3,7 +3,7 @@
 package geo
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 var byCountry = map[choros.Alpha2][]choros.Alpha2{

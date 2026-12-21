@@ -3,15 +3,15 @@ package choros_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/geo"
-	"github.com/cesarsl/choros/group"
-	"github.com/cesarsl/choros/historic"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/names"
-	"github.com/cesarsl/choros/subdivision"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/currency"
+	"github.com/tabularium-orbis/choros/geo"
+	"github.com/tabularium-orbis/choros/group"
+	"github.com/tabularium-orbis/choros/historic"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/names"
+	"github.com/tabularium-orbis/choros/subdivision"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 func ExampleByAlpha2() {

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/currency"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/currency"
 )
 
 func TestCurrencyLookups(t *testing.T) {

@@ -6,8 +6,8 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/subdivision"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/subdivision"
 )
 
 func TestSubdivisions(t *testing.T) {

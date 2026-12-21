@@ -7,7 +7,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"testing"
 
-	"github.com/cesarsl/choros/locale"
+	"github.com/tabularium-orbis/choros/locale"
 )
 
 func TestTagJSONv2(t *testing.T) {

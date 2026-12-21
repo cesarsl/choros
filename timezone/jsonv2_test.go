@@ -7,7 +7,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"testing"
 
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 func TestTimezoneJSONv2(t *testing.T) {

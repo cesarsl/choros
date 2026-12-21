@@ -6,8 +6,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/preferences"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/preferences"
 )
 
 func TestBusinessDayArithmetic(t *testing.T) {

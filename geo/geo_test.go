@@ -4,8 +4,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/geo"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/geo"
 )
 
 func TestBordersAndTopology(t *testing.T) {

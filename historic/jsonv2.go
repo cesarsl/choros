@@ -6,7 +6,7 @@ import (
 	"encoding/json/jsontext"
 	"fmt"
 
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 // MarshalJSONTo implements encoding/json/v2.MarshalerTo.

@@ -3,8 +3,8 @@ package phone_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/phone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/phone"
 )
 
 func ExampleParseE164() {

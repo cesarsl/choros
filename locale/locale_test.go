@@ -8,7 +8,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/cesarsl/choros/locale"
+	"github.com/tabularium-orbis/choros/locale"
 )
 
 func TestLocaleAndBCP47(t *testing.T) {

@@ -15,9 +15,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/codec"
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // ErrInvalidTag indicates that a BCP 47 language tag is syntactically invalid

@@ -3,7 +3,7 @@
 package subdivision
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 var allSubdivisions = []Subdivision{

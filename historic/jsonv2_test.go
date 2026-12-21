@@ -7,7 +7,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"testing"
 
-	"github.com/cesarsl/choros/historic"
+	"github.com/tabularium-orbis/choros/historic"
 )
 
 func TestHistoricJSONv2(t *testing.T) {

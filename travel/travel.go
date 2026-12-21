@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/regcache"
 )
 
 // DrivingSide identifies which side of the road traffic drives on.

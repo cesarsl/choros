@@ -3,6 +3,9 @@
 Reviewed 2026-12-21 against the checked-in snapshots and upstream release
 information available on that date.
 
+See the [data license and attribution inventory](data-licenses.md) for the
+terms that apply to bundled inputs and generated data tables.
+
 ## Snapshot status
 
 The manifest contains 61 snapshot files with SHA-256 and byte size. Its four
@@ -62,16 +65,16 @@ release; their pinned commits include later changes and remain authoritative.
 
 The [monthly workflow](../.github/workflows/update-data.yml) runs on the
 first of each month at 06:00 UTC and supports manual dispatch. Its
-[first manual run](https://github.com/cesarsl/choros/actions/runs/50703362442)
-opened [PR #15](https://github.com/cesarsl/choros/pull/15) with only a new
-address retrieval timestamp. After [PR #16](https://github.com/cesarsl/choros/pull/16),
-the [next run](https://github.com/cesarsl/choros/actions/runs/50706110577)
+[first manual run](https://github.com/tabularium-orbis/choros/actions/runs/50703362442)
+opened [PR #15](https://github.com/tabularium-orbis/choros/pull/15) with only a new
+address retrieval timestamp. After [PR #16](https://github.com/tabularium-orbis/choros/pull/16),
+the [next run](https://github.com/tabularium-orbis/choros/actions/runs/50706110577)
 closed that PR without merging it. The workflow ignores timestamp-only
 changes, so the checked-in timestamp can predate the most recent fetch.
 
 Both the standards and [holiday](../.github/workflows/update-holidays.yml)
 workflows request signed bot commits and dispatch CI on created or updated
-review branches. A [manual branch dispatch](https://github.com/cesarsl/choros/actions/runs/50706417322)
+review branches. A [manual branch dispatch](https://github.com/tabularium-orbis/choros/actions/runs/50706417322)
 passed both Go jobs. The second standards run had no data changes, so it
 did not exercise bot signing or automatic CI dispatch.
 
@@ -90,7 +93,7 @@ unchanged.
   six holiday snapshots are refreshed separately.
 - Rewriting and verifying the manifest preserved all source URLs, file hashes,
   sizes and the address retrieval timestamp.
-- The [2026-12-21 CI run](https://github.com/cesarsl/choros/actions/runs/50801824264)
+- The [2026-12-21 CI run](https://github.com/tabularium-orbis/choros/actions/runs/50801824264)
   for `main` at `27e6d39` passed on Go 1.24 and Go 1.27. Both jobs passed vet
   and race tests. Go 1.27 also passed formatting, manifest and generated-code
   verification, `go fix`, and the consumer performance comparison.

@@ -6,8 +6,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/preferences"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/preferences"
 )
 
 // FormatMinor formats an integer amount in the currency's minor units (e.g. cents for USD/BRL,

@@ -9,13 +9,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/group"
-	"github.com/cesarsl/choros/internal/lazy"
-	"github.com/cesarsl/choros/internal/textfold"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/currency"
+	"github.com/tabularium-orbis/choros/group"
+	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 // Entry holds the localized CLDR display names for a country or territory in a given locale.

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 func TestMarshalAndUnmarshalString(t *testing.T) {

@@ -6,7 +6,7 @@ import (
 	"math"
 	"strings"
 
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 // Alpha2 represents an ISO 3166-1 alpha-2 country or territory code (e.g. "BR", "US").

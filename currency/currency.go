@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // Code is an alias for choros.CurrencyCode representing an ISO 4217 3-letter currency code.

@@ -4,7 +4,7 @@ import (
 	"math"
 	"time"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 // Bound the day offset for AddDate and the second offset for time.Time.

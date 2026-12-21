@@ -9,7 +9,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 func TestCountryLookups(t *testing.T) {

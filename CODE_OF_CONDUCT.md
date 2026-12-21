@@ -59,7 +59,7 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainers via [GitHub Security Advisories](https://github.com/cesarsl/choros/security/advisories/new)
+reported to the project maintainers via [GitHub Security Advisories](https://github.com/tabularium-orbis/choros/security/advisories/new)
 or by contacting the repository owner (`@cesarsl`). All complaints will be
 reviewed and investigated promptly and fairly.
 

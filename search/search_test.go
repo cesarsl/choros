@@ -4,11 +4,11 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/search"
-	"github.com/cesarsl/choros/subdivision"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/currency"
+	"github.com/tabularium-orbis/choros/search"
+	"github.com/tabularium-orbis/choros/subdivision"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 func TestCountries(t *testing.T) {

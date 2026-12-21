@@ -17,8 +17,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 // ID represents a canonical IANA timezone identifier (e.g. "America/Sao_Paulo", "Europe/Zurich").

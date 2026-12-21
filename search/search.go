@@ -11,10 +11,10 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/lazy"
-	"github.com/cesarsl/choros/internal/textfold"
-	"github.com/cesarsl/choros/names"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros/names"
 )
 
 type countryNames struct {

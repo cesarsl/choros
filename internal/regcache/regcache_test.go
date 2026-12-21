@@ -3,7 +3,7 @@ package regcache_test
 import (
 	"testing"
 
-	"github.com/cesarsl/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros/internal/regcache"
 )
 
 func TestCache(t *testing.T) {
