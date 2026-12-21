@@ -4,6 +4,12 @@
 // SI, SK, US, ZA) and 79 subdivisions (BR states, CA provinces/territories, DE
 // Länder, ES autonomous communities/cities, and GB divisions). Coverage is specific
 // to each country's publishing authority or labour statute.
+//
+// Use [ForCountry] or [ForSubdivision] to select a calendar. Check
+// [Calendar.HasCoverage] before interpreting a false result from
+// [Calendar.IsHoliday]. Business-day calculations skip weekends and
+// non-optional holidays and return an error wrapping [ErrNoCoverage]
+// when a required year is unavailable.
 package holidays
 
 import (

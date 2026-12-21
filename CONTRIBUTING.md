@@ -40,16 +40,25 @@ The report is advisory. Parameter renames can produce harmless differences. Revi
 
 ## Updating Standards Data
 
-All `*_gen.go` files are generated from checksum-verified snapshots in `internal/gen/data/` tracked by `internal/gen/data/MANIFEST.json`.
+Edit the generator or its inputs instead of editing `*_gen.go` files. Run `go generate ./...` to verify the local snapshots and rebuild the catalogs offline.
 
-- **Never hand-edit `*_gen.go` files.** Edit `internal/gen/` or refresh snapshots instead.
-- To pull fresh upstream ISO, CLDR, and IANA snapshots and update `MANIFEST.json`:
+To fetch the same upstream branches as the monthly workflow, run the following from the repository root with a clean working tree. A failed refresh may leave some files updated.
 
 ```bash
-go run ./internal/gen -fetch
+go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main -libphonenumber-ref=master -tz-ref=main
+go generate ./...
+git diff --stat
 ```
 
-- You can select upstream refs with `-iso-codes-ref=<tag>` and `-cldr-ref=<tag>`. Branch and tag refs are resolved to commit SHAs before downloading, and those SHAs are recorded in `MANIFEST.json`.
+With no ref flags, `-fetch` uses the four commit IDs defined in [fetch.go](internal/gen/fetch.go). It still downloads the live IANA language registry and address data. You can select a branch, tag or commit for each Git source. The generator resolves branches and tags before downloading.
+
+| Partial refresh | Command |
+|---|---|
+| Localized names, symbols, endonyms and timezone cities | `go run ./internal/gen -fetch-names -cldr-ref=main -verify` |
+| Address formats and postal data | `go run ./internal/gen -fetch-address -verify` |
+| Published holiday calendars | `go run ./internal/gen -fetch-holidays -verify` |
+
+Review the [manifest](internal/gen/data/MANIFEST.json) and generated diff before committing. Top-level refs identify the last full refresh. For a names-only update, check the revision in each affected file URL. Use `-verify` to check the recorded hashes. The `-write-manifest` option replaces them with hashes of the current files.
 
 ## Pull Requests
 

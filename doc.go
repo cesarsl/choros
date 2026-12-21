@@ -1,15 +1,17 @@
-// Package choros (from Greek chorography, the art of describing regions and territories)
-// unifies major international country, territory, regional, calling code, and coordinate
-// standards into a fast, zero-dependency, strongly-typed Go library.
+// Package choros provides offline lookups for countries, territories, regions
+// and international calling codes. It uses only the Go standard library.
 //
-// Country names (Name, OfficialName, and ByName) are English/ISO-canonical names plus
-// selected common aliases, not localized per-locale translations.
+// Start with [ByAlpha2], [ByAlpha3] or [ByNumeric]. Numeric codes keep their
+// leading zeros, so Brazil's code is "076". [ByName] accepts English catalog
+// names, official names and selected aliases. Use the names subpackage for
+// localized display names and search for ranked matches.
 //
-// Widely used ISO 3166-1 user-assigned codes (such as "XK" for Kosovo) are included and
-// explicitly marked with Country.UserAssigned == true (and Alpha2.IsUserAssigned). Use
-// Official() or OfficialSeq() when strictly official ISO 3166-1 entries are required.
+// The catalog includes user-assigned codes such as XK for Kosovo. Check
+// [Country.UserAssigned] or [Alpha2.IsUserAssigned] to identify them.
+// [Official] and [OfficialSeq] include only official ISO 3166-1 entries.
 //
-// Subpackages cover specialized domains with zero external dependencies:
+// # Subpackages
+//
 //   - choros/address: Google libaddressinput postal address formats (native & Latin), subdivision zip prefixes, regexes, and rendering
 //   - choros/currency: ISO 4217 currencies, minor units, symbols, and historical currencies
 //   - choros/geo: land borders, landlocked topology, distances, bearings, and Nearest
