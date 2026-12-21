@@ -58,9 +58,9 @@ With no ref flags, `-fetch` uses the four commit IDs defined in [fetch.go](inter
 | Address formats and postal data | `go run ./internal/gen -fetch-address -verify` |
 | Published holiday calendars | `go run ./internal/gen -fetch-holidays -verify` |
 
-The fetch commands and `-write-manifest` stage snapshots, the manifest and generated Go files in a temporary directory under the repository root. Publication starts only after generation succeeds. If a file replacement fails, the generator rolls back earlier replacements. If rollback itself fails, the error gives the backup directory. Avoid concurrent edits or refreshes. A process interruption during publication can leave a partial update.
+The fetch commands and `-write-manifest` stage snapshots, the manifest and generated Go files in a temporary directory under the repository root. Publication starts only after generation succeeds. The generator journals changed paths and saves original files before publication. If a file replacement fails, it rolls back earlier replacements. If the process stops during publication, the next generator invocation rolls back the unfinished transaction from the journal. If recovery itself fails, the error gives the backup directory. Avoid concurrent edits or refreshes.
 
-Review the [manifest](internal/gen/data/MANIFEST.json) and generated diff before committing. Top-level refs identify the last full refresh. For a names-only update, check the revision in each affected file URL. Use `-verify` to check the recorded hashes. The `-write-manifest` option replaces them with hashes of the current files.
+Review the [manifest](internal/gen/data/MANIFEST.json) and generated diff before committing. Top-level refs identify the last full refresh. `source_releases` records readable release anchors for unchanged top-level refs; the commit SHAs remain authoritative. If a full refresh changes a ref, the generator clears that source's old release anchor so it can be updated from the new upstream metadata. For a names-only update, check the revision in each affected file URL. Use `-verify` to check the recorded hashes. The `-write-manifest` option replaces them with hashes of the current files.
 
 ## Pull Requests
 

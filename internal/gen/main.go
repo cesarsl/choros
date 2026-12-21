@@ -35,6 +35,9 @@ func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
 	if err := flags.Parse(args); err != nil {
 		return err
 	}
+	if err := recoverRefresh(*rootDir); err != nil {
+		return fmt.Errorf("recover interrupted refresh: %w", err)
+	}
 	if *notices {
 		return checkHolidayNotices(time.Now().UTC().Year())
 	}

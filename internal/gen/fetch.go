@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -58,6 +59,7 @@ type snapshotManifest struct {
 	CLDRRef           string                  `json:"cldr_ref"`
 	LibphonenumberRef string                  `json:"libphonenumber_ref,omitempty"`
 	TZRef             string                  `json:"tz_ref,omitempty"`
+	SourceReleases    map[string]string       `json:"source_releases,omitempty"`
 	Files             map[string]manifestFile `json:"files"`
 }
 
@@ -1060,6 +1062,10 @@ func updateManifest(dataDir, namesRef, addressFetchedAt string) error {
 }
 
 func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string, sources map[string]string, addressFetchedAt string) error {
+	releases, err := preservedSourceReleases(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef)
+	if err != nil {
+		return err
+	}
 	for _, id := range []string{"MGI", "BOE-2027", "OPM", "DINUM", "GOV.UK", "CAO-JP"} {
 		source := calendarSources[id]
 		sources[calendarFile(source.country)] = source.url
@@ -1073,6 +1079,7 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 		CLDRRef:           cldrRef,
 		LibphonenumberRef: libphonenumberRef,
 		TZRef:             tzRef,
+		SourceReleases:    releases,
 		Files:             make(map[string]manifestFile),
 	}
 	for _, e := range entries {
@@ -1099,6 +1106,34 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 	}
 	b = append(b, '\n')
 	return os.WriteFile(filepath.Join(dataDir, manifestFilename), b, 0o644)
+}
+
+// Release anchors describe the last full-refresh commits. Preserve an anchor
+// only while its corresponding commit is unchanged; the commit SHA remains exact.
+func preservedSourceReleases(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string) (map[string]string, error) {
+	previous, err := readManifest(dataDir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	releases := make(map[string]string, len(previous.SourceReleases))
+	maps.Copy(releases, previous.SourceReleases)
+	for name, matches := range map[string]bool{
+		"iso-codes":      previous.ISOCodesRef == isoCodesRef,
+		"cldr-json":      previous.CLDRRef == cldrRef,
+		"libphonenumber": previous.LibphonenumberRef == libphonenumberRef,
+		"tzdb":           previous.TZRef == tzRef,
+	} {
+		if !matches {
+			delete(releases, name)
+		}
+	}
+	if len(releases) == 0 {
+		return nil, nil
+	}
+	return releases, nil
 }
 
 func readManifest(dataDir string) (snapshotManifest, error) {

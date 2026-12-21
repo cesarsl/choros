@@ -77,6 +77,62 @@ func TestManifestRoundTripAndTamperDetection(t *testing.T) {
 	}
 }
 
+func TestWriteManifestPreservesAndClearsSourceReleases(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "snapshot.json"), []byte("{}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	sources := map[string]string{"snapshot.json": "https://example.com/snapshot.json"}
+	refs := []string{"iso-ref", "cldr-ref", "phone-ref", "tz-ref"}
+	if err := writeManifest(dir, refs[0], refs[1], refs[2], refs[3], sources, ""); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err := readManifest(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest.SourceReleases = map[string]string{
+		"iso-codes": "4.20.1", "cldr-json": "49.0.0",
+		"libphonenumber": "9.0.46", "tzdb": "2026f",
+	}
+	data, err := json.MarshalIndent(manifest, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	data = append(data, '\n')
+	if err := os.WriteFile(filepath.Join(dir, manifestFilename), data, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := updateManifest(dir, "", ""); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err = readManifest(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(manifest.SourceReleases) != 4 || manifest.SourceReleases["iso-codes"] != "4.20.1" || manifest.SourceReleases["cldr-json"] != "49.0.0" || manifest.SourceReleases["libphonenumber"] != "9.0.46" || manifest.SourceReleases["tzdb"] != "2026f" {
+		t.Fatalf("partial refresh changed release anchors: %v", manifest.SourceReleases)
+	}
+
+	if err := writeManifest(dir, "iso-ref-next", refs[1], refs[2], "tz-ref-next", sources, ""); err != nil {
+		t.Fatal(err)
+	}
+	manifest, err = readManifest(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := manifest.SourceReleases["iso-codes"]; ok {
+		t.Errorf("retained ISO release after its ref changed: %v", manifest.SourceReleases)
+	}
+	if _, ok := manifest.SourceReleases["tzdb"]; ok {
+		t.Errorf("retained tzdb release after its ref changed: %v", manifest.SourceReleases)
+	}
+	if manifest.SourceReleases["cldr-json"] != "49.0.0" || manifest.SourceReleases["libphonenumber"] != "9.0.46" {
+		t.Errorf("cleared unchanged release anchors: %v", manifest.SourceReleases)
+	}
+}
+
 func TestBuildUpstreamSources(t *testing.T) {
 	got := buildUpstreamSources("iso-tag", "cldr-tag", "phone-tag", "tz-tag")
 	checks := map[string]string{

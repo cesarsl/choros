@@ -3,6 +3,12 @@
   "cldr_ref": "7d2b9cb11cec08f4d333ad73209deb3df0711c3b",
   "libphonenumber_ref": "48eba20d8b96f304d59d0a0f268949cb68b1103f",
   "tz_ref": "8ddc342da873577625dd56cc5769dc168fc03907",
+  "source_releases": {
+    "cldr-json": "49.0.0",
+    "iso-codes": "4.20.1",
+    "libphonenumber": "9.0.46",
+    "tzdb": "2026f"
+  },
   "files": {
     "cldr_calendar_preference.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-core/supplemental/calendarPreferenceData.json",
