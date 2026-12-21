@@ -15,8 +15,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/regcache"
 )
 
 // ErrInvalidNumber indicates that a phone number is not a valid ITU-T E.164 or national number.

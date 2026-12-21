@@ -3,8 +3,8 @@ package currency_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/currency"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/currency"
 )
 
 func ExampleByCode() {

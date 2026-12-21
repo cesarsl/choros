@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 // MeasurementSystem identifies the default measurement system for a country.

@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/phone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/phone"
 )
 
 func TestPhoneMetadataAndExamples(t *testing.T) {

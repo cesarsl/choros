@@ -7,7 +7,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"testing"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 func TestJSONv2MarshalingAndValidation(t *testing.T) {

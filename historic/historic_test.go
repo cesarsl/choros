@@ -7,7 +7,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros/historic"
+	"github.com/tabularium-orbis/choros/historic"
 )
 
 func TestHistoricCountries(t *testing.T) {

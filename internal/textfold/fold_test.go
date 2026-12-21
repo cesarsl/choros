@@ -3,7 +3,7 @@ package textfold_test
 import (
 	"testing"
 
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 func TestFold(t *testing.T) {

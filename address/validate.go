@@ -4,7 +4,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 // IssueCode identifies a country-level address validation problem.

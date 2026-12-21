@@ -5,13 +5,13 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/address"
-	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/internal/lazy"
-	"github.com/cesarsl/choros/names"
-	"github.com/cesarsl/choros/subdivision"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/address"
+	"github.com/tabularium-orbis/choros/currency"
+	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/names"
+	"github.com/tabularium-orbis/choros/subdivision"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 type currencyEntry struct {

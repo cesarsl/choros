@@ -3,11 +3,11 @@ package names_test
 import (
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/group"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/names"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/currency"
+	"github.com/tabularium-orbis/choros/group"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/names"
 )
 
 func TestLocalizedNames(t *testing.T) {

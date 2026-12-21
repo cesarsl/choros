@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/preferences"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/preferences"
 )
 
 func ExampleByCountry() {

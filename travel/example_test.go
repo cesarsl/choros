@@ -3,7 +3,7 @@ package travel_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros/travel"
+	"github.com/tabularium-orbis/choros/travel"
 )
 
 func ExampleByCountry() {

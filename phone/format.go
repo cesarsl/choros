@@ -5,8 +5,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/regcache"
 )
 
 // Type classifies a telephone number using Google libphonenumber metadata.

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/preferences"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/preferences"
 )
 
 // ErrNoCoverage indicates that a required calendar or year is unavailable.

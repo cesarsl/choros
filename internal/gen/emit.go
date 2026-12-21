@@ -9,7 +9,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 func writeFormattedGo(path string, src []byte) error {
@@ -306,7 +306,7 @@ type genSubdivision struct {
 
 func emitSubdivisions(path string, subs []genSubdivision) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "subdivision", "github.com/cesarsl/choros")
+	emitHeader(&buf, "subdivision", "github.com/tabularium-orbis/choros")
 
 	idxCode := make(map[string]int, len(subs))
 	byCountry := make(map[string][]string)
@@ -348,7 +348,7 @@ type genCurrency struct {
 
 func emitCurrencies(path string, currencies []genCurrency, historical map[string][]genHistoricalCurrency) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "currency", "github.com/cesarsl/choros")
+	emitHeader(&buf, "currency", "github.com/tabularium-orbis/choros")
 
 	idxCode := make(map[string]int, len(currencies))
 	byNumeric := make(map[string]string, len(currencies))
@@ -447,7 +447,7 @@ type genScript struct {
 
 func emitLocale(path string, langs []genLanguage, aliases map[string]string, scripts []genScript, likely map[string]string, spoken map[string][]genCountryLanguage) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "locale", "github.com/cesarsl/choros")
+	emitHeader(&buf, "locale", "github.com/tabularium-orbis/choros")
 
 	idxLang := make(map[string]int, len(langs))
 	byCountry := make(map[string][]string)
@@ -549,7 +549,7 @@ type genHistoric struct {
 
 func emitHistoric(path string, items []genHistoric) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "historic", "github.com/cesarsl/choros")
+	emitHeader(&buf, "historic", "github.com/tabularium-orbis/choros")
 
 	idxCode := make(map[string]int, len(items))
 	byFormer := make(map[string][]string)
@@ -591,7 +591,7 @@ type genZone struct {
 
 func emitTimezones(path string, zones []genZone, aliases map[string]string, win genWindowsZones) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "timezone", "github.com/cesarsl/choros")
+	emitHeader(&buf, "timezone", "github.com/tabularium-orbis/choros")
 
 	idxID := make(map[string]int, len(zones))
 	byCountry := make(map[string][]string)
@@ -648,7 +648,7 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string, win 
 
 func emitNames(path string, locales []string, data genLocalizedNames, parentLocales map[string]string) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "names", "github.com/cesarsl/choros", "github.com/cesarsl/choros/group", "github.com/cesarsl/choros/locale", "github.com/cesarsl/choros/timezone")
+	emitHeader(&buf, "names", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/group", "github.com/tabularium-orbis/choros/locale", "github.com/tabularium-orbis/choros/timezone")
 
 	sortedLocales := slices.Clone(locales)
 	slices.Sort(sortedLocales)
@@ -875,7 +875,7 @@ type genPreferences struct {
 
 func emitPreferences(path string, prefs []genPreferences) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "preferences", "time", "github.com/cesarsl/choros")
+	emitHeader(&buf, "preferences", "time", "github.com/tabularium-orbis/choros")
 
 	idxCountry := make(map[string]int, len(prefs))
 	buf.WriteString("var allPreferences = []Preferences{\n")
@@ -910,7 +910,7 @@ type genTravel struct {
 
 func emitTravel(path string, items []genTravel) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "travel", "github.com/cesarsl/choros")
+	emitHeader(&buf, "travel", "github.com/tabularium-orbis/choros")
 
 	idxCountry := make(map[string]int, len(items))
 	byDrivingSide := make(map[string][]string)
@@ -964,7 +964,7 @@ type genGroup struct {
 
 func emitGroups(path string, groups []genGroup) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "group", "github.com/cesarsl/choros")
+	emitHeader(&buf, "group", "github.com/tabularium-orbis/choros")
 
 	idxCode := make(map[string]int, len(groups))
 	byCountry := make(map[string][]string)
@@ -1005,7 +1005,7 @@ func emitGroups(path string, groups []genGroup) error {
 
 func emitGeo(path string, borders map[string][]string, landlocked []string) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "geo", "github.com/cesarsl/choros")
+	emitHeader(&buf, "geo", "github.com/tabularium-orbis/choros")
 
 	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "choros.Alpha2", borders)
 
@@ -1048,7 +1048,7 @@ type genAddress struct {
 
 func emitAddress(path string, items []genAddress) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "address", "github.com/cesarsl/choros")
+	emitHeader(&buf, "address", "github.com/tabularium-orbis/choros")
 
 	idxCountry := make(map[string]int, len(items))
 	buf.WriteString("var allFormats = []Format{\n")
@@ -1146,7 +1146,7 @@ func emitConstants(path, pkg, typeName, headerComment string, entries []constEnt
 
 func emitPhone(path string, items []genPhone) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "phone", "github.com/cesarsl/choros")
+	emitHeader(&buf, "phone", "github.com/tabularium-orbis/choros")
 
 	idxCountry := make(map[string]int, len(items))
 	byCCMain := make(map[string][]string)

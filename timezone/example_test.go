@@ -5,8 +5,8 @@ import (
 	"time"
 	_ "time/tzdata"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 func ExampleResolve() {

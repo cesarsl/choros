@@ -10,8 +10,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 // Code identifies a geopolitical or economic country grouping (e.g. "EU", "EZ", "SCHENGEN").

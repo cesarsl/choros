@@ -3,7 +3,7 @@ package locale_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros/locale"
+	"github.com/tabularium-orbis/choros/locale"
 )
 
 func ExampleParseBCP47() {

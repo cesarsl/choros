@@ -3,7 +3,7 @@ package subdivision_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros/subdivision"
+	"github.com/tabularium-orbis/choros/subdivision"
 )
 
 func ExampleByName() {

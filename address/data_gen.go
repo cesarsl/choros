@@ -3,7 +3,7 @@
 package address
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 var allFormats = []Format{

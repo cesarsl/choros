@@ -8,8 +8,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/timezone"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/timezone"
 )
 
 func TestTimezones(t *testing.T) {

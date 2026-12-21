@@ -6,7 +6,7 @@ import (
 	jsonv2 "encoding/json/v2"
 	"testing"
 
-	"github.com/cesarsl/choros/group"
+	"github.com/tabularium-orbis/choros/group"
 )
 
 func TestGroupJSONv2(t *testing.T) {

@@ -9,7 +9,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-MODULE = "github.com/cesarsl/choros"
+MODULE = "github.com/tabularium-orbis/choros"
 CASES = {
     "baseline": "return true",
     "choros": '_, ok := p.ByAlpha2("BR"); return ok',

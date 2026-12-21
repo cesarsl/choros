@@ -5,8 +5,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/address"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/address"
 )
 
 func TestAddressFormats(t *testing.T) {

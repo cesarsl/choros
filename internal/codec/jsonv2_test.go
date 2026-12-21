@@ -7,7 +7,7 @@ import (
 	"encoding/json/jsontext"
 	"testing"
 
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 func TestJSONv2StringCodec(t *testing.T) {

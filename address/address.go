@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/regcache"
-	"github.com/cesarsl/choros/internal/textfold"
-	"github.com/cesarsl/choros/subdivision"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros/subdivision"
 )
 
 // Field identifies a structured address component using libaddressinput field tokens.

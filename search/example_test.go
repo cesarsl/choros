@@ -3,8 +3,8 @@ package search_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/search"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/search"
 )
 
 func ExampleCountries() {

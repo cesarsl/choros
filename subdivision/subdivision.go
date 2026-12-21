@@ -9,9 +9,9 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/codec"
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // Code represents an ISO 3166-2 subdivision code (e.g. "BR-SP", "US-CA").

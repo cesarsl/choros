@@ -1,7 +1,7 @@
 # choros
 
-[![Go Reference](https://pkg.go.dev/badge/github.com/cesarsl/choros.svg)](https://pkg.go.dev/github.com/cesarsl/choros)
-[![CI](https://github.com/cesarsl/choros/actions/workflows/ci.yml/badge.svg)](https://github.com/cesarsl/choros/actions/workflows/ci.yml)
+[![Go Reference](https://pkg.go.dev/badge/github.com/tabularium-orbis/choros.svg)](https://pkg.go.dev/github.com/tabularium-orbis/choros)
+[![CI](https://github.com/tabularium-orbis/choros/actions/workflows/ci.yml/badge.svg)](https://github.com/tabularium-orbis/choros/actions/workflows/ci.yml)
 [![Go Version](https://img.shields.io/badge/go-1.24%2B-00ADD8.svg)](https://go.dev/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
@@ -13,7 +13,7 @@
 Requires Go 1.24 or later.
 
 ```bash
-go get github.com/cesarsl/choros
+go get github.com/tabularium-orbis/choros
 ```
 
 ## Quick Start
@@ -24,7 +24,7 @@ package main
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 func main() {
@@ -50,6 +50,10 @@ func main() {
 
 Each release includes a snapshot. The [manifest](internal/gen/data/MANIFEST.json) records upstream revisions and checksums. The [monthly standards workflow](.github/workflows/update-data.yml) and [holiday workflow](.github/workflows/update-holidays.yml) propose updates separately. See the [provenance audit](docs/data-provenance-audit.md) for source and verification details. Upgrade the module to pick up accepted changes.
 
+Choros-authored code is MIT-licensed. Bundled data has separate upstream terms and attribution requirements; see [data licenses and attribution](docs/data-licenses.md).
+
+An experimental, standalone Rust package is available in the [Choros Rust repository](https://github.com/tabularium-orbis/choros-rs).
+
 - [Holiday coverage](#holiday-coverage) varies by year across 36 countries and 79 subdivisions. Use `Calendar.HasCoverage(year)` before interpreting a missing holiday.
 - For localized names, check `names.SupportedLocales()`. More specific tags can fall back to a parent locale.
 - Timezone identifiers come from the bundled catalog. Conversion rules come from Go's `time.LoadLocation`.
@@ -64,21 +68,21 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/address"
-	"github.com/cesarsl/choros/currency"
-	"github.com/cesarsl/choros/geo"
-	"github.com/cesarsl/choros/group"
-	"github.com/cesarsl/choros/historic"
-	"github.com/cesarsl/choros/holidays"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/names"
-	"github.com/cesarsl/choros/phone"
-	"github.com/cesarsl/choros/preferences"
-	"github.com/cesarsl/choros/search"
-	"github.com/cesarsl/choros/subdivision"
-	"github.com/cesarsl/choros/timezone"
-	"github.com/cesarsl/choros/travel"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/address"
+	"github.com/tabularium-orbis/choros/currency"
+	"github.com/tabularium-orbis/choros/geo"
+	"github.com/tabularium-orbis/choros/group"
+	"github.com/tabularium-orbis/choros/historic"
+	"github.com/tabularium-orbis/choros/holidays"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/names"
+	"github.com/tabularium-orbis/choros/phone"
+	"github.com/tabularium-orbis/choros/preferences"
+	"github.com/tabularium-orbis/choros/search"
+	"github.com/tabularium-orbis/choros/subdivision"
+	"github.com/tabularium-orbis/choros/timezone"
+	"github.com/tabularium-orbis/choros/travel"
 )
 
 func main() {
@@ -303,7 +307,7 @@ Both packages count from the earlier date inclusive to the later date exclusive.
 ## Design Notes
 
 - **Immutable static catalog:** All lookup and query functions return defensive copies of slice fields (`Aliases`, `CallingCodes`, `Currencies`, `Languages`, `Countries`, `Successors`), so mutating returned values never corrupts package state.
-- **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` in the root package use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`). For per-locale display names and localized `CountryByName` / `CountryByAnyName` (as well as currency, language, and script) lookups across 24 CLDR locales with BCP 47 + CLDR parentLocales fallback (`zh-Hant-TW` → `zh-Hant` → `zh`, `es-CO` → `es-419` → `es`, `es-ES` → `es`, `pt-PT` → `pt`), import `github.com/cesarsl/choros/names`.
+- **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` in the root package use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`). For per-locale display names and localized `CountryByName` / `CountryByAnyName` (as well as currency, language, and script) lookups across 24 CLDR locales with BCP 47 + CLDR parentLocales fallback (`zh-Hant-TW` → `zh-Hant` → `zh`, `es-CO` → `es-419` → `es`, `es-ES` → `es`, `pt-PT` → `pt`), import `github.com/tabularium-orbis/choros/names`.
 - **Explicit user-assigned codes:** Widely used ISO 3166-1 user-assigned entries such as `XK` (Kosovo) are included with `Country.UserAssigned == true` and `Alpha2("XK").IsUserAssigned() == true`. Call `choros.Official()` to get strictly official ISO 3166-1 entries only.
 - **Standard library codecs & SQL integration:** All domain code types (`Alpha2`, `Alpha3`, `Numeric`, `RegionCode`, `CallingCode`, `subdivision.Code`, `historic.Code`, `timezone.ID`, `locale.Tag`, and `group.Code` validate catalog membership via `IsValid`; root-level `CurrencyCode`, `LanguageCode`, and `ScriptCode` validate syntax via `IsValidFormat`, with catalog membership in `choros/currency` and `choros/locale`) implement `encoding.TextMarshaler`/`TextUnmarshaler`, `encoding.TextAppender` (`AppendText`), `encoding/json` (`Marshaler`/`Unmarshaler`), Go 1.27 `encoding/json/v2` streaming (`MarshalerTo`/`UnmarshalerFrom`, build-tagged for Go 1.27+ while keeping Go 1.24 compatibility), and `database/sql` (`Scanner` + `driver.Valuer`, compatible with `sql.Null[T]`). Iterators such as `choros.AllSeq` and `choros.OfficialSeq` avoid building a full result slice. Individual records can still allocate when their slice fields are copied.
 

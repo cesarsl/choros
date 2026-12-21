@@ -3,8 +3,8 @@ package address_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/address"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/address"
 )
 
 func ExampleByCountry() {

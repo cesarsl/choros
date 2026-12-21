@@ -3,9 +3,9 @@ package names_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/names"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/names"
 )
 
 func ExampleCountry() {

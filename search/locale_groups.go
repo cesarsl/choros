@@ -5,10 +5,10 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros/group"
-	"github.com/cesarsl/choros/internal/lazy"
-	"github.com/cesarsl/choros/locale"
-	"github.com/cesarsl/choros/names"
+	"github.com/tabularium-orbis/choros/group"
+	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/locale"
+	"github.com/tabularium-orbis/choros/names"
 )
 
 type labeledEntry[K ~string] struct {

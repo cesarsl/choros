@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/textfold"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 func (t Tag) regionStr() string {

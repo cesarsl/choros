@@ -3,7 +3,7 @@
 package locale
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 var allLanguages = []Language{

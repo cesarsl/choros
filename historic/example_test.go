@@ -3,7 +3,7 @@ package historic_test
 import (
 	"fmt"
 
-	"github.com/cesarsl/choros/historic"
+	"github.com/tabularium-orbis/choros/historic"
 )
 
 func ExampleByCode() {

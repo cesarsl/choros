@@ -3,7 +3,7 @@
 package travel
 
 import (
-	"github.com/cesarsl/choros"
+	"github.com/tabularium-orbis/choros"
 )
 
 var allTravel = []Info{

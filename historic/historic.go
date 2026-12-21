@@ -9,8 +9,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/cesarsl/choros"
-	"github.com/cesarsl/choros/internal/codec"
+	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/codec"
 )
 
 // Code represents an ISO 3166-3 4-letter formerly used country code (e.g. "SUHH", "YUCS").
