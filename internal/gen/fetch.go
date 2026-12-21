@@ -1066,7 +1066,7 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 	if err != nil {
 		return err
 	}
-	for _, id := range []string{"MGI", "BOE-2027", "OPM", "DINUM", "GOV.UK", "CAO-JP"} {
+	for _, id := range []string{"MGI", "BOE-2027", "OPM", "DINUM", "GOV.UK", "CAO-JP", "MOM-2027"} {
 		source := calendarSources[id]
 		sources[calendarFile(source.country)] = source.url
 	}

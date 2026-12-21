@@ -21,7 +21,7 @@ func main() {
 
 func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
 	notices := flags.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
-	refresh := flags.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP and US holiday snapshots")
+	refresh := flags.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP, SG and US holiday snapshots")
 	fetch := flags.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
 	fetchNames := flags.Bool("fetch-names", false, "download CLDR localized currency, language, script, timezone city, and endonym snapshots into internal/gen/data")
 	fetchAddress := flags.Bool("fetch-address", false, "download Google libaddressinput snapshot (including lfmt and subdivision zip prefixes) into internal/gen/data")

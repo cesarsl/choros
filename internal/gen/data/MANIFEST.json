@@ -245,6 +245,11 @@
       "sha256": "b3125f3c3a946c48de512cce587f483e51f0f427abdd0044ae15f8ef9aa662bc",
       "size": 6240
     },
+    "holidays_sg.csv": {
+      "url": "https://data.gov.sg/api/action/datastore_search?resource_id=d_0ba69fc6d56717ff0bf8083c6af3bb84",
+      "sha256": "642b9c39d213a817c8c4c6724af57957e5f73827981eea47ef5751db3022638f",
+      "size": 1357
+    },
     "holidays_us.csv": {
       "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
       "sha256": "ed1ab3f1b6f7b785d4fe139266168f832aca6d121f20b053aad6165bec6cf8b0",
