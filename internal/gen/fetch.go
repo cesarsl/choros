@@ -199,7 +199,40 @@ func resolveUpstreamRefs(client *http.Client, isoCodesRef, cldrRef, libphonenumb
 	return isoCodesRef, cldrRef, libphonenumberRef, tzRef, nil
 }
 
-func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string) error {
+// Stage each download beside its destination so a failed transfer leaves
+// the previous snapshot intact.
+func downloadSnapshot(client *http.Client, url, dest string) error {
+	resp, err := client.Get(url)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("unexpected status %s", resp.Status)
+	}
+	f, err := os.CreateTemp(filepath.Dir(dest), ".snapshot-*")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	n, err := io.Copy(f, resp.Body)
+	if err == nil && n == 0 {
+		err = fmt.Errorf("empty snapshot")
+	}
+	if err == nil {
+		err = f.Chmod(0644)
+	}
+	closeErr := f.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	return os.Rename(f.Name(), dest)
+}
+
+func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string, client *http.Client) error {
 	sources := buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef)
 	names := make([]string, 0, len(sources))
 	for name := range sources {
@@ -210,31 +243,12 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tz
 	}
 	slices.Sort(names)
 
-	client := &http.Client{Timeout: 30 * time.Second}
 	for _, filename := range names {
 		url := sources[filename]
 		dest := filepath.Join(dataDir, filename)
 		fmt.Printf("fetching %s -> %s\n", url, dest)
-		resp, err := client.Get(url)
-		if err != nil {
+		if err := downloadSnapshot(client, url, dest); err != nil {
 			return fmt.Errorf("fetch %s: %w", url, err)
-		}
-		func() {
-			defer resp.Body.Close()
-			if resp.StatusCode != http.StatusOK {
-				err = fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
-				return
-			}
-			f, createErr := os.Create(dest)
-			if createErr != nil {
-				err = createErr
-				return
-			}
-			defer f.Close()
-			_, err = io.Copy(f, resp.Body)
-		}()
-		if err != nil {
-			return err
 		}
 	}
 	if err := fetchDateFormats(dataDir, cldrRef, client); err != nil {
@@ -310,14 +324,17 @@ func fetchNumberFormats(dataDir, cldrRef string, client *http.Client) error {
 		if err := json.Unmarshal(body, &raw); err != nil {
 			return fmt.Errorf("parse %s: %w", url, err)
 		}
-		if entry, ok := raw.Main[loc]; ok {
-			sym := entry.Numbers.LatnSymbols
-			sym.System = entry.Numbers.DefaultSystem
-			sym.CurrencyPattern = entry.Numbers.CurrencyFormats.Standard
-			if sym.Decimal != "" || sym.Group != "" || sym.System != "" {
-				formats[loc] = sym
-			}
+		numbers := raw.Main[loc].Numbers
+		sym := numbers.LatnSymbols
+		sym.System = numbers.DefaultSystem
+		sym.CurrencyPattern = numbers.CurrencyFormats.Standard
+		if sym.Decimal == "" && sym.Group == "" && sym.System == "" {
+			return fmt.Errorf("parse %s: missing number format for %s", url, loc)
 		}
+		formats[loc] = sym
+	}
+	if len(formats) == 0 {
+		return fmt.Errorf("no CLDR number formats found")
 	}
 	b, err := json.MarshalIndent(formats, "", "  ")
 	if err != nil {
@@ -369,9 +386,14 @@ func fetchDateFormats(dataDir, cldrRef string, client *http.Client) error {
 		if err := json.Unmarshal(body, &raw); err != nil {
 			return fmt.Errorf("parse %s: %w", url, err)
 		}
-		if entry, ok := raw.Main[loc]; ok && entry.Dates.Calendars.Gregorian.DateFormats.Short != "" {
-			formats[loc] = entry.Dates.Calendars.Gregorian.DateFormats.Short
+		short := raw.Main[loc].Dates.Calendars.Gregorian.DateFormats.Short
+		if short == "" {
+			return fmt.Errorf("parse %s: missing short date format for %s", url, loc)
 		}
+		formats[loc] = short
+	}
+	if len(formats) == 0 {
+		return fmt.Errorf("no CLDR date formats found")
 	}
 	b, err := json.MarshalIndent(formats, "", "  ")
 	if err != nil {
@@ -440,10 +462,14 @@ func fetchCurrencyNames(dataDir, cldrRef string, client *http.Client) error {
 				perSym[code] = cur.Symbol
 			}
 		}
-		out[loc] = perLoc
-		if len(perSym) > 0 {
-			symbols[loc] = perSym
+		if len(perLoc) == 0 {
+			return fmt.Errorf("parse %s: no matching currency names for %s", url, loc)
 		}
+		out[loc] = perLoc
+		if len(perSym) == 0 {
+			return fmt.Errorf("parse %s: no matching currency symbols for %s", url, loc)
+		}
+		symbols[loc] = perSym
 	}
 	b, err := json.MarshalIndent(out, "", "  ")
 	if err != nil {
@@ -526,6 +552,9 @@ func fetchLanguageNames(dataDir, cldrRef string, client *http.Client) error {
 				perLoc[code] = name
 			}
 		}
+		if len(perLoc) == 0 {
+			return fmt.Errorf("parse %s: no matching language names for %s", url, loc)
+		}
 		out[loc] = perLoc
 	}
 	b, err := json.MarshalIndent(out, "", "  ")
@@ -583,6 +612,9 @@ func fetchScriptNames(dataDir, cldrRef string, client *http.Client) error {
 			if valid[code] && name != "" {
 				perLoc[code] = name
 			}
+		}
+		if len(perLoc) == 0 {
+			return fmt.Errorf("parse %s: no matching script names for %s", url, loc)
 		}
 		out[loc] = perLoc
 	}
@@ -856,9 +888,10 @@ func fetchTimezoneCities(dataDir, cldrRef string, client *http.Client) error {
 		}
 		perLoc := make(map[string]string, len(validZones))
 		extractExemplarCities(entry.Dates.TimeZoneNames.Zone, "", validZones, aliases, perLoc)
-		if len(perLoc) > 0 {
-			out[loc] = perLoc
+		if len(perLoc) == 0 {
+			return fmt.Errorf("parse %s: no matching timezone cities for %s", url, loc)
 		}
+		out[loc] = perLoc
 	}
 	b, err := json.MarshalIndent(out, "", "  ")
 	if err != nil {

@@ -511,8 +511,7 @@ func decodeCalendar(country string, data []byte) ([]event, error) {
 
 func calendarFile(country string) string { return "holidays_" + strings.ToLower(country) + ".csv" }
 
-func fetchCalendars(dir string) error {
-	client := &http.Client{Timeout: 30 * time.Second}
+func fetchCalendars(dir string, client *http.Client) error {
 	inputs := map[string][]byte{}
 	for _, id := range sortedMapKeys(calendarSources) {
 		resp, err := client.Get(calendarSources[id].url)
@@ -556,41 +555,9 @@ func fetchCalendars(dir string) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", country, err)
 		}
-		if len(events) == 0 {
-			return fmt.Errorf("%s: empty refresh", country)
-		}
 		path := filepath.Join(dir, calendarFile(country))
-		// Rolling feeds can drop old years. Keep complete historical years.
-		old, err := os.ReadFile(path)
-		if err == nil {
-			previous, err := decodeCalendar(country, old)
-			if err != nil {
-				return err
-			}
-			first, last := "9999", ""
-			for _, e := range events {
-				if len(e.date) != len(time.DateOnly) {
-					return fmt.Errorf("%s: invalid date %q", country, e.date)
-				}
-				first = min(first, e.date[:4])
-				last = max(last, e.date[:4])
-			}
-			for _, e := range previous {
-				if e.date[:4] > last {
-					return fmt.Errorf("%s: refresh would drop coverage after %s", country, last)
-				}
-				if e.date[:4] < first {
-					events = append(events, e)
-				}
-			}
-		} else if !os.IsNotExist(err) {
-			return err
-		}
-		data, err := encodeCalendar(events)
+		data, err := refreshCalendar(path, country, events)
 		if err != nil {
-			return err
-		}
-		if _, err := decodeCalendar(country, data); err != nil {
 			return err
 		}
 		pending[path] = data
@@ -601,6 +568,47 @@ func fetchCalendars(dir string) error {
 		}
 	}
 	return nil
+}
+
+func refreshCalendar(path, country string, events []event) ([]byte, error) {
+	if len(events) == 0 {
+		return nil, fmt.Errorf("%s: empty refresh", country)
+	}
+
+	// Rolling feeds can drop old years. Keep complete historical years.
+	old, err := os.ReadFile(path)
+	if err == nil {
+		previous, err := decodeCalendar(country, old)
+		if err != nil {
+			return nil, err
+		}
+		first, last := "9999", ""
+		for _, e := range events {
+			if len(e.date) != len(time.DateOnly) {
+				return nil, fmt.Errorf("%s: invalid date %q", country, e.date)
+			}
+			first = min(first, e.date[:4])
+			last = max(last, e.date[:4])
+		}
+		for _, e := range previous {
+			if e.date[:4] > last {
+				return nil, fmt.Errorf("%s: refresh would drop coverage after %s", country, last)
+			}
+			if e.date[:4] < first {
+				events = append(events, e)
+			}
+		}
+	} else if !os.IsNotExist(err) {
+		return nil, err
+	}
+	data, err := encodeCalendar(events)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := decodeCalendar(country, data); err != nil {
+		return nil, err
+	}
+	return data, nil
 }
 
 // A UK-wide bank holiday must occur in all three published divisions.
