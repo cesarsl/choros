@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -16,6 +17,7 @@ import (
 )
 
 const (
+	addressBase              = "https://chromium-i18n.appspot.com/ssl-address/data"
 	defaultISOCodesRef       = "0fa2d0bfa4a5e7e35c10dc26a892f359f42f22a4"
 	defaultCLDRRef           = "7d2b9cb11cec08f4d333ad73209deb3df0711c3b"
 	defaultLibphonenumberRef = "48eba20d8b96f304d59d0a0f268949cb68b1103f"
@@ -45,9 +47,10 @@ var dateFormatLocales = []string{
 }
 
 type manifestFile struct {
-	URL    string `json:"url,omitempty"`
-	SHA256 string `json:"sha256"`
-	Size   int64  `json:"size"`
+	URL       string `json:"url,omitempty"`
+	FetchedAt string `json:"fetched_at,omitempty"`
+	SHA256    string `json:"sha256"`
+	Size      int64  `json:"size"`
 }
 
 type snapshotManifest struct {
@@ -84,6 +87,16 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef string)
 		"libphonenumber_phone_metadata.xml": fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/PhoneNumberMetadata.xml", libphonenumberRef),
 		"iana_language_subtags.txt":         "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
 		"tz_backward":                       fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/backward", tzRef),
+		"zone1970.tab":                      fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/zone1970.tab", tzRef),
+		"libaddressinput.json":              addressBase,
+		"cldr_number_formats.json":          fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-numbers-full/main", cldrRef),
+		"cldr_currency_names.json":          fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-numbers-full/main", cldrRef),
+		"cldr_currency_symbols.json":        fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-numbers-full/main", cldrRef),
+		"cldr_date_formats.json":            fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-dates-full/main", cldrRef),
+		"cldr_timezone_cities.json":         fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-dates-full/main", cldrRef),
+		"cldr_language_names.json":          fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-localenames-full/main", cldrRef),
+		"cldr_script_names.json":            fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-localenames-full/main", cldrRef),
+		"cldr_endonyms.json":                fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-localenames-full/main", cldrRef),
 	}
 	for _, loc := range supportedNameLocales {
 		sources[fmt.Sprintf("cldr_territories_%s.json", loc)] = fmt.Sprintf("%s/%s/territories.json", cldrNamesBase, loc)
@@ -91,10 +104,108 @@ func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef string)
 	return sources
 }
 
+func isFetchedSeparately(name string) bool {
+	switch name {
+	case "libaddressinput.json", "cldr_number_formats.json", "cldr_currency_names.json",
+		"cldr_currency_symbols.json", "cldr_date_formats.json", "cldr_timezone_cities.json",
+		"cldr_language_names.json", "cldr_script_names.json", "cldr_endonyms.json":
+		return true
+	default:
+		return false
+	}
+}
+
+func isCommitSHA(ref string) bool {
+	if len(ref) != 40 {
+		return false
+	}
+	for _, c := range ref {
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') && (c < 'A' || c > 'F') {
+			return false
+		}
+	}
+	return true
+}
+
+func resolveGitRef(client *http.Client, apiBase, ref, shaField string) (string, error) {
+	if isCommitSHA(ref) {
+		return strings.ToLower(ref), nil
+	}
+	if strings.TrimSpace(ref) == "" {
+		return "", fmt.Errorf("resolve empty git ref")
+	}
+	if shaField != "sha" && shaField != "id" {
+		return "", fmt.Errorf("resolve %q: unsupported commit field %q", ref, shaField)
+	}
+	endpoint := strings.TrimSuffix(apiBase, "/") + "/" + url.PathEscape(ref)
+	req, err := http.NewRequest(http.MethodGet, endpoint, nil)
+	if err != nil {
+		return "", fmt.Errorf("resolve git ref %q: %w", ref, err)
+	}
+	req.Header.Set("Accept", "application/json")
+	req.Header.Set("User-Agent", "choros-data-fetcher")
+	resp, err := client.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("resolve git ref %q: %w", ref, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("resolve git ref %q: unexpected status %s", ref, resp.Status)
+	}
+	var result struct {
+		SHA string `json:"sha"`
+		ID  string `json:"id"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
+		return "", fmt.Errorf("decode git ref %q: %w", ref, err)
+	}
+	sha := result.SHA
+	if shaField == "id" {
+		sha = result.ID
+	}
+	if !isCommitSHA(sha) {
+		return "", fmt.Errorf("resolve git ref %q: response has invalid %s %q", ref, shaField, sha)
+	}
+	return strings.ToLower(sha), nil
+}
+
+func resolveCLDRRef(client *http.Client, ref string) (string, error) {
+	return resolveGitRef(client,
+		"https://api.github.com/repos/unicode-org/cldr-json/commits", ref, "sha")
+}
+
+func resolveUpstreamRefs(client *http.Client, isoCodesRef, cldrRef, libphonenumberRef, tzRef string) (string, string, string, string, error) {
+	var err error
+	isoCodesRef, err = resolveGitRef(client,
+		"https://salsa.debian.org/api/v4/projects/iso-codes-team%2Fiso-codes/repository/commits",
+		isoCodesRef, "id")
+	if err != nil {
+		return "", "", "", "", fmt.Errorf("resolve ISO codes ref: %w", err)
+	}
+	cldrRef, err = resolveCLDRRef(client, cldrRef)
+	if err != nil {
+		return "", "", "", "", fmt.Errorf("resolve CLDR ref: %w", err)
+	}
+	libphonenumberRef, err = resolveGitRef(client,
+		"https://api.github.com/repos/google/libphonenumber/commits", libphonenumberRef, "sha")
+	if err != nil {
+		return "", "", "", "", fmt.Errorf("resolve libphonenumber ref: %w", err)
+	}
+	tzRef, err = resolveGitRef(client,
+		"https://api.github.com/repos/eggert/tz/commits", tzRef, "sha")
+	if err != nil {
+		return "", "", "", "", fmt.Errorf("resolve tz ref: %w", err)
+	}
+	return isoCodesRef, cldrRef, libphonenumberRef, tzRef, nil
+}
+
 func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string) error {
 	sources := buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef)
 	names := make([]string, 0, len(sources))
 	for name := range sources {
+		if isFetchedSeparately(name) {
+			continue
+		}
 		names = append(names, name)
 	}
 	slices.Sort(names)
@@ -135,6 +246,7 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tz
 	if err := fetchAddressFormats(dataDir, client); err != nil {
 		return err
 	}
+	addressFetchedAt := time.Now().UTC().Format(time.RFC3339)
 	if err := fetchCurrencyNames(dataDir, cldrRef, client); err != nil {
 		return err
 	}
@@ -150,7 +262,7 @@ func fetchUpstreamSnapshots(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tz
 	if err := fetchTimezoneCities(dataDir, cldrRef, client); err != nil {
 		return err
 	}
-	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef, sources)
+	return writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef, sources, addressFetchedAt)
 }
 
 type numberSymbols struct {
@@ -788,8 +900,28 @@ type rawAddressEntry struct {
 	SubZipExs           string `json:"sub_zipexs,omitempty"`
 }
 
+func fetchAddressEntry(client *http.Client, url string) (rawAddressEntry, error) {
+	var entry rawAddressEntry
+	resp, err := client.Get(url)
+	if err != nil {
+		return entry, fmt.Errorf("fetch %s: %w", url, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return entry, fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return entry, fmt.Errorf("read %s: %w", url, err)
+	}
+	if err := json.Unmarshal(body, &entry); err != nil {
+		return entry, fmt.Errorf("parse %s: %w", url, err)
+	}
+	return entry, nil
+}
+
 func fetchAddressFormats(dataDir string, client *http.Client) error {
-	const base = "https://chromium-i18n.appspot.com/ssl-address/data"
+	const base = addressBase
 	resp, err := client.Get(base)
 	if err != nil {
 		return fmt.Errorf("fetch %s: %w", base, err)
@@ -808,12 +940,16 @@ func fetchAddressFormats(dataDir string, client *http.Client) error {
 	if err := json.Unmarshal(body, &root); err != nil {
 		return fmt.Errorf("parse %s: %w", base, err)
 	}
-	keys := []string{"ZZ"}
+	keys := map[string]bool{"ZZ": true}
 	for cc := range strings.SplitSeq(root.Countries, "~") {
 		cc = strings.TrimSpace(cc)
-		if len(cc) == 2 {
-			keys = append(keys, cc)
+		if len(cc) != 2 {
+			return fmt.Errorf("invalid address country code %q", cc)
 		}
+		keys[cc] = true
+	}
+	if len(keys) == 1 {
+		return fmt.Errorf("empty address country list")
 	}
 
 	results := make(map[string]rawAddressEntry, len(keys))
@@ -821,50 +957,23 @@ func fetchAddressFormats(dataDir string, client *http.Client) error {
 	var firstErr error
 	sem := make(chan struct{}, 16)
 	var wg sync.WaitGroup
-
-	for _, key := range keys {
+	for cc := range keys {
 		wg.Add(1)
-		go func(cc string) {
+		go func() {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-
-			url := base + "/" + cc
-			r, err := client.Get(url)
-			if err != nil {
-				mu.Lock()
-				if firstErr == nil {
-					firstErr = fmt.Errorf("fetch %s: %w", url, err)
-				}
-				mu.Unlock()
-				return
-			}
-			b, readErr := io.ReadAll(r.Body)
-			r.Body.Close()
-			if readErr != nil {
-				mu.Lock()
-				if firstErr == nil {
-					firstErr = fmt.Errorf("read %s: %w", url, readErr)
-				}
-				mu.Unlock()
-				return
-			}
-			if r.StatusCode != http.StatusOK {
-				return
-			}
-			var entry rawAddressEntry
-			if err := json.Unmarshal(b, &entry); err != nil {
-				mu.Lock()
-				if firstErr == nil {
-					firstErr = fmt.Errorf("parse %s: %w", url, err)
-				}
-				mu.Unlock()
-				return
-			}
+			entry, err := fetchAddressEntry(client, base+"/"+cc)
 			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
+				if firstErr == nil {
+					firstErr = err
+				}
+				return
+			}
 			results[cc] = entry
-			mu.Unlock()
-		}(key)
+		}()
 	}
 	wg.Wait()
 	if firstErr != nil {
@@ -895,7 +1004,40 @@ func hashFile(path string) (string, int64, error) {
 	return hex.EncodeToString(h.Sum(nil)), n, nil
 }
 
-func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string, sources map[string]string) error {
+// Partial refreshes keep the last full fetch's revisions. A names-only
+// refresh may use a different CLDR commit, recorded in its file URLs.
+func updateManifest(dataDir, namesRef, addressFetchedAt string) error {
+	m, err := readManifest(dataDir)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			return err
+		}
+		m = snapshotManifest{ISOCodesRef: defaultISOCodesRef, CLDRRef: defaultCLDRRef, LibphonenumberRef: defaultLibphonenumberRef, TZRef: defaultTZRef}
+	}
+	sources := buildUpstreamSources(m.ISOCodesRef, m.CLDRRef, m.LibphonenumberRef, m.TZRef)
+	for name, file := range m.Files {
+		if file.URL != "" {
+			sources[name] = file.URL
+		}
+	}
+	if namesRef != "" {
+		names := buildUpstreamSources("", namesRef, "", "")
+		for _, name := range []string{
+			"cldr_currency_names.json", "cldr_currency_symbols.json", "cldr_language_names.json",
+			"cldr_script_names.json", "cldr_endonyms.json", "cldr_timezone_cities.json",
+		} {
+			sources[name] = names[name]
+		}
+	}
+	if addressFetchedAt == "" {
+		addressFetchedAt = m.Files["libaddressinput.json"].FetchedAt
+	} else {
+		sources["libaddressinput.json"] = addressBase
+	}
+	return writeManifest(dataDir, m.ISOCodesRef, m.CLDRRef, m.LibphonenumberRef, m.TZRef, sources, addressFetchedAt)
+}
+
+func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef string, sources map[string]string, addressFetchedAt string) error {
 	for _, id := range []string{"MGI", "BOE-2027", "OPM", "DINUM", "GOV.UK", "CAO-JP"} {
 		source := calendarSources[id]
 		sources[calendarFile(source.country)] = source.url
@@ -919,11 +1061,15 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 		if err != nil {
 			return err
 		}
-		m.Files[e.Name()] = manifestFile{
+		file := manifestFile{
 			URL:    sources[e.Name()],
 			SHA256: sum,
 			Size:   size,
 		}
+		if e.Name() == "libaddressinput.json" {
+			file.FetchedAt = addressFetchedAt
+		}
+		m.Files[e.Name()] = file
 	}
 	b, err := json.MarshalIndent(m, "", "  ")
 	if err != nil {
@@ -933,14 +1079,34 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 	return os.WriteFile(filepath.Join(dataDir, manifestFilename), b, 0o644)
 }
 
-func verifyManifest(dataDir string) error {
+func readManifest(dataDir string) (snapshotManifest, error) {
+	var m snapshotManifest
 	b, err := os.ReadFile(filepath.Join(dataDir, manifestFilename))
 	if err != nil {
-		return fmt.Errorf("read %s: %w", manifestFilename, err)
+		return m, err
 	}
-	var m snapshotManifest
 	if err := json.Unmarshal(b, &m); err != nil {
-		return fmt.Errorf("parse %s: %w", manifestFilename, err)
+		return m, fmt.Errorf("parse %s: %w", manifestFilename, err)
+	}
+	return m, nil
+}
+
+func verifyManifest(dataDir string) error {
+	m, err := readManifest(dataDir)
+	if err != nil {
+		return err
+	}
+	entries, err := os.ReadDir(dataDir)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		if entry.IsDir() || entry.Name() == manifestFilename {
+			continue
+		}
+		if _, ok := m.Files[entry.Name()]; !ok {
+			return fmt.Errorf("verify %s: file is not listed in manifest", entry.Name())
+		}
 	}
 	names := make([]string, 0, len(m.Files))
 	for name := range m.Files {

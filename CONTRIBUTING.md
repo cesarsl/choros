@@ -49,7 +49,7 @@ All `*_gen.go` files are generated from checksum-verified snapshots in `internal
 go run ./internal/gen -fetch
 ```
 
-- You can pin specific upstream refs with `-iso-codes-ref=<tag>` and `-cldr-ref=<tag>`.
+- You can select upstream refs with `-iso-codes-ref=<tag>` and `-cldr-ref=<tag>`. Branch and tag refs are resolved to commit SHAs before downloading, and those SHAs are recorded in `MANIFEST.json`.
 
 ## Pull Requests
 

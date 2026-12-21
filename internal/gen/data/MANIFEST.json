@@ -15,22 +15,27 @@
       "size": 71167
     },
     "cldr_currency_names.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-numbers-full/main",
       "sha256": "0765a04e80f45a91a7341c5091b774f400f929bab538d491f1f2df96a1096089",
       "size": 144903
     },
     "cldr_currency_symbols.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-numbers-full/main",
       "sha256": "975d3dda15510a1c305f4c5c8c48a7a7d64b1f85719236b4af5277c7e76ea5ad",
       "size": 9579
     },
     "cldr_date_formats.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-dates-full/main",
       "sha256": "dd9a839d17f1080dce64935715cbbd0561993bbb27caaaff730765149643e6bb",
       "size": 2251
     },
     "cldr_endonyms.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main",
       "sha256": "636ccf0df0dc7cdf42c2eafc5ee872f0b60384271d4f2832b97d877d6182ca84",
       "size": 10068
     },
     "cldr_language_names.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main",
       "sha256": "84e58e9689cc140ffccb33a90dfd1ceff0d0b6d345777b80e6eae2f275aa9262",
       "size": 375239
     },
@@ -45,6 +50,7 @@
       "size": 920
     },
     "cldr_number_formats.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-numbers-full/main",
       "sha256": "d5e0a66e869d370a9360a1c21340342851b641a047f5dcc7584e8717279f3d38",
       "size": 12825
     },
@@ -54,6 +60,7 @@
       "size": 5836
     },
     "cldr_script_names.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main",
       "sha256": "7f7adc3dac88ae76f1a6bca186257aede9dd05af52b438bd7d97e9d74dbbf6a1",
       "size": 115324
     },
@@ -193,6 +200,7 @@
       "size": 22284
     },
     "cldr_timezone_cities.json": {
+      "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-dates-full/main",
       "sha256": "379edccb90b24157b4d5f01b71519a6fae6d8bce676c3eb336a295bb9de6ebaa",
       "size": 187946
     },
@@ -277,6 +285,8 @@
       "size": 876207
     },
     "libaddressinput.json": {
+      "url": "https://chromium-i18n.appspot.com/ssl-address/data",
+      "fetched_at": "2026-12-21T00:43:54Z",
       "sha256": "a5e2343f50db82e5994655fa5ab5382860aeb1d51c043ec6a16a85887c7ba70f",
       "size": 83536
     },
@@ -296,6 +306,7 @@
       "size": 14051
     },
     "zone1970.tab": {
+      "url": "https://raw.githubusercontent.com/eggert/tz/8ddc342da873577625dd56cc5769dc168fc03907/zone1970.tab",
       "sha256": "5f23781702bf51408ff1581daa109ab3b9257fb433b1554e579d92172892c0cf",
       "size": 17592
     }

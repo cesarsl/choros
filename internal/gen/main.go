@@ -34,6 +34,22 @@ func main() {
 	}
 
 	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
+	resolveClient := &http.Client{Timeout: 30 * time.Second}
+	if *fetch {
+		var err error
+		*isoCodesRef, *cldrRef, *libphoneRef, *tzRef, err = resolveUpstreamRefs(
+			resolveClient, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef)
+		if err != nil {
+			log.Fatalf("resolve upstream refs failed: %v", err)
+		}
+	} else if *fetchNames {
+		resolved, err := resolveCLDRRef(resolveClient, *cldrRef)
+		if err != nil {
+			log.Fatalf("resolve CLDR ref failed: %v", err)
+		}
+		*cldrRef = resolved
+	}
+	addressFetchedAt := ""
 	if *refresh {
 		if err := verifyManifest(dataDir); err != nil {
 			log.Fatal(err)
@@ -48,7 +64,7 @@ func main() {
 			log.Fatalf("fetch failed: %v", err)
 		}
 	}
-	if *fetchNames {
+	if *fetchNames && !*fetch {
 		client := &http.Client{Timeout: 30 * time.Second}
 		if err := fetchCurrencyNames(dataDir, *cldrRef, client); err != nil {
 			log.Fatalf("fetch-names currencies failed: %v", err)
@@ -67,16 +83,20 @@ func main() {
 		}
 		*writeMan = true
 	}
-	if *fetchAddress {
+	if *fetchAddress && !*fetch {
 		client := &http.Client{Timeout: 30 * time.Second}
 		if err := fetchAddressFormats(dataDir, client); err != nil {
 			log.Fatalf("fetch-address failed: %v", err)
 		}
+		addressFetchedAt = time.Now().UTC().Format(time.RFC3339)
 		*writeMan = true
 	}
-	if *writeMan {
-		sources := buildUpstreamSources(*isoCodesRef, *cldrRef, *libphoneRef, *tzRef)
-		if err := writeManifest(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef, sources); err != nil {
+	if *writeMan && !*fetch {
+		namesRef := ""
+		if *fetchNames {
+			namesRef = *cldrRef
+		}
+		if err := updateManifest(dataDir, namesRef, addressFetchedAt); err != nil {
 			log.Fatalf("write-manifest failed: %v", err)
 		}
 	}

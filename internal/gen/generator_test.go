@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,16 +14,49 @@ func TestManifestRoundTripAndTamperDetection(t *testing.T) {
 	}
 
 	dir := t.TempDir()
-	sample := filepath.Join(dir, "sample.txt")
+	sample := filepath.Join(dir, "libaddressinput.json")
 	if err := os.WriteFile(sample, []byte("hello choros"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	sources := map[string]string{"sample.txt": "https://example.com/sample.txt"}
-	if err := writeManifest(dir, "v1", "v2", "v3", "v4", sources); err != nil {
+	sources := map[string]string{"libaddressinput.json": "https://example.com/address/data"}
+	fetchedAt := "2026-12-20T12:34:56Z"
+	if err := writeManifest(dir, "v1", "v2", "v3", "v4", sources, fetchedAt); err != nil {
 		t.Fatalf("writeManifest: %v", err)
 	}
 	if err := verifyManifest(dir); err != nil {
 		t.Fatalf("verifyManifest(temp): %v", err)
+	}
+	if err := updateManifest(dir, "", ""); err != nil {
+		t.Fatalf("rewrite manifest without fetching address data: %v", err)
+	}
+	manifestBytes, err := os.ReadFile(filepath.Join(dir, manifestFilename))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest snapshotManifest
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.ISOCodesRef != "v1" || manifest.CLDRRef != "v2" || manifest.LibphonenumberRef != "v3" || manifest.TZRef != "v4" {
+		t.Fatalf("changed revisions: %+v", manifest)
+	}
+	if got := manifest.Files["libaddressinput.json"].FetchedAt; got != fetchedAt {
+		t.Fatalf("address fetched_at = %q, want preserved %q", got, fetchedAt)
+	}
+	if got := manifest.Files["libaddressinput.json"].URL; got != sources["libaddressinput.json"] {
+		t.Fatalf("address URL = %q, want preserved %q", got, sources["libaddressinput.json"])
+	}
+
+	// Extra files must fail verification so new generator inputs cannot bypass the manifest.
+	extra := filepath.Join(dir, "unlisted.txt")
+	if err := os.WriteFile(extra, []byte("unlisted"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyManifest(dir); err == nil {
+		t.Fatal("expected verifyManifest to reject an unlisted file")
+	}
+	if err := os.Remove(extra); err != nil {
+		t.Fatal(err)
 	}
 
 	// Tampering with file contents must fail verification.
@@ -50,6 +84,16 @@ func TestBuildUpstreamSources(t *testing.T) {
 		"libphonenumber_phone_metadata.xml": "phone-tag",
 		"cldr_territories_pt-PT.json":       "cldr-tag",
 		"tz_backward":                       "tz-tag",
+		"zone1970.tab":                      "tz-tag",
+		"libaddressinput.json":              "chromium-i18n.appspot.com/ssl-address/data",
+		"cldr_date_formats.json":            "cldr-dates-full/main",
+		"cldr_currency_names.json":          "cldr-numbers-full/main",
+		"cldr_currency_symbols.json":        "cldr-numbers-full/main",
+		"cldr_number_formats.json":          "cldr-numbers-full/main",
+		"cldr_language_names.json":          "cldr-localenames-full/main",
+		"cldr_script_names.json":            "cldr-localenames-full/main",
+		"cldr_endonyms.json":                "cldr-localenames-full/main",
+		"cldr_timezone_cities.json":         "cldr-dates-full/main",
 	}
 	for file, substr := range checks {
 		u, ok := got[file]
@@ -57,8 +101,20 @@ func TestBuildUpstreamSources(t *testing.T) {
 			t.Errorf("buildUpstreamSources[%q] = (%q, %v), want substring %q", file, u, ok, substr)
 		}
 	}
-	if len(got) != 21+len(supportedNameLocales) {
-		t.Errorf("buildUpstreamSources count = %d, want %d", len(got), 21+len(supportedNameLocales))
+	if len(got) != 31+len(supportedNameLocales) {
+		t.Errorf("buildUpstreamSources count = %d, want %d", len(got), 31+len(supportedNameLocales))
+	}
+	for _, file := range []string{
+		"libaddressinput.json", "cldr_currency_names.json", "cldr_currency_symbols.json",
+		"cldr_date_formats.json", "cldr_endonyms.json", "cldr_language_names.json",
+		"cldr_number_formats.json", "cldr_script_names.json", "cldr_timezone_cities.json",
+	} {
+		if !isFetchedSeparately(file) {
+			t.Errorf("isFetchedSeparately(%q) = false, want true", file)
+		}
+	}
+	if isFetchedSeparately("zone1970.tab") {
+		t.Error("isFetchedSeparately(zone1970.tab) = true, want false")
 	}
 }
 
