@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // MeasurementSystem identifies the default measurement system for a country.
@@ -104,7 +105,7 @@ type Preferences struct {
 func ByCountry(country choros.Alpha2) (Preferences, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 		if !ok {
 			return Preferences{}, false
 		}

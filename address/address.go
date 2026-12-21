@@ -99,7 +99,7 @@ func cloneFormat(f Format) Format {
 func lookupFormat(country choros.Alpha2) (Format, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 		if !ok {
 			return Format{}, false
 		}
@@ -165,7 +165,7 @@ func Subdivisions(country choros.Alpha2) []SubdivisionFormat {
 func BySubdivision(code subdivision.Code) (SubdivisionFormat, bool) {
 	norm := code
 	if !norm.IsValid() {
-		norm = subdivision.Code(strings.ToUpper(strings.TrimSpace(string(code))))
+		norm = subdivision.Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
 		if !norm.IsValid() {
 			return SubdivisionFormat{}, false
 		}

@@ -17,14 +17,7 @@ func Fold(s string) string {
 		return ""
 	}
 	// Fast path for pure ASCII.
-	ascii := true
-	for i := 0; i < len(s); i++ {
-		if s[i] >= 0x80 {
-			ascii = false
-			break
-		}
-	}
-	if ascii {
+	if isASCII(s) {
 		return strings.ToLower(s)
 	}
 
@@ -88,6 +81,32 @@ var latinFold = map[rune]string{
 	'ḉ': "c", 'ḍ': "d", 'ḥ': "h", 'ṇ': "n", 'ṛ': "r", 'ṣ': "s", 'ṭ': "t", 'ẓ': "z",
 }
 
+func isASCII(s string) bool {
+	for i := 0; i < len(s); i++ {
+		if s[i] >= 0x80 {
+			return false
+		}
+	}
+	return true
+}
+
+// UpperASCII preserves non-ASCII input so it cannot become a valid ASCII
+// identifier through Unicode case conversion (for example, uſ to US).
+func UpperASCII(s string) string {
+	if !isASCII(s) {
+		return s
+	}
+	return strings.ToUpper(s)
+}
+
+// LowerASCII is the lowercase counterpart of UpperASCII.
+func LowerASCII(s string) string {
+	if !isASCII(s) {
+		return s
+	}
+	return strings.ToLower(s)
+}
+
 // IsASCIIAlpha reports whether s is non-empty and consists solely of ASCII letters.
 func IsASCIIAlpha(s string) bool {
 	for i := 0; i < len(s); i++ {
@@ -111,8 +130,8 @@ func IsASCIIDigit(s string) bool {
 
 // TitleCaseASCII formats a 4-letter ASCII script subtag in ISO 15924 Title Case (e.g. "Latn").
 func TitleCaseASCII(s string) string {
-	if s == "" {
-		return ""
+	if s == "" || !isASCII(s) {
+		return s
 	}
 	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
 }

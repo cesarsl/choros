@@ -9,6 +9,7 @@ import (
 	"github.com/tabularium-orbis/choros/address"
 	"github.com/tabularium-orbis/choros/currency"
 	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 	"github.com/tabularium-orbis/choros/names"
 	"github.com/tabularium-orbis/choros/subdivision"
 	"github.com/tabularium-orbis/choros/timezone"
@@ -238,7 +239,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 		for _, c := range countries {
 			norm := c
 			if !norm.IsValid() {
-				norm = choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(c))))
+				norm = choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(c))))
 			}
 			if norm.IsValid() && !slices.Contains(filter, norm) {
 				filter = append(filter, norm)
@@ -257,7 +258,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 	}
 
 	if len(filter) > 0 && !strings.Contains(raw, "-") {
-		upper := strings.ToUpper(raw)
+		upper := textfold.UpperASCII(raw)
 		var exactSuffix []subdivision.Subdivision
 		for _, c := range filter {
 			if s, ok := subdivision.ByCode(subdivision.Code(string(c) + "-" + upper)); ok {

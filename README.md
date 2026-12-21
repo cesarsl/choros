@@ -232,6 +232,7 @@ func main() {
 ## Lookup conventions
 
 - `choros.ByRegion` includes all descendant regions in alpha-2 order. For example, `419` includes Brazil through South America, and `001` includes the entire country catalog.
+- Country lookups and code decoders accept mixed ASCII case and surrounding whitespace. Non-ASCII letters inside codes such as `uſ` or `Ko` cannot stand in for ASCII letters. Free-text search and localized names retain Unicode matching.
 - `choros.ByLanguage` and `locale.MatchAcceptLanguage` recognize three-letter language aliases such as `por` for `pt`. Negotiation returns the original supported tag. The `names` package resolves three-letter aliases in locale tags and ignores extension and private-use sequences during fallback. Exclusions apply across aliases.
 - `locale.ParseBCP47` supports language, script, region and unique variants. Extensions and private-use subtags are unsupported. `ParseAcceptLanguage` skips malformed entries, including weights with more than three decimal places.
 - Code lookups generally normalize input. Use canonical values for `IsValid`. For example, `ByAlpha2("br")` succeeds while `Alpha2("br").IsValid()` is false. Omit absent codes when serializing or use nullable SQL fields.

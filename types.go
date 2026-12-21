@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/tabularium-orbis/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // Alpha2 represents an ISO 3166-1 alpha-2 country or territory code (e.g. "BR", "US").
@@ -53,7 +54,7 @@ func (a Alpha2) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (a *Alpha2) UnmarshalText(text []byte) error {
-	candidate := Alpha2(strings.ToUpper(strings.TrimSpace(string(text))))
+	candidate := Alpha2(textfold.UpperASCII(strings.TrimSpace(string(text))))
 	if !candidate.IsValid() {
 		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-2 code %q", string(text))
 	}
@@ -109,7 +110,7 @@ func (a Alpha3) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (a *Alpha3) UnmarshalText(text []byte) error {
-	candidate := Alpha3(strings.ToUpper(strings.TrimSpace(string(text))))
+	candidate := Alpha3(textfold.UpperASCII(strings.TrimSpace(string(text))))
 	if !candidate.IsValid() {
 		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-3 code %q", string(text))
 	}
@@ -345,7 +346,7 @@ func (c CurrencyCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with format validation.
 func (c *CurrencyCode) UnmarshalText(text []byte) error {
-	candidate := CurrencyCode(strings.ToUpper(strings.TrimSpace(string(text))))
+	candidate := CurrencyCode(textfold.UpperASCII(strings.TrimSpace(string(text))))
 	if !candidate.IsValidFormat() {
 		return fmt.Errorf("choros: invalid ISO 4217 currency code %q", string(text))
 	}
@@ -408,7 +409,7 @@ func (l LanguageCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with format validation.
 func (l *LanguageCode) UnmarshalText(text []byte) error {
-	candidate := LanguageCode(strings.ToLower(strings.TrimSpace(string(text))))
+	candidate := LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(text))))
 	if !candidate.IsValidFormat() {
 		return fmt.Errorf("choros: invalid ISO 639 language code %q", string(text))
 	}
@@ -478,7 +479,7 @@ func (s *ScriptCode) UnmarshalText(text []byte) error {
 	if len(raw) != 4 {
 		return fmt.Errorf("choros: invalid ISO 15924 script code %q", string(text))
 	}
-	normalized := strings.ToUpper(raw[:1]) + strings.ToLower(raw[1:])
+	normalized := textfold.TitleCaseASCII(raw)
 	candidate := ScriptCode(normalized)
 	if !candidate.IsValidFormat() {
 		return fmt.Errorf("choros: invalid ISO 15924 script code %q", string(text))

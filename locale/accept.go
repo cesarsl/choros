@@ -12,7 +12,7 @@ import (
 
 func (t Tag) regionStr() string {
 	if t.Region != "" {
-		return strings.ToUpper(string(t.Region))
+		return textfold.UpperASCII(string(t.Region))
 	}
 	if t.RegionM49 != "" {
 		return string(t.RegionM49)
@@ -47,10 +47,10 @@ func parseLikelyTarget(s string) (lang LanguageCode, script ScriptCode, region c
 // (Add Likely Subtags) using Unicode CLDR likelySubtags data
 // (e.g. "pt" -> "pt-Latn-BR", "zh-TW" -> "zh-Hant-TW", "sr-ME" -> "sr-Latn-ME").
 func (t Tag) Maximize() Tag {
-	lang := strings.ToLower(string(t.Language))
+	lang := textfold.LowerASCII(string(t.Language))
 	script := string(t.Script)
 	if len(script) == 4 {
-		script = strings.ToUpper(script[:1]) + strings.ToLower(script[1:])
+		script = textfold.TitleCaseASCII(script)
 	}
 	region := t.regionStr()
 
@@ -96,7 +96,7 @@ func (t Tag) Maximize() Tag {
 	out := Tag{
 		Language:  LanguageCode(lang),
 		Script:    ScriptCode(script),
-		Region:    choros.Alpha2(strings.ToUpper(string(t.Region))),
+		Region:    choros.Alpha2(textfold.UpperASCII(string(t.Region))),
 		RegionM49: t.RegionM49,
 		Variants:  slices.Clone(t.Variants),
 	}
@@ -261,7 +261,7 @@ func MatchAcceptLanguage(header string, supported []Tag) (Tag, bool) {
 	hasExclusions := prefs[len(prefs)-1].Quality == 0
 	for _, s := range supported {
 		normalized := s
-		normalized.Language = canonicalLanguage(LanguageCode(strings.ToLower(string(s.Language))))
+		normalized.Language = canonicalLanguage(LanguageCode(textfold.LowerASCII(string(s.Language))))
 		maximized := normalized.Maximize()
 		if hasExclusions {
 			// Maximize may replace "und" with a likely language. Keep the
