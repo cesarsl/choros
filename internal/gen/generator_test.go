@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"flag"
 	"os"
 	"path/filepath"
 	"testing"
@@ -150,7 +151,7 @@ func TestExtractExemplarCities(t *testing.T) {
 }
 
 func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
-	outRoot := t.TempDir()
+	outRoot, _ := snapshotRoot(t)
 	pkgs := []string{
 		"address", "currency", "geo", "group", "historic", "holidays",
 		"locale", "names", "phone", "preferences", "subdivision", "timezone", "travel",
@@ -160,7 +161,7 @@ func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := runGenerator(outRoot, "data"); err != nil {
+	if err := runCLI(flag.NewFlagSet("gen", flag.ContinueOnError), []string{"-root", outRoot, "-verify"}, nil); err != nil {
 		t.Fatalf("runGenerator: %v", err)
 	}
 

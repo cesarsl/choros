@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -13,80 +14,83 @@ import (
 )
 
 func main() {
-	notices := flag.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
-	refresh := flag.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP and US holiday snapshots")
-	fetch := flag.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
-	fetchNames := flag.Bool("fetch-names", false, "download CLDR localized currency, language, script, timezone city, and endonym snapshots into internal/gen/data")
-	fetchAddress := flag.Bool("fetch-address", false, "download Google libaddressinput snapshot (including lfmt and subdivision zip prefixes) into internal/gen/data")
-	verify := flag.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
-	writeMan := flag.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
-	isoCodesRef := flag.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
-	cldrRef := flag.String("cldr-ref", defaultCLDRRef, "git tag or ref for github.com/unicode-org/cldr-json")
-	libphoneRef := flag.String("libphonenumber-ref", defaultLibphonenumberRef, "git tag or ref for github.com/google/libphonenumber")
-	tzRef := flag.String("tz-ref", defaultTZRef, "git tag or ref for github.com/eggert/tz")
-	rootDir := flag.String("root", ".", "repository root directory")
-	flag.Parse()
+	if err := runCLI(flag.CommandLine, os.Args[1:], &http.Client{Timeout: 30 * time.Second}); err != nil {
+		log.Fatal(err)
+	}
+}
+
+func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
+	notices := flags.Bool("check-holiday-notices", false, "report new Brazilian holiday ordinances without modifying snapshots")
+	refresh := flags.Bool("fetch-holidays", false, "refresh BR, ES, FR, GB, JP and US holiday snapshots")
+	fetch := flags.Bool("fetch", false, "download fresh upstream ISO, CLDR, and IANA snapshots into internal/gen/data")
+	fetchNames := flags.Bool("fetch-names", false, "download CLDR localized currency, language, script, timezone city, and endonym snapshots into internal/gen/data")
+	fetchAddress := flags.Bool("fetch-address", false, "download Google libaddressinput snapshot (including lfmt and subdivision zip prefixes) into internal/gen/data")
+	verify := flags.Bool("verify", false, "verify internal/gen/data snapshots against MANIFEST.json before generating")
+	writeMan := flags.Bool("write-manifest", false, "regenerate internal/gen/data/MANIFEST.json from current local snapshots")
+	isoCodesRef := flags.String("iso-codes-ref", defaultISOCodesRef, "git tag or ref for salsa.debian.org/iso-codes-team/iso-codes")
+	cldrRef := flags.String("cldr-ref", defaultCLDRRef, "git tag or ref for github.com/unicode-org/cldr-json")
+	libphoneRef := flags.String("libphonenumber-ref", defaultLibphonenumberRef, "git tag or ref for github.com/google/libphonenumber")
+	tzRef := flags.String("tz-ref", defaultTZRef, "git tag or ref for github.com/eggert/tz")
+	rootDir := flags.String("root", ".", "repository root directory")
+	if err := flags.Parse(args); err != nil {
+		return err
+	}
 	if *notices {
-		if err := checkHolidayNotices(time.Now().UTC().Year()); err != nil {
-			log.Fatal(err)
-		}
-		return
+		return checkHolidayNotices(time.Now().UTC().Year())
 	}
 
 	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
-	resolveClient := &http.Client{Timeout: 30 * time.Second}
+
 	if *fetch {
 		var err error
 		*isoCodesRef, *cldrRef, *libphoneRef, *tzRef, err = resolveUpstreamRefs(
-			resolveClient, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef)
+			client, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef)
 		if err != nil {
-			log.Fatalf("resolve upstream refs failed: %v", err)
+			return fmt.Errorf("resolve upstream refs failed: %w", err)
 		}
 	} else if *fetchNames {
-		resolved, err := resolveCLDRRef(resolveClient, *cldrRef)
+		resolved, err := resolveCLDRRef(client, *cldrRef)
 		if err != nil {
-			log.Fatalf("resolve CLDR ref failed: %v", err)
+			return fmt.Errorf("resolve CLDR ref failed: %w", err)
 		}
 		*cldrRef = resolved
 	}
 	addressFetchedAt := ""
 	if *refresh {
 		if err := verifyManifest(dataDir); err != nil {
-			log.Fatal(err)
+			return err
 		}
-		if err := fetchCalendars(dataDir); err != nil {
-			log.Fatal(err)
+		if err := fetchCalendars(dataDir, client); err != nil {
+			return err
 		}
 		*writeMan = true
 	}
 	if *fetch {
-		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef); err != nil {
-			log.Fatalf("fetch failed: %v", err)
+		if err := fetchUpstreamSnapshots(dataDir, *isoCodesRef, *cldrRef, *libphoneRef, *tzRef, client); err != nil {
+			return fmt.Errorf("fetch failed: %w", err)
 		}
 	}
 	if *fetchNames && !*fetch {
-		client := &http.Client{Timeout: 30 * time.Second}
 		if err := fetchCurrencyNames(dataDir, *cldrRef, client); err != nil {
-			log.Fatalf("fetch-names currencies failed: %v", err)
+			return fmt.Errorf("fetch-names currencies failed: %w", err)
 		}
 		if err := fetchLanguageNames(dataDir, *cldrRef, client); err != nil {
-			log.Fatalf("fetch-names languages failed: %v", err)
+			return fmt.Errorf("fetch-names languages failed: %w", err)
 		}
 		if err := fetchScriptNames(dataDir, *cldrRef, client); err != nil {
-			log.Fatalf("fetch-names scripts failed: %v", err)
+			return fmt.Errorf("fetch-names scripts failed: %w", err)
 		}
 		if err := fetchEndonyms(dataDir, *cldrRef, client); err != nil {
-			log.Fatalf("fetch-names endonyms failed: %v", err)
+			return fmt.Errorf("fetch-names endonyms failed: %w", err)
 		}
 		if err := fetchTimezoneCities(dataDir, *cldrRef, client); err != nil {
-			log.Fatalf("fetch-names timezone cities failed: %v", err)
+			return fmt.Errorf("fetch-names timezone cities failed: %w", err)
 		}
 		*writeMan = true
 	}
 	if *fetchAddress && !*fetch {
-		client := &http.Client{Timeout: 30 * time.Second}
 		if err := fetchAddressFormats(dataDir, client); err != nil {
-			log.Fatalf("fetch-address failed: %v", err)
+			return fmt.Errorf("fetch-address failed: %w", err)
 		}
 		addressFetchedAt = time.Now().UTC().Format(time.RFC3339)
 		*writeMan = true
@@ -97,19 +101,20 @@ func main() {
 			namesRef = *cldrRef
 		}
 		if err := updateManifest(dataDir, namesRef, addressFetchedAt); err != nil {
-			log.Fatalf("write-manifest failed: %v", err)
+			return fmt.Errorf("write-manifest failed: %w", err)
 		}
 	}
 	if *verify {
 		if err := verifyManifest(dataDir); err != nil {
-			log.Fatalf("verify failed: %v", err)
+			return fmt.Errorf("verify failed: %w", err)
 		}
 	}
 
 	if err := runGenerator(*rootDir, dataDir); err != nil {
-		log.Fatalf("generate failed: %v", err)
+		return fmt.Errorf("generate failed: %w", err)
 	}
 	fmt.Println("choros: code generation complete")
+	return nil
 }
 
 func runGenerator(rootDir, dataDir string) error {

@@ -266,3 +266,44 @@ func TestJapanAndSpainAdapters(t *testing.T) {
 		t.Fatalf("expected 22 expanded ES events (1 national + 21 regional), got %d", len(expanded))
 	}
 }
+
+func TestRefreshCalendar(t *testing.T) {
+	path := filepath.Join("data", calendarFile("FR"))
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	events, err := decodeCalendar("FR", data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var recent, older []event
+	lastYear := events[len(events)-1].date[:4]
+	for _, e := range events {
+		if e.date[:4] == lastYear {
+			recent = append(recent, e)
+		} else {
+			older = append(older, e)
+		}
+	}
+	got, err := refreshCalendar(path, "FR", recent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, data) {
+		t.Error("rolling feed changed historical coverage")
+	}
+	for _, tc := range []struct {
+		events []event
+		want   string
+	}{
+		{nil, "empty refresh"},
+		{older, "drop coverage"},
+		{[]event{{date: "bad"}}, "invalid date"},
+		{recent[:1], "incomplete"},
+	} {
+		if _, err := refreshCalendar(path, "FR", tc.events); err == nil || !strings.Contains(err.Error(), tc.want) {
+			t.Errorf("got %v, want %s", err, tc.want)
+		}
+	}
+}
