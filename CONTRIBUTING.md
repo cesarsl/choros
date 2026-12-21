@@ -32,6 +32,31 @@ The Go 1.27 CI job publishes a statement coverage summary. It checks a 93% minim
 
 Run `make fuzz` to exercise each fuzz target available on your Go version for five seconds with two workers. For a longer session, use `make fuzz FUZZTIME=30s FUZZWORKERS=4`. Keep failing inputs as regression cases.
 
+## Consumer performance
+
+Go 1.27 CI runs the same `internal/footprint.py` probe against the first parent and the proposed tree. Each case uses a stripped executable for size and initialization, then measures the first call and 200 repeated calls. Results are medians across seven runs. Times are advisory.
+
+CI fails when a metric grows by at least 15% **and** the increase reaches its minimum below. From a zero baseline the minimum alone applies.
+
+| Metric | Minimum increase |
+|---|---:|
+| Binary size, initialization bytes or first-call bytes | 4,096 bytes |
+| First-call allocations | 16 allocations |
+| Repeated-call bytes | 16 bytes per call |
+| Repeated-call allocations | 1 allocation per call |
+
+To reproduce locally, set `BASE` to a checkout of the comparison revision and run these commands from the proposed tree. Choose cases that run on both revisions.
+
+```sh
+probe="$PWD/internal/footprint.py"
+out=$(mktemp -d)
+(cd "$BASE" && python3 "$probe") > "$out/before.csv"
+python3 "$probe" > "$out/after.csv"
+python3 "$probe" --check --report "$out/before.csv" "$out/after.csv"
+```
+
+Omit `--check` for a report without enforcement. Run `python3 -B -m unittest internal.test_footprint` to test the comparison logic.
+
 ## Public API review
 
 Run `sh internal/api.sh` with release tags available locally, or pass a baseline such as `sh internal/api.sh v1.20261220.1`. CI compares the current checkout with the nearest reachable v1 release tag under both supported toolchains. Each summary shows exported declaration changes, including constants, struct fields, tags, comparability and declared methods.

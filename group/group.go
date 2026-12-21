@@ -12,6 +12,7 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // Code identifies a geopolitical or economic country grouping (e.g. "EU", "EZ", "SCHENGEN").
@@ -38,7 +39,7 @@ func (g Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (g *Code) UnmarshalText(text []byte) error {
-	candidate := Code(strings.ToUpper(strings.TrimSpace(string(text))))
+	candidate := Code(textfold.UpperASCII(strings.TrimSpace(string(text))))
 	if !candidate.IsValid() {
 		return fmt.Errorf("group: invalid group code %q", string(text))
 	}
@@ -98,7 +99,7 @@ func cloneGroup(g Group) Group {
 func ByCode(code Code) (Group, bool) {
 	idx, ok := byCode[code]
 	if !ok {
-		norm := Code(strings.ToUpper(strings.TrimSpace(string(code))))
+		norm := Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
 		idx, ok = byCode[norm]
 		if !ok {
 			return Group{}, false
@@ -135,7 +136,7 @@ func MemberCountries(code Code) []choros.Country {
 func IsMember(country choros.Alpha2, code Code) bool {
 	set, ok := memberSet[code]
 	if !ok {
-		norm := Code(strings.ToUpper(strings.TrimSpace(string(code))))
+		norm := Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
 		set, ok = memberSet[norm]
 		if !ok {
 			return false
@@ -144,14 +145,14 @@ func IsMember(country choros.Alpha2, code Code) bool {
 	if set[country] {
 		return true
 	}
-	return set[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+	return set[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 }
 
 // ByCountry returns all groups to which the given country belongs.
 func ByCountry(country choros.Alpha2) []Group {
 	codes, ok := byCountry[country]
 	if !ok {
-		codes = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		codes = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 	}
 	if len(codes) == 0 {
 		return nil
@@ -166,7 +167,7 @@ func ByCountry(country choros.Alpha2) []Group {
 // ByCategory returns all country groupings matching category (case-insensitive,
 // e.g. CategoryEconomic, CategoryRegional) sorted by Code.
 func ByCategory(category Category) []Group {
-	cat := Category(strings.ToLower(strings.TrimSpace(string(category))))
+	cat := Category(textfold.LowerASCII(strings.TrimSpace(string(category))))
 	if cat == "" {
 		return nil
 	}

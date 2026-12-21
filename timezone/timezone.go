@@ -19,6 +19,7 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // ID represents a canonical IANA timezone identifier (e.g. "America/Sao_Paulo", "Europe/Zurich").
@@ -148,7 +149,7 @@ func lookupCanonicalID(id ID) (ID, bool) {
 	if _, ok := byID[ID(trimmed)]; ok {
 		return ID(trimmed), true
 	}
-	canon, ok := lowerIndex().byID[strings.ToLower(trimmed)]
+	canon, ok := lowerIndex().byID[textfold.LowerASCII(trimmed)]
 	return canon, ok
 }
 
@@ -182,7 +183,7 @@ func Canonical(id string) (ID, bool) {
 	if canon, ok := aliasToCanonical[trimmed]; ok {
 		return canon, true
 	}
-	lower := strings.ToLower(trimmed)
+	lower := textfold.LowerASCII(trimmed)
 	idx := lowerIndex()
 	if canon, ok := idx.byID[lower]; ok {
 		return canon, true
@@ -216,7 +217,7 @@ func IsAlias(id string) bool {
 	if _, ok := aliasToCanonical[trimmed]; ok {
 		return true
 	}
-	_, ok := lowerIndex().byAlias[strings.ToLower(trimmed)]
+	_, ok := lowerIndex().byAlias[textfold.LowerASCII(trimmed)]
 	return ok
 }
 
@@ -242,13 +243,13 @@ func FromWindows(name string, territory ...choros.Alpha2) (ID, bool) {
 	winName := trimmed
 	if _, ok := windowsToIANA[winName]; !ok {
 		var found bool
-		winName, found = lowerIndex().byWindows[strings.ToLower(trimmed)]
+		winName, found = lowerIndex().byWindows[textfold.LowerASCII(trimmed)]
 		if !found {
 			return "", false
 		}
 	}
 	if len(territory) > 0 {
-		cc := strings.ToUpper(strings.TrimSpace(string(territory[0])))
+		cc := textfold.UpperASCII(strings.TrimSpace(string(territory[0])))
 		if cc != "" {
 			if id, ok := windowsTerritoryToIANA[winName+"|"+cc]; ok {
 				return id, true
@@ -303,7 +304,7 @@ func Nearest(coords choros.Coordinates) (Zone, float64) {
 func ByCountry(country choros.Alpha2) []Zone {
 	ids, ok := byCountry[country]
 	if !ok {
-		ids = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		ids = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 	}
 	if len(ids) == 0 {
 		return nil

@@ -202,7 +202,7 @@ func (t Tag) AppendText(b []byte) ([]byte, error) {
 		wrote = true
 	}
 	if t.Language != "" {
-		appendPart(strings.ToLower(string(t.Language)))
+		appendPart(textfold.LowerASCII(string(t.Language)))
 	}
 	if t.Script != "" {
 		s := string(t.Script)
@@ -212,13 +212,13 @@ func (t Tag) AppendText(b []byte) ([]byte, error) {
 		appendPart(s)
 	}
 	if t.Region != "" {
-		appendPart(strings.ToUpper(string(t.Region)))
+		appendPart(textfold.UpperASCII(string(t.Region)))
 	} else if t.RegionM49 != "" {
 		appendPart(string(t.RegionM49))
 	}
 	for _, v := range t.Variants {
 		if v != "" {
-			appendPart(strings.ToLower(v))
+			appendPart(textfold.LowerASCII(v))
 		}
 	}
 	return b, nil
@@ -391,7 +391,7 @@ func canonicalLanguage(code LanguageCode) LanguageCode {
 
 // ByLanguage returns the Language matching the given ISO 639-1, 639-2, or 639-3 code in O(1) time.
 func ByLanguage(code LanguageCode) (Language, bool) {
-	normalized := LanguageCode(strings.ToLower(strings.TrimSpace(string(code))))
+	normalized := LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(code))))
 	idx, ok := byLanguage[canonicalLanguage(normalized)]
 	if !ok {
 		return Language{}, false
@@ -415,7 +415,7 @@ func normCountry(country choros.Alpha2) choros.Alpha2 {
 	if _, ok := byCountry[country]; ok {
 		return country
 	}
-	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+	return choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
 }
 
 // ByCountry returns nationwide official and de facto official languages associated
@@ -439,7 +439,7 @@ func SpokenIn(country choros.Alpha2) []CountryLanguage {
 	if entries, ok := spokenByCountry[country]; ok {
 		return slices.Clone(entries)
 	}
-	return slices.Clone(spokenByCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))])
+	return slices.Clone(spokenByCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))])
 }
 
 // OfficialIn returns languages that have official, de facto official, or official regional
@@ -447,7 +447,7 @@ func SpokenIn(country choros.Alpha2) []CountryLanguage {
 func OfficialIn(country choros.Alpha2) []Language {
 	entries, ok := spokenByCountry[country]
 	if !ok {
-		entries = spokenByCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		entries = spokenByCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 	}
 	if len(entries) == 0 {
 		return nil

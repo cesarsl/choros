@@ -27,7 +27,7 @@ func (s Code) Country() choros.Alpha2 {
 	if !ok {
 		return ""
 	}
-	a2 := choros.Alpha2(strings.ToUpper(strings.TrimSpace(prefix)))
+	a2 := choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(prefix)))
 	if !a2.IsValid() {
 		return ""
 	}
@@ -52,7 +52,7 @@ func (s Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (s *Code) UnmarshalText(text []byte) error {
-	candidate := Code(strings.ToUpper(strings.TrimSpace(string(text))))
+	candidate := Code(textfold.UpperASCII(strings.TrimSpace(string(text))))
 	if !candidate.IsValid() {
 		return fmt.Errorf("subdivision: invalid ISO 3166-2 code %q", string(text))
 	}
@@ -97,14 +97,14 @@ func normCountry(country choros.Alpha2) choros.Alpha2 {
 	if _, ok := byCountry[country]; ok {
 		return country
 	}
-	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+	return choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
 }
 
 func normCode(code Code) Code {
 	if _, ok := byCode[code]; ok {
 		return code
 	}
-	return Code(strings.ToUpper(strings.TrimSpace(string(code))))
+	return Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
 }
 
 // ByCode returns the Subdivision matching the given ISO 3166-2 code in O(1) time.

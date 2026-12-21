@@ -12,13 +12,14 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 func normCountry(country choros.Alpha2) choros.Alpha2 {
 	if country.IsValid() {
 		return country
 	}
-	return choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+	return choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
 }
 
 // Neighbors returns a sorted copy of the ISO 3166-1 alpha-2 codes of countries and

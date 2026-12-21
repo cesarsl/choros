@@ -19,6 +19,7 @@ import (
 	"time"
 
 	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 	"github.com/tabularium-orbis/choros/subdivision"
 )
 
@@ -110,7 +111,7 @@ type Calendar struct {
 func ForCountry(country choros.Alpha2) Calendar {
 	c := country
 	if !c.IsValid() {
-		c = choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))
+		c = choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
 		if !c.IsValid() {
 			return Calendar{label: strings.TrimSpace(string(country))}
 		}
@@ -123,7 +124,7 @@ func ForCountry(country choros.Alpha2) Calendar {
 func ForSubdivision(region subdivision.Code) Calendar {
 	r := region
 	if !r.IsValid() {
-		r = subdivision.Code(strings.ToUpper(strings.TrimSpace(string(region))))
+		r = subdivision.Code(textfold.UpperASCII(strings.TrimSpace(string(region))))
 		if !r.IsValid() {
 			return Calendar{label: strings.TrimSpace(string(region))}
 		}

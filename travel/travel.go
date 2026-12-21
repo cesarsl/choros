@@ -11,6 +11,7 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // DrivingSide identifies which side of the road traffic drives on.
@@ -63,7 +64,7 @@ func cloneInfo(info Info) Info {
 func lookupInfo(country choros.Alpha2) (Info, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 		if !ok {
 			return Info{}, false
 		}
@@ -84,7 +85,7 @@ func ByCountry(country choros.Alpha2) (Info, bool) {
 func ByDrivingSide(side DrivingSide) []Info {
 	codes, ok := byDrivingSide[side]
 	if !ok {
-		codes = byDrivingSide[DrivingSide(strings.ToLower(strings.TrimSpace(string(side))))]
+		codes = byDrivingSide[DrivingSide(textfold.LowerASCII(strings.TrimSpace(string(side))))]
 	}
 	if len(codes) == 0 {
 		return nil
@@ -100,7 +101,7 @@ func ByDrivingSide(side DrivingSide) []Info {
 func ByPlugType(plug PlugType) []Info {
 	codes, ok := byPlugType[plug]
 	if !ok {
-		codes = byPlugType[PlugType(strings.ToUpper(strings.TrimSpace(string(plug))))]
+		codes = byPlugType[PlugType(textfold.UpperASCII(strings.TrimSpace(string(plug))))]
 	}
 	if len(codes) == 0 {
 		return nil

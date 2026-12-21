@@ -17,6 +17,7 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // ErrInvalidNumber indicates that a phone number is not a valid ITU-T E.164 or national number.
@@ -55,7 +56,7 @@ func cloneMetadata(m Metadata) Metadata {
 func lookupMeta(country choros.Alpha2) (Metadata, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(strings.ToUpper(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
 		if !ok {
 			return Metadata{}, false
 		}
