@@ -58,10 +58,10 @@ representative at an online or offline event.
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the project maintainers via [GitHub Security Advisories](https://github.com/tabularium-orbis/choros/security/advisories/new)
-or by contacting the repository owner (`@cesarsl`). All complaints will be
-reviewed and investigated promptly and fairly.
+Report abusive, harassing, or otherwise unacceptable behavior privately to
+Tabularium Orbis through the [Choros maintainer, @cesarsl](https://github.com/cesarsl),
+or use [GitHub's private reporting form](https://github.com/tabularium-orbis/choros/security/advisories/new).
+The maintainers will review and investigate all complaints promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
 reporter of any incident.
