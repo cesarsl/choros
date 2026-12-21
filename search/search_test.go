@@ -13,6 +13,7 @@ import (
 
 func TestCountries(t *testing.T) {
 	for q, want := range map[string]choros.Alpha2{
+		"Amerika Syarikat": choros.US, "சிங்கப்பூர்": choros.SG,
 		" brasil ": choros.BR, "Deutschland": choros.DE, "sao tome": choros.ST, "🇯🇵": choros.JP, "+55": choros.BR,
 		"Brazli": choros.BR, "Brazl": choros.BR, "Brrazil": choros.BR, "Brazyl": choros.BR,
 		"br": choros.BR, "bRa": choros.BR, "076": choros.BR, "Brazilian": choros.BR, "日本": choros.JP,
@@ -76,13 +77,14 @@ func BenchmarkCountries(b *testing.B) {
 
 func TestCurrencies(t *testing.T) {
 	for q, want := range map[string]currency.Code{
-		"brl":              currency.BRL,
-		"986":              currency.BRL,
-		"R$":               currency.BRL,
-		"r$":               currency.BRL,
-		"us$":              currency.USD,
-		"€":                currency.EUR,
-		"Real brasileiro":  currency.BRL,
+		"brl":             currency.BRL,
+		"986":             currency.BRL,
+		"R$":              currency.BRL,
+		"r$":              currency.BRL,
+		"us$":             currency.USD,
+		"€":               currency.EUR,
+		"Real brasileiro": currency.BRL,
+		"சிங்கப்பூர் டாலர்": currency.SGD,
 		"dolar americano":  currency.USD,
 		"日本円":              currency.JPY,
 		"euor":             currency.EUR,
@@ -244,6 +246,8 @@ func TestLanguagesScriptsGroups(t *testing.T) {
 		"Deutsch":    "de",
 		"日本語":        "ja",
 		"alemao":     "de",
+		"Inggeris":   "en",
+		"ஆங்கிலம்":   "en",
 	} {
 		got := search.Languages(q)
 		if len(got) == 0 || string(got[0].Code) != want {

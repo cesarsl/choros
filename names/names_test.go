@@ -12,8 +12,8 @@ import (
 
 func TestLocalizedNames(t *testing.T) {
 	locales := names.SupportedLocales()
-	if len(locales) != 24 {
-		t.Fatalf("expected 24 supported locales, got %d", len(locales))
+	if len(locales) != 26 {
+		t.Fatalf("expected 26 supported locales, got %d", len(locales))
 	}
 
 	tests := []struct {
@@ -22,6 +22,10 @@ func TestLocalizedNames(t *testing.T) {
 		want string
 	}{
 		{"BR", "en", "Brazil"},
+		{"SG", "ms-Latn-SG", "Singapura"},
+		{"SG", "msa_MY", "Singapura"},
+		{"SG", "ta-SG", "சிங்கப்பூர்"},
+		{"SG", "tam-Taml-IN-u-nu-latn", "சிங்கப்பூர்"},
 		{"BR", "pt", "Brasil"},
 		{"BR", "pt-BR", "Brasil"},
 		{"PL", "pt", "Polônia"},
@@ -63,6 +67,12 @@ func TestLocalizedNames(t *testing.T) {
 }
 
 func TestLocalizedByName(t *testing.T) {
+	for tag, name := range map[string]string{"may-Latn-MY": "amerika syarikat", "tam-SG": "அமெரிக்கா"} {
+		if c, ok := names.CountryByName(name, tag); !ok || c.Alpha2 != choros.US {
+			t.Errorf("CountryByName(%q, %q) = %s, %v, want US", name, tag, c.Alpha2, ok)
+		}
+	}
+
 	c, ok := names.CountryByName("alemanha", "pt")
 	if !ok || c.Alpha2 != "DE" {
 		t.Fatalf("ByName(alemanha, pt) = (%+v, %v), want DE", c, ok)
@@ -95,7 +105,7 @@ func TestLocalizedByName(t *testing.T) {
 		t.Fatalf("ByName(EUA, pt) = (%+v, %v), want US", us, ok)
 	}
 
-	// Cross-locale lookup (including native endonyms beyond the 24 display locales).
+	// Cross-locale lookup (including native endonyms beyond the 26 display locales).
 	for _, query := range []string{"Deutschland", "Allemagne", "Alemanha", "ドイツ", "Германия", "德國"} {
 		got, ok := names.CountryByAnyName(query)
 		if !ok || got.Alpha2 != "DE" {
@@ -196,6 +206,8 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 		{currency.USD, "pt-PT", "dólar dos Estados Unidos"},
 		{currency.USD, "en", "US Dollar"},
 		{currency.JPY, "ja", "日本円"},
+		{currency.SGD, "ms-SG", "Dolar Singapura"},
+		{currency.SGD, "ta-SG", "சிங்கப்பூர் டாலர்"},
 		{currency.EUR, "de", "Euro"},
 		{"brl", "en", "Brazilian Real"},
 	}
@@ -233,6 +245,8 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 		want string
 	}{
 		{"pt", "en", "Portuguese"},
+		{"eng", "msa", "Inggeris"},
+		{"en", "ta-IN", "ஆங்கிலம்"},
 		{"por", "en", "Portuguese"},
 		{"de", "pt", "alemão"},
 		{"ja", "pt-BR", "japonês"},
@@ -265,6 +279,12 @@ func TestCurrencyAndLanguageNames(t *testing.T) {
 	}
 
 	// Localized currency symbols and timezone exemplar cities.
+	if sym, ok := names.CurrencySymbol("MYR", "ms-MY"); !ok || sym != "RM" {
+		t.Fatalf("CurrencySymbol(MYR, ms-MY) = (%q, %v), want RM", sym, ok)
+	}
+	if city, ok := names.TimezoneCityByName("சிங்கப்பூர்", "ta-SG"); !ok || city.ID != "Asia/Singapore" {
+		t.Fatalf("TimezoneCityByName(சிங்கப்பூர், ta-SG) = (%s, %v)", city.ID, ok)
+	}
 	if sym, ok := names.CurrencySymbol(currency.USD, "en"); !ok || sym != "$" {
 		t.Fatalf("CurrencySymbol(USD, en) = (%q, %v), want $", sym, ok)
 	}
@@ -295,6 +315,7 @@ func TestScriptsEndonymsAndTags(t *testing.T) {
 		{locale.ScriptCyrl, "pt", "cirílico"},
 		{"cyrl", "pt-BR", "cirílico"},
 		{locale.ScriptArab, "en", "Arabic"},
+		{locale.ScriptLatn, "tam", "லத்தின்"},
 		{locale.ScriptHant, "en", "Traditional"},
 		{locale.ScriptJpan, "pt", "japonês"},
 	} {
@@ -313,7 +334,7 @@ func TestScriptsEndonymsAndTags(t *testing.T) {
 		t.Fatalf("ScriptByAnyName(アラビア文字) = (%+v, %v), want Arab", sc, ok)
 	}
 
-	// Native country and language endonyms (including languages beyond the 24 display locales).
+	// Native country and language endonyms (including languages beyond the 26 display locales).
 	for code, want := range map[choros.Alpha2]string{
 		choros.BR: "Brasil",
 		choros.DE: "Deutschland",
@@ -482,7 +503,7 @@ func TestSupportedLocaleAliases(t *testing.T) {
 			}
 		}
 	}
-	for alias, loc := range map[string]string{"ger": "de", "fre": "fr", "dut": "nl", "chi-TW": "zh-Hant"} {
+	for alias, loc := range map[string]string{"may": "ms", "ger": "de", "fre": "fr", "dut": "nl", "chi-TW": "zh-Hant"} {
 		want, _ := names.Country("DE", loc)
 		if got, ok := names.Country("DE", alias); !ok || got != want {
 			t.Errorf("Country(DE, %s) = %q, %v, want %q", alias, got, ok, want)

@@ -73,7 +73,7 @@ var languagesIndex = lazy.Value[[]labeledEntry[locale.LanguageCode]]{Build: func
 
 // Languages returns a fresh, deduplicated slice of ISO 639 languages matching
 // query. Exact ISO 639-1/2/3 codes take precedence over text. Text matches
-// search English names, native endonyms, and all 24 CLDR locales, ranked by
+// search English names, native endonyms, and all 26 CLDR locales, ranked by
 // exact, prefix, word prefix, substring, and one-edit typo (for queries of at
 // least four letters). Ties prefer shorter canonical codes, then sort by code.
 func Languages(query string) []locale.Language {
@@ -116,7 +116,7 @@ var scriptsIndex = lazy.Value[[]labeledEntry[locale.ScriptCode]]{Build: func() [
 
 // Scripts returns a fresh, deduplicated slice of ISO 15924 scripts matching
 // query. Exact 4-letter script codes take precedence over text. Text matches
-// search English names and all 24 CLDR locales, ranked by exact, prefix, word
+// search English names and all 26 CLDR locales, ranked by exact, prefix, word
 // prefix, substring, and one-edit typo (for queries of at least four letters).
 func Scripts(query string) []locale.Script {
 	raw := strings.TrimSpace(query)

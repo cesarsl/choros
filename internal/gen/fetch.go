@@ -29,8 +29,8 @@ const (
 var supportedNameLocales = []string{
 	"ar", "de", "en", "en-GB", "es", "es-419", "fr",
 	"he", "hi", "id", "it", "ja",
-	"ko", "nl", "pl", "pt", "pt-PT", "ru",
-	"sv", "tr", "uk", "vi", "zh", "zh-Hant",
+	"ko", "ms", "nl", "pl", "pt", "pt-PT", "ru",
+	"sv", "ta", "tr", "uk", "vi", "zh", "zh-Hant",
 }
 
 var dateFormatLocales = []string{

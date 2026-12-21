@@ -88,7 +88,7 @@ var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog 
 // query. Exact 3-letter alpha codes, 3-digit numeric codes, and currency symbols
 // (exact case first, then case-insensitive, ordered by country adoption count
 // descending then code) take precedence over text. Text matches search English
-// ISO 4217 names and all 24 CLDR locales, ranked by exact, prefix, word prefix,
+// ISO 4217 names and all 26 CLDR locales, ranked by exact, prefix, word prefix,
 // substring, and one-edit typo (for queries of at least four letters). Ties
 // prefer active currencies, then sort by currency code.
 func Currencies(query string) []currency.Currency {
@@ -376,7 +376,7 @@ var timezonesIndex = lazy.Value[tzCatalog]{Build: func() tzCatalog {
 // matching query. Exact canonical IDs and legacy IANA backward aliases (such as
 // "Asia/Calcutta" or "US/Eastern", case-insensitive) take precedence over text.
 // Text matches search zone cities, full IDs, legacy aliases, zone comments, and
-// (at secondary priority) localized country names across all 24 CLDR locales.
+// (at secondary priority) localized country names across all 26 CLDR locales.
 // Ties sort by canonical timezone ID.
 func Timezones(query string) []timezone.Zone {
 	raw := strings.TrimSpace(query)

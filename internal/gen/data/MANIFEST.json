@@ -22,13 +22,13 @@
     },
     "cldr_currency_names.json": {
       "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-numbers-full/main",
-      "sha256": "0765a04e80f45a91a7341c5091b774f400f929bab538d491f1f2df96a1096089",
-      "size": 144903
+      "sha256": "cc1b8a67e2a83da910debaabd3864adc0c9fc6357699db33f3cd38c50a61df56",
+      "size": 159129
     },
     "cldr_currency_symbols.json": {
       "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-numbers-full/main",
-      "sha256": "975d3dda15510a1c305f4c5c8c48a7a7d64b1f85719236b4af5277c7e76ea5ad",
-      "size": 9579
+      "sha256": "22e1fdda6e8778919f561892929a4c36fb94020b47b89799b24794558d4231dd",
+      "size": 10384
     },
     "cldr_date_formats.json": {
       "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-dates-full/main",
@@ -42,8 +42,8 @@
     },
     "cldr_language_names.json": {
       "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main",
-      "sha256": "84e58e9689cc140ffccb33a90dfd1ceff0d0b6d345777b80e6eae2f275aa9262",
-      "size": 375239
+      "sha256": "d383fc40aee38342435d187e5c7cb94edc72362305a8193153ec010176d037a5",
+      "size": 407492
     },
     "cldr_likely_subtags.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-core/supplemental/likelySubtags.json",
@@ -67,8 +67,8 @@
     },
     "cldr_script_names.json": {
       "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main",
-      "sha256": "7f7adc3dac88ae76f1a6bca186257aede9dd05af52b438bd7d97e9d74dbbf6a1",
-      "size": 115324
+      "sha256": "0ae8b1eceb12b1f7afb7ca1a81b8d513bd4b86768e5f8b78978e124d3a18a058",
+      "size": 125490
     },
     "cldr_territories_ar.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/ar/territories.json",
@@ -135,6 +135,11 @@
       "sha256": "47b2f98d9cbf823068b0594074fe5db7fde80f9baf6a8038bd24ed81aefe7829",
       "size": 10673
     },
+    "cldr_territories_ms.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/ms/territories.json",
+      "sha256": "6e7b64f79d1a2573a63066e2b5aca9167d80134145b3eea9f3fb960bc3ceabc1",
+      "size": 9788
+    },
     "cldr_territories_nl.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/nl/territories.json",
       "sha256": "51f5d8ffc56cee8b610b2857eb491d151ad2866da49eccbd7b9ff0d6461f9b3c",
@@ -164,6 +169,11 @@
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/sv/territories.json",
       "sha256": "8f11c17116f5740ca6f0ccbe404542b65c678033594d1f0f027942131bd981cd",
       "size": 9528
+    },
+    "cldr_territories_ta.json": {
+      "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/ta/territories.json",
+      "sha256": "f723606457ea22562fa45e31d4e24755f369dcc708bf44d523410c0a19d50743",
+      "size": 16852
     },
     "cldr_territories_tr.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-localenames-full/main/tr/territories.json",
@@ -207,8 +217,8 @@
     },
     "cldr_timezone_cities.json": {
       "url": "https://github.com/unicode-org/cldr-json/tree/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-dates-full/main",
-      "sha256": "379edccb90b24157b4d5f01b71519a6fae6d8bce676c3eb336a295bb9de6ebaa",
-      "size": 187946
+      "sha256": "15dd26f6f67e43fbea220ba74357edb2f0817e426714ff93fad28ec4417b1855",
+      "size": 207674
     },
     "cldr_week_data.json": {
       "url": "https://raw.githubusercontent.com/unicode-org/cldr-json/7d2b9cb11cec08f4d333ad73209deb3df0711c3b/cldr-json/cldr-core/supplemental/weekData.json",
