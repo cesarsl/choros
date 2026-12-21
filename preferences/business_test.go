@@ -125,11 +125,41 @@ func TestMissingLocalDate(t *testing.T) {
 	for _, hour := range []int{0, 12} {
 		thu := time.Date(2011, 12, 29, hour, 0, 0, 0, loc)
 		mon := time.Date(2012, 1, 2, hour, 0, 0, 0, loc)
+		// With a Friday–Saturday weekend the missing Friday costs no workday.
+		if got := preferences.AddBusinessDays(choros.SA, thu, 2); got != mon {
+			t.Errorf("Friday weekend: got %v, want %v", got, mon)
+		}
+		if got := preferences.BusinessDaysBetween(choros.WS, thu, mon); got != 1 {
+			t.Errorf("Thursday to Monday counted %d business days, want 1", got)
+		}
+		if got := preferences.BusinessDaysBetween(choros.WS, mon, thu); got != -1 {
+			t.Errorf("Monday to Thursday counted %d business days, want -1", got)
+		}
+		if got := preferences.BusinessDaysBetween(choros.WS, thu, mon.In(time.UTC)); got != 2 {
+			t.Errorf("mixed locations counted %d business days, want 2", got)
+		}
 		if got := preferences.NextBusinessDay(choros.WS, thu); got != mon {
 			t.Error(got)
 		}
 		if got := preferences.AddBusinessDays(choros.WS, mon, -1); got != thu {
 			t.Error(got)
+		}
+	}
+}
+
+func TestBusinessDaysAcrossMissingDate(t *testing.T) {
+	loc, err := time.LoadLocation("Pacific/Apia")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []int{1, -1} {
+		start := time.Date(2011, 12, 30-step*3, 12, 0, 0, 0, loc)
+		want := start
+		for n := 1; n <= 12; n++ {
+			want = preferences.AddBusinessDays(choros.WS, want, step)
+			if got := preferences.AddBusinessDays(choros.WS, start, step*n); got != want {
+				t.Errorf("%v %+d: got %v, want %v", start, step*n, got, want)
+			}
 		}
 	}
 }

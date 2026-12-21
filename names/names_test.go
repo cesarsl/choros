@@ -439,3 +439,27 @@ func FuzzNamesGetAndByName(f *testing.F) {
 		}
 	})
 }
+
+func TestNegotiatedLocaleFallback(t *testing.T) {
+	tag, ok := locale.MatchAcceptLanguage("pt", []locale.Tag{{Language: "por"}})
+	if !ok || tag.String() != "por" {
+		t.Fatalf("unexpected negotiated tag %v, %v", tag, ok)
+	}
+	if got, ok := names.Country("DE", tag.String()); !ok || got != "Alemanha" {
+		t.Errorf("Country(DE, %s) = %q, %v", tag, got, ok)
+	}
+	if got, ok := names.CountryByName("Alemanha", "POR-BR"); !ok || got.Alpha2 != "DE" {
+		t.Errorf("CountryByName(Alemanha, POR-BR) = %s, %v", got.Alpha2, ok)
+	}
+}
+
+func TestFallbackIgnoresExtensions(t *testing.T) {
+	for tag, want := range map[string]string{
+		"zh-x-tw": "德国", "zh-x-hant": "德国", "zh-u-tw": "德国",
+		"zh-TW-x-hans": "德國", "zh-Hant-u-ca-chinese": "德國",
+	} {
+		if got, ok := names.Country("DE", tag); !ok || got != want {
+			t.Errorf("Country(DE, %s) = %q, %v, want %q", tag, got, ok, want)
+		}
+	}
+}

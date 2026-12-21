@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/lazy"
 )
 
 func normCountry(country choros.Alpha2) choros.Alpha2 {
@@ -112,6 +113,22 @@ func Bearing(a, b choros.Alpha2) (float64, bool) {
 	return ca.Coordinates.Bearing(cb.Coordinates), true
 }
 
+type referencePoint struct {
+	code   choros.Alpha2
+	coords choros.Coordinates
+}
+
+// Keep only the fields used by the distance scan. ByAlpha2 copies the winner.
+var referencePoints = lazy.Value[[]referencePoint]{Build: func() []referencePoint {
+	var points []referencePoint
+	for c := range choros.AllSeq() {
+		if hasCoords(c.Coordinates) {
+			points = append(points, referencePoint{c.Alpha2, c.Coordinates})
+		}
+	}
+	return points
+}}
+
 // Nearest returns the country or territory whose reference coordinates are closest
 // to coords, along with the great-circle distance in kilometers.
 // For nonfinite coordinates or values outside ±90° latitude and ±180°
@@ -120,22 +137,17 @@ func Nearest(coords choros.Coordinates) (choros.Country, float64) {
 	if !(math.Abs(coords.Latitude) <= 90 && math.Abs(coords.Longitude) <= 180) {
 		return choros.Country{}, 0
 	}
-	var best choros.Country
-	found := false
+	var best choros.Alpha2
 	bestDist := math.MaxFloat64
-	for c := range choros.AllSeq() {
-		if !hasCoords(c.Coordinates) {
-			continue
-		}
-		d := coords.DistanceKm(c.Coordinates)
-		if d < bestDist {
+	for _, point := range referencePoints.Get() {
+		if d := coords.DistanceKm(point.coords); d < bestDist {
 			bestDist = d
-			best = c
-			found = true
+			best = point.code
 		}
 	}
-	if !found {
+	country, ok := choros.ByAlpha2(best)
+	if !ok {
 		return choros.Country{}, 0
 	}
-	return best, bestDist
+	return country, bestDist
 }

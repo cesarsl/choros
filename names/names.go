@@ -54,12 +54,21 @@ func buildFallbackChain(tag string) []string {
 	first := true
 	for p := range strings.SplitSeq(strings.ReplaceAll(raw, "_", "-"), "-") {
 		if first {
-			lang = strings.ToLower(p)
-			first = false
-			if lang == "" {
+			if !textfold.IsASCIIAlpha(p) {
 				return nil
 			}
+			first = false
+			lang = strings.ToLower(p)
+			if len(lang) == 3 {
+				if language, ok := locale.ByLanguage(locale.LanguageCode(lang)); ok {
+					lang = string(language.Code)
+				}
+			}
 			continue
+		}
+		// A singleton starts an extension or private-use sequence.
+		if len(p) == 1 {
+			break
 		}
 		if script == "" && len(p) == 4 && textfold.IsASCIIAlpha(p) {
 			script = textfold.TitleCaseASCII(p)

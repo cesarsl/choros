@@ -461,3 +461,14 @@ func TestMalformedLanguageInput(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestNonASCIILanguageSubtag(t *testing.T) {
+	for _, raw := range []string{"İt", "Ko-KR"} {
+		if _, err := locale.ParseBCP47(raw); !errors.Is(err, locale.ErrInvalidTag) {
+			t.Errorf("ParseBCP47(%q) error = %v", raw, err)
+		}
+		if got := locale.ParseAcceptLanguage(raw + ", en"); len(got) != 1 || got[0].Tag.Language != "en" {
+			t.Errorf("ParseAcceptLanguage accepted %q: %v", raw, got)
+		}
+	}
+}

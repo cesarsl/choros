@@ -3,6 +3,16 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [Unreleased]
+
+### Fixed
+- `preferences.AddBusinessDays` and same-zone `BusinessDaysBetween` skip whole dates lost in time zone changes.
+- Localized name lookups resolve three-letter language aliases and ignore extensions and private-use subtags when choosing a script or region.
+- `locale.ParseBCP47` rejects non-ASCII primary language subtags before Unicode case mapping can turn them into valid codes.
+
+### Performance
+- `geo.Nearest` caches reference coordinates and copies only the winning country on subsequent calls.
+
 ## [v1.20261221.0] - 2026-12-21
 
 ### Changed

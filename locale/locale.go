@@ -307,6 +307,9 @@ func ParseBCP47(tag string) (Tag, error) {
 		switch stage {
 		case 0:
 			// Primary language subtag: recognized ISO 639 2- or 3-letter code.
+			if !textfold.IsASCIIAlpha(part) {
+				return Tag{}, fmt.Errorf("%w: invalid language subtag %q in %q", ErrInvalidTag, part, tag)
+			}
 			lang := LanguageCode(strings.ToLower(part))
 			if !lang.IsValidFormat() || !IsValidLanguage(lang) {
 				return Tag{}, fmt.Errorf("%w: unknown language subtag %q in %q", ErrInvalidTag, part, tag)

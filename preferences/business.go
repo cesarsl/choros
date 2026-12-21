@@ -75,15 +75,56 @@ func AddBusinessDays(country choros.Alpha2, t time.Time, n int) time.Time {
 	// A change across the date line can remove a whole local date
 	// (Pacific/Apia, 2011-12-30). Avoid returning the starting day or
 	// a weekend when AddDate normalizes that missing date.
-	for range 7 {
-		result := t.AddDate(0, 0, days)
-		if result.Weekday() == day && !w.includes(day) && result.Compare(t) == step {
+	adjusted := 0
+	for offset := range 7 {
+		candidate := (day + time.Weekday(offset*step) + 7) % 7
+		if w.includes(candidate) {
+			continue
+		}
+		result := t.AddDate(0, 0, days+offset*step)
+		if result.Weekday() != candidate || result.Compare(t) != step {
+			adjusted++
+			continue
+		}
+		if n == step {
 			return result
 		}
-		days += step
-		day = (day + time.Weekday(step) + 7) % 7
+		// The week shortcut counted missing intermediate dates. The
+		// final scan already compensated for a missing target.
+		if missed := w.skippedWorkdays(t, result) - adjusted; missed > 0 {
+			return AddBusinessDays(country, result, step*missed)
+		}
+		return result
 	}
 	return time.Time{}
+}
+
+// skippedWorkdays visits zone transitions, avoiding a day-by-day scan.
+// Compare civil dates on either side so ordinary DST gaps do not count.
+func (w weekend) skippedWorkdays(start, end time.Time) int {
+	if end.Before(start) {
+		start, end = end, start
+	}
+	missed := 0
+	for {
+		_, next := start.ZoneBounds()
+		if next.IsZero() || !next.After(start) || next.After(end) {
+			return missed
+		}
+		before := civilDate(next.Add(-time.Nanosecond))
+		after := civilDate(next)
+		for d := before.AddDate(0, 0, 1); d.Before(after); d = d.AddDate(0, 0, 1) {
+			if !w.includes(d.Weekday()) {
+				missed++
+			}
+		}
+		start = next
+	}
+}
+
+func civilDate(t time.Time) time.Time {
+	y, m, d := t.Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
 }
 
 // AddBusinessDaysFunc behaves like AddBusinessDays, skipping additional dates
@@ -124,14 +165,11 @@ func AddBusinessDaysFunc(country choros.Alpha2, t time.Time, n int, isHoliday fu
 // BusinessDaysBetween counts non-weekend dates from start (inclusive) to end
 // (exclusive). Reversing the dates negates the result. Each date is read in
 // its own location, ignoring clock times and daylight saving transitions.
+// When both locations match, dates skipped entirely by that zone are excluded.
 func BusinessDaysBetween(country choros.Alpha2, start, end time.Time) int {
 	// UTC midnights give integral days even across DST and avoid the
 	// roughly 290-year range limit of time.Duration.
-	midnight := func(t time.Time) time.Time {
-		y, m, d := t.Date()
-		return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
-	}
-	a, b := midnight(start), midnight(end)
+	a, b := civilDate(start), civilDate(end)
 	sign := 1
 	if b.Before(a) {
 		a, b, sign = b, a, -1
@@ -143,6 +181,9 @@ func BusinessDaysBetween(country choros.Alpha2, start, end time.Time) int {
 		if !w.includes((a.Weekday() + time.Weekday(i)) % 7) {
 			total++
 		}
+	}
+	if start.Location() == end.Location() || start.Location().String() == end.Location().String() {
+		total -= w.skippedWorkdays(start, end)
 	}
 	return sign * total
 }

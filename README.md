@@ -232,7 +232,7 @@ func main() {
 ## Lookup conventions
 
 - `choros.ByRegion` includes all descendant regions in alpha-2 order. For example, `419` includes Brazil through South America, and `001` includes the entire country catalog.
-- `choros.ByLanguage` and `locale.MatchAcceptLanguage` recognize three-letter language aliases such as `por` for `pt`. Negotiation returns the original supported tag. Exclusions apply across aliases.
+- `choros.ByLanguage` and `locale.MatchAcceptLanguage` recognize three-letter language aliases such as `por` for `pt`. Negotiation returns the original supported tag. The `names` package resolves three-letter aliases in locale tags and ignores extension and private-use sequences during fallback. Exclusions apply across aliases.
 - `locale.ParseBCP47` supports language, script, region and unique variants. Extensions and private-use subtags are unsupported. `ParseAcceptLanguage` skips malformed entries, including weights with more than three decimal places.
 - Code lookups generally normalize input. Use canonical values for `IsValid`. For example, `ByAlpha2("br")` succeeds while `Alpha2("br").IsValid()` is false. Omit absent codes when serializing or use nullable SQL fields.
 - `geo.Nearest` and `timezone.Nearest` return a zero result and zero distance for invalid coordinates. Check the returned ID because a valid location can also be zero kilometers away.
@@ -309,7 +309,7 @@ Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured docu
 
 ## Business days and timezones
 
-Use `preferences.AddBusinessDays` and `preferences.BusinessDaysBetween` for weekend rules alone. Unknown countries default to a Saturday–Sunday weekend. Use [`holidays.Calendar`](#holiday-coverage) to also skip public holidays. For example, one working day after December 24, 2026 in Brazil is December 25 under weekend rules and December 28 under the federal calendar.
+Use `preferences.AddBusinessDays` and `preferences.BusinessDaysBetween` for weekend rules alone. Addition skips dates removed by a time zone change, as does counting when both endpoints share a location. Unknown countries default to a Saturday–Sunday weekend. Use [`holidays.Calendar`](#holiday-coverage) to also skip public holidays. For example, one working day after December 24, 2026 in Brazil is December 25 under weekend rules and December 28 under the federal calendar.
 
 Both packages count from the earlier date inclusive to the later date exclusive. Reversing the dates negates the count. Each date uses its own location. Convert both instants to the same zone first when counting days for one office.
 

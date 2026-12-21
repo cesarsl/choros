@@ -129,3 +129,21 @@ func BenchmarkNeighbors(b *testing.B) {
 		}
 	}
 }
+
+func BenchmarkNearest(b *testing.B) {
+	coords := choros.Coordinates{Latitude: 35.6762, Longitude: 139.6503}
+	b.ReportAllocs()
+	for b.Loop() {
+		geo.Nearest(coords)
+	}
+}
+
+func TestNearestReturnsIndependentCountry(t *testing.T) {
+	coords := choros.Coordinates{Latitude: 35.6762, Longitude: 139.6503}
+	first, _ := geo.Nearest(coords)
+	first.Currencies[0] = ""
+	second, _ := geo.Nearest(coords)
+	if second.Alpha2 != choros.JP || second.Currencies[0] != "JPY" {
+		t.Fatalf("unexpected country after modifying first result: %+v", second)
+	}
+}
