@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write # Dispatch CI on the bot branch.
   contents: write
   pull-requests: write
 
@@ -50,6 +51,7 @@ jobs:
           } > "$RUNNER_TEMP/holiday-changes.md"
       - name: Create or update holiday pull request
         if: steps.review.outputs.publish == 'true'
+        id: pr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           branch: chore/update-holidays
@@ -60,4 +62,11 @@ jobs:
             internal/gen/data/holidays_*.csv
             internal/gen/data/MANIFEST.json
             holidays/data_gen.go
+          sign-commits: true
           delete-branch: true
+      - name: Run required checks on the bot branch
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ steps.pr.outputs.pull-request-branch }}
+        run: gh workflow run ci.yml --ref "$PR_BRANCH"

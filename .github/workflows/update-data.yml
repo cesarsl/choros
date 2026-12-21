@@ -7,14 +7,19 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write # Dispatch CI on the bot branch.
   contents: write
   pull-requests: write
+
+concurrency: update-standards-data
 
 jobs:
   update-data:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.27"
@@ -27,7 +32,20 @@ jobs:
           go generate ./...
           go vet ./...
           go test -race ./...
+      - name: Ignore a change to the retrieval time alone
+        run: |
+          manifest=internal/gen/data/MANIFEST.json
+          git show "HEAD:$manifest" > "$RUNNER_TEMP/previous-manifest.json"
+          if jq -e -s '
+            def address: .files["libaddressinput.json"];
+            (.[0] | address.fetched_at) != null and
+            (.[1] | address.fetched_at) != null and
+            (map(del(.files["libaddressinput.json"].fetched_at)) | .[0] == .[1])
+          ' "$RUNNER_TEMP/previous-manifest.json" "$manifest" > /dev/null; then
+            git restore -- "$manifest"
+          fi
       - name: Create Pull Request
+        id: pr
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
           commit-message: "chore(data): refresh upstream ISO, CLDR, and IANA snapshots"
@@ -35,4 +53,11 @@ jobs:
           body: |
             Automated monthly refresh of `internal/gen/data/` snapshots and regenerated `*_gen.go` files.
           branch: chore/update-data
+          sign-commits: true
           delete-branch: true
+      - name: Run required checks on the bot branch
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_BRANCH: ${{ steps.pr.outputs.pull-request-branch }}
+        run: gh workflow run ci.yml --ref "$PR_BRANCH"
