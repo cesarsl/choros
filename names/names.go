@@ -1,6 +1,6 @@
 // Package names provides per-locale country, region, group, currency, language,
 // script, and timezone exemplar-city display names, localized currency symbols,
-// and native endonyms from Unicode CLDR across 24 locales (20 base languages plus
+// and native endonyms from Unicode CLDR across 26 locales (22 base languages plus
 // en-GB, es-419, pt-PT, and zh-Hant), with BCP 47 fallback resolution and Unicode
 // case-/diacritic-insensitive reverse lookups.
 package names
