@@ -9,7 +9,18 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-MODULE = "github.com/tabularium-orbis/choros"
+MODULE_DECL = re.compile(r"^module\s+(\S+)\s*$", re.M)
+
+
+def module_path(directory=Path.cwd()):
+    go_mod = directory / "go.mod"
+    match = MODULE_DECL.search(go_mod.read_text(encoding="utf-8"))
+    if not match:
+        raise ValueError(f"module declaration not found in {go_mod}")
+    return match.group(1)
+
+
+MODULE = module_path()
 CASES = {
     "baseline": "return true",
     "choros": '_, ok := p.ByAlpha2("BR"); return ok',
@@ -64,7 +75,10 @@ func main() {
 """
 BARE = 'func main() { if !lookup() { panic("miss") } }\n'
 ENV = dict(os.environ, GOMAXPROCS="1", CGO_ENABLED="0")
-INIT = re.compile(r'^init github\.com/cesarsl/choros(?:/\S+)? @\S+ ms, ([0-9.]+) ms clock, (\d+) bytes', re.M)
+INIT = re.compile(
+    r"^init " + re.escape(MODULE) + r"(?:/\S+)? @\S+ ms, ([0-9.]+) ms clock, (\d+) bytes",
+    re.M,
+)
 
 
 def measure(directory, name, body):
