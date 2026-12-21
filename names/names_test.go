@@ -463,3 +463,29 @@ func TestFallbackIgnoresExtensions(t *testing.T) {
 		}
 	}
 }
+
+func TestSupportedLocaleAliases(t *testing.T) {
+	for _, loc := range names.SupportedLocales() {
+		tag, err := locale.ParseBCP47(loc)
+		if err != nil {
+			t.Fatal(err)
+		}
+		language, ok := locale.ByLanguage(tag.Language)
+		if !ok || language.Alpha3 == "" {
+			t.Fatalf("missing three-letter code for %s", loc)
+		}
+		tag.Language = locale.LanguageCode(language.Alpha3)
+		for c := range choros.AllSeq() {
+			want, found := names.Country(c.Alpha2, loc)
+			if got, ok := names.Country(c.Alpha2, tag.String()); got != want || ok != found {
+				t.Fatalf("Country(%s, %s) = %q, %v, want %q, %v for %s", c.Alpha2, tag, got, ok, want, found, loc)
+			}
+		}
+	}
+	for alias, loc := range map[string]string{"ger": "de", "fre": "fr", "dut": "nl", "chi-TW": "zh-Hant"} {
+		want, _ := names.Country("DE", loc)
+		if got, ok := names.Country("DE", alias); !ok || got != want {
+			t.Errorf("Country(DE, %s) = %q, %v, want %q", alias, got, ok, want)
+		}
+	}
+}
