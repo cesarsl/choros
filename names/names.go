@@ -59,10 +59,8 @@ func buildFallbackChain(tag string) []string {
 			}
 			first = false
 			lang = strings.ToLower(p)
-			if len(lang) == 3 {
-				if language, ok := locale.ByLanguage(locale.LanguageCode(lang)); ok {
-					lang = string(language.Code)
-				}
+			if canonical, ok := localeAliases[lang]; ok {
+				lang = canonical
 			}
 			continue
 		}

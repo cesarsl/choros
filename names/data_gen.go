@@ -11,6 +11,33 @@ import (
 
 var supportedLocales = []string{"ar", "de", "en", "en-GB", "es", "es-419", "fr", "he", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt", "pt-PT", "ru", "sv", "tr", "uk", "vi", "zh", "zh-Hant"}
 
+var localeAliases = map[string]string{
+	"ara": "ar",
+	"chi": "zh",
+	"deu": "de",
+	"dut": "nl",
+	"eng": "en",
+	"fra": "fr",
+	"fre": "fr",
+	"ger": "de",
+	"heb": "he",
+	"hin": "hi",
+	"ind": "id",
+	"ita": "it",
+	"jpn": "ja",
+	"kor": "ko",
+	"nld": "nl",
+	"pol": "pl",
+	"por": "pt",
+	"rus": "ru",
+	"spa": "es",
+	"swe": "sv",
+	"tur": "tr",
+	"ukr": "uk",
+	"vie": "vi",
+	"zho": "zh",
+}
+
 var parentLocales = map[string]string{
 	"es-AR": "es-419",
 	"es-BO": "es-419",

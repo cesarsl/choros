@@ -646,7 +646,7 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string, win 
 	return writeFormattedGo(path, buf.Bytes())
 }
 
-func emitNames(path string, locales []string, data genLocalizedNames, parentLocales map[string]string) error {
+func emitNames(path string, locales []string, data genLocalizedNames, parentLocales, aliases map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "names", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/group", "github.com/tabularium-orbis/choros/locale", "github.com/tabularium-orbis/choros/timezone")
 
@@ -656,6 +656,15 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	buf.WriteString("var supportedLocales = ")
 	buf.WriteString(formatStringSlice("string", sortedLocales))
 	buf.WriteString("\n\n")
+
+	// Keep locale fallback usable without linking the full ISO language catalog.
+	buf.WriteString("var localeAliases = map[string]string{\n")
+	for _, alias := range sortedMapKeys(aliases) {
+		if slices.Contains(sortedLocales, aliases[alias]) {
+			fmt.Fprintf(&buf, "\t%q: %q,\n", alias, aliases[alias])
+		}
+	}
+	buf.WriteString("}\n\n")
 
 	buf.WriteString("var parentLocales = map[string]string{\n")
 	for _, k := range sortedMapKeys(parentLocales) {

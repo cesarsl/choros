@@ -3,7 +3,7 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
-## [Unreleased]
+## [v1.20261221.1] - 2026-12-21
 
 ### Fixed
 - `preferences.AddBusinessDays` and same-zone `BusinessDaysBetween` skip whole dates lost in time zone changes.

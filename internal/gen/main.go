@@ -517,7 +517,7 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
-	if err := emitNames(filepath.Join(rootDir, "names", "data_gen.go"), supportedNameLocales, locNames, parentLocales); err != nil {
+	if err := emitNames(filepath.Join(rootDir, "names", "data_gen.go"), supportedNameLocales, locNames, parentLocales, aliases); err != nil {
 		return err
 	}
 
