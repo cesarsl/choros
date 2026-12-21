@@ -42,7 +42,7 @@ The report is advisory. Parameter renames can produce harmless differences. Revi
 
 Edit the generator or its inputs instead of editing `*_gen.go` files. Run `go generate ./...` to verify the local snapshots and rebuild the catalogs offline.
 
-To fetch the same upstream branches as the monthly workflow, run the following from the repository root with a clean working tree. A failed refresh may leave some files updated.
+To fetch the same upstream branches as the monthly workflow, run the following from the repository root with a clean working tree.
 
 ```bash
 go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main -libphonenumber-ref=master -tz-ref=main
@@ -57,6 +57,8 @@ With no ref flags, `-fetch` uses the four commit IDs defined in [fetch.go](inter
 | Localized names, symbols, endonyms and timezone cities | `go run ./internal/gen -fetch-names -cldr-ref=main -verify` |
 | Address formats and postal data | `go run ./internal/gen -fetch-address -verify` |
 | Published holiday calendars | `go run ./internal/gen -fetch-holidays -verify` |
+
+The fetch commands and `-write-manifest` stage snapshots, the manifest and generated Go files in a temporary directory under the repository root. Publication starts only after generation succeeds. If a file replacement fails, the generator rolls back earlier replacements. If rollback itself fails, the error gives the backup directory. Avoid concurrent edits or refreshes. A process interruption during publication can leave a partial update.
 
 Review the [manifest](internal/gen/data/MANIFEST.json) and generated diff before committing. Top-level refs identify the last full refresh. For a names-only update, check the revision in each affected file URL. Use `-verify` to check the recorded hashes. The `-write-manifest` option replaces them with hashes of the current files.
 

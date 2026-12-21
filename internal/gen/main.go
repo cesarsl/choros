@@ -39,7 +39,16 @@ func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
 		return checkHolidayNotices(time.Now().UTC().Year())
 	}
 
-	dataDir := filepath.Join(*rootDir, "internal", "gen", "data")
+	outputRoot := *rootDir
+	if *fetch || *fetchNames || *fetchAddress || *refresh || *writeMan {
+		staged, err := stageRefresh(*rootDir)
+		if err != nil {
+			return fmt.Errorf("stage refresh: %w", err)
+		}
+		defer os.RemoveAll(staged)
+		outputRoot = staged
+	}
+	dataDir := snapshotDir(outputRoot)
 
 	if *fetch {
 		var err error
@@ -110,8 +119,13 @@ func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
 		}
 	}
 
-	if err := runGenerator(*rootDir, dataDir); err != nil {
+	if err := runGenerator(outputRoot, dataDir); err != nil {
 		return fmt.Errorf("generate failed: %w", err)
+	}
+	if outputRoot != *rootDir {
+		if err := publishRefresh(*rootDir, outputRoot); err != nil {
+			return fmt.Errorf("publish refresh: %w", err)
+		}
 	}
 	fmt.Println("choros: code generation complete")
 	return nil
