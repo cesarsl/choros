@@ -1,0 +1,27 @@
+date,division,type,name,note,source,observed
+2026-01-01,,National,New Year’s Day,,MOM-2026,false
+2026-02-17,,National,Chinese New Year,,MOM-2026,false
+2026-02-18,,National,Chinese New Year,,MOM-2026,false
+2026-03-21,,National,Hari Raya Puasa,,MOM-2026,false
+2026-04-03,,National,Good Friday,,MOM-2026,false
+2026-05-01,,National,Labour Day,,MOM-2026,false
+2026-05-27,,National,Hari Raya Haji,,MOM-2026,false
+2026-05-31,,National,Vesak Day,,MOM-2026,false
+2026-06-01,,National,Vesak Day,,MOM-2026,true
+2026-08-09,,National,National Day,,MOM-2026,false
+2026-08-10,,National,National Day,,MOM-2026,true
+2026-11-08,,National,Deepavali,,MOM-2026,false
+2026-11-09,,National,Deepavali,,MOM-2026,true
+2026-12-25,,National,Christmas Day,,MOM-2026,false
+2027-01-01,,National,New Year’s Day,,MOM-2027,false
+2027-02-06,,National,Chinese New Year,,MOM-2027,false
+2027-02-07,,National,Chinese New Year,,MOM-2027,false
+2027-02-08,,National,Chinese New Year,,MOM-2027,true
+2027-03-10,,National,Hari Raya Puasa,,MOM-2027,false
+2027-03-26,,National,Good Friday,,MOM-2027,false
+2027-05-01,,National,Labour Day,,MOM-2027,false
+2027-05-17,,National,Hari Raya Haji,,MOM-2027,false
+2027-05-20,,National,Vesak Day,,MOM-2027,false
+2027-08-09,,National,National Day,,MOM-2027,false
+2027-10-28,,National,Deepavali,,MOM-2027,false
+2027-12-25,,National,Christmas Day,,MOM-2027,false

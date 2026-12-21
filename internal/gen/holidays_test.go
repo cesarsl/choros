@@ -10,7 +10,7 @@ import (
 )
 
 func TestHolidaySnapshots(t *testing.T) {
-	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "US"} {
+	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "SG", "US"} {
 		data, err := os.ReadFile(filepath.Join("data", calendarFile(country)))
 		if err != nil {
 			t.Fatal(err)
@@ -304,6 +304,39 @@ func TestRefreshCalendar(t *testing.T) {
 	} {
 		if _, err := refreshCalendar(path, "FR", tc.events); err == nil || !strings.Contains(err.Error(), tc.want) {
 			t.Errorf("got %v, want %s", err, tc.want)
+		}
+	}
+}
+
+func TestSingaporeAdapter(t *testing.T) {
+	const feed = `{"success":true,"result":{"total":12,"records":[
+		{"date":"2027-01-01","holiday":"New Year’s Day"},
+		{"date":"2027-02-06","holiday":"Chinese New Year"},
+		{"date":"2027-02-07","holiday":"Chinese New Year"},
+		{"date":"2027-02-08","holiday":"Chinese New Year (Observed)"},
+		{"date":"2027-03-10","holiday":"Hari Raya Puasa"},
+		{"date":"2027-03-26","holiday":"Good Friday"},
+		{"date":"2027-05-01","holiday":"Labour Day"},
+		{"date":"2027-05-17","holiday":"Hari Raya Haji"},
+		{"date":"2027-05-20","holiday":"Vesak Day"},
+		{"date":"2027-08-09","holiday":"National Day"},
+		{"date":"2027-10-28","holiday":"Deepavali"},
+		{"date":"2027-12-25","holiday":"Christmas Day"}
+	]}}`
+	got, err := parseSingapore([]byte(feed), "2027")
+	want := event{date: "2027-02-08", name: "Chinese New Year", kind: "National", source: "MOM-2027", observed: true}
+	if err != nil || len(got) != 12 || got[2].observed || got[3] != want {
+		t.Fatalf("parseSingapore: %v, %v", got, err)
+	}
+	for name, bad := range map[string]string{
+		"invalid JSON":            "{",
+		"failed request":          strings.Replace(feed, "true", "false", 1),
+		"truncated":               strings.Replace(feed, `"total":12`, `"total":13`, 1),
+		"wrong year":              strings.Replace(feed, "2027-", "2026-", 1),
+		"missing observed marker": strings.Replace(feed, " (Observed)", "", 1),
+	} {
+		if _, err := parseSingapore([]byte(bad), "2027"); err == nil {
+			t.Errorf("accepted invalid MOM feed (%s)", name)
 		}
 	}
 }

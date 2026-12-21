@@ -12,7 +12,7 @@ import (
 )
 
 func TestCatalog(t *testing.T) {
-	for _, c := range []choros.Alpha2{choros.BR, choros.ES, choros.FR, choros.GB, choros.JP, choros.US} {
+	for _, c := range []choros.Alpha2{choros.BR, choros.ES, choros.FR, choros.GB, choros.JP, choros.SG, choros.US} {
 		years := holidays.Coverage(c)
 		if !slices.Contains(years, 2026) || !slices.IsSorted(years) {
 			t.Fatalf("%s: coverage %v", c, years)
@@ -542,5 +542,34 @@ func TestAdditionalStatutoryCountries(t *testing.T) {
 		!holidays.IsHoliday(choros.SK, time.Date(2027, 5, 8, 0, 0, 0, 0, time.UTC)) ||
 		!holidays.IsHoliday(choros.SK, time.Date(2027, 9, 15, 0, 0, 0, 0, time.UTC)) {
 		t.Fatalf("SK 2027 check failed: len=%d", len(got))
+	}
+}
+
+func TestSingaporeHolidays(t *testing.T) {
+	cal := holidays.ForCountry(choros.SG)
+	if !slices.Equal(cal.Coverage(), []int{2026, 2027}) || len(cal.Sources()) != 2 {
+		t.Fatalf("coverage %v, sources %v", cal.Coverage(), cal.Sources())
+	}
+	observed := map[string]string{"2026-06-01": "Vesak Day", "2026-08-10": "National Day", "2026-11-09": "Deepavali", "2027-02-08": "Chinese New Year"}
+	for year, count := range map[int]int{2026: 14, 2027: 12} {
+		list := cal.Holidays(year)
+		if len(list) != count {
+			t.Fatalf("%d: got %d holidays", year, len(list))
+		}
+		for i, h := range list {
+			name, want := observed[h.Date.Format(time.DateOnly)]
+			if h.Type != holidays.National || h.Observed != want {
+				t.Fatalf("unexpected holiday %+v", h)
+			}
+			if want {
+				if i == 0 || h.Name != name || list[i-1].Name != name || !list[i-1].Date.AddDate(0, 0, 1).Equal(h.Date) {
+					t.Fatalf("missing original holiday for %+v", h)
+				}
+				delete(observed, h.Date.Format(time.DateOnly))
+			}
+		}
+	}
+	if len(observed) != 0 {
+		t.Fatalf("missing observed days: %v", observed)
 	}
 }

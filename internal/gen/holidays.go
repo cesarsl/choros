@@ -30,6 +30,8 @@ var calendarSources = map[string]calendarSource{
 	"GOV.UK":   {"GB", "https://www.gov.uk/bank-holidays.json", ""},
 	"DINUM":    {"FR", "https://calendrier.api.gouv.fr/jours-feries/metropole.json", ""},
 	"CAO-JP":   {"JP", "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv", ""},
+	"MOM-2026": {"SG", "https://data.gov.sg/api/action/datastore_search?resource_id=d_149b61ad0a22f61c09dc80f2df5bbec8", ""},
+	"MOM-2027": {"SG", "https://data.gov.sg/api/action/datastore_search?resource_id=d_0ba69fc6d56717ff0bf8083c6af3bb84", ""},
 	"OPM":      {"US", "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/", ""},
 }
 
@@ -37,6 +39,40 @@ type event struct {
 	date, region, kind, name, note, source string
 	observed                               bool
 	status                                 string
+}
+
+// Singapore publishes the original and observed dates as separate records.
+func parseSingapore(data []byte, year string) ([]event, error) {
+	var feed struct {
+		Success bool
+		Result  struct {
+			Total   int
+			Records []struct{ Date, Holiday string }
+		}
+	}
+	if err := json.Unmarshal(data, &feed); err != nil {
+		return nil, err
+	}
+	records := feed.Result.Records
+	if !feed.Success || len(records) != feed.Result.Total || len(records) != minimumDates("SG", year)[""] {
+		return nil, fmt.Errorf("incomplete MOM schedule for %s", year)
+	}
+	var out []event
+	regular := 0
+	for _, row := range records {
+		if !strings.HasPrefix(row.Date, year+"-") {
+			return nil, fmt.Errorf("unexpected MOM date %q for %s", row.Date, year)
+		}
+		name, observed := strings.CutSuffix(row.Holiday, " (Observed)")
+		if !observed {
+			regular++
+		}
+		out = append(out, event{date: row.Date, kind: "National", name: name, source: "MOM-" + year, observed: observed})
+	}
+	if regular != 11 {
+		return nil, fmt.Errorf("expected 11 gazetted holidays for %s, got %d", year, regular)
+	}
+	return out, nil
 }
 
 func parseFrance(data []byte) ([]event, error) {
@@ -439,6 +475,11 @@ func minimumDates(country, year string) map[string]int {
 			}
 		}
 		return mins
+	case "SG":
+		if year == "2026" {
+			return map[string]int{"": 14}
+		}
+		return map[string]int{"": 12}
 	case "JP":
 		return map[string]int{"": 16}
 	case "BR":
@@ -472,6 +513,7 @@ func decodeCalendar(country string, data []byte) ([]event, error) {
 		"FR": {"National"},
 		"GB": {"Bank"},
 		"JP": {"National"},
+		"SG": {"National"},
 		"US": {"Government"},
 	}
 	for _, r := range rows[1:] {
@@ -546,6 +588,17 @@ func fetchCalendars(dir string, client *http.Client) error {
 				return nil, err
 			}
 			return append(ev26, ev27...), nil
+		},
+		"SG": func() ([]event, error) {
+			var out []event
+			for _, year := range []string{"2026", "2027"} {
+				events, err := parseSingapore(inputs["MOM-"+year], year)
+				if err != nil {
+					return nil, err
+				}
+				out = append(out, events...)
+			}
+			return out, nil
 		},
 		"US": func() ([]event, error) { return parseOPM(inputs["OPM"]) },
 	}
@@ -668,7 +721,7 @@ func emitHolidays(root, dir string) error {
 	}
 	b.WriteString("}\n\nvar calendars = map[string]map[int][]entry{\n")
 	byArea := map[string]map[int][]event{}
-	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "US"} {
+	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "SG", "US"} {
 		data, err := os.ReadFile(filepath.Join(dir, calendarFile(country)))
 		if err != nil {
 			return err

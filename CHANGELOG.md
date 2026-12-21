@@ -5,6 +5,9 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+### Added
+- Singapore (`SG`) public holidays for 2026–2027, including observed Mondays for a Sunday rest day. The catalog now covers 37 countries and 79 subdivisions.
+
 ### Fixed
 - Code lookups and text, JSON and SQL decoders reject non-ASCII lookalikes that Unicode case conversion previously mapped to valid identifiers. Applications relying on inputs such as `uſ` for `US` should send the ASCII code.
 

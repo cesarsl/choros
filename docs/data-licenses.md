@@ -36,6 +36,7 @@ agency last changed its source.
 | `holidays_fr.csv` (2026-12-17) | [French public holiday API](https://calendrier.api.gouv.fr/jours-feries/metropole.json); Etalab [Licence Ouverte 2.0](https://www.data.gouv.fr/pages/legal/licences/etalab-2-0) | Credit the French government/DINUM, link the source, and state the snapshot update date. Do not imply the result is an official publication or endorsement. |
 | `holidays_gb.csv` (2026-12-17) | [GOV.UK bank holidays](https://www.gov.uk/bank-holidays.json); [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/) | Preserve this attribution: “Contains public sector information licensed under the Open Government Licence v3.0.” |
 | `holidays_jp.csv` (2026-12-19) | [Cabinet Office national holidays CSV](https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv); [Public Data Use Terms v1.0 (PDL1.0)](https://www.digital.go.jp/resources/open_data/public_data_license_v1.0) apply by default to Cabinet Office content without a different rights notice | Credit the Cabinet Office and source URL, link PDL1.0, and say Choros processed the data. PDL1.0 allows reuse and adaptation, including commercial use, with attribution and a clear statement that the processed data was changed. |
+| `holidays_sg.csv` (2026-12-21) | Singapore Ministry of Manpower public holidays for [2026](https://data.gov.sg/datasets/d_149b61ad0a22f61c09dc80f2df5bbec8/view) and [2027](https://data.gov.sg/datasets/d_0ba69fc6d56717ff0bf8083c6af3bb84/view) via data.gov.sg, [Singapore Open Data Licence v1.0](https://data.gov.sg/open-data-licence) | Credit both annual datasets and include the access date and licence link. Choros moves the observed label into a Boolean field. |
 | `holidays_us.csv` (2026-12-17) | [U.S. Office of Personnel Management federal holidays](https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/); no separate reuse license is displayed on that page | The U.S. Copyright Act, 17 U.S.C. § 105, makes copyright protection unavailable under U.S. law for works of the U.S. Government. Choros retains OPM as the source; this statement is limited to U.S. copyright law. |
 
 ## Suggested attribution
@@ -59,6 +60,10 @@ Suggested source-specific statements:
   adapted by Choros. Snapshot changed 2026-12-17.”
 - Japan: “Source: Cabinet Office, Government of Japan. Processed and adapted
   by Choros under PDL1.0. Snapshot changed 2026-12-19.”
+- Singapore — Contains information from the Ministry of Manpower’s Public Holidays
+  for 2026 and Public Holidays for 2027, accessed on 2026-12-21 from
+  [data.gov.sg](https://data.gov.sg/) under the
+  [Singapore Open Data Licence v1.0](https://data.gov.sg/open-data-licence).
 - UK: “Contains public sector information licensed under the Open Government
   Licence v3.0. Adapted by Choros from GOV.UK. Snapshot changed 2026-12-17.”
 

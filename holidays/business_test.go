@@ -58,8 +58,8 @@ func TestCoverageBoundaries(t *testing.T) {
 	if _, err := zero.IsBusinessDay(last); !errors.Is(err, holidays.ErrNoCoverage) || err.Error() != "holidays: no calendar coverage in "+last.Format("2006") {
 		t.Fatalf("zero Calendar error = %v", err)
 	}
-	if len(holidays.SupportedCountries()) != 36 {
-		t.Fatalf("SupportedCountries() = %d, want 36", len(holidays.SupportedCountries()))
+	if len(holidays.SupportedCountries()) != 37 {
+		t.Fatalf("SupportedCountries() = %d, want 37", len(holidays.SupportedCountries()))
 	}
 	if len(holidays.SupportedSubdivisions()) != 79 {
 		t.Fatalf("SupportedSubdivisions() = %d, want 79", len(holidays.SupportedSubdivisions()))
@@ -285,4 +285,29 @@ func FuzzForSubdivision(f *testing.F) {
 		_ = cal.IsHoliday(d)
 		_, _ = cal.IsBusinessDay(d)
 	})
+}
+
+func TestSingaporeBusinessDays(t *testing.T) {
+	cal := holidays.ForCountry(choros.SG)
+	for _, tc := range []struct{ start, next string }{
+		{"2026-05-29", "2026-06-02"}, // Vesak Day observed on Monday
+		{"2026-12-31", "2027-01-04"},
+		{"2027-02-05", "2027-02-09"}, // both days of Chinese New Year and the observed Monday
+		{"2027-04-30", "2027-05-03"}, // Saturday Labour Day
+	} {
+		start, err := time.Parse(time.DateOnly, tc.start)
+		if err != nil {
+			t.Fatal(err)
+		}
+		next, err := cal.AddBusinessDays(start, 1)
+		if err != nil || next.Format(time.DateOnly) != tc.next {
+			t.Fatalf("%s + 1 = %v, %v", tc.start, next, err)
+		}
+		if n, err := cal.BusinessDaysBetween(start, next); err != nil || n != 1 {
+			t.Fatalf("[%s, %s) = %d, %v", tc.start, tc.next, n, err)
+		}
+	}
+	if _, err := cal.NextBusinessDay(time.Date(2027, 12, 31, 0, 0, 0, 0, time.UTC)); !errors.Is(err, holidays.ErrNoCoverage) {
+		t.Fatalf("crossing into 2028: %v", err)
+	}
 }
