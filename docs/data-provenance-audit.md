@@ -1,6 +1,6 @@
 # Data freshness and provenance audit
 
-Reviewed 2026-12-20 against the checked-in snapshots and upstream release
+Reviewed 2026-12-21 against the checked-in snapshots and upstream release
 information available on that date.
 
 ## Snapshot status
@@ -8,23 +8,27 @@ information available on that date.
 The manifest contains 61 snapshot files with SHA-256 and byte size. Its four
 Git-based inputs are pinned to 40-character commit SHAs. Every file now has a
 source URL; aggregate CLDR files point to the relevant source directory, with
-the locale-by-locale inputs defined in `internal/gen/fetch.go`.
+the locale-by-locale inputs defined in `internal/gen/fetch.go`. The manifest's
+`source_releases` entries provide readable upstream release anchors; the commit
+SHAs remain the exact snapshot identity.
 
-- CLDR identifies itself as version 49, matching the latest published
+- CLDR identifies itself as version 49.0.0, matching the latest published
   [CLDR release](https://cldr.unicode.org/index/downloads).
 - libphonenumber is pinned to commit
   `48eba20d8b96f304d59d0a0f268949cb68b1103f`, dated December 17. Upstream
-  tagged v9.0.46 that day, so the snapshot is current by release date, though
-  the manifest does not name the release
+  tagged v9.0.46 that day, so the snapshot is current by release date
   ([upstream release](https://github.com/google/libphonenumber/releases/tag/v9.0.46)).
 - The IANA language-subtag snapshot carries `File-Date: 2026-11-30`.
-- The timezone alias and zone catalog snapshots are pinned to a source commit.
-  The latest official tzdb release at review time was 2026f, published October
-  27 ([IANA release history](https://www.iana.org/time-zones/releases)). The
-  project pins an upstream repository commit rather than naming a tzdb release.
-- The ISO snapshot is pinned to an exact source commit and checksum, but the
-  manifest has no human-readable ISO-codes version. The checked-in SHA cannot
-  be mapped to a package version from the manifest alone.
+- The timezone alias and zone catalog snapshots use the 2026f release as their
+  release anchor ([IANA release history](https://www.iana.org/time-zones/releases)).
+  The pinned [commit `8ddc342`](https://github.com/eggert/tz/commit/8ddc342da873577625dd56cc5769dc168fc03907)
+  also contains changes listed under tzdb's “Unreleased” section, so the SHA
+  is needed to identify the exact snapshot.
+- The ISO snapshot uses iso-codes 4.20.1 as its release anchor
+  ([upstream tags](https://salsa.debian.org/iso-codes-team/iso-codes/-/tags)).
+  Its pinned [commit `0fa2d0b`](https://salsa.debian.org/iso-codes-team/iso-codes/-/commit/0fa2d0bfa4a5e7e35c10dc26a892f359f42f22a4)
+  is a later Weblate update, so the SHA remains the exact snapshot identity
+  here as well.
 
 ## Refresh and verification changes
 
@@ -42,14 +46,17 @@ the locale-by-locale inputs defined in `internal/gen/fetch.go`.
 - Names-only, address-only, and calendar refreshes preserve the recorded source
   URLs for files they did not refresh. Top-level revisions describe the last
   full refresh. For names fetched separately, use the revision in each file URL.
+- The manifest records readable release anchors for top-level refs. Exact
+  commit refs remain authoritative. A full refresh that changes a ref clears
+  that source's old release anchor for maintainers to update.
 
 ## Remaining limits
 
 The libaddressinput endpoint is live and does not expose a pinned source
 revision. Its content hash identifies the checked-in bytes, and the manifest
 records when the endpoint was retrieved, but the source itself remains
-mutable. ISO-codes and tz snapshots also lack human-readable release labels in
-the manifest.
+mutable. ISO-codes and tzdb release anchors identify the nearest published
+release; their pinned commits include later changes and remain authoritative.
 
 ## Workflow verification
 
@@ -83,6 +90,9 @@ unchanged.
   six holiday snapshots are refreshed separately.
 - Rewriting and verifying the manifest preserved all source URLs, file hashes,
   sizes and the address retrieval timestamp.
-- `go generate ./...`, `go vet ./...` and `go test -race ./...` passed on Go 1.27.5.
-- Statement coverage reached 94.0% for public packages, 78.7% for the generator
-  and 85.4% overall.
+- The [2026-12-21 CI run](https://github.com/cesarsl/choros/actions/runs/50801824264)
+  for `main` at `27e6d39` passed on Go 1.24 and Go 1.27. Both jobs passed vet
+  and race tests. Go 1.27 also passed formatting, manifest and generated-code
+  verification, `go fix`, and the consumer performance comparison.
+- That run measured statement coverage at 95.0% for public packages, 89.8% for
+  the generator and 92.1% for the repository, above the 93% and 85% CI gates.

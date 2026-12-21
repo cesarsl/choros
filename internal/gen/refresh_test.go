@@ -222,6 +222,95 @@ func TestPublishRefreshRollback(t *testing.T) {
 	checkRefreshCleanup(t, root)
 }
 
+func TestPublishRefreshCommitsChangedFiles(t *testing.T) {
+	root, stage := t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(stage, "existing.txt"), []byte("new"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(stage, "created.txt"), []byte("created"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "existing.txt"), []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := publishRefresh(root, stage); err != nil {
+		t.Fatal(err)
+	}
+	for path, want := range map[string]string{"existing.txt": "new", "created.txt": "created"} {
+		got, err := os.ReadFile(filepath.Join(root, path))
+		if err != nil || string(got) != want {
+			t.Errorf("%s = %q, %v; want %q", path, got, err, want)
+		}
+	}
+	checkRefreshCleanup(t, root)
+}
+
+func TestRecoverInterruptedRefresh(t *testing.T) {
+	root := t.TempDir()
+	backup, err := os.MkdirTemp(root, ".choros-backup-*")
+	if err != nil {
+		t.Fatal(err)
+	}
+	backupName := filepath.Base(backup)
+	originalDir := filepath.Join(backup, "originals")
+	if err := os.MkdirAll(originalDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for path, body := range map[string]string{"existing.txt": "old", "gap.txt": "gap-old"} {
+		if err := os.WriteFile(filepath.Join(originalDir, path), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	// Model interruption after one existing file was replaced, another was
+	// moved aside, and a new file was published.
+	for path, body := range map[string]string{"existing.txt": "new", "created.txt": "created"} {
+		if err := os.WriteFile(filepath.Join(root, path), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	journal := refreshJournal{Backup: backupName, Files: []refreshEntry{
+		{Path: "existing.txt", HadOriginal: true},
+		{Path: "gap.txt", HadOriginal: true},
+		{Path: "created.txt", HadOriginal: false},
+	}}
+	if err := createRefreshJournal(root, journal); err != nil {
+		t.Fatal(err)
+	}
+	if err := recoverRefresh(root); err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(root, "existing.txt"))
+	if err != nil || string(got) != "old" {
+		t.Fatalf("restored existing file = %q, %v; want old", got, err)
+	}
+	got, err = os.ReadFile(filepath.Join(root, "gap.txt"))
+	if err != nil || string(got) != "gap-old" {
+		t.Fatalf("restored moved file = %q, %v; want gap-old", got, err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "created.txt")); !os.IsNotExist(err) {
+		t.Fatalf("created file remains after recovery: %v", err)
+	}
+	checkRefreshCleanup(t, root)
+	if err := recoverRefresh(root); err != nil {
+		t.Fatalf("second recovery: %v", err)
+	}
+}
+
+func TestRecoverRefreshCleansPreJournalArtifacts(t *testing.T) {
+	root := t.TempDir()
+	for _, name := range []string{".choros-backup-stale", ".choros-refresh-stale", ".choros-journal-stale"} {
+		path := filepath.Join(root, name)
+		if err := os.Mkdir(path, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := recoverRefresh(root); err != nil {
+		t.Fatal(err)
+	}
+	checkRefreshCleanup(t, root)
+}
+
 func checkRefreshCleanup(t *testing.T, root string) {
 	t.Helper()
 	if files, err := filepath.Glob(filepath.Join(root, ".choros-*")); err != nil || len(files) > 0 {
