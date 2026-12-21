@@ -56,13 +56,14 @@ jobs:
         shell: bash
         run: |
           make coverage | tee /dev/stderr | grep '^|' >> "$GITHUB_STEP_SUMMARY"
-      - name: Compare consumer performance
+      - name: Check consumer size and allocation regressions
         if: matrix.go-version == '1.27'
         run: |
+          python3 -B -m unittest internal.test_footprint
           git worktree add --detach "$RUNNER_TEMP/parent" HEAD^
           (cd "$RUNNER_TEMP/parent" && python3 "$GITHUB_WORKSPACE/internal/footprint.py") > "$RUNNER_TEMP/before.csv"
           python3 internal/footprint.py > "$RUNNER_TEMP/after.csv"
-          python3 internal/footprint.py --report "$RUNNER_TEMP/before.csv" "$RUNNER_TEMP/after.csv" >> "$GITHUB_STEP_SUMMARY"
+          python3 internal/footprint.py --check --report "$RUNNER_TEMP/before.csv" "$RUNNER_TEMP/after.csv" >> "$GITHUB_STEP_SUMMARY"
       - name: Vulnerability check
         if: matrix.go-version == '1.27'
         continue-on-error: true

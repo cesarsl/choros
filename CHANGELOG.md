@@ -3,6 +3,14 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [Unreleased]
+
+### Fixed
+- Code lookups and text, JSON and SQL decoders reject non-ASCII lookalikes that Unicode case conversion previously mapped to valid identifiers. Applications relying on inputs such as `uſ` for `US` should send the ASCII code.
+
+### Performance
+- CI checks consumer binary size and allocations against the first parent. The report includes first and repeated calls for nearest-country lookup, localized language aliases and business-day addition.
+
 ## [v1.20261221.1] - 2026-12-21
 
 ### Fixed

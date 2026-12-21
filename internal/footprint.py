@@ -27,15 +27,18 @@ CASES = {
     "address": '_, ok := p.ByCountry("BR"); return ok',
     "currency": '_, ok := p.ByCode("BRL"); return ok',
     "geo": 'return p.SharesBorder("BR", "AR")',
+    "geo.nearest": 'c, _ := p.Nearest(choros.Coordinates{Latitude: 35.6762, Longitude: 139.6503}); return c.Alpha2 == "JP"',
     "group": 'return p.IsMember("DE", "EU")',
     "historic": '_, ok := p.ByCode("SUHH"); return ok',
     "holidays": 'return len(p.ByCountry("BR", 2026)) > 0',
     "locale": '_, ok := p.ByLanguage("pt"); return ok',
     "names": '_, ok := p.Country("BR", "pt"); return ok',
+    "names.alias": '_, ok := p.Country("BR", "por-BR"); return ok',
     "names.locale": '_, ok := p.CountryByName("Brasil", "pt"); return ok',
     "names.any": '_, ok := p.CountryByAnyName("Brasil"); return ok',
     "phone": '_, err := p.ParseE164("+5511961234567"); return err == nil',
     "preferences": '_, ok := p.ByCountry("BR"); return ok',
+    "preferences.days": 'return !p.AddBusinessDays("US", time.Date(2024, 1, 5, 9, 0, 0, 0, time.UTC), 30).IsZero()',
     "subdivision": '_, ok := p.ByCode("BR-SP"); return ok',
     "timezone": '_, ok := p.ByID("America/Sao_Paulo"); return ok',
     "travel": '_, ok := p.ByCountry("BR"); return ok',
@@ -68,7 +71,7 @@ func main() {
     }
     warm := time.Since(t)
     runtime.ReadMemStats(&end)
-    fmt.Println(start.HeapAlloc, cold.Nanoseconds(), first.TotalAlloc-start.TotalAlloc,
+    fmt.Println(start.HeapAlloc, cold.Nanoseconds(), first.TotalAlloc-start.TotalAlloc, first.Mallocs-start.Mallocs,
         int64(live.HeapAlloc)-int64(start.HeapAlloc), warm.Nanoseconds()/n,
         (end.TotalAlloc-live.TotalAlloc)/n, (end.Mallocs-live.Mallocs)/n)
 }
@@ -89,7 +92,12 @@ def measure(directory, name, body):
     binary = directory / "consumer"
 
     def build(main):
-        source.write_text("package main\n" + imports + main +
+        extra = ""
+        if name == "geo.nearest":
+            extra = f'import choros "{MODULE}"\n'
+        elif name == "preferences.days" and main == BARE:
+            extra = 'import "time"\n'
+        source.write_text("package main\n" + imports + extra + main +
                           "func lookup() bool { " + body + " }\n")
         subprocess.run(["go", "build", "-trimpath", "-ldflags=-s -w",
                         "-o", binary, source], env=ENV, check=True)
@@ -109,41 +117,73 @@ def measure(directory, name, body):
     return [name, size, *map(median, zip(*init)), *map(median, zip(*trials))]
 
 
-def report(previous, current):
-    """Compare stripped binaries and allocations, plus approximate timings."""
-    columns = ["binary_B", "init_B", "cold_B", "cold_ns", "warm_ns", "warm_B"]
-    print("### Consumer performance compared with the first parent")
-    print("Positive changes mean higher costs. Timings vary with runner load.")
-    print("Values in bold grew by at least 15% and exceeded the noise floor.")
-    print()
-    print("| Case | Binary | Init bytes | Cold bytes | Cold time | Warm time | Warm bytes |")
-    print("|---|---:|---:|---:|---:|---:|---:|")
-    floors = [4096, 4096, 4096, 100_000, 1000, 16]
-    before = {row["case"]: row for row in csv.DictReader(previous)}
-    for row in csv.DictReader(current):
+# A regression must meet both the relative threshold and the noise floor.
+# Timing is reported separately from the enforceable size and allocation limits.
+METRICS = [
+    ("binary_B", "Binary", 4096),
+    ("init_B", "Init bytes", 4096),
+    ("cold_B", "Cold bytes", 4096),
+    ("cold_allocs", "Cold allocs", 16),
+    ("warm_B", "Warm bytes", 16),
+    ("warm_allocs", "Warm allocs", 1),
+    ("cold_ns", "Cold time", 100_000),
+    ("warm_ns", "Warm time", 1000),
+]
+
+
+def read_cases(stream):
+    cases = {}
+    for row in csv.DictReader(stream):
         name = row["case"]
+        if name in cases:
+            raise ValueError(f"duplicate case: {name}")
+        cases[name] = row
+    if not cases.keys() - {"baseline"}:
+        raise ValueError("empty consumer report")
+    return cases
+
+
+def report(previous, current):
+    before, after = read_cases(previous), read_cases(current)
+    if before.keys() != after.keys():
+        raise ValueError(f"unmatched cases: {sorted(before.keys() ^ after.keys())}")
+    print("### Consumer performance compared with the first parent")
+    print("Bold values grew at least 15% and reached the noise floor. Timings are advisory.")
+    print()
+    print("| Case | " + " | ".join(label for _, label, _ in METRICS) + " |")
+    print("|---|" + "---:|" * len(METRICS))
+    failures = []
+    for name, row in after.items():
         if name == "baseline":
             continue
         cells = [name]
-        for key, floor in zip(columns, floors):
+        for key, label, floor in METRICS:
             old, new = int(before[name][key]), int(row[key])
             change = f"{(new-old)/old:+.1%}" if old else ("0" if not new else f"+{new}")
-            if new >= old * 1.15 and new-old >= floor:
+            if new * 100 >= old * 115 and new - old >= floor:
                 change = f"**{change}**"
+                if not key.endswith("_ns"):
+                    failures.append(f"{name} {label}: {old} -> {new}")
             cells.append(change)
         print("| " + " | ".join(cells) + " |")
+    return failures
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report", nargs=2, type=argparse.FileType("r"),
                         metavar=("BEFORE", "AFTER"))
+    parser.add_argument("--check", action="store_true", help="fail on size or allocation regressions")
     args = parser.parse_args()
+    if args.check and not args.report:
+        parser.error("--check requires --report")
     if args.report:
-        report(*args.report)
+        failures = report(*args.report)
+        if args.check and failures:
+            sys.exit("Consumer regressions:\n" + "\n".join(failures))
         return
     writer = csv.writer(sys.stdout, lineterminator="\n")
-    writer.writerow("case binary_B init_us init_B start_heap_B cold_ns cold_B "
+    writer.writerow("case binary_B init_us init_B start_heap_B cold_ns cold_B cold_allocs "
                     "retained_B warm_ns warm_B warm_allocs".split())
     with TemporaryDirectory() as temp:
         for key, code in CASES.items():
