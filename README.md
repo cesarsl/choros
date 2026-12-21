@@ -10,6 +10,8 @@
 
 ## Installation
 
+Requires Go 1.24 or later.
+
 ```bash
 go get github.com/cesarsl/choros
 ```
@@ -46,7 +48,7 @@ func main() {
 
 ### Coverage and updates
 
-Each release includes a snapshot. The [manifest](internal/gen/data/MANIFEST.json) records upstream revisions and checksums. The [monthly refresh workflow](.github/workflows/update-data.yml) proposes updates for review. Upgrade the module to pick up accepted changes.
+Each release includes a snapshot. The [manifest](internal/gen/data/MANIFEST.json) records upstream revisions and checksums. The [monthly standards workflow](.github/workflows/update-data.yml) and [holiday workflow](.github/workflows/update-holidays.yml) propose updates separately. See the [provenance audit](docs/data-provenance-audit.md) for source and verification details. Upgrade the module to pick up accepted changes.
 
 - [Holiday coverage](#holiday-coverage) varies by year across 36 countries and 79 subdivisions. Use `Calendar.HasCoverage(year)` before interpreting a missing holiday.
 - For localized names, check `names.SupportedLocales()`. More specific tags can fall back to a parent locale.
@@ -80,7 +82,7 @@ import (
 )
 
 func main() {
-	// Core country lookups (O(1), immutable copies)
+	// Country lookups return independent copies.
 	br, ok := choros.ByAlpha2("BR")
 	if ok {
 		fmt.Printf("%s %s (%s, numeric=%s, calling=+%s)\n",
@@ -91,7 +93,7 @@ func main() {
 	alsoBR, _ := choros.ByNumeric("076")
 	fmt.Println(alsoBR.Alpha2) // BR
 
-	// ITU-T E.164 calling-code prefix lookup (use phone.ParseE164 for NANP disambiguation)
+	// ByPhoneNumber matches a calling code without validating the national number.
 	matches, cc, _ := choros.ByPhoneNumber("+55 11 99999-9999")
 	fmt.Printf("+%s -> %s\n", cc, matches[0].Alpha2) // +55 -> BR
 
@@ -116,7 +118,7 @@ func main() {
 	amount, _ := currency.FormatMinor(123456789, currency.INR, choros.IN)
 	fmt.Println(amount) // ₹12,34,567.89
 
-	// BCP 47 parsing, LikelySubtags & Accept-Language negotiation
+	// Minimize a BCP 47 tag using CLDR likely subtags.
 	tag, _ := locale.ParseBCP47("pt-Latn-BR")
 	fmt.Printf("tag=%s minimized=%s\n", tag, tag.Minimize()) // pt-Latn-BR, pt
 
@@ -144,8 +146,10 @@ func main() {
 		fmt.Println(issue.Field, issue.Code) // Z missing_required
 	}
 
-	// Skip Brazilian federal holidays as well as weekends.
+	// Compare weekend-only and holiday-aware calculations for Christmas.
 	start := time.Date(2026, 12, 24, 9, 0, 0, 0, time.UTC)
+	weekendOnly := preferences.AddBusinessDays(choros.BR, start, 1)
+	fmt.Println(weekendOnly.Format(time.DateOnly)) // 2026-12-25
 	next, err := holidays.AddBusinessDays(choros.BR, start, 1)
 	if err != nil {
 		fmt.Println(err)
@@ -282,15 +286,17 @@ Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured docu
 
 ## Business days and timezones
 
-`BusinessDaysBetween` includes the start date and excludes the end date. Reversing the dates negates the count. Each date uses its own location. Convert both instants to the same zone first when counting days for one office. Both counting and addition skip whole weeks using the country's CLDR weekend rules. Unknown countries default to Saturday and Sunday.
+Use `preferences.AddBusinessDays` and `preferences.BusinessDaysBetween` for weekend rules alone. Unknown countries default to a Saturday–Sunday weekend. Use [`holidays.Calendar`](#holiday-coverage) to also skip public holidays. For example, one working day after December 24, 2026 in Brazil is December 25 under weekend rules and December 28 under the federal calendar.
 
-`AddBusinessDaysFunc` checks a caller-supplied holiday function on working days only. It returns the zero time after 3,660 consecutive rejected working days. Check `IsZero()` when using a custom holiday calendar.
+Both packages count from the earlier date inclusive to the later date exclusive. Reversing the dates negates the count. Each date uses its own location. Convert both instants to the same zone first when counting days for one office.
 
-`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC` case-insensitively. Both UTC identifiers round-trip through JSON and SQL. For geographic aliases use `Resolve` or `Canonical`. For `ID.LoadLocation` use a canonical ID or UTC identifier. They have no geographic record in `ByID`. Unrecognized zones (including from `ID.LoadLocation`) return errors wrapping `timezone.ErrUnknownZone`. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
+`preferences.AddBusinessDaysFunc` checks a caller-supplied holiday function on working days only. It returns the zero time after 3,660 consecutive rejected working days. Check `IsZero()` when using a custom holiday calendar.
+
+`timezone.Convert` preserves the instant. `OffsetAt` returns a signed `time.Duration` east of UTC, and `IsDST` reports daylight saving status at that instant. All three accept canonical IDs, catalog aliases, `UTC` and `Etc/UTC` case-insensitively. Both UTC identifiers round-trip through JSON and SQL. For geographic aliases use `Resolve` or `Canonical`. For `ID.LoadLocation` use a canonical ID or UTC identifier. Neither UTC identifier has a geographic record in `ByID`. Unrecognized zones (including from `ID.LoadLocation`) return errors wrapping `timezone.ErrUnknownZone`. Rules come from Go's `time.LoadLocation`. Applications without system zone data can import `time/tzdata`.
 
 ## Validation and formatting
 
-- `phone.ParseE164` returns the first result from `ParseE164Candidates` (invalid inputs wrap `phone.ErrInvalidNumber`). `phone.Parse(raw, defaultCountry)` also accepts domestic national numbers (with or without a trunk prefix) and `defaultCountry`'s international dialing prefix, while `phone.FormatE164` converts valid national input to canonical E.164. When both interpretations are valid, `Parse` prefers the international prefix. Use `FormatE164` for explicitly domestic input. The 15-digit limit includes the country calling code and also applies to international display formatting. When the origin pattern fails, shared-code dialing requires a known number type in another territory. Domestic input uses bundled national-prefix parsing rules, including Argentina's mobile `0…15…` form and Belarus's `0`/`80` prefixes. Use canonical E.164 for storage. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
+- `phone.ParseE164` returns the first result from `ParseE164Candidates` (invalid inputs wrap `phone.ErrInvalidNumber`). `phone.Parse(raw, defaultCountry)` also accepts domestic national numbers (with or without a trunk prefix) and `defaultCountry`'s international dialing prefix, while `phone.FormatE164` converts valid national input to canonical E.164. When both interpretations are valid, `Parse` prefers the international prefix. Use `FormatE164` for explicitly domestic input. The 15-digit limit includes the country calling code and also applies to international display formatting. When the origin pattern fails, shared-code dialing requires a known number type in another territory. Domestic input uses bundled national-prefix parsing rules, including Argentina's mobile `0…15…` form and Belarus's `0`, `8` and `80` prefixes. Use canonical E.164 for storage. Leading digits and number-type patterns help distinguish territories sharing a calling code. Some mobile ranges overlap. `FormatDialing` rejects numbers that fail the destination's general pattern or length checks.
 - `currency.FormatMinor` uses the destination country's CLDR standard pattern for grouping, symbol placement and negative amounts. It keeps the catalog symbol, Latin digits and ordinary spaces between the amount and symbol. Use `currency.FormatMinorWithSymbol` or `names.FormatMinor(amountMinor, code, country, locale)` to apply a CLDR localized currency symbol. Output can change across locales, including right-to-left marks and a trailing symbol in Bahrain.
 - `address.Validate` returns all missing required fields and checks supplied postal codes where a pattern exists. A nil result means these checks passed. Delivery and street existence are outside its scope.
 
@@ -299,18 +305,18 @@ Run `go run ./internal/gen -fetch-holidays -verify` to fetch the configured docu
 - **Immutable static catalog:** All lookup and query functions return defensive copies of slice fields (`Aliases`, `CallingCodes`, `Currencies`, `Languages`, `Countries`, `Successors`), so mutating returned values never corrupts package state.
 - **English / ISO-canonical names:** `Country.Name`, `OfficialName`, and `ByName` in the root package use English/ISO-canonical names plus selected common aliases (e.g., `"Brasil"`, `"Türkiye"`, `"USA"`). For per-locale display names and localized `CountryByName` / `CountryByAnyName` (as well as currency, language, and script) lookups across 24 CLDR locales with BCP 47 + CLDR parentLocales fallback (`zh-Hant-TW` → `zh-Hant` → `zh`, `es-CO` → `es-419` → `es`, `es-ES` → `es`, `pt-PT` → `pt`), import `github.com/cesarsl/choros/names`.
 - **Explicit user-assigned codes:** Widely used ISO 3166-1 user-assigned entries such as `XK` (Kosovo) are included with `Country.UserAssigned == true` and `Alpha2("XK").IsUserAssigned() == true`. Call `choros.Official()` to get strictly official ISO 3166-1 entries only.
-- **Standard library codecs & SQL integration:** All domain code types (`Alpha2`, `Alpha3`, `Numeric`, `RegionCode`, `CallingCode`, `subdivision.Code`, `historic.Code`, `timezone.ID`, `locale.Tag`, and `group.Code` validate catalog membership via `IsValid`; root-level `CurrencyCode`, `LanguageCode`, and `ScriptCode` validate syntax via `IsValidFormat`, with catalog membership in `choros/currency` and `choros/locale`) implement `encoding.TextMarshaler`/`TextUnmarshaler`, `encoding.TextAppender` (`AppendText`), `encoding/json` (`Marshaler`/`Unmarshaler`), Go 1.27 `encoding/json/v2` streaming (`MarshalerTo`/`UnmarshalerFrom`, build-tagged for Go 1.27+ while keeping Go 1.24 compatibility), and `database/sql` (`Scanner` + `driver.Valuer`, compatible with `sql.Null[T]`). All collection packages also expose zero-slice-allocation `iter.Seq` iterators (`AllSeq`, `OfficialSeq`, etc.).
+- **Standard library codecs & SQL integration:** All domain code types (`Alpha2`, `Alpha3`, `Numeric`, `RegionCode`, `CallingCode`, `subdivision.Code`, `historic.Code`, `timezone.ID`, `locale.Tag`, and `group.Code` validate catalog membership via `IsValid`; root-level `CurrencyCode`, `LanguageCode`, and `ScriptCode` validate syntax via `IsValidFormat`, with catalog membership in `choros/currency` and `choros/locale`) implement `encoding.TextMarshaler`/`TextUnmarshaler`, `encoding.TextAppender` (`AppendText`), `encoding/json` (`Marshaler`/`Unmarshaler`), Go 1.27 `encoding/json/v2` streaming (`MarshalerTo`/`UnmarshalerFrom`, build-tagged for Go 1.27+ while keeping Go 1.24 compatibility), and `database/sql` (`Scanner` + `driver.Valuer`, compatible with `sql.Null[T]`). Iterators such as `choros.AllSeq` and `choros.OfficialSeq` avoid building a full result slice. Individual records can still allocate when their slice fields are copied.
 
 ## Code Generation
 
-All datasets are compiled into `*_gen.go` files from checksum-verified snapshots under `internal/gen/data/` (tracked in `internal/gen/data/MANIFEST.json`) with zero runtime file I/O:
+Run this command from the repository root to verify snapshot sizes and SHA-256 hashes against the [manifest](internal/gen/data/MANIFEST.json) and rebuild the Go catalogs offline. The generator combines those snapshots with curated data and rules in [`internal/gen`](internal/gen), including land borders and statutory holidays.
 
 ```bash
 go generate ./...
 ```
 
-To fetch upstream changes and record the resolved revisions in `MANIFEST.json`, run
+To reproduce the monthly refresh, fetch all four upstream branches and record their resolved commit IDs. This command writes snapshots and regenerates the catalogs. See [Updating standards data](CONTRIBUTING.md#updating-standards-data) for partial refreshes.
 
 ```bash
-go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main
+go run ./internal/gen -fetch -iso-codes-ref=main -cldr-ref=main -libphonenumber-ref=master -tz-ref=main
 ```

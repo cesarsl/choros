@@ -190,8 +190,8 @@ func ByCallingCode(code CallingCode) []Country {
 // ByPhoneNumber matches an international phone number (e.g. "+55 11 99999-9999",
 // "+1-650-555-0100", "442079460958") against ITU-T E.164 calling codes using
 // prefix matching, returning the matching countries and matched CallingCode.
-// For full E.164 validation and shared calling-code disambiguation (e.g. +1 NANP),
-// use phone.ParseE164 in package choros/phone.
+// For number validation, use phone.ParseE164 in package choros/phone.
+// Use phone.ParseE164Candidates to see all plausible territories for a shared code.
 func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 	s := strings.TrimSpace(phone)
 	s = strings.TrimPrefix(s, "+")

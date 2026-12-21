@@ -51,14 +51,29 @@ records when the endpoint was retrieved, but the source itself remains
 mutable. ISO-codes and tz snapshots also lack human-readable release labels in
 the manifest.
 
-The monthly update workflow was added on the audit date and has no recorded
-runs yet. It is scheduled for the first of each month, so its pull request
-creation has not yet been confirmed in GitHub Actions.
+## Workflow verification
 
-Timezone conversion rules have a separate version source: the package resolves
-them through Go's `time.LoadLocation`, using host zoneinfo or Go's `time/tzdata`.
-The bundled IANA snapshots control the catalog of IDs and aliases, not the
-transition rules used at runtime.
+The [monthly workflow](../.github/workflows/update-data.yml) runs on the
+first of each month at 06:00 UTC and supports manual dispatch. Its
+[first manual run](https://github.com/cesarsl/choros/actions/runs/50703362442)
+opened [PR #15](https://github.com/cesarsl/choros/pull/15) with only a new
+address retrieval timestamp. After [PR #16](https://github.com/cesarsl/choros/pull/16),
+the [next run](https://github.com/cesarsl/choros/actions/runs/50706110577)
+closed that PR without merging it. The workflow ignores timestamp-only
+changes, so the checked-in timestamp can predate the most recent fetch.
+
+Both the standards and [holiday](../.github/workflows/update-holidays.yml)
+workflows request signed bot commits and dispatch CI on created or updated
+review branches. A [manual branch dispatch](https://github.com/cesarsl/choros/actions/runs/50706417322)
+passed both Go jobs. The second standards run had no data changes, so it
+did not exercise bot signing or automatic CI dispatch.
+
+## Timezone rules
+
+The bundled IANA snapshots supply zone IDs and aliases. For conversions,
+Go's `time.LoadLocation` reads transition rules from the available zoneinfo
+or embedded `time/tzdata`. Updating the snapshots alone leaves those rules
+unchanged.
 
 ## Verification
 

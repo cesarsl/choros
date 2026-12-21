@@ -1,5 +1,10 @@
 // Package timezone provides canonical IANA Time Zone Database entries (from zone1970.tab)
 // with bidirectional lookups to and from ISO 3166-1 alpha-2 country codes and ISO 6709 coordinates.
+//
+// [ByID] looks up geographic records. [Resolve] also accepts legacy aliases.
+// [Convert] accepts both forms as well as UTC and Etc/UTC. It uses the
+// transition rules available to [time.LoadLocation]. Applications without
+// system zoneinfo can embed those rules by importing time/tzdata.
 package timezone
 
 import (

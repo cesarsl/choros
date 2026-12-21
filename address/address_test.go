@@ -243,7 +243,16 @@ func FuzzRenderAndValidate(f *testing.F) {
 			State:       state,
 			StreetLines: []string{street},
 		}
-		_ = address.Validate(choros.Alpha2(cc), in)
+		country := choros.Alpha2(cc)
+		issues := address.Validate(country, in)
+		if address.ValidateSubdivisionPostalCode(country, state, zip) && !address.ValidatePostalCode(country, zip) {
+			t.Fatalf("regional validation accepted invalid national code %q for %q", zip, cc)
+		}
+		if len(issues) == 0 {
+			if _, ok := address.ByCountry(country); !ok {
+				t.Fatalf("validation accepted unknown country %q", cc)
+			}
+		}
 		lines := address.Render(choros.Alpha2(cc), in)
 		if utf8.ValidString(zip) && utf8.ValidString(city) && utf8.ValidString(state) && utf8.ValidString(street) {
 			for _, line := range lines {
@@ -253,4 +262,43 @@ func FuzzRenderAndValidate(f *testing.F) {
 			}
 		}
 	})
+}
+
+func TestUnknownAddressMetadata(t *testing.T) {
+	if _, ok := address.ByCountry("XX"); ok || address.RequiresField("XX", address.FieldCity) || address.Subdivisions("XX") != nil {
+		t.Error("unknown country returned address metadata")
+	}
+	if _, ok := address.BySubdivision("BR-INVALID"); ok {
+		t.Error("unknown subdivision matched")
+	}
+	in := address.Input{Name: "Ada", StreetLines: []string{"Main St"}, City: "London"}
+	if got := address.RenderLatin("XX", in); !slices.Equal(got, []string{"Ada", "Main St", "London"}) {
+		t.Errorf("unknown country fallback = %q", got)
+	}
+	if !slices.Equal(address.RenderLatin(choros.US, in), address.Render(choros.US, in)) {
+		t.Error("expected Latin rendering to use the US default template")
+	}
+}
+
+func TestPostalValidationBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		country            choros.Alpha2
+		state, postal      string
+		national, regional bool
+	}{
+		{"XX", "SP", "01310-100", false, false},
+		{"BR", "SP", "  ", false, false},
+		{"BR", "SP", "01310", false, false},
+		{" br ", " br-sp ", " 01310-100 ", true, true},
+		{"BR", "Sao Paulo", "20040-002", true, false},
+		// Missing subdivision metadata leaves only the country pattern.
+		{"BR", "", "01310-100", true, true},
+		{"BR", "unknown", "01310-100", true, true},
+	} {
+		national := address.ValidatePostalCode(tc.country, tc.postal)
+		regional := address.ValidateSubdivisionPostalCode(tc.country, tc.state, tc.postal)
+		if national != tc.national || regional != tc.regional {
+			t.Errorf("%+v: got national=%v regional=%v", tc, national, regional)
+		}
+	}
 }

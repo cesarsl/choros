@@ -129,3 +129,30 @@ func BenchmarkIsMember(b *testing.B) {
 		}
 	}
 }
+
+func TestUnknownMembership(t *testing.T) {
+	const unknown = "UNKNOWN"
+	if group.Members(unknown) != nil || group.MemberCountries(unknown) != nil || group.IsMember(choros.DE, unknown) {
+		t.Error("unknown group returned members")
+	}
+	if group.ByCountry("XX") != nil || group.IsMember("XX", group.EU) {
+		t.Error("unknown country matched a group")
+	}
+}
+
+// Call the JSON methods directly so streaming codecs cannot bypass them.
+func TestCodeJSON(t *testing.T) {
+	var code group.Code
+	if err := code.UnmarshalJSON([]byte(`" eu "`)); err != nil || code != group.EU {
+		t.Fatalf("decoded %q, err=%v", code, err)
+	}
+	b, err := code.MarshalJSON()
+	if err != nil || string(b) != `"EU"` {
+		t.Fatalf("encoded %s, err=%v", b, err)
+	}
+	for _, raw := range []string{`"unknown"`, "123", "null", `"unterminated`} {
+		if err := code.UnmarshalJSON([]byte(raw)); err == nil || code != group.EU {
+			t.Errorf("UnmarshalJSON(%s) = %q, err=%v, want unchanged EU and error", raw, code, err)
+		}
+	}
+}

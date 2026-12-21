@@ -1,6 +1,11 @@
 // Package phone provides lightweight, zero-dependency ITU-T E.164 phone number
 // parsing, validation, and international/domestic dialing metadata sourced from
 // Google libphonenumber's PhoneNumberMetadata.xml.
+//
+// Use [Parse] for input with a default country and [ParseE164] for
+// international numbers beginning with "+". When several territories
+// share a calling code, [ParseE164Candidates] returns plausible matches
+// in preference order.
 package phone
 
 import (
@@ -121,8 +126,8 @@ func ValidateNational(country choros.Alpha2, national string) bool {
 
 // ParseE164 parses and validates an international E.164 phone number (must start with '+',
 // e.g. "+55 11 99999-9999", "+1 (809) 234-5678", "+44 20 7946 0958").
-// Shared calling codes (such as +1 NANP, +44, +7) are disambiguated using each territory's
-// leading-digit rules and national number patterns.
+// It returns the first match from [ParseE164Candidates]. Overlapping number
+// ranges can produce several plausible territories for the same number.
 func ParseE164(raw string) (Number, error) {
 	matches, err := ParseE164Candidates(raw)
 	if err != nil {
@@ -220,7 +225,7 @@ func FormatE164(country choros.Alpha2, national string) (string, bool) {
 // A valid international-prefix interpretation takes priority over a domestic match.
 // If the domestic pattern fails, another territory sharing the calling code
 // must match a known number type. Domestic inputs use bundled national-prefix
-// parsing rules, including Argentina's mobile "15" and Belarus's "8"/"80" forms.
+// parsing rules, including Argentina's mobile "15" and Belarus's "0", "8" and "80" forms.
 // Numbers starting with '+' delegate directly to ParseE164. Returned errors wrap ErrInvalidNumber.
 func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	s := strings.TrimSpace(raw)

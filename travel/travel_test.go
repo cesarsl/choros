@@ -2,6 +2,7 @@ package travel_test
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/cesarsl/choros"
@@ -88,10 +89,20 @@ func TestTravel(t *testing.T) {
 func FuzzIsEmergencyNumber(f *testing.F) {
 	f.Add("BR", "190")
 	f.Add("US", "911")
+	f.Add("US", "9-1 1")
+	f.Add("BR", "+190")
 	f.Add("GB", "999")
 	f.Add("XX", "112")
 	f.Fuzz(func(t *testing.T, country, number string) {
-		_ = travel.IsEmergencyNumber(choros.Alpha2(country), number)
+		cc := choros.Alpha2(country)
+		matched := travel.IsEmergencyNumber(cc, number)
+		digits := strings.NewReplacer(" ", "", "-", "", "\t", "").Replace(number)
+		if matched != travel.IsEmergencyNumber(cc, digits) {
+			t.Fatalf("separators changed the result for %q %q", country, number)
+		}
+		if matched && (digits == "" || strings.Trim(digits, "0123456789") != "") {
+			t.Fatalf("accepted non-digit input %q", number)
+		}
 	})
 }
 
@@ -100,6 +111,20 @@ func BenchmarkTravelByCountry(b *testing.B) {
 	for b.Loop() {
 		if _, ok := travel.ByCountry("BR"); !ok {
 			b.Fatal("expected BR")
+		}
+	}
+}
+
+func TestTravelInputBoundaries(t *testing.T) {
+	if travel.ByDrivingSide("middle") != nil || travel.ByPlugType("Z") != nil {
+		t.Error("unknown driving side or plug type returned entries")
+	}
+	if !travel.IsEmergencyNumber(" us ", "9-1\t1 ") {
+		t.Error("expected normalized country and separators to match")
+	}
+	for _, raw := range []string{"", " -\t", "+911", "9110", "9.11", "911\n", "９１１"} {
+		if travel.IsEmergencyNumber(choros.US, raw) {
+			t.Errorf("unexpected match for %q", raw)
 		}
 	}
 }

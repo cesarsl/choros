@@ -2,6 +2,10 @@
 // including preferred language, measurement system, temperature unit, paper size,
 // number separators, default calendar and numbering system, date order/format,
 // clock hour cycle (12h/24h), first day of week, and weekend days.
+//
+// Business-day helpers use the country's weekend rules. For example,
+// [AddBusinessDays] can land on a public holiday. Use [AddBusinessDaysFunc]
+// for custom closures or the holidays package for bundled calendars.
 package preferences
 
 import (

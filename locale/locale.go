@@ -1,5 +1,10 @@
 // Package locale provides ISO 639-1/2/3 languages, ISO 15924 scripts,
 // and BCP 47 language tag parsing and formatting linked to countries.
+//
+// [ParseBCP47] supports language, script, region and distinct variants.
+// It rejects extensions and private-use subtags. [MatchAcceptLanguage]
+// recognizes language aliases and returns a tag from the caller's
+// supported list.
 package locale
 
 import (
