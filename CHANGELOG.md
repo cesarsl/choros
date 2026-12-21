@@ -5,9 +5,12 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+## [v1.20261221.2] - 2026-12-21
+
 ### Added
 - Malay (`ms`) and Tamil (`ta`) display names, reverse lookups and ranked search bring the CLDR catalog to 26 locales.
 - Singapore (`SG`) public holidays for 2026–2027, including observed Mondays for a Sunday rest day. The catalog now covers 37 countries and 79 subdivisions.
+- Daily holiday checks flag new schedules from Brazil, Germany, Singapore and Spain for review.
 
 ### Fixed
 - Code lookups and text, JSON and SQL decoders reject non-ASCII lookalikes that Unicode case conversion previously mapped to valid identifiers. Applications relying on inputs such as `uſ` for `US` should send the ASCII code.
