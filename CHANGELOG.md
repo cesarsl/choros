@@ -3,6 +3,18 @@
 All notable changes to `choros` are documented in this file.
 This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
+## [v1.20261221.0] - 2026-12-21
+
+### Changed
+- Choros now lives at [tabularium-orbis/choros](https://github.com/tabularium-orbis/choros). Existing consumers must [update their imports](README.md#migrating-from-githubcomcesarslchoros), including subpackages. The exported declarations are otherwise unchanged from `v1.20261220.8`.
+- The generator pins upstream Git revisions by default and preserves source provenance across partial refreshes.
+- Automated refreshes sign commits and dispatch CI on update branches. The standards workflow skips changes that only update the retrieval timestamp.
+- CI checks for at least 85% generator statement coverage and compares consumer performance across module paths.
+
+### Fixed
+- The generator stages snapshots, the manifest and generated code together. It rolls back failed updates and recovers interrupted updates on the next run.
+- A failed CLDR refresh preserves existing endonyms.
+
 ## [v1.20261220.8] - 2026-12-20
 
 ### Fixed
