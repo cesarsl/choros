@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"go/format"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -15,6 +16,9 @@ func writeFormattedGo(path string, src []byte) error {
 	formatted, err := format.Source(src)
 	if err != nil {
 		return fmt.Errorf("gofmt %s: %w", path, err)
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
 	}
 	return os.WriteFile(path, formatted, 0o644)
 }

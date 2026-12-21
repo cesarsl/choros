@@ -151,7 +151,14 @@ func TestExtractExemplarCities(t *testing.T) {
 }
 
 func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
-	outRoot, _ := snapshotRoot(t)
+	outRoot, dir := snapshotRoot(t)
+	// Force publication of both an updated manifest and an existing output.
+	if err := os.WriteFile(filepath.Join(outRoot, "codes_gen.go"), []byte("stale"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, manifestFilename), []byte("{}"), 0644); err != nil {
+		t.Fatal(err)
+	}
 	pkgs := []string{
 		"address", "currency", "geo", "group", "historic", "holidays",
 		"locale", "names", "phone", "preferences", "subdivision", "timezone", "travel",
@@ -161,10 +168,14 @@ func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if err := runCLI(flag.NewFlagSet("gen", flag.ContinueOnError), []string{"-root", outRoot, "-verify"}, nil); err != nil {
+	if err := runCLI(flag.NewFlagSet("gen", flag.ContinueOnError), []string{"-root", outRoot, "-write-manifest", "-verify"}, nil); err != nil {
 		t.Fatalf("runGenerator: %v", err)
 	}
 
+	if err := verifyManifest(dir); err != nil {
+		t.Fatal(err)
+	}
+	checkRefreshCleanup(t, outRoot)
 	files := []string{
 		"data_gen.go",
 		"codes_gen.go",

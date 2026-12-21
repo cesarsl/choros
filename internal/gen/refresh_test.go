@@ -151,3 +151,80 @@ func TestDownloadSnapshot(t *testing.T) {
 		}
 	}
 }
+
+func TestFailedRefreshDiscardsEarlierDownloads(t *testing.T) {
+	root, dir := snapshotRoot(t)
+	requests := 0
+	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		requests++
+		if requests == 1 {
+			return response(200, "replacement", r), nil
+		}
+		return response(503, "", r), nil
+	})}
+	err := runCLI(flag.NewFlagSet("gen", flag.ContinueOnError), []string{"-root", root, "-fetch"}, client)
+	if requests != 2 || err == nil || !strings.Contains(err.Error(), "503") {
+		t.Fatalf("requests=%d, error=%v", requests, err)
+	}
+	if err := verifyManifest(dir); err != nil {
+		t.Fatal(err)
+	}
+	checkRefreshCleanup(t, root)
+}
+
+func TestRefreshGenerationFailure(t *testing.T) {
+	root, dir := snapshotRoot(t)
+	// Holidays are emitted last, after other packages and the new manifest.
+	manifest := filepath.Join(dir, manifestFilename)
+	original, err := os.ReadFile(manifest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, calendarFile("US")), []byte("bad header"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	err = runCLI(flag.NewFlagSet("gen", flag.ContinueOnError), []string{"-root", root, "-write-manifest", "-verify"}, nil)
+	if err == nil || !strings.Contains(err.Error(), "US: missing calendar") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	got, err := os.ReadFile(manifest)
+	if err != nil || string(got) != string(original) {
+		t.Fatalf("manifest changed: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "codes_gen.go")); !os.IsNotExist(err) {
+		t.Fatalf("unexpected generated file: %v", err)
+	}
+	checkRefreshCleanup(t, root)
+}
+
+func TestPublishRefreshRollback(t *testing.T) {
+	root, stage := t.TempDir(), t.TempDir()
+	for _, file := range []string{"a", "b", "c"} {
+		if err := os.WriteFile(filepath.Join(stage, file), []byte("new"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(root, "a"), []byte("old"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Mkdir(filepath.Join(root, "c"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := publishRefresh(root, stage); err == nil || !strings.Contains(err.Error(), "non-regular") {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if b, err := os.ReadFile(filepath.Join(root, "a")); err != nil || string(b) != "old" {
+		t.Fatalf("original not restored: %q, %v", b, err)
+	}
+	if _, err := os.Stat(filepath.Join(root, "b")); !os.IsNotExist(err) {
+		t.Fatalf("new file not removed: %v", err)
+	}
+	checkRefreshCleanup(t, root)
+}
+
+func checkRefreshCleanup(t *testing.T, root string) {
+	t.Helper()
+	if files, err := filepath.Glob(filepath.Join(root, ".choros-*")); err != nil || len(files) > 0 {
+		t.Fatalf("refresh leftovers: %v, %v", files, err)
+	}
+}
