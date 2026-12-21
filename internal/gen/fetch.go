@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"os"
@@ -1118,9 +1119,7 @@ func preservedSourceReleases(dataDir, isoCodesRef, cldrRef, libphonenumberRef, t
 		return nil, err
 	}
 	releases := make(map[string]string, len(previous.SourceReleases))
-	for name, release := range previous.SourceReleases {
-		releases[name] = release
-	}
+	maps.Copy(releases, previous.SourceReleases)
 	for name, matches := range map[string]bool{
 		"iso-codes":      previous.ISOCodesRef == isoCodesRef,
 		"cldr-json":      previous.CLDRRef == cldrRef,
