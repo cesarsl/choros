@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -250,5 +251,76 @@ func TestFetchDateFormats(t *testing.T) {
 	status = http.StatusServiceUnavailable
 	if err := fetchDateFormats(dir, "test", client); err == nil {
 		t.Error("temporary server error treated as missing locale")
+	}
+}
+
+func TestFetchEndonyms(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.CopyFS(dir, os.DirFS("data")); err != nil {
+		t.Fatal(err)
+	}
+	dest := filepath.Join(dir, "cldr_endonyms.json")
+	before, err := os.ReadFile(dest)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fixture := func(r *http.Request) *http.Response {
+		loc := filepath.Base(filepath.Dir(r.URL.Path))
+		kind := strings.TrimSuffix(filepath.Base(r.URL.Path), ".json")
+		if !slices.Contains(supportedNameLocales, loc) {
+			return response(404, "", r)
+		}
+		names := `{"BR":"Brazil","IS":"Iceland"}`
+		if loc == "pt" {
+			names = `{"BR":"Brasil"}`
+		}
+		if kind == "languages" {
+			names = `{"pt":"Portuguese"}`
+			if loc == "pt" {
+				names = `{"pt":"português"}`
+			}
+		}
+		body := fmt.Sprintf(`{"main":{%q:{"localeDisplayNames":{%q:%s}}}}`, loc, kind, names)
+		return response(200, body, r)
+	}
+	for _, tc := range []struct {
+		name, file string
+		status     int
+		body       string
+	}{
+		{"required locale", "territories", 404, ""},
+		{"rate limit", "territories", 429, ""},
+		{"server failure", "languages", 503, ""},
+		{"invalid JSON", "territories", 200, "{"},
+		{"missing locale", "languages", 200, `{"main":{}}`},
+		{"missing names", "territories", 200, `{"main":{"pt":{"localeDisplayNames":{}}}}`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			target := "/pt/" + tc.file + ".json"
+			client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+				if strings.HasSuffix(r.URL.Path, target) {
+					return response(tc.status, tc.body, r), nil
+				}
+				return fixture(r), nil
+			})}
+			if err := fetchEndonyms(dir, "ref", client); err == nil || !strings.Contains(err.Error(), target) {
+				t.Errorf("expected error identifying %s, got %v", target, err)
+			}
+			got, err := os.ReadFile(dest)
+			if err != nil || string(got) != string(before) {
+				t.Fatalf("failed refresh changed the snapshot: %v", err)
+			}
+		})
+	}
+	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) { return fixture(r), nil })}
+	if err := fetchEndonyms(dir, "ref", client); err != nil {
+		t.Fatal(err)
+	}
+	var got rawEndonyms
+	if err := readJSONFile(dest, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Countries["IS"] != "Iceland" || got.Countries["BR"] != "Brasil" || got.Languages["pt"] != "português" {
+		t.Fatalf("unexpected fallback or native names: %+v", got)
 	}
 }

@@ -601,6 +601,40 @@ type rawEndonyms struct {
 	Languages map[string]string `json:"languages"`
 }
 
+// CLDR publishes only a subset of the ISO language catalog. Missing
+// optional locales can fall back to English, but failed downloads cannot.
+func fetchEndonymNames(client *http.Client, base, loc, kind string) (map[string]string, error) {
+	url := fmt.Sprintf("%s/%s/%s.json", base, loc, kind)
+	resp, err := client.Get(url)
+	if err != nil {
+		return nil, fmt.Errorf("fetch %s: %w", url, err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound && !slices.Contains(supportedNameLocales, loc) {
+		return nil, nil
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("fetch %s: unexpected status %s", url, resp.Status)
+	}
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", url, err)
+	}
+	var raw struct {
+		Main map[string]struct {
+			Names map[string]map[string]string `json:"localeDisplayNames"`
+		} `json:"main"`
+	}
+	if err := json.Unmarshal(body, &raw); err != nil {
+		return nil, fmt.Errorf("parse %s: %w", url, err)
+	}
+	names := raw.Main[loc].Names[kind]
+	if len(names) == 0 {
+		return nil, fmt.Errorf("parse %s: missing main.%s.localeDisplayNames.%s", url, loc, kind)
+	}
+	return names, nil
+}
+
 func fetchEndonyms(dataDir, cldrRef string, client *http.Client) error {
 	cldr, err := parseCLDR(dataDir)
 	if err != nil {
@@ -673,73 +707,28 @@ func fetchEndonyms(dataDir, cldrRef string, client *http.Client) error {
 	sem := make(chan struct{}, 12)
 	var wg sync.WaitGroup
 
-	fetchJSON := func(url string) ([]byte, int, error) {
-		resp, err := client.Get(url)
-		if err != nil {
-			return nil, 0, err
-		}
-		body, readErr := io.ReadAll(resp.Body)
-		resp.Body.Close()
-		return body, resp.StatusCode, readErr
-	}
-
 	for loc := range neededLocales {
 		wg.Add(1)
-		go func(l string) {
+		go func() {
 			defer wg.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-
-			tURL := fmt.Sprintf("%s/%s/territories.json", base, l)
-			if body, status, err := fetchJSON(tURL); err != nil {
-				mu.Lock()
-				if firstErr == nil {
-					firstErr = fmt.Errorf("fetch %s: %w", tURL, err)
-				}
-				mu.Unlock()
-				return
-			} else if status == http.StatusOK {
-				var raw struct {
-					Main map[string]struct {
-						LocaleDisplayNames struct {
-							Territories map[string]string `json:"territories"`
-						} `json:"localeDisplayNames"`
-					} `json:"main"`
-				}
-				if err := json.Unmarshal(body, &raw); err == nil {
-					if entry, ok := raw.Main[l]; ok {
-						mu.Lock()
-						territoriesByLoc[l] = entry.LocaleDisplayNames.Territories
-						mu.Unlock()
-					}
-				}
+			territories, err := fetchEndonymNames(client, base, loc, "territories")
+			var languages map[string]string
+			if err == nil {
+				languages, err = fetchEndonymNames(client, base, loc, "languages")
 			}
-
-			lURL := fmt.Sprintf("%s/%s/languages.json", base, l)
-			if body, status, err := fetchJSON(lURL); err != nil {
-				mu.Lock()
+			mu.Lock()
+			defer mu.Unlock()
+			if err != nil {
 				if firstErr == nil {
-					firstErr = fmt.Errorf("fetch %s: %w", lURL, err)
+					firstErr = err
 				}
-				mu.Unlock()
 				return
-			} else if status == http.StatusOK {
-				var raw struct {
-					Main map[string]struct {
-						LocaleDisplayNames struct {
-							Languages map[string]string `json:"languages"`
-						} `json:"localeDisplayNames"`
-					} `json:"main"`
-				}
-				if err := json.Unmarshal(body, &raw); err == nil {
-					if entry, ok := raw.Main[l]; ok {
-						mu.Lock()
-						languagesByLoc[l] = entry.LocaleDisplayNames.Languages
-						mu.Unlock()
-					}
-				}
 			}
-		}(loc)
+			territoriesByLoc[loc] = territories
+			languagesByLoc[loc] = languages
+		}()
 	}
 	wg.Wait()
 	if firstErr != nil {
