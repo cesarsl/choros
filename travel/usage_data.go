@@ -20,7 +20,7 @@ const (
 	belgiumESFGuide       = "https://www.electricalsafetyfirst.org.uk/safety-advice/travel-advice/belgium/"
 	austriaUNIDOGuide     = "https://indico.un.org/event/1021666/attachments/24533/69926/SCF-Logistical%20Note.pdf#page=6"
 	anguillaESFGuide      = "https://www.electricalsafetyfirst.org.uk/safety-advice/travel-advice/anguilla/"
-	antiguaUNGuide        = "https://digitallibrary.un.org/record/4048529/files/A_CONF.223_2024_INF_1_Rev.1-EN.pdf#page=20"
+	antiguaSIDS4Guide     = "https://sdgs.un.org/sites/default/files/2024-04/Welcome%20to%20Antigua%20&%20Barbuda%20SIDS4.pdf.pdf#page=3"
 	argentinaTourismGuide = "https://www.argentina.travel/en/news/what-plug-is-used-in-argentina-voltage-and-adapters-for-your-phone"
 	burkinaESFGuide       = "https://www.electricalsafetyfirst.org.uk/safety-advice/travel-advice/burkina-faso/"
 	bosniaESFGuide        = "https://www.electricalsafetyfirst.org.uk/safety-advice/travel-advice/bosnia-herzegovina/"
@@ -37,11 +37,9 @@ const (
 	laosAMFGuide         = "https://www.citiesalliance.org/sites/default/files/2024-09/amf_programme_book.pdf#page=16"
 	laosPowerGuide       = "https://kpl.gov.la/Media/Upload/DailyNews/2024/01/23/New%20Updated%20ATF%20GI.pdf#page=20"
 	maldivesInstallation = "https://www.ura.gov.mv/uploads/Electrical_Installation_Standards_gazetted_bed98dffb8.pdf#page=40"
-	maldivesMajlisGuide  = "https://majlis.gov.mv/storage/downloads/aZk621BK7ybkS1OX1SX8AfAJ7tfF9OxJnIfNu67o.pdf#page=16"
 	nepalFAOGuide        = "https://www.fao.org/media/docs/statisticslibraries/apcas/apcas_24_inf2_information-note.pdf#page=7"
 	nepalTourismGuide    = "https://trade.ntb.gov.np/faq/"
 	peruPowerGuide       = "https://www.inei.gob.pe/media/cuentas-nacionales/3-CursoTaller-InformacionGeneral.pdf#page=4"
-	philippinesBooth     = "https://www.tpb.gov.ph/wp-content/uploads/2025/08/TPB-RFQ_2025-06-180-Booth-for-ITB-Asia-2025.pdf#page=2"
 	rwandaWorldStandards = "https://www.worldstandards.eu/electricity/plug-voltage-by-country/rwanda/"
 	swissESTIFaq         = "https://www.esti.admin.ch/de/themen/faq/elektrische-erzeugnisse-marktueberwachung/"
 	thailandPowerGuide   = "https://www.tourismthailand.org/Articles/plan-your-trip-electricity"
@@ -75,7 +73,7 @@ func travelGuide(types, authority, source string) map[PlugType]PlugUsage {
 	return entries
 }
 
-// These country rows were cross-checked against Wikidata P2853.
+// Full country rows were cross-checked against Wikidata P2853.
 func worldStandards(types string) map[PlugType]PlugUsage {
 	return travelGuide(types, "World Standards", "https://www.worldstandards.eu/electricity/plug-voltage-by-country/")
 }
@@ -102,11 +100,11 @@ var usageEvidence = lazy.Value[map[choros.Alpha2]map[PlugType]PlugUsage]{Build: 
 		},
 		"AG": {
 			PlugA: reportedPlugUsage(
-				"The UN SIDS4 conference information note lists Type A plugs and sockets in Antigua and Barbuda; it does not state regulatory status.",
-				"United Nations SIDS4 conference information note", antiguaUNGuide),
+				"The host government's SIDS4 welcome guide lists Type A as an associated plug type; it does not state regulatory status.",
+				"Government of Antigua and Barbuda", antiguaSIDS4Guide),
 			PlugB: reportedPlugUsage(
-				"The UN SIDS4 conference information note lists Type B plugs and sockets in Antigua and Barbuda; it does not state regulatory status.",
-				"United Nations SIDS4 conference information note", antiguaUNGuide),
+				"The host government's SIDS4 welcome guide lists Type B as an associated plug type; it does not state regulatory status.",
+				"Government of Antigua and Barbuda", antiguaSIDS4Guide),
 		},
 		"AI": {
 			PlugA: reportedPlugUsage(
@@ -165,10 +163,10 @@ var usageEvidence = lazy.Value[map[choros.Alpha2]map[PlugType]PlugUsage]{Build: 
 			PlugI: {
 				Status:     PlugStandardized,
 				Standard:   "AS/NZS 3112",
-				Scope:      "Flat-pin plugs and socket outlets.",
-				Authority:  "Standards Australia",
+				Scope:      "Plugs and socket outlets for Australia and New Zealand.",
+				Authority:  "Electrical Equipment Safety System, Australia and New Zealand",
 				VerifiedOn: reviewDec2026,
-				Source:     "https://www.standards.org.au/standards-catalogue/standard-details?designation=as-nzs-3112-2025",
+				Source:     "https://www.eess.gov.au/wp-content/uploads/2026/09/20-19-General-Guidance-Appendix-J-test-report-template-v1.1.pdf",
 			},
 		},
 		"AW": {
@@ -257,7 +255,7 @@ var usageEvidence = lazy.Value[map[choros.Alpha2]map[PlugType]PlugUsage]{Build: 
 			PlugN: {
 				Status:     PlugMandatory,
 				Standard:   "ABNT NBR 14136",
-				Scope:      "Grounded household plugs and sockets under Portaria Inmetro 90/2022. The standard also covers two-pin designs.",
+				Scope:      "Household and similar plugs and sockets up to 20 A and 250 V under Portaria Inmetro 90/2022, with or without an earth contact. The rule excludes adaptors.",
 				Authority:  "Inmetro",
 				VerifiedOn: reviewDec2026,
 				Source:     "https://portaliq.mdic.gov.br/busca-aplicada/central-de-consultas/portaria-inmetro-no-902022",
@@ -530,9 +528,7 @@ var usageEvidence = lazy.Value[map[choros.Alpha2]map[PlugType]PlugUsage]{Build: 
 		"ML": worldStandards("CE"),
 		"MT": worldStandards("G"),
 		"MV": {
-			PlugC: reportedPlugUsage(
-				"Reported as a socket type used in the Maldives in a People’s Majlis summit guide; prevalence and regulatory status are unspecified.",
-				"People’s Majlis, Maldives", maldivesMajlisGuide),
+			PlugC: worldStandards("C")[PlugC],
 			PlugD: worldStandards("D")[PlugD],
 			PlugG: {
 				Status:     PlugMandatory,
@@ -605,17 +601,7 @@ var usageEvidence = lazy.Value[map[choros.Alpha2]map[PlugType]PlugUsage]{Build: 
 				"Instituto Nacional de Estadística e Informática", peruPowerGuide),
 		},
 		"PG": worldStandards("I"),
-		"PH": {
-			PlugA: reportedPlugUsage(
-				"Type A, B and C outlet formats specified for a Philippine Tourism Promotions Board event booth.",
-				"Tourism Promotions Board Philippines", philippinesBooth),
-			PlugB: reportedPlugUsage(
-				"Type A, B and C outlet formats specified for a Philippine Tourism Promotions Board event booth.",
-				"Tourism Promotions Board Philippines", philippinesBooth),
-			PlugC: reportedPlugUsage(
-				"Type A, B and C outlet formats specified for a Philippine Tourism Promotions Board event booth.",
-				"Tourism Promotions Board Philippines", philippinesBooth),
-		},
+		"PH": worldStandards("ABC"),
 		"PL": worldStandards("CE"),
 		"PR": worldStandards("AB"),
 		"PT": worldStandards("CF"),
