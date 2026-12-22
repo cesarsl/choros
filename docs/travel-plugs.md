@@ -56,9 +56,13 @@ special-purpose designs allowed by national rules. It does not determine
 whether a specific product complies or whether an older installation is legal.
 
 - **Brazil** — [Inmetro regulation 90/2022](https://portaliq.mdic.gov.br/busca-aplicada/central-de-consultas/portaria-inmetro-no-902022)
-  references ABNT NBR 14136. The grounded design maps to N.
+  (DOU, 22 March 2022, section 1, pages 40–43) requires certification of
+  household plugs and sockets up to 20 A and 250 V, and conformity with ABNT
+  NBR 14136. It covers designs with and without an earth contact and excludes
+  adaptors. A correction published on 11 September 2026 concerns flexible
+  cables only. The grounded design maps to N.
   [Inmetro also describes two-pin versions](https://www.gov.br/inmetro/pt-br/acesso-a-informacao/perguntas-frequentes/avaliacao-da-conformidade/plugues-e-tomadas/o-plugue-nao-desmontavel-pinos-redondos-nao-macicos-2p-t-2-5a-250v-podem-ser-certificados).
-  That alone cannot establish the regulatory status of the specific 2.5 A
+  Neither source establishes the regulatory status of the specific 2.5 A
   Europlug represented by C. Its entry remains unknown.
 - **Denmark** — [Danish socket guidance](https://web.archive.org/web/20261109091928/https://www.sik.dk/sites/default/files/2026-05/Vejledning%20til%20markedsf%C3%B8ring%20af%20stikkontakter.pdf#page=2)
   (archived; the agency closed its site in December 2026) describes E, F and K
@@ -96,9 +100,9 @@ no matching data. For instance, BS 546 alone cannot distinguish D from M.
 The comparison checks [plug family claims](https://www.wikidata.org/wiki/Property:P2853)
 and cannot establish national requirements.
 
-For 101 previously unclassified destinations, the entire catalog set also
+For 102 destinations, the entire catalog set also
 matched the [World Standards country table](https://www.worldstandards.eu/electricity/plug-voltage-by-country/).
-These 181 associations are recorded as `PlugReported`. The comparison uses
+These 184 associations are recorded as `PlugReported`. The comparison uses
 the listed plug types and excludes universal-socket compatibility notes.
 Electrical Safety First separately lists C/F for
 [Bulgaria](https://www.electricalsafetyfirst.org.uk/safety-advice/travel-advice/bulgaria/)
@@ -142,9 +146,8 @@ remain unknown. Thailand's A, B, C and O entries now have source classifications
 - **Anguilla** — [Electrical Safety First](https://www.electricalsafetyfirst.org.uk/safety-advice/travel-advice/anguilla/)
   lists A and B as associated plug types; prevalence and regulatory status
   are unspecified.
-- **Antigua and Barbuda** — The [UN SIDS4 conference information note](https://digitallibrary.un.org/record/4048529/files/A_CONF.223_2024_INF_1_Rev.1-EN.pdf#page=20)
-  lists A and B plugs and sockets for the country; it does not state
-  regulatory status.
+- **Antigua and Barbuda** — The [host government's SIDS4 welcome guide](https://sdgs.un.org/sites/default/files/2024-04/Welcome%20to%20Antigua%20&%20Barbuda%20SIDS4.pdf.pdf#page=3)
+  lists A and B as associated plug types; it does not state regulatory status.
 - **Argentina** — [Visit Argentina](https://www.argentina.travel/en/news/what-plug-is-used-in-argentina-voltage-and-adapters-for-your-phone),
   the national tourism institute's guide, says Type C sockets may be found in
   some homes or hotels, while Type I remains the official national format.
@@ -173,15 +176,13 @@ remain unknown. Thailand's A, B, C and O entries now have source classifications
   status or prevalence.
 - **Cambodia** — [ITU regional meeting information](https://www.itu.int/en/ITU-R/seminars/rrs/2017-Asia-Pacific/PublishingImages/Pages/default/RRS-17-AsiaPacific%20General%20Info_Final%20version_20171107.pdf#page=3)
   identifies A, C and G as common and G as the most common. A 2022 [ASEAN
-  Summit media advisory](https://asean2022.sgp1.digitaloceanspaces.com/november/7153/Media-Advisoy-for-ASEAN-Summit-Final-draft-V1.pdf#page=4)
+  Summit media advisory](https://web.archive.org/web/20240629131250/https://asean2022.sgp1.digitaloceanspaces.com/november/7153/Media-Advisoy-for-ASEAN-Summit-Final-draft-V1.pdf#page=4)
   also lists the same three families.
 - **Maldives** — The [2023 gazetted installation standard](https://www.ura.gov.mv/uploads/Electrical_Installation_Standards_gazetted_bed98dffb8.pdf#page=40)
   requires Type G sockets for loads up to 13 A and specifies BS 546 for loads
   up to 15 A. The 15 A round-pin design maps to Type M. Any other socket must
-  conform to IEC 60884, so M is recorded as standardized. The [People's Majlis
-  summit guide](https://majlis.gov.mv/storage/downloads/aZk621BK7ybkS1OX1SX8AfAJ7tfF9OxJnIfNu67o.pdf#page=16)
-  reports C in use, and World Standards lists D. J, K and L remain unclassified.
-
+  conform to IEC 60884, so M is recorded as standardized. World Standards lists
+  C and D. J, K and L remain unclassified.
 - **China** — The [Shanghai Municipal Government](https://english.shanghai.gov.cn/en-FAQs-StudyinShanghai/20250924/e961a223e45a4adca7969b3f7691132b.html)
   lists A, C and I for China. These are recorded as `PlugReported`.
 - **Germany** — [VDE Consumer Protection](https://www.vde.com/topics-en/consumer-protection/power-supply-and-security-when-traveling)
@@ -194,9 +195,8 @@ remain unknown. Thailand's A, B, C and O entries now have source classifications
   hosted by Vientiane Capital Administration with UCLG ASPAC, lists and
   illustrates A, B, C, E and F. Together they document all five listed
   families; neither guide establishes regulatory status or relative prevalence.
-- **Philippines** — A [Tourism Promotions Board booth specification](https://www.tpb.gov.ph/wp-content/uploads/2025/08/TPB-RFQ_2025-06-180-Booth-for-ITB-Asia-2025.pdf#page=2)
-  calls for A, B and C formats at the named event. Entries retain this narrow
-  scope and do not imply a national regulation.
+- **Philippines** — The World Standards country table lists A, B and C. No
+  national regulator source has been reviewed.
 - **Rwanda** — [World Standards](https://www.worldstandards.eu/electricity/plug-voltage-by-country/rwanda/)
   describes C as the most common plug, E as the historical socket system and F
   as rare. The Rwanda Building Code specifies Type G for appliance connections.
@@ -354,8 +354,9 @@ and [Type N](https://www.worldstandards.eu/electricity/plugs-and-sockets/n/).
 Of 215 country and territory codes shared by Choros and the archived IEC
 guide, 183 initially had identical plug sets. Reviewing the 32 differences
 led to six mapping updates. Later source reviews added Type L to Peru and
-replaced Type B with F for Viet Nam. **187 now match and 28 differ.** The
-archive covers 216 codes and Choros covers 244. The comparison used country
+replaced Type B with F for Viet Nam. The Maldives, which the archive
+omits, gained Type M from its installation standard. **187 now match and 28
+differ.** The archive covers 216 codes and Choros covers 244. The comparison used country
 card identifiers and unordered plug sets, excluding voltage and frequency.
 
 The [generator input](../internal/gen/supplemental_extra.go) describes common
@@ -371,6 +372,7 @@ the previous entry remains in place.
 | Code | Before | Archived IEC | After | Evidence |
 | --- | --- | --- | --- | --- |
 | KN | D, G | A, B, D, G | A, B, D, G | [WS](https://www.worldstandards.eu/electricity/plug-voltage-by-country/saint-kitts-and-nevis/) confirms A, B and G. [Power Plugs & Sockets](https://www.power-plugs-sockets.com/cc/saint-kitts-and-nevis/) also lists D, as does IEC. |
+| MV | C, D, G, J, K, L | Not listed | C, D, G, J, K, L, M | The [installation standard](https://www.ura.gov.mv/uploads/Electrical_Installation_Standards_gazetted_bed98dffb8.pdf#page=40) specifies BS 546 for loads up to 15 A. |
 | OM | C, G | G | G | [WS](https://www.worldstandards.eu/electricity/plug-voltage-by-country/oman/) and [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-oman/) both identify G alone. |
 | PE | A, B, C | A, B, C | A, B, C, L | [INEI](https://www.inei.gob.pe/media/cuentas-nacionales/3-CursoTaller-InformacionGeneral.pdf#page=4) lists A, B, C and L for Peru. |
 | QA | D, G | G | G | [Visit Qatar](https://visitqatar.com/intl-en/plan-your-trip/travel-tips) describes UK-style outlets. [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-qatar/) and WS agree on G. |
@@ -385,7 +387,7 @@ the previous entry remains in place.
 | AE | G | G, M | G | [Visit Dubai](https://www.visitdubai.com/-/media/Images/pdf/2026/dubai-city-guide-en-2026.pdf#page=10) describes UK-style outlets. |
 | AI | A, B | A | A, B | [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-anguilla/) and WS both include grounded B. |
 | AR | C, I | I | C, I | [Visit Argentina](https://www.argentina.travel/en/news/what-plug-is-used-in-argentina-voltage-and-adapters-for-your-phone) identifies I as standard and reports C in some homes and accommodation. |
-| BD | A, C, D, G, K | C, D, G, K | A, C, D, G, K | [Naval Headquarters](https://legacy.iho.int/mtg_docs/rhc/NIOHC/NIOHC16/NIOHC-CL04a-2015.pdf#page=2) lists C, D, G and K. ESF includes A; WS also includes A but lists M instead of K. |
+| BD | A, C, D, G, K | C, D, G, K | A, C, D, G, K | [OBON](https://obon-ocean.org/wp-content/uploads/2026/11/OBON_Delegate_Guide_Bangladesh.pdf#page=1) lists all five. ESF includes A; WS also includes A but lists M instead of K. |
 | BT | C, D, G | C, D, F, G, M | C, D, G | [ITU regional meeting information](https://www.itu.int/en/ITU-R/seminars/rrs/2018-Asia-Pacific/Documents/RRS-18-AsiaPacific%20%20General%20Info.pdf#page=3) and [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-bhutan/) support C, D and G. WS lists M instead of G. The additional F lacks corroboration. |
 | CN | A, C, I | A, I | A, C, I | [Shanghai](https://english.shanghai.gov.cn/en-FAQs-StudyinShanghai/20250924/e961a223e45a4adca7969b3f7691132b.html) and [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-china/) include C alongside A and I. |
 | CU | A, B, C, L | A, B | A, B, C, L | [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-cuba/) includes C and L. WS agrees with the narrower IEC set. |
@@ -405,7 +407,7 @@ the previous entry remains in place.
 | TJ | C, F | C, F, I | C, F | [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-tajikistan/) and WS omit I. |
 | UY | C, F, I, L | C, F, L | C, F, I, L | [Visit Argentina’s regional comparison](https://www.argentina.travel/en/news/what-plug-is-used-in-argentina-voltage-and-adapters-for-your-phone) includes I. [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-uruguay/) and WS omit it. Local prevalence remains uncertain. |
 | UZ | C, F | C, I | C, F | [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-uzbekistan/) and WS agree on F alongside C. |
-| VC | G | A, C, E, G, I, K | G | [The tourism ministry](https://www.tourism.gov.vc/tourism/index.php/svg-facts/461-electricity) describes UK-style outlets except on Palm Island and Petit St Vincent, which use US-style outlets at a different voltage. |
+| VC | G | A, C, E, G, I, K | G | [The tourism ministry](https://web.archive.org/web/2026/https://www.tourism.gov.vc/tourism/index.php/svg-facts/461-electricity) describes UK-style outlets except on Palm Island and Petit St Vincent, which use US-style outlets at a different voltage. |
 | VU | I | C, G, I | I | [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-vanuatu/) and WS list I alone. |
 | YE | A, D, G | D, G, M | A, D, G | [ESF](https://www.electricalsafetyfirst.org.uk/guidance/advice-for-you/when-travelling/travel-adaptor-for-yemen/) supports the existing set. WS lists C, D and G. Neither corroborates M. |
 
