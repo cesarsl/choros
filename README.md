@@ -1,4 +1,10 @@
-# choros
+<p align="center">
+  <a href="https://github.com/tabularium-orbis">
+    <img src="https://raw.githubusercontent.com/tabularium-orbis/.github/main/brand/tabularium-orbis.svg" width="80" alt="Tabularium Orbis">
+  </a>
+</p>
+
+<h1 align="center">Choros for Go</h1>
 
 [![Go Reference](https://pkg.go.dev/badge/github.com/tabularium-orbis/choros.svg)](https://pkg.go.dev/github.com/tabularium-orbis/choros)
 [![CI](https://github.com/tabularium-orbis/choros/actions/workflows/ci.yml/badge.svg)](https://github.com/tabularium-orbis/choros/actions/workflows/ci.yml)
