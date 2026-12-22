@@ -1,7 +1,7 @@
 // Package travel provides country-level physical travel, infrastructure, and safety
 // metadata, including emergency telephone numbers (from Google libphonenumber),
 // road driving side ("left" or "right"), mains electrical voltage/frequency,
-// and standard power plug types (IEC types A–O).
+// and common A–O power plug classifications.
 package travel
 
 import (
@@ -22,7 +22,7 @@ const (
 	DrivingRight DrivingSide = "right"
 )
 
-// PlugType identifies a standard IEC mains electrical plug type (A through O).
+// PlugType identifies a common A–O classification for household mains plugs.
 type PlugType string
 
 const (
@@ -44,7 +44,7 @@ const (
 )
 
 // Info holds emergency telephone numbers, driving side, and electrical power standards
-// for a country or territory.
+// for a country or territory. See ElectricalSupplies for additional supplies.
 type Info struct {
 	Country          choros.Alpha2 `json:"country"`
 	DrivingSide      DrivingSide   `json:"driving_side,omitempty"`
@@ -97,11 +97,11 @@ func ByDrivingSide(side DrivingSide) []Info {
 	return out
 }
 
-// ByPlugType returns all countries using the given IEC power plug type (e.g. PlugA, PlugC, PlugG, PlugN).
+// ByPlugType returns all countries using the given A–O plug classification (e.g. PlugA, PlugC, PlugG, PlugN).
 func ByPlugType(plug PlugType) []Info {
 	codes, ok := byPlugType[plug]
 	if !ok {
-		codes = byPlugType[PlugType(textfold.UpperASCII(strings.TrimSpace(string(plug))))]
+		codes = byPlugType[normalizePlug(plug)]
 	}
 	if len(codes) == 0 {
 		return nil

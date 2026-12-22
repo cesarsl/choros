@@ -128,3 +128,28 @@ func TestTravelInputBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestReviewedPlugMappings(t *testing.T) {
+	for country, want := range map[choros.Alpha2][]travel.PlugType{
+		"KN": {"A", "B", "D", "G"},
+		"OM": {"G"},
+		"QA": {"G"},
+		"RW": {"C", "E", "F", "G"},
+		"VN": {"A", "C", "F"},
+		"ZA": {"C", "M", "N"},
+	} {
+		info, ok := travel.ByCountry(country)
+		if !ok || !slices.Equal(info.PlugTypes, want) {
+			t.Errorf("%s plugs = %v, want %v", country, info.PlugTypes, want)
+		}
+		for letter := 'A'; letter <= 'O'; letter++ {
+			plug := travel.PlugType(string(letter))
+			found := slices.ContainsFunc(travel.ByPlugType(plug), func(i travel.Info) bool {
+				return i.Country == country
+			})
+			if found != slices.Contains(want, plug) {
+				t.Errorf("unexpected reverse lookup for %s and %s", country, plug)
+			}
+		}
+	}
+}
