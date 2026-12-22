@@ -267,7 +267,7 @@ separately from CLDR place names.
 
 ## Electrical supplies
 
-`travel.ElectricalStandards(country)` returns the original `Info` voltage
+`travel.ElectricalSupplies(country)` returns the original `Info` voltage
 and frequency first, then additional documented pairs. The first entry
 preserves API behavior and does not indicate which supply is most common.
 The following countries have verified alternatives in this release.

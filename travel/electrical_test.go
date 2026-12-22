@@ -8,25 +8,25 @@ import (
 	"github.com/tabularium-orbis/choros/travel"
 )
 
-func TestElectricalStandards(t *testing.T) {
+func TestElectricalSupplies(t *testing.T) {
 	for _, info := range travel.All() {
-		got := travel.ElectricalStandards(info.Country)
+		got := travel.ElectricalSupplies(info.Country)
 		if len(got) == 0 || got[0].Voltage != info.Voltage || got[0].Frequency != info.Frequency {
 			t.Errorf("%s lost primary supply: %v", info.Country, got)
 		}
 	}
-	for c, want := range map[choros.Alpha2][]travel.ElectricalStandard{
+	for c, want := range map[choros.Alpha2][]travel.ElectricalSupply{
 		" br ": {{Voltage: 127, Frequency: 60}, {Voltage: 220, Frequency: 60}},
 		"CU":   {{Voltage: 110, Frequency: 60}, {Voltage: 220, Frequency: 60}},
 		"JP":   {{Voltage: 100, Frequency: 50}, {Voltage: 100, Frequency: 60}},
 		"ZZ":   nil,
 	} {
-		got := travel.ElectricalStandards(c)
+		got := travel.ElectricalSupplies(c)
 		if !slices.Equal(got, want) {
 			t.Errorf("%s: got %v, want %v", c, got, want)
 		}
 		clear(got)
-		if !slices.Equal(travel.ElectricalStandards(c), want) {
+		if !slices.Equal(travel.ElectricalSupplies(c), want) {
 			t.Errorf("changed catalog for %s", c)
 		}
 	}

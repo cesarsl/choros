@@ -44,7 +44,7 @@ const (
 )
 
 // Info holds emergency telephone numbers, driving side, and electrical power standards
-// for a country or territory. See ElectricalStandards for additional supplies.
+// for a country or territory. See ElectricalSupplies for additional supplies.
 type Info struct {
 	Country          choros.Alpha2 `json:"country"`
 	DrivingSide      DrivingSide   `json:"driving_side,omitempty"`
