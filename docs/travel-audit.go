@@ -103,7 +103,7 @@ func main() {
 		shared++
 		delete(iec, code)
 		var p profile
-		for _, v := range travel.ElectricalStandards(info.Country) {
+		for _, v := range travel.ElectricalSupplies(info.Country) {
 			p.volts = append(p.volts, v.Voltage)
 			p.hertz = append(p.hertz, v.Frequency)
 		}

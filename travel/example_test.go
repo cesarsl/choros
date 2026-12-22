@@ -43,8 +43,8 @@ func ExamplePlugDetails() {
 	// Type J: 3 pins, grounded=true, 10 A
 }
 
-func ExampleElectricalStandards() {
-	for _, supply := range travel.ElectricalStandards("BR") {
+func ExampleElectricalSupplies() {
+	for _, supply := range travel.ElectricalSupplies("BR") {
 		fmt.Printf("%d V, %d Hz\n", supply.Voltage, supply.Frequency)
 	}
 	// Output:

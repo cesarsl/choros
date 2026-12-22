@@ -6,27 +6,27 @@ import (
 	"github.com/tabularium-orbis/choros"
 )
 
-// ElectricalStandard is a nominal household supply in volts and hertz.
-type ElectricalStandard struct {
+// ElectricalSupply is a nominal household supply in volts and hertz.
+type ElectricalSupply struct {
 	Voltage   int `json:"voltage"`
 	Frequency int `json:"frequency"`
 }
 
-// ElectricalStandards returns the country profile's supply first, followed by
+// ElectricalSupplies returns the country profile's supply first, followed by
 // documented alternatives. Coverage is partial and local supplies can vary.
 // The caller owns the result. Unknown countries return nil.
-func ElectricalStandards(country choros.Alpha2) []ElectricalStandard {
+func ElectricalSupplies(country choros.Alpha2) []ElectricalSupply {
 	info, ok := lookupInfo(country)
 	if !ok || info.Voltage == 0 || info.Frequency == 0 {
 		return nil
 	}
-	out := []ElectricalStandard{{info.Voltage, info.Frequency}}
+	out := []ElectricalSupply{{info.Voltage, info.Frequency}}
 	// See docs/travel-plugs.md for sources. Keep each supply as a pair.
 	switch info.Country {
 	case "BR", "CU":
-		return append(out, ElectricalStandard{220, 60})
+		return append(out, ElectricalSupply{220, 60})
 	case "JP":
-		return append(out, ElectricalStandard{100, 60})
+		return append(out, ElectricalSupply{100, 60})
 	}
 	return out
 }
