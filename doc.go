@@ -25,7 +25,7 @@
 //   - choros/search: ranked multilingual lookup across countries, subdivisions, currencies, timezones, languages, scripts, and groups
 //   - choros/subdivision: ISO 3166-2 subdivisions with hierarchy and diacritic-insensitive search
 //   - choros/timezone: canonical IANA timezones, legacy aliases, CLDR Windows timezone mapping, instant conversion, UTC offsets, DST, and Nearest
-//   - choros/travel: emergency numbers (libphonenumber), driving side, and electrical standards
+//   - choros/travel: emergency numbers (libphonenumber), driving side, electrical standards, plug details, socket fit and plug usage evidence
 package choros
 
 //go:generate go run ./internal/gen -verify
