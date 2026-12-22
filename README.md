@@ -22,25 +22,6 @@ Requires Go 1.24 or later.
 go get github.com/tabularium-orbis/choros
 ```
 
-### Migrating from github.com/cesarsl/choros
-
-`v1.20261220.8` was the last release under the old module path. If you
-already use Choros, replace the `github.com/cesarsl/choros` prefix with
-`github.com/tabularium-orbis/choros` in all Go imports, including subpackages,
-tests and any templates that generate imports. Then run these commands from
-your module root to upgrade to v1.20261221.0 or later.
-
-```bash
-go get github.com/tabularium-orbis/choros@latest
-go mod tidy
-go test ./...
-```
-
-Go treats the two paths as separate modules. If a dependency exposes Choros
-types in its API, upgrade that dependency to the new path too. For example,
-a `Country` from the old package cannot be passed directly to a function
-expecting a `Country` from the new one.
-
 ## Quick Start
 
 ```go
