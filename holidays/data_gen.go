@@ -57,7 +57,7 @@ var sources = map[string]Source{
 	"DINUM":    {Country: "FR", URL: "https://calendrier.api.gouv.fr/jours-feries/metropole.json", Published: ""},
 	"DK-LOV":   {Country: "DK", URL: "https://www.retsinformation.dk/eli/lta/2023/214", Published: "2023-03-06"},
 	"EE-PETS":  {Country: "EE", URL: "https://www.riigiteataja.ee/akt/127011998005", Published: "1998-01-27"},
-	"FI-FIN":   {Country: "FI", URL: "https://almanakka.helsinki.fi/en/flag-days-and-holidays-in-finland.html", Published: ""},
+	"FI-FIN":   {Country: "FI", URL: "https://almanakka.helsinki.fi/en/flag-days-and-holidays/flag-days-in-finland/", Published: ""},
 	"GOV.UK":   {Country: "GB", URL: "https://www.gov.uk/bank-holidays.json", Published: ""},
 	"GR-4808":  {Country: "GR", URL: "https://www.hli.gov.gr/", Published: "2021-06-19"},
 	"HR-110":   {Country: "HR", URL: "https://narodne-novine.nn.hr/clanci/sluzbeni/2019_11_110_2212.html", Published: "2019-11-15"},
@@ -87,7 +87,7 @@ var sources = map[string]Source{
 	"SE-SFS":   {Country: "SE", URL: "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/lag-1989253-om-allmanna-helgdagar_sfs-1989-253/", Published: ""},
 	"SI-ZPDPD": {Country: "SI", URL: "https://www.pisrs.si/Pis.web/pregledPredpisa?id=ZAKO572", Published: ""},
 	"SK-241":   {Country: "SK", URL: "https://www.slov-lex.sk/", Published: ""},
-	"ZA-PHA":   {Country: "ZA", URL: "https://www.gov.za/documents/public-holidays-act-36-1994", Published: "1994-12-07"},
+	"ZA-PHA":   {Country: "ZA", URL: "https://www.gov.za/documents/public-holidays-act", Published: "1994-12-07"},
 }
 
 var calendars = map[string]map[int][]entry{

@@ -13,6 +13,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - `travel.ElectricalSupplies` returns voltage and frequency pairs. `travel.SocketDetails` describes physical fit and `travel.PlugDescription` supports English, Portuguese and Spanish.
 
 ### Fixed
+- Holiday sources for Finland and South Africa point to pages that load: the Helsinki University Almanac flag-days page and the gov.za Public Holidays Act page. The former URLs returned 404.
 - Updated household plug types for Saint Kitts and Nevis, Oman, Qatar, Rwanda, Vietnam, South Africa and the Maldives (Type M added) in both country and plug lookups. See the [mapping review](docs/travel-plugs.md#country-mapping-review).
 
 ## [v1.20261221.2] - 2026-12-21
