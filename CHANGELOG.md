@@ -5,6 +5,16 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+### Added
+- `travel.PlugUsages` reports country-specific plug standards and requirements with their scope, source and review date. Unverified entries return `PlugUnknown`, while `PlugLegacy` identifies older installations covered by a transition rule.
+- Added an offline Wikidata plug comparison and expanded plug usage evidence to 299 country/type pairs across 151 destinations.
+- Added Peru's Type L plug family from national statistics institute guidance.
+- `travel.PlugDetails` describes types A–O with pin counts, grounding and nominal current ratings for common variants.
+- `travel.ElectricalStandards` returns voltage and frequency pairs. `travel.SocketDetails` describes physical fit and `travel.PlugDescription` supports English, Portuguese and Spanish.
+
+### Fixed
+- Updated household plug types for Saint Kitts and Nevis, Oman, Qatar, Rwanda, Vietnam, South Africa and the Maldives (Type M added) in both country and plug lookups. See the [mapping review](docs/travel-plugs.md#country-mapping-review).
+
 ## [v1.20261221.2] - 2026-12-21
 
 ### Added
