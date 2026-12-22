@@ -70,6 +70,15 @@ Suggested source-specific statements:
 Retain all license and copyright notices that accompany the relevant source
 files.
 
+## Government websites
+
+The files in [internal/sites](../internal/sites) are curated by the project and
+are separate from the snapshot manifest. Candidate URLs and organization IDs
+came from [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) (CC0-1.0)
+through the CC0-1.0 [gov-sites](https://github.com/cesarsl/gov-sites) dataset.
+Names, selections and review notes are project-authored. The linked pages are
+cited as evidence and are not bundled.
+
 ## Calculated holiday rules
 
 The holiday generator also contains project-authored recurring and regional

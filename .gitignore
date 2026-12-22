@@ -14,3 +14,7 @@ coverage.txt
 .vscode/
 *.swp
 *~
+
+# Python caches
+__pycache__/
+*.pyc
