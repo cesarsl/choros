@@ -1,6 +1,6 @@
 # Government websites
 
-The offline catalog provides one reviewed government URL for each of 237
+The offline catalog provides one reviewed government URL for each of 236
 country and territory codes. `Country.GovernmentSites` returns a caller-owned
 slice, or nil when no suitable site is recorded. Existing entity JSON and
 country lookups are unchanged.

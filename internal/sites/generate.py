@@ -18,6 +18,7 @@ ROOT = HERE.parents[1]
 # Codes without a published site. Keep the reason next to each code.
 NO_SITE = {
     "AQ": "governed through the Antarctic Treaty system, with no single government",
+    "BW": "official portal certificate fails verification and no other government site was approved",
     "EH": "Non-Self-Governing Territory with unresolved status",
     "ER": "only a ministry site was found",
     "HT": "Prime Minister's site contained injected spam links",

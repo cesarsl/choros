@@ -36,7 +36,6 @@ var countrySites = map[Alpha2][]Website{
 	"BS": {{Name: "MyGateway Bahamas", URL: "https://mygateway.gov.bs/", WikidataID: "Q778", SecureTransport: true}},
 	"BT": {{Name: "Office of the Prime Minister and Cabinet of Bhutan", URL: "https://pmo.gov.bt/", WikidataID: "Q917", SecureTransport: true}},
 	"BV": {{Name: "Norwegian Polar Institute – Bouvet Island", URL: "https://npolar.no/en/themes/bouvetoya/", WikidataID: "Q23408", SecureTransport: true}},
-	"BW": {{Name: "Botswana (official portal)", URL: "https://www.gov.bw/", WikidataID: "Q963", SecureTransport: true}},
 	"BY": {{Name: "President of Belarus", URL: "https://president.gov.by/", WikidataID: "Q184", SecureTransport: true}},
 	"BZ": {{Name: "Government of Belize", URL: "https://www.belize.gov.bz/", WikidataID: "Q21129557", SecureTransport: true}},
 	"CA": {{Name: "Canada (official portal)", URL: "https://www.canada.ca", WikidataID: "Q16", SecureTransport: true}},

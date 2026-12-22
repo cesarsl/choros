@@ -11,7 +11,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - Added Peru's Type L plug family from national statistics institute guidance.
 - `travel.PlugDetails` describes types A–O with pin counts, grounding and nominal current ratings for common variants.
 - `travel.ElectricalSupplies` returns voltage and frequency pairs. `travel.SocketDetails` describes physical fit and `travel.PlugDescription` supports English, Portuguese and Spanish.
-- `Country.GovernmentSites` returns a reviewed government website for 237 countries and territories, with its Wikidata identifier. `Website.Languages` lists recorded language variants. See [scope and exclusions](docs/government-sites.md).
+- `Country.GovernmentSites` returns a reviewed government website for 236 countries and territories, with its Wikidata identifier. `Website.Languages` lists recorded language variants. See [scope and exclusions](docs/government-sites.md).
 
 ### Fixed
 - Holiday sources for Finland and South Africa point to pages that load: the Helsinki University Almanac flag-days page and the gov.za Public Holidays Act page. The former URLs returned 404.
