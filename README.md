@@ -50,7 +50,7 @@ func main() {
 | Negotiate languages and choose regional defaults | [locale](locale), [preferences](preferences) | BCP 47, ISO 639, ISO 15924, CLDR |
 | [Validate and format](#validation-and-formatting) amounts, phone numbers or addresses | [currency](currency), [phone](phone), [address](address) | ISO 4217, CLDR, libphonenumber, libaddressinput |
 | [Count working days](#business-days-and-timezones) or convert instants | [holidays](holidays), [timezone](timezone) | Published and calculated calendars, IANA, CLDR |
-| Explore borders, distances, group membership and travel information | [geo](geo), [group](group), [travel](travel) | Coordinates, CLDR groups and country metadata |
+| Explore borders, distances, group membership and travel information | [geo](geo), [group](group), [travel](travel) | Coordinates, CLDR groups, country data and plug types |
 
 ### Coverage and updates
 
@@ -215,7 +215,7 @@ func main() {
 - **Unicode CLDR Regional Preferences**: Default preferred language, measurement system, temperature unit, paper size, number separators, typed default calendar (`CalendarGregorian`, `CalendarBuddhist`, `CalendarPersian`), typed default numbering system (`NumberingLatin`, `NumberingArabic`, `NumberingArabicExt`, etc.), date order/format (`DMY`/`MDY`/`YMD`), clock hour cycle (12h/24h), first day of week, weekend days, and business-day helpers (`IsWeekend`, `IsBusinessDay`, `NextBusinessDay`, `AddBusinessDays`, `BusinessDaysBetween`) (`choros/preferences`)
 - **Public holidays** — Published and calculated calendars for 37 countries (`AT`, `BE`, `BG`, `BR`, `CA`, `CL`, `CO`, `CZ`, `DE`, `DK`, `EE`, `ES`, `FI`, `FR`, `GB`, `GR`, `HR`, `HU`, `IE`, `IT`, `JP`, `LT`, `LU`, `LV`, `MX`, `NL`, `NO`, `NZ`, `PL`, `PT`, `RO`, `SE`, `SG`, `SI`, `SK`, `US`, `ZA`) and 79 subdivisions (all 27 `BR-*` UFs, all 13 `CA-*` provinces/territories, all 16 `DE-*` *Länder*, all 19 `ES-*` autonomous communities/cities, and all 4 `GB-*` divisions), with national and regional `Calendar` business-day arithmetic and source URLs (`choros/holidays`).
 - **Ranked search** — Multilingual, typo-tolerant lookup across countries (`Countries`), ISO 3166-2 subdivisions (`Subdivisions`), ISO 4217 currencies (`Currencies`), IANA timezones (`Timezones`), ISO 639 languages (`Languages`), ISO 15924 scripts (`Scripts`), and geopolitical groups (`Groups`) (`choros/search`).
-- **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, and typed IEC power plug types (`PlugA`–`PlugO`) (`choros/travel`)
+- **Travel, Safety & Infrastructure**: Emergency telephone numbers (from Google `libphonenumber`), road driving side (`left`/`right`), mains voltage/frequency, [household supplies, localized plug descriptions and physical socket fit](docs/travel-plugs.md) (`travel`) and [country-specific plug standards and requirements](docs/travel-plugs.md#country-standards-and-requirements) (`travel.PlugUsages`)
 
 </details>
 
