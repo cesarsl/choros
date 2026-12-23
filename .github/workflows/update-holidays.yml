@@ -9,6 +9,7 @@ on:
 permissions:
   actions: write # Dispatch CI on the bot branch.
   contents: write
+  issues: write # Report new holiday schedules.
   pull-requests: write
 
 concurrency: refresh-holiday-calendars
@@ -30,7 +31,7 @@ jobs:
             echo "::warning::Some holiday indexes could not be checked. See step logs."
           fi
           if [ -s "$RUNNER_TEMP/notices.txt" ]; then
-            echo "::warning::New holiday schedules need review. See job summary."
+            echo "::warning::New holiday schedules need review. See the open issues."
             cat "$RUNNER_TEMP/notices.txt" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Refresh official calendars and validate snapshots
@@ -92,6 +93,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_BRANCH: ${{ steps.pr.outputs.pull-request-branch }}
         run: gh workflow run ci.yml --ref "$PR_BRANCH"
+      - name: Open an issue for each new schedule
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -s "$RUNNER_TEMP/notices.txt" ] || exit 0
+          # Closed issues count too, so a reviewed finding is not reported again.
+          gh issue list --state all --app github-actions --limit 1000 --json title --jq '.[].title' > "$RUNNER_TEMP/reported.txt"
+          while IFS= read -r notice; do
+            notice=${notice#- }
+            title=${notice%% <*}
+            if grep -Fxq -- "$title" "$RUNNER_TEMP/reported.txt"; then
+              continue
+            fi
+            printf '%s\n\nFound by the [holiday workflow](%s). Check the dates, then update the generator. Close this issue once reviewed, and it will not be reported again.\n' "$notice" "$RUN_URL" |
+              gh issue create --title "$title" --body-file -
+            echo "$title" >> "$RUNNER_TEMP/reported.txt"
+          done < "$RUNNER_TEMP/notices.txt"
       - name: Report incomplete refresh
         if: steps.refresh.outputs.incomplete == 'true'
         run: |
