@@ -1,0 +1,33 @@
+name: Fuzz
+
+on:
+  schedule:
+    - cron: "0 5 * * 3"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: fuzz
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.27"
+          check-latest: true
+      - name: Fuzz each target for one minute
+        run: make fuzz FUZZTIME=60s FUZZWORKERS=4
+      - name: Print failing inputs
+        if: failure()
+        run: |
+          git ls-files --others -- '*/testdata/fuzz/*' 'testdata/fuzz/*' | while IFS= read -r input; do
+            echo "== $input"
+            cat "$input"
+          done
