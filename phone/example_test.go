@@ -61,3 +61,13 @@ func ExampleFormatE164() {
 	// Output:
 	// +5511961234567
 }
+
+func ExampleParseWithExtension() {
+	n, ext, err := phone.ParseWithExtension("(650) 253-0000 ext. 123", choros.US)
+	if err == nil {
+		uri, _ := n.RFC3966(ext)
+		fmt.Println(n.E164, ext, uri)
+	}
+	// Output:
+	// +16502530000 123 tel:+16502530000;ext=123
+}

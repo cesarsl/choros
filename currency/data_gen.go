@@ -368,6 +368,28 @@ var byCode = map[Code]int{
 	"ZWG": 177,
 }
 
+// cashIncrements holds CLDR cash steps above one minor unit.
+var cashIncrements = map[Code]int64{
+	"AMD": 100,
+	"CAD": 5,
+	"CHF": 5,
+	"CRC": 100,
+	"CZK": 100,
+	"DKK": 50,
+	"GYD": 100,
+	"HUF": 5,
+	"MNT": 100,
+	"MRU": 20,
+	"MUR": 100,
+	"NOK": 100,
+	"PKR": 100,
+	"RSD": 100,
+	"SEK": 100,
+	"TWD": 100,
+	"TZS": 100,
+	"UZS": 100,
+}
+
 var byNumeric = map[string]Code{
 	"008": "ALL",
 	"012": "DZD",
