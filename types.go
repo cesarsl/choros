@@ -54,12 +54,7 @@ func (a Alpha2) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (a *Alpha2) UnmarshalText(text []byte) error {
-	candidate := Alpha2(textfold.Code(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-2 code %q", string(text))
-	}
-	*a = candidate
-	return nil
+	return codec.StoreText(a, textfold.Code(Alpha2(text)), text, Alpha2.IsValid, "choros: invalid ISO 3166-1 alpha-2 code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -69,9 +64,9 @@ func (a Alpha2) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (a *Alpha2) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid alpha-2 JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid alpha-2 JSON: %w", err)
+		return err
 	}
 	return a.UnmarshalText([]byte(s))
 }
@@ -110,12 +105,7 @@ func (a Alpha3) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (a *Alpha3) UnmarshalText(text []byte) error {
-	candidate := Alpha3(textfold.Code(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-3 code %q", string(text))
-	}
-	*a = candidate
-	return nil
+	return codec.StoreText(a, textfold.Code(Alpha3(text)), text, Alpha3.IsValid, "choros: invalid ISO 3166-1 alpha-3 code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -125,9 +115,9 @@ func (a Alpha3) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (a *Alpha3) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid alpha-3 JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid alpha-3 JSON: %w", err)
+		return err
 	}
 	return a.UnmarshalText([]byte(s))
 }
@@ -167,12 +157,7 @@ func (n Numeric) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (n *Numeric) UnmarshalText(text []byte) error {
-	candidate := Numeric(strings.TrimSpace(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("choros: invalid ISO 3166-1 numeric code %q", string(text))
-	}
-	*n = candidate
-	return nil
+	return codec.StoreText(n, Numeric(strings.TrimSpace(string(text))), text, Numeric.IsValid, "choros: invalid ISO 3166-1 numeric code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -182,9 +167,9 @@ func (n Numeric) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (n *Numeric) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid numeric JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid numeric JSON: %w", err)
+		return err
 	}
 	return n.UnmarshalText([]byte(s))
 }
@@ -224,12 +209,7 @@ func (r RegionCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (r *RegionCode) UnmarshalText(text []byte) error {
-	candidate := RegionCode(strings.TrimSpace(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("choros: invalid UN M.49 region code %q", string(text))
-	}
-	*r = candidate
-	return nil
+	return codec.StoreText(r, RegionCode(strings.TrimSpace(string(text))), text, RegionCode.IsValid, "choros: invalid UN M.49 region code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -239,9 +219,9 @@ func (r RegionCode) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (r *RegionCode) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid region code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid region code JSON: %w", err)
+		return err
 	}
 	return r.UnmarshalText([]byte(s))
 }
@@ -281,13 +261,7 @@ func (c CallingCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (c *CallingCode) UnmarshalText(text []byte) error {
-	s := strings.TrimPrefix(strings.TrimSpace(string(text)), "+")
-	candidate := CallingCode(s)
-	if !candidate.IsValid() {
-		return fmt.Errorf("choros: invalid ITU-T E.164 calling code %q", string(text))
-	}
-	*c = candidate
-	return nil
+	return codec.StoreText(c, CallingCode(strings.TrimPrefix(strings.TrimSpace(string(text)), "+")), text, CallingCode.IsValid, "choros: invalid ITU-T E.164 calling code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -297,9 +271,9 @@ func (c CallingCode) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (c *CallingCode) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid calling code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid calling code JSON: %w", err)
+		return err
 	}
 	return c.UnmarshalText([]byte(s))
 }
@@ -346,12 +320,7 @@ func (c CurrencyCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with format validation.
 func (c *CurrencyCode) UnmarshalText(text []byte) error {
-	candidate := CurrencyCode(textfold.Code(string(text)))
-	if !candidate.IsValidFormat() {
-		return fmt.Errorf("choros: invalid ISO 4217 currency code %q", string(text))
-	}
-	*c = candidate
-	return nil
+	return codec.StoreText(c, textfold.Code(CurrencyCode(text)), text, CurrencyCode.IsValidFormat, "choros: invalid ISO 4217 currency code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -361,9 +330,9 @@ func (c CurrencyCode) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with format validation.
 func (c *CurrencyCode) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid currency code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid currency code JSON: %w", err)
+		return err
 	}
 	return c.UnmarshalText([]byte(s))
 }
@@ -409,12 +378,7 @@ func (l LanguageCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with format validation.
 func (l *LanguageCode) UnmarshalText(text []byte) error {
-	candidate := LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(text))))
-	if !candidate.IsValidFormat() {
-		return fmt.Errorf("choros: invalid ISO 639 language code %q", string(text))
-	}
-	*l = candidate
-	return nil
+	return codec.StoreText(l, LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(text)))), text, LanguageCode.IsValidFormat, "choros: invalid ISO 639 language code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -424,9 +388,9 @@ func (l LanguageCode) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with format validation.
 func (l *LanguageCode) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "choros: invalid language code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid language code JSON: %w", err)
+		return err
 	}
 	return l.UnmarshalText([]byte(s))
 }

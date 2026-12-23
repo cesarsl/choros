@@ -33,3 +33,24 @@ func ScanString(src any, typeName string, unmarshal func([]byte) error) error {
 		return fmt.Errorf("%s: cannot scan %T", typeName, src)
 	}
 }
+
+// StoreText stores candidate, the normalized form of text, in *dst when valid
+// accepts it. Otherwise it returns "<label> <quoted text>" and leaves *dst
+// unchanged. Callers normalize inline, which avoids an extra allocation.
+func StoreText[T ~string](dst *T, candidate T, text []byte, valid func(T) bool, label string) error {
+	if !valid(candidate) {
+		return fmt.Errorf("%s %q", label, string(text))
+	}
+	*dst = candidate
+	return nil
+}
+
+// DecodeJSONString decodes a JSON string for a code type. A decoding failure returns
+// "<label>: <cause>".
+func DecodeJSONString(data []byte, label string) (string, error) {
+	s, err := UnmarshalString(data)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", label, err)
+	}
+	return s, nil
+}

@@ -4,7 +4,6 @@ package subdivision
 
 import (
 	"database/sql/driver"
-	"fmt"
 	"iter"
 	"slices"
 	"strings"
@@ -52,12 +51,7 @@ func (s Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (s *Code) UnmarshalText(text []byte) error {
-	candidate := Code(textfold.Code(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("subdivision: invalid ISO 3166-2 code %q", string(text))
-	}
-	*s = candidate
-	return nil
+	return codec.StoreText(s, textfold.Code(Code(text)), text, Code.IsValid, "subdivision: invalid ISO 3166-2 code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -67,9 +61,9 @@ func (s Code) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (s *Code) UnmarshalJSON(data []byte) error {
-	str, err := codec.UnmarshalString(data)
+	str, err := codec.DecodeJSONString(data, "subdivision: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("subdivision: invalid JSON: %w", err)
+		return err
 	}
 	return s.UnmarshalText([]byte(str))
 }

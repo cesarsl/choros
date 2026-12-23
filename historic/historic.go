@@ -4,7 +4,6 @@ package historic
 
 import (
 	"database/sql/driver"
-	"fmt"
 	"iter"
 	"slices"
 
@@ -37,12 +36,7 @@ func (h Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (h *Code) UnmarshalText(text []byte) error {
-	candidate := Code(textfold.Code(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("historic: invalid ISO 3166-3 code %q", string(text))
-	}
-	*h = candidate
-	return nil
+	return codec.StoreText(h, textfold.Code(Code(text)), text, Code.IsValid, "historic: invalid ISO 3166-3 code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -52,9 +46,9 @@ func (h Code) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (h *Code) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "historic: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("historic: invalid JSON: %w", err)
+		return err
 	}
 	return h.UnmarshalText([]byte(s))
 }

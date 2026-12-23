@@ -5,7 +5,6 @@ package group
 
 import (
 	"database/sql/driver"
-	"fmt"
 	"iter"
 	"slices"
 	"strings"
@@ -39,12 +38,7 @@ func (g Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (g *Code) UnmarshalText(text []byte) error {
-	candidate := Code(textfold.Code(string(text)))
-	if !candidate.IsValid() {
-		return fmt.Errorf("group: invalid group code %q", string(text))
-	}
-	*g = candidate
-	return nil
+	return codec.StoreText(g, textfold.Code(Code(text)), text, Code.IsValid, "group: invalid group code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -54,9 +48,9 @@ func (g Code) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (g *Code) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "group: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("group: invalid JSON: %w", err)
+		return err
 	}
 	return g.UnmarshalText([]byte(s))
 }
