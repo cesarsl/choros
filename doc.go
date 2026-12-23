@@ -10,6 +10,9 @@
 // [Country.UserAssigned] or [Alpha2.IsUserAssigned] to identify them.
 // [Official] and [OfficialSeq] include only official ISO 3166-1 entries.
 //
+// [Country.GovernmentSites] returns a reviewed government website where one
+// is recorded.
+//
 // # Subpackages
 //
 //   - choros/address: Google libaddressinput postal address formats (native & Latin), subdivision zip prefixes, regexes, and rendering

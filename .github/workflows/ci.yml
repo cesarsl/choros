@@ -38,6 +38,7 @@ jobs:
         if: matrix.go-version == '1.27'
         run: |
           go run ./internal/gen -verify
+          python3 -B internal/sites/generate.py --check
           git diff --exit-code
       - name: Check go fix modernizations
         if: matrix.go-version == '1.27'
