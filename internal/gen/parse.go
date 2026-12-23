@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"encoding/xml"
 	"fmt"
@@ -226,6 +227,7 @@ type cldrData struct {
 	CountryCurrencies      map[string][]string
 	HistoricalCurrencies   map[string][]genHistoricalCurrency
 	CurrencyDigits         map[string]int
+	CashIncrements         map[string]int64
 	CountryLanguages       map[string][]string
 	CountryLanguageDetails map[string][]genCountryLanguage
 	PreferredLanguage      map[string]string
@@ -233,11 +235,38 @@ type cldrData struct {
 	TerritoryGroups        map[string][]string
 }
 
+// cashIncrement converts CLDR fraction data to a cash step in units of
+// 10^-digits. Cash rounding counts units of 10^-cashDigits, and the cash
+// attributes default to their non-cash equivalents (UTS #35, part 3).
+func cashIncrement(digits, rounding, cashDigits, cashRounding string) (int64, error) {
+	d, err := strconv.Atoi(digits)
+	if err != nil {
+		return 0, fmt.Errorf("digits: %w", err)
+	}
+	cd, err := strconv.Atoi(cmp.Or(cashDigits, digits))
+	if err != nil {
+		return 0, fmt.Errorf("cash digits: %w", err)
+	}
+	step, err := strconv.ParseInt(cmp.Or(cashRounding, rounding, "0"), 10, 32)
+	if err != nil {
+		return 0, fmt.Errorf("cash rounding: %w", err)
+	}
+	if cd < 0 || cd > d || d > 6 || step < 0 {
+		return 0, fmt.Errorf("unsupported digits %d, cash digits %d, rounding %d", d, cd, step)
+	}
+	step = max(step, 1)
+	for range d - cd {
+		step *= 10
+	}
+	return step, nil
+}
+
 func parseCLDR(dataDir string) (cldrData, error) {
 	out := cldrData{
 		CountryCurrencies:      make(map[string][]string),
 		HistoricalCurrencies:   make(map[string][]genHistoricalCurrency),
 		CurrencyDigits:         make(map[string]int),
+		CashIncrements:         make(map[string]int64),
 		CountryLanguages:       make(map[string][]string),
 		CountryLanguageDetails: make(map[string][]genCountryLanguage),
 		PreferredLanguage:      make(map[string]string),
@@ -252,7 +281,10 @@ func parseCLDR(dataDir string) (cldrData, error) {
 			Supplemental struct {
 				CurrencyData struct {
 					Fractions map[string]struct {
-						Digits string `json:"_digits"`
+						Digits       string `json:"_digits"`
+						Rounding     string `json:"_rounding"`
+						CashDigits   string `json:"_cashDigits"`
+						CashRounding string `json:"_cashRounding"`
 					} `json:"fractions"`
 					Region map[string][]map[string]struct {
 						From   string `json:"_from"`
@@ -268,6 +300,13 @@ func parseCLDR(dataDir string) (cldrData, error) {
 		for code, f := range raw.Supplemental.CurrencyData.Fractions {
 			if d, err := strconv.Atoi(f.Digits); err == nil {
 				out.CurrencyDigits[code] = d
+			}
+			step, err := cashIncrement(f.Digits, f.Rounding, f.CashDigits, f.CashRounding)
+			if err != nil {
+				return out, fmt.Errorf("cash rounding for %s: %w", code, err)
+			}
+			if step > 1 {
+				out.CashIncrements[code] = step
 			}
 		}
 		for a2, entries := range raw.Supplemental.CurrencyData.Region {

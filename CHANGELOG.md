@@ -6,11 +6,17 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 ## [Unreleased]
 
 ### Added
+- `holidays.Between` and `Calendar.Between` list the holidays in a date range that can cross years. They return `ErrNoCoverage` when a required year is missing.
+- `currency.CashIncrement` and `currency.RoundCash` apply CLDR cash rounding, such as 0.05 for CHF and 1 krona for SEK.
+- `phone.ParseWithExtension` reads extensions and RFC 3966 `tel:` URIs, and `Number.RFC3966` writes them. `Parse` still rejects extensions.
 - Holiday calendars for Cyprus (`CY`), from the Central Bank of Cyprus schedules, and Malta (`MT`), under Cap. 252, for 2026–2030.
 - Holiday calendars for Switzerland (`CH`) and its 26 cantons for 2026–2030, from the SECO table of days treated like Sundays. The catalog now covers 40 countries and 105 subdivisions.
 
 ### Changed
 - Holiday calendars are static sorted tables, so programs that import `holidays` no longer build them at startup. Startup allocations drop from 0.66 MB to 0.02 MB.
+
+### Fixed
+- Documentation for `currency.Currency.MinorUnits` states that it follows CLDR, which can differ from ISO 4217. The values are unchanged.
 
 ## [v1.20261223.1] - 2026-12-23
 

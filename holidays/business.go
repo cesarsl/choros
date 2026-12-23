@@ -66,16 +66,51 @@ func (c Calendar) AddBusinessDays(t time.Time, n int) (time.Time, error) {
 	return t, nil
 }
 
+// civilDate returns t's local date as midnight UTC, matching Holiday.Date.
+func civilDate(t time.Time) time.Time {
+	y, m, d := t.Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
+}
+
+// Between returns the entries of c dated in [start, end) in date order,
+// including optional days. It ignores clock times and reads each date in its
+// own location. Reversed dates cover the same range as BusinessDaysBetween,
+// [end, start), still in ascending order. Equal dates return no entries.
+//
+// Coverage is required for the years in the sorted half-open range. Equal
+// dates require coverage for that date's year. Otherwise Between returns no
+// entries and an error wrapping ErrNoCoverage.
+func (c Calendar) Between(start, end time.Time) ([]Holiday, error) {
+	a, b := civilDate(start), civilDate(end)
+	if b.Before(a) {
+		a, b = b, a
+	}
+	last := a.Year()
+	if a.Before(b) {
+		last = b.AddDate(0, 0, -1).Year()
+	}
+	for year := a.Year(); year <= last; year++ {
+		if err := c.checkYear(year); err != nil {
+			return nil, err
+		}
+	}
+	var out []Holiday
+	for year := a.Year(); year <= last; year++ {
+		for _, e := range entriesFor(c.area, year) {
+			if h := e.holiday(year, c.region); !h.Date.Before(a) && h.Date.Before(b) {
+				out = append(out, h)
+			}
+		}
+	}
+	return out, nil
+}
+
 // BusinessDaysBetween counts working dates in [start, end) for c, ignoring
 // clock times and reading each date in its own location. Reversing the dates
 // negates the count. Coverage is required for the years in the sorted
 // half-open range. Equal dates require coverage for that date's year.
 func (c Calendar) BusinessDaysBetween(start, end time.Time) (int, error) {
-	midnight := func(t time.Time) time.Time {
-		y, m, d := t.Date()
-		return time.Date(y, m, d, 0, 0, 0, 0, time.UTC)
-	}
-	a, b := midnight(start), midnight(end)
+	a, b := civilDate(start), civilDate(end)
 	if a.Equal(b) {
 		if err := c.checkYear(a.Year()); err != nil {
 			return 0, err
@@ -131,6 +166,12 @@ func NextBusinessDay(country choros.Alpha2, t time.Time) (time.Time, error) {
 // visited must have calendar coverage.
 func AddBusinessDays(country choros.Alpha2, t time.Time, n int) (time.Time, error) {
 	return ForCountry(country).AddBusinessDays(t, n)
+}
+
+// Between returns the national entries for country dated in [start, end),
+// including optional days. See [Calendar.Between].
+func Between(country choros.Alpha2, start, end time.Time) ([]Holiday, error) {
+	return ForCountry(country).Between(start, end)
 }
 
 // BusinessDaysBetween counts national working dates in [start, end), ignoring

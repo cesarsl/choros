@@ -227,7 +227,7 @@ func (g *generation) buildCurrencies() error {
 			histCur[a2] = entries
 		}
 	}
-	if err := emitCurrencies(filepath.Join(rootDir, "currency", "data_gen.go"), currencies, histCur); err != nil {
+	if err := emitCurrencies(filepath.Join(rootDir, "currency", "data_gen.go"), currencies, histCur, cldr.CashIncrements); err != nil {
 		return err
 	}
 	curConsts := make([]constEntry, len(currencies))
