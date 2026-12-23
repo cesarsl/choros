@@ -5,6 +5,8 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+## [v1.20261222.0] - 2026-12-22
+
 ### Added
 - `travel.PlugUsages` reports country-specific plug standards and requirements with their scope, source and review date. Unverified entries return `PlugUnknown`, while `PlugLegacy` identifies older installations covered by a transition rule.
 - Added an offline Wikidata plug comparison and expanded plug usage evidence to 299 country/type pairs across 151 destinations.
