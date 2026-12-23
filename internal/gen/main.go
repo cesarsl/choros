@@ -139,6 +139,10 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
+	// Supplements run after parseZone1970 derives country coordinates from zone order.
+	if err := applyZoneCountrySupplements(zones); err != nil {
+		return err
+	}
 	cldr, err := parseCLDR(dataDir)
 	if err != nil {
 		return err
@@ -513,6 +517,7 @@ func runGenerator(rootDir, dataDir string) error {
 	if err != nil {
 		return err
 	}
+	addEnglishGroupNames(locNames.Groups)
 	parentLocales, err := parseCLDRParentLocales(dataDir, supportedNameLocales)
 	if err != nil {
 		return err

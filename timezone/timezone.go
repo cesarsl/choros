@@ -57,7 +57,8 @@ func (z ID) MarshalText() ([]byte, error) {
 	return []byte(z), nil
 }
 
-// UnmarshalText implements encoding.TextUnmarshaler with validation.
+// UnmarshalText implements encoding.TextUnmarshaler with validation. Unknown
+// identifiers, including legacy aliases, wrap ErrUnknownZone and leave z unchanged.
 func (z *ID) UnmarshalText(text []byte) error {
 	// UTC identifiers have no geographic record in zone1970.tab.
 	raw := strings.TrimSpace(string(text))
@@ -71,7 +72,7 @@ func (z *ID) UnmarshalText(text []byte) error {
 	}
 	canon, ok := lookupCanonicalID(ID(raw))
 	if !ok {
-		return fmt.Errorf("timezone: invalid IANA zone ID %q", string(text))
+		return fmt.Errorf("%w %q", ErrUnknownZone, string(text))
 	}
 	*z = canon
 	return nil
@@ -301,6 +302,8 @@ func Nearest(coords choros.Coordinates) (Zone, float64) {
 
 // ByCountry returns all canonical IANA timezones overlapping the given country,
 // preserving the zone1970.tab ordering (most populous / primary zones first).
+// Kosovo ("XK") is not in zone1970.tab; it is added as a curated supplement to
+// Europe/Belgrade, which is its only zone. Its country coordinates are unchanged.
 func ByCountry(country choros.Alpha2) []Zone {
 	ids, ok := byCountry[country]
 	if !ok {

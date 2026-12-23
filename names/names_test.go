@@ -162,8 +162,31 @@ func TestLocalizedByName(t *testing.T) {
 	if grp, ok := names.GroupByAnyName("Eurozone"); !ok || grp.Code != group.EZ {
 		t.Fatalf("GroupByAnyName(Eurozone) = (%+v, %v), want EZ", grp, ok)
 	}
-	if _, ok := names.Group(group.G7, "en"); ok {
-		t.Fatal("expected non-CLDR group G7 to return ok=false")
+	if g, ok := names.Group(group.G7, "en"); !ok || g != "Group of Seven" {
+		t.Fatalf("Group(G7, en) = (%q, %v), want Group of Seven", g, ok)
+	}
+	if grp, ok := names.GroupByName("Group of Seven", "en-GB"); !ok || grp.Code != group.G7 {
+		t.Fatalf("GroupByName(Group of Seven, en-GB) = (%+v, %v), want G7", grp, ok)
+	}
+	if grp, ok := names.GroupByAnyName("North Atlantic Treaty Organization"); !ok || grp.Code != group.NATO {
+		t.Fatalf("GroupByAnyName(NATO name) = (%+v, %v), want NATO", grp, ok)
+	}
+	for _, loc := range []string{"pt", "xx", ""} {
+		if _, ok := names.Group(group.G7, loc); ok {
+			t.Errorf("Group(G7, %q) ok = true, want false", loc)
+		}
+	}
+	if _, ok := names.Group(group.NATO, "pt"); ok {
+		t.Fatal("Group(NATO, pt) ok = true, want false (catalog names are English only)")
+	}
+	if _, ok := names.GroupByName("Group of Seven", "pt"); ok {
+		t.Fatal("GroupByName(Group of Seven, pt) ok = true, want false")
+	}
+	if _, ok := names.GroupByName("Group of Seven", "xx"); ok {
+		t.Fatal("GroupByName(Group of Seven, xx) ok = true, want false")
+	}
+	if _, ok := names.Group("ZZZ", "en"); ok {
+		t.Fatal("Group(ZZZ, en) ok = true, want false")
 	}
 
 	// Timezone exemplar city reverse lookups.
