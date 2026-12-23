@@ -30,7 +30,7 @@ Run `make coverage` to include cross-package tests and write `coverage.out`. Ins
 
 The Go 1.27 CI job publishes a statement coverage summary. It checks a 93% minimum for the public packages combined and 85% for the generator. To run the same checks locally, use `MIN_PUBLIC_COVERAGE=93 MIN_GEN_COVERAGE=85 make coverage`.
 
-Run `make fuzz` to exercise each fuzz target available on your Go version for five seconds with two workers. For a longer session, use `make fuzz FUZZTIME=30s FUZZWORKERS=4`. Keep failing inputs as regression cases.
+Run `make fuzz` to exercise each fuzz target available on your Go version for five seconds with two workers. For a longer session, use `make fuzz FUZZTIME=30s FUZZWORKERS=4`. Keep failing inputs as regression cases. A weekly workflow fuzzes each target for one minute and prints any failing input in its log.
 
 ## Consumer performance
 
@@ -59,9 +59,11 @@ Omit `--check` for a report without enforcement. Run `python3 -B -m unittest int
 
 ## Public API review
 
-Run `sh internal/api.sh` with release tags available locally, or pass a baseline such as `sh internal/api.sh v1.20261220.1`. CI compares the current checkout with the nearest reachable v1 release tag under both supported toolchains. Each summary shows exported declaration changes, including constants, struct fields, tags, comparability and declared methods.
+Run `sh internal/api.sh` with release tags available locally, or pass a baseline such as `sh internal/api.sh v1.20261220.1`. CI compares the current checkout with the nearest reachable v1 release tag under both supported toolchains. CI fails if an exported declaration was removed or changed. Additions pass. Each summary shows exported declaration changes, including constants, struct fields, tags, comparability and declared methods.
 
-The report is advisory. Parameter renames can produce harmless differences. Review behavior and wire formats separately. Run `go run docs/api-audit.go` for the cross-package checks described in the [audit](docs/api-audit.md). Prefer keeping existing entry points and documenting replacements before removing a public symbol.
+Run `sh internal/api.sh --check` for the same check locally. Parameter names are ignored. To accept an intended break, copy the reported line into [internal/api-breaking.txt](internal/api-breaking.txt) and describe it in the changelog. Clear the list after the release.
+
+The check does not cover behavior or wire formats beyond struct tags, so review those separately. Run `go run docs/api-audit.go` for the cross-package checks described in the [audit](docs/api-audit.md). Prefer keeping existing entry points and documenting replacements before removing a public symbol.
 
 ## Updating Standards Data
 

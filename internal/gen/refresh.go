@@ -52,6 +52,7 @@ func publishRefresh(root, stage string) error {
 		if walkErr != nil || d.IsDir() {
 			return walkErr
 		}
+		rel = filepath.FromSlash(rel) // WalkDir uses slashes on every OS.
 		src, dest := filepath.Join(stage, rel), filepath.Join(root, rel)
 		srcInfo, err := os.Lstat(src)
 		if err != nil {
