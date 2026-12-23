@@ -5,6 +5,8 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+## [v1.20261223.2] - 2026-12-23
+
 ### Added
 - `holidays.Between` and `Calendar.Between` list the holidays in a date range that can cross years. They return `ErrNoCoverage` when a required year is missing.
 - `currency.CashIncrement` and `currency.RoundCash` apply CLDR cash rounding, such as 0.05 for CHF and 1 krona for SEK.
@@ -18,6 +20,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ### Fixed
 - Documentation for `currency.Currency.MinorUnits` states that it follows CLDR, which can differ from ISO 4217. The values are unchanged.
+- The data generator (`internal/gen`) accepts nested snapshot paths on Windows when it publishes a refresh.
 
 ## [v1.20261223.1] - 2026-12-23
 
