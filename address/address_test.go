@@ -199,6 +199,20 @@ func TestValidate(t *testing.T) {
 		t.Errorf("unknown country: %v", got)
 	}
 
+	for country, code := range map[choros.Alpha2]string{
+		choros.GB: " sw1a 1aa ", choros.CA: "k1a 0b1", choros.NL: "1234 ab",
+	} {
+		if !address.ValidatePostalCode(country, code) {
+			t.Errorf("ValidatePostalCode(%s, %q) = false", country, code)
+		}
+	}
+	if !address.ValidateSubdivisionPostalCode(choros.CA, "ON", "k1a 0b1") || address.ValidateSubdivisionPostalCode(choros.CA, "BC", "k1a 0b1") {
+		t.Error("lowercase postal code does not follow the province prefix")
+	}
+	if address.ValidatePostalCode(choros.GB, "ſw1a 1aa") {
+		t.Error("non-ASCII letter matched a postal code")
+	}
+
 	// Subdivision-level postal prefix validation.
 	mismatchUS := address.Input{StreetLines: []string{"1 Main St"}, City: "San Francisco", State: "CA", PostalCode: "10001"}
 	if got := address.Validate(choros.US, mismatchUS); !slices.Equal(got, []address.Issue{{Field: address.FieldPostalCode, Code: address.IssuePostalCodeStateMismatch}}) {

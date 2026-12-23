@@ -8,6 +8,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 ### Changed
 - `-fetch-holidays` retries timeouts and server errors. A failed source no longer blocks other countries: that country keeps its previous calendar and the command still exits with an error.
 - `-fetch` and its partial variants retry timeouts and server errors too, so one brief failure no longer cancels the monthly data refresh. CLDR locale files download in parallel, which cuts a full refresh from about 90 to 11 seconds.
+- `address.ValidatePostalCode`, `ValidateSubdivisionPostalCode` and `Validate` accept lowercase letters, such as `sw1a 1aa`.
 - `-check-holiday-notices` also searches Brazil's official gazette for the next holiday ordinance.
 
 ### Fixed
