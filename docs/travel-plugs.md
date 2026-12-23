@@ -278,18 +278,13 @@ The following countries have verified alternatives in this release.
 | Cuba | 110 V at 60 Hz, 220 V at 60 Hz | [Cuba Travel](https://www.cuba.travel/informacion-util/accesorios-para-viajar) |
 | Japan | 100 V at 50 Hz, 100 V at 60 Hz | [Japan National Tourism Organization](https://www.japan.travel/en/faq/) |
 
-### Reproduce the comparison
+### Comparison method
 
-From the repository root, pass a local copy of the archived IEC page.
-
-```sh
-go run docs/travel-audit.go "$HOME/Downloads/World plugs.html"
-```
-
-The tool runs offline and prints differences without updating the library.
-It expects the country card markup in the linked snapshot. The cards list
-voltages and frequencies separately, so the comparison checks each set
-independently. It cannot establish which pairs occur together.
+The comparison was made offline against a saved copy of the archived IEC page.
+The script used for it is not part of the repository, and the counts below
+are recorded results. The IEC cards list voltages and frequencies separately,
+so the comparison checked each set independently. It cannot establish which
+pairs occur together.
 
 Of 244 Choros entries, 215 have a matching IEC code. Voltage sets differ
 for 29 codes and frequency sets for three. The archive lists only 110 V
