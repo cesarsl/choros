@@ -33,15 +33,7 @@ type HistoricalEntry struct {
 }
 
 func lookupIndex(code Code) (int, bool) {
-	if idx, ok := byCode[code]; ok {
-		return idx, true
-	}
-	idx, ok := byCode[textfold.Code(code)]
-	return idx, ok
-}
-
-func normCountry(country choros.Alpha2) choros.Alpha2 {
-	return textfold.CodeIn(country, byCountry)
+	return textfold.Lookup(byCode, code)
 }
 
 // IsValid reports whether code is a recognized canonical ISO 4217 currency code
@@ -94,7 +86,7 @@ func ByName(name string) (Currency, bool) {
 
 // ByCountry returns all currencies used in the given country.
 func ByCountry(country choros.Alpha2) []Currency {
-	codes := byCountry[normCountry(country)]
+	codes, _ := textfold.Lookup(byCountry, country)
 	if len(codes) == 0 {
 		return nil
 	}
@@ -117,10 +109,8 @@ func CountriesFor(code Code) []choros.Alpha2 {
 // HistoricalByCountry returns formerly used currencies for country (with validity dates)
 // ordered chronologically from Unicode CLDR currencyData.
 func HistoricalByCountry(country choros.Alpha2) []HistoricalEntry {
-	if list, ok := historicalByCountry[country]; ok {
-		return slices.Clone(list)
-	}
-	return slices.Clone(historicalByCountry[textfold.Code(country)])
+	entries, _ := textfold.Lookup(historicalByCountry, country)
+	return slices.Clone(entries)
 }
 
 // All returns a deep-copied slice of all ISO 4217 currencies.

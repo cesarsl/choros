@@ -7,7 +7,7 @@ import (
 	"unicode"
 )
 
-// Fold trims whitespace, lowercases s, strips combining diacritical marks,
+// Fold trims whitespace, lowercases s, strips accents and optional vowel points,
 // normalizes typographic apostrophes, and folds common Latin diacritics and
 // ligatures to plain ASCII equivalents (e.g. "São Paulo" -> "sao paulo",
 // "Türkiye" -> "turkiye", "Åland" -> "aland", "Côte d’Ivoire" -> "cote d'ivoire").
@@ -24,8 +24,8 @@ func Fold(s string) string {
 	var b strings.Builder
 	b.Grow(len(s))
 	for _, r := range strings.ToLower(s) {
-		if unicode.Is(unicode.Mn, r) {
-			// Skip combining diacritical marks (handles NFD input and Turkish İ -> i + combining dot).
+		if isDiacritic(r) {
+			// Handles NFD input and Turkish İ -> i + combining dot.
 			continue
 		}
 		if rep, ok := latinFold[r]; ok {
@@ -35,6 +35,15 @@ func Fold(s string) string {
 		b.WriteRune(r)
 	}
 	return b.String()
+}
+
+// isDiacritic reports whether r is a nonspacing mark that readers can leave out:
+// accents shared between scripts, Arabic and Hebrew points, and the Devanagari
+// nukta. In Indic and Southeast Asian scripts, other nonspacing marks are vowels
+// and consonant signs, so dropping them would turn one word into another.
+func isDiacritic(r rune) bool {
+	return unicode.Is(unicode.Mn, r) &&
+		(r == '\u093c' || unicode.In(r, unicode.Inherited, unicode.Arabic, unicode.Hebrew))
 }
 
 var latinFold = map[rune]string{
@@ -108,13 +117,31 @@ func CodeOr[T ~string](s T, known func(T) bool) T {
 	return Code(s)
 }
 
-// CodeIn returns s unchanged when it is a key of m, so valid codes skip trimming
-// and case conversion. Otherwise it returns Code(s).
-func CodeIn[T ~string, V any](s T, m map[T]V) T {
-	if _, ok := m[s]; ok {
-		return s
+// Lookup returns m[code], or the entry for Code(code) when code is not a key.
+// Valid codes need a single map access and skip trimming and case conversion.
+func Lookup[K ~string, V any](m map[K]V, code K) (V, bool) {
+	if v, ok := m[code]; ok {
+		return v, true
 	}
-	return Code(s)
+	v, ok := m[Code(code)]
+	return v, ok
+}
+
+// Digits returns the ASCII digits of a phone number, skipping spaces, tabs,
+// hyphens, dots and parentheses. It reports false for any other character.
+func Digits(s string) (string, bool) {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; c {
+		case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
+			b.WriteByte(c)
+		case ' ', '\t', '-', '.', '(', ')':
+		default:
+			return "", false
+		}
+	}
+	return b.String(), true
 }
 
 // Code trims surrounding space and upper-cases ASCII letters, keeping the type of s.
@@ -161,11 +188,12 @@ func TitleCaseASCII(s string) string {
 	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
 }
 
-// Words folds s and joins its runs of letters and numbers with single spaces.
+// Words folds s and joins its runs of letters, numbers and the marks attached to
+// them with single spaces.
 // Search compares queries and labels in this form.
 func Words(s string) string {
 	return strings.Join(strings.FieldsFunc(Fold(s), func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r) && !unicode.In(r, unicode.Mn, unicode.Mc)
 	}), " ")
 }
 

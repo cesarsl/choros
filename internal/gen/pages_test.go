@@ -53,7 +53,7 @@ func TestFetchPageRetries(t *testing.T) {
 				}
 				return response(status, "page", r), nil
 			})}
-			data, err := fetchPage(client, pageRequest{"https://example.test", url.Values{"q": {"x"}}})
+			data, err := fetchPage(client, pageRequest{url: "https://example.test", form: url.Values{"q": {"x"}}})
 			if attempts != tc.attempts || (err == nil) != tc.ok || tc.ok && string(data) != "page" {
 				t.Fatalf("got %q, %v after %d attempts", data, err, attempts)
 			}

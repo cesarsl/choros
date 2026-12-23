@@ -91,7 +91,7 @@ const gazetteSearch = "https://pesquisa.in.gov.br/imprensa/core/consulta.action"
 // use this phrase.
 func gazetteRequest(calendar, edition int) pageRequest {
 	const section1 = "1,1000,1010,1020,515,521,522,531,535,536,523,532"
-	return pageRequest{gazetteSearch, url.Values{
+	return pageRequest{url: gazetteSearch, form: url.Values{
 		"edicao.txtPesquisa":   {fmt.Sprintf(`"ponto facultativo no ano de %d"`, calendar)},
 		"edicao.jornal":        {section1},
 		"edicao.jornal_hidden": {section1},

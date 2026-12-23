@@ -4,7 +4,6 @@ package group
 
 import (
 	"encoding/json/jsontext"
-	"fmt"
 
 	"github.com/tabularium-orbis/choros/internal/codec"
 )
@@ -16,9 +15,9 @@ func (g Code) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (g *Code) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "group: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("group: invalid JSON: %w", err)
+		return err
 	}
 	return g.UnmarshalText([]byte(s))
 }

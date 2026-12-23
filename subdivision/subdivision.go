@@ -87,17 +87,9 @@ type Subdivision struct {
 	Parent   Code          `json:"parent,omitempty"`
 }
 
-func normCountry(country choros.Alpha2) choros.Alpha2 {
-	return textfold.CodeIn(country, byCountry)
-}
-
-func normCode(code Code) Code {
-	return textfold.CodeIn(code, byCode)
-}
-
 // ByCode returns the Subdivision matching the given ISO 3166-2 code in O(1) time.
 func ByCode(code Code) (Subdivision, bool) {
-	idx, ok := byCode[normCode(code)]
+	idx, ok := textfold.Lookup(byCode, code)
 	if !ok {
 		return Subdivision{}, false
 	}
@@ -106,7 +98,7 @@ func ByCode(code Code) (Subdivision, bool) {
 
 // ByCountry returns all ISO 3166-2 subdivisions belonging to the given country.
 func ByCountry(country choros.Alpha2) []Subdivision {
-	codes := byCountry[normCountry(country)]
+	codes, _ := textfold.Lookup(byCountry, country)
 	if len(codes) == 0 {
 		return nil
 	}
@@ -126,7 +118,7 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 	if key == "" {
 		return Subdivision{}, false
 	}
-	codes := byCountry[normCountry(country)]
+	codes, _ := textfold.Lookup(byCountry, country)
 	for _, c := range codes {
 		sub := allSubdivisions[byCode[c]]
 		if textfold.Fold(sub.Name) == key {
@@ -152,7 +144,7 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 
 // TopLevel returns all top-level subdivisions (those without a Parent) for the given country.
 func TopLevel(country choros.Alpha2) []Subdivision {
-	codes := byCountry[normCountry(country)]
+	codes, _ := textfold.Lookup(byCountry, country)
 	if len(codes) == 0 {
 		return nil
 	}
@@ -167,7 +159,7 @@ func TopLevel(country choros.Alpha2) []Subdivision {
 
 // Children returns all direct child subdivisions whose Parent matches parent.
 func Children(parent Code) []Subdivision {
-	codes := byParent[normCode(parent)]
+	codes, _ := textfold.Lookup(byParent, parent)
 	if len(codes) == 0 {
 		return nil
 	}
@@ -185,7 +177,7 @@ func ByCategory(country choros.Alpha2, category string) []Subdivision {
 	if cat == "" {
 		return nil
 	}
-	codes := byCountry[normCountry(country)]
+	codes, _ := textfold.Lookup(byCountry, country)
 	if len(codes) == 0 {
 		return nil
 	}

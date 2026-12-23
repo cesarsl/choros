@@ -97,12 +97,9 @@ func cloneFormat(f Format) Format {
 }
 
 func lookupFormat(country choros.Alpha2) (Format, bool) {
-	idx, ok := byCountry[country]
+	idx, ok := textfold.Lookup(byCountry, country)
 	if !ok {
-		idx, ok = byCountry[textfold.Code(country)]
-		if !ok {
-			return Format{}, false
-		}
+		return Format{}, false
 	}
 	return allFormats[idx], true
 }
@@ -163,12 +160,9 @@ func Subdivisions(country choros.Alpha2) []SubdivisionFormat {
 // BySubdivision returns the Google libaddressinput subdivision postal metadata
 // matching the given ISO 3166-2 subdivision code, if present.
 func BySubdivision(code subdivision.Code) (SubdivisionFormat, bool) {
-	norm := code
+	norm := textfold.CodeOr(code, subdivision.Code.IsValid)
 	if !norm.IsValid() {
-		norm = textfold.Code(code)
-		if !norm.IsValid() {
-			return SubdivisionFormat{}, false
-		}
+		return SubdivisionFormat{}, false
 	}
 	for _, s := range subdivisionsByCountry[norm.Country()] {
 		if s.Code == norm {
@@ -217,17 +211,15 @@ func lookupSubdivision(country choros.Alpha2, state string) (SubdivisionFormat, 
 	return SubdivisionFormat{}, false
 }
 
-// ValidatePostalCode validates code against country's libaddressinput postal code regex.
+// ValidatePostalCode validates code against country's libaddressinput postal code
+// regex, ignoring ASCII case and surrounding whitespace.
 func ValidatePostalCode(country choros.Alpha2, code string) bool {
 	f, ok := lookupFormat(country)
 	if !ok || f.PostalCodePattern == "" {
 		return false
 	}
-	trimmed := strings.TrimSpace(code)
-	if trimmed == "" {
-		return false
-	}
-	return postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, trimmed)
+	norm := textfold.Code(code)
+	return norm != "" && postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, norm)
 }
 
 // ValidateSubdivisionPostalCode reports whether code satisfies both country's
@@ -238,15 +230,15 @@ func ValidateSubdivisionPostalCode(country choros.Alpha2, state, code string) bo
 	if !ok || f.PostalCodePattern == "" {
 		return false
 	}
-	trimmed := strings.TrimSpace(code)
-	if trimmed == "" || !postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, trimmed) {
+	norm := textfold.Code(code)
+	if norm == "" || !postalRegexpCache.MatchFull(f.Country, f.PostalCodePattern, norm) {
 		return false
 	}
 	sub, ok := lookupSubdivision(f.Country, state)
 	if !ok || sub.PostalCodePattern == "" {
 		return true
 	}
-	return subPostalRegexpCache.MatchPrefix(string(f.Country)+":"+sub.Key, sub.PostalCodePattern, trimmed)
+	return subPostalRegexpCache.MatchPrefix(string(f.Country)+":"+sub.Key, sub.PostalCodePattern, norm)
 }
 
 // Render formats a structured Input into display lines following country's

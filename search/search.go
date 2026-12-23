@@ -16,17 +16,12 @@ import (
 	"github.com/tabularium-orbis/choros/names"
 )
 
-type countryNames struct {
-	code   choros.Alpha2
-	labels labelSet
-}
-
 // Build once on the first text query. Identifier lookups use the root indexes.
-var index = lazy.Value[[]countryNames]{Build: func() []countryNames {
+var index = lazy.Value[[]labeledEntry[choros.Alpha2]]{Build: func() []labeledEntry[choros.Alpha2] {
 	locales := names.SupportedLocales()
-	var out []countryNames
+	var out []labeledEntry[choros.Alpha2]
 	for c := range choros.AllSeq() {
-		item := countryNames{code: c.Alpha2, labels: make(labelSet, 0, len(locales))}
+		item := labeledEntry[choros.Alpha2]{code: c.Alpha2, labels: make(labelSet, 0, len(locales))}
 		add := item.labels.add
 		add(c.Name)
 		add(c.OfficialName)
@@ -129,30 +124,7 @@ func Countries(query string) []choros.Country {
 	if q == "" {
 		return nil
 	}
-	type hit struct {
-		code choros.Alpha2
-		rank int
-	}
-	var hits []hit
-	matcher := newMatcher(q)
-	for _, item := range index.Get() {
-		best := matcher.best(item.labels)
-		if best != noMatch {
-			hits = append(hits, hit{item.code, best})
-		}
-	}
-	slices.SortFunc(hits, func(a, b hit) int {
-		return cmp.Or(cmp.Compare(a.rank, b.rank), cmp.Compare(a.code, b.code))
-	})
-	if len(hits) == 0 {
-		return nil
-	}
-	out := make([]choros.Country, 0, len(hits))
-	for _, h := range hits {
-		c, _ := choros.ByAlpha2(h.code)
-		out = append(out, c)
-	}
-	return out
+	return rankLabeled(q, index.Get(), cmp.Compare[choros.Alpha2], choros.ByAlpha2)
 }
 
 const noMatch = 5

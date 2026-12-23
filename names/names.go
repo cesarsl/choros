@@ -145,9 +145,7 @@ func lookupLocale[K ~string, V any](t localeTable[K, V], key K, loc string) (V, 
 // country and BCP 47 locale tag, resolving script and region subtags via a BCP 47
 // fallback chain (for example, "zh-Hant-TW" -> "zh-Hant" -> "zh", or "es-CO" -> "es").
 func CountryEntry(code choros.Alpha2, loc string) (Entry, bool) {
-	if !code.IsValid() {
-		code = textfold.Code(code)
-	}
+	code = textfold.CodeOr(code, choros.Alpha2.IsValid)
 	c, ok := lookupLocale(byLocale, code, loc)
 	return c.entry(), ok
 }
@@ -188,9 +186,7 @@ func Region(code choros.RegionCode, loc string) (string, bool) {
 // name in English locales (for example, "G7" -> "Group of Seven") and reviewed Wikidata
 // labels in other locales. It returns false where no reviewed label exists.
 func Group(code group.Code, loc string) (string, bool) {
-	if !code.IsValid() {
-		code = textfold.Code(code)
-	}
+	code = textfold.CodeOr(code, group.Code.IsValid)
 	return lookupLocale(groupsByLocale, code, loc)
 }
 

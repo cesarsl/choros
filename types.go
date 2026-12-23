@@ -439,17 +439,8 @@ func (s ScriptCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with format validation.
 func (s *ScriptCode) UnmarshalText(text []byte) error {
-	raw := strings.TrimSpace(string(text))
-	if len(raw) != 4 {
-		return fmt.Errorf("choros: invalid ISO 15924 script code %q", string(text))
-	}
-	normalized := textfold.TitleCaseASCII(raw)
-	candidate := ScriptCode(normalized)
-	if !candidate.IsValidFormat() {
-		return fmt.Errorf("choros: invalid ISO 15924 script code %q", string(text))
-	}
-	*s = candidate
-	return nil
+	candidate := ScriptCode(textfold.TitleCaseASCII(strings.TrimSpace(string(text))))
+	return codec.StoreText(s, candidate, text, ScriptCode.IsValidFormat, "choros: invalid ISO 15924 script code")
 }
 
 // MarshalJSON implements json.Marshaler.
@@ -459,9 +450,9 @@ func (s ScriptCode) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with format validation.
 func (s *ScriptCode) UnmarshalJSON(data []byte) error {
-	str, err := codec.UnmarshalString(data)
+	str, err := codec.DecodeJSONString(data, "choros: invalid script code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid script code JSON: %w", err)
+		return err
 	}
 	return s.UnmarshalText([]byte(str))
 }

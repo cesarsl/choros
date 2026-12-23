@@ -27,3 +27,12 @@ func UnmarshalStringFrom(dec *jsontext.Decoder) (string, error) {
 	}
 	return tok.String(), nil
 }
+
+// DecodeJSONStringFrom is the streaming counterpart of DecodeJSONString.
+func DecodeJSONStringFrom(dec *jsontext.Decoder, label string) (string, error) {
+	s, err := UnmarshalStringFrom(dec)
+	if err != nil {
+		return "", fmt.Errorf("%s: %w", label, err)
+	}
+	return s, nil
+}

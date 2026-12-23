@@ -16,6 +16,10 @@ type groupDef struct {
 
 // curatedGroups defines widely used geopolitical, economic, customs, and regional groupings.
 // EU, EZ, and UN membership lists are populated directly from CLDR territoryContainment.json.
+//
+// Nothing refreshes the other lists. They were last compared with Wikidata and
+// news of accessions and withdrawals on 2026-12-23. Update that date after each
+// review.
 var curatedGroups = []groupDef{
 	{Code: "EU", Name: "European Union", Category: "economic"},
 	{Code: "EZ", Name: "Eurozone", Category: "economic"},
@@ -46,7 +50,7 @@ var curatedGroups = []groupDef{
 			"AD", "AL", "AT", "BE", "BG", "CH", "CY", "CZ", "DE", "DK",
 			"EE", "ES", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IS",
 			"IT", "LI", "LT", "LU", "LV", "MC", "MD", "ME", "MK", "MT",
-			"NL", "NO", "PL", "PT", "RO", "SE", "SI", "SK", "SM", "VA",
+			"NL", "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "VA",
 		},
 	},
 	{
@@ -100,7 +104,7 @@ var curatedGroups = []groupDef{
 	},
 	{
 		Code: "OPEC", Name: "Organization of the Petroleum Exporting Countries", Category: "economic",
-		Members: []string{"AE", "CG", "DZ", "GA", "GQ", "IQ", "IR", "KW", "LY", "NG", "SA", "VE"},
+		Members: []string{"CG", "DZ", "GA", "GQ", "IQ", "IR", "KW", "LY", "NG", "SA", "VE"},
 	},
 	{
 		Code: "APEC", Name: "Asia-Pacific Economic Cooperation", Category: "economic",

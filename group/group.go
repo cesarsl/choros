@@ -91,13 +91,9 @@ func cloneGroup(g Group) Group {
 
 // ByCode returns the Group matching the given code (case-insensitive) in O(1) time.
 func ByCode(code Code) (Group, bool) {
-	idx, ok := byCode[code]
+	idx, ok := textfold.Lookup(byCode, code)
 	if !ok {
-		norm := textfold.Code(code)
-		idx, ok = byCode[norm]
-		if !ok {
-			return Group{}, false
-		}
+		return Group{}, false
 	}
 	return cloneGroup(allGroups[idx]), true
 }
@@ -128,13 +124,9 @@ func MemberCountries(code Code) []choros.Country {
 
 // IsMember reports whether country belongs to the given group in O(1) time.
 func IsMember(country choros.Alpha2, code Code) bool {
-	set, ok := memberSet[code]
+	set, ok := textfold.Lookup(memberSet, code)
 	if !ok {
-		norm := textfold.Code(code)
-		set, ok = memberSet[norm]
-		if !ok {
-			return false
-		}
+		return false
 	}
 	if set[country] {
 		return true
@@ -144,10 +136,7 @@ func IsMember(country choros.Alpha2, code Code) bool {
 
 // ByCountry returns all groups to which the given country belongs.
 func ByCountry(country choros.Alpha2) []Group {
-	codes, ok := byCountry[country]
-	if !ok {
-		codes = byCountry[textfold.Code(country)]
-	}
+	codes, _ := textfold.Lookup(byCountry, country)
 	if len(codes) == 0 {
 		return nil
 	}

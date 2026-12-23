@@ -4,7 +4,6 @@ package timezone
 
 import (
 	"encoding/json/jsontext"
-	"fmt"
 
 	"github.com/tabularium-orbis/choros/internal/codec"
 )
@@ -16,9 +15,9 @@ func (z ID) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (z *ID) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "timezone: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("timezone: invalid JSON: %w", err)
+		return err
 	}
 	return z.UnmarshalText([]byte(s))
 }

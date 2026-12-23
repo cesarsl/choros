@@ -138,9 +138,10 @@ func Scripts(query string) []locale.Script {
 
 // Groups returns a fresh, deduplicated slice of geopolitical and economic groups
 // matching query. Exact group codes (e.g. "EU", "MERCOSUR") take precedence over
-// text. Text matches search codes, English names, categories, and CLDR localized
-// names (for EU, EZ, UN), ranked by exact, prefix, word prefix, substring, and
-// one-edit typo (for queries of at least four letters).
+// text. Text matches search codes, English names, categories, and localized names
+// (from CLDR for EU, EZ and UN, and reviewed Wikidata labels for other groups),
+// ranked by exact, prefix, word prefix, substring, and one-edit typo (for queries
+// of at least four letters).
 func Groups(query string) []group.Group {
 	raw := strings.TrimSpace(query)
 	if raw == "" {

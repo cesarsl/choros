@@ -33,6 +33,14 @@ func TestGroups(t *testing.T) {
 		t.Fatal("unexpected G7/G20/ASEAN membership check")
 	}
 
+	// Serbia joined SEPA in May 2025. The UAE left OPEC in May 2026.
+	if !group.IsMember(choros.RS, group.SEPA) || len(group.Members(group.SEPA)) != 41 {
+		t.Error("SEPA does not have its 41 countries")
+	}
+	if group.IsMember(choros.AE, group.OPEC) || len(group.Members(group.OPEC)) != 11 {
+		t.Error("OPEC does not have its 11 members")
+	}
+
 	brGroups := group.ByCountry("BR")
 	if !slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "MERCOSUR" }) ||
 		!slices.ContainsFunc(brGroups, func(g group.Group) bool { return g.Code == "G20" }) ||

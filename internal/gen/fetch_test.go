@@ -59,6 +59,33 @@ func TestResolveGitRef(t *testing.T) {
 	}
 }
 
+func TestResolveGitRefRetries(t *testing.T) {
+	calls := 0
+	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls < 3 {
+			return response(http.StatusServiceUnavailable, "", r), nil
+		}
+		return response(http.StatusOK, fmt.Sprintf(`{"sha":%q}`, defaultTZRef), r), nil
+	})}
+	got, err := resolveGitRef(client, "https://example.test/commits", "main", "sha")
+	if err != nil || got != defaultTZRef || calls != 3 {
+		t.Fatalf("resolved %q after %d requests: %v", got, calls, err)
+	}
+}
+
+func TestFetchEachStopsAfterFailure(t *testing.T) {
+	keys := []string{"a", "b", "c"}
+	calls := 0 // One call at a time, so no lock is needed.
+	_, err := fetchEach(keys, 1, func(key string) (string, error) {
+		calls++
+		return "", fmt.Errorf("%s failed", key)
+	})
+	if err == nil || calls != 1 {
+		t.Fatalf("made %d calls, error %v", calls, err)
+	}
+}
+
 func TestResolveGitRefGitLabCommitID(t *testing.T) {
 	const sha = "fedcba9876543210fedcba9876543210fedcba98"
 	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
@@ -115,7 +142,7 @@ func TestResolveUpstreamRefs(t *testing.T) {
 				t.Fatalf("unexpected request %d: %s", i, r.URL)
 			}
 			if i == failAt {
-				return response(503, "", r), nil
+				return response(404, "", r), nil
 			}
 			field := "sha"
 			if i == 0 {

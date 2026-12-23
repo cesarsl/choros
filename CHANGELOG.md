@@ -7,7 +7,14 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ### Changed
 - `-fetch-holidays` retries timeouts and server errors. A failed source no longer blocks other countries: that country keeps its previous calendar and the command still exits with an error.
+- `-fetch` and its partial variants retry timeouts and server errors too, so one brief failure no longer cancels the monthly data refresh. CLDR locale files download in parallel, which cuts a full refresh from about 90 to 11 seconds.
+- `address.ValidatePostalCode`, `ValidateSubdivisionPostalCode` and `Validate` accept lowercase letters, such as `sw1a 1aa`.
 - `-check-holiday-notices` also searches Brazil's official gazette for the next holiday ordinance.
+
+### Fixed
+- `group.OPEC` no longer includes the United Arab Emirates, which [left on 1 May 2026](https://www.eia.gov/todayinenergy/detail.php?id=67804).
+- `group.SEPA` includes Serbia, [added in May 2025](https://www.europeanpaymentscouncil.eu/news-insights/news/inclusion-serbia-sepa-payment-schemes-geographical-scope).
+- Name lookups and search keep vowel signs in Hindi, Tamil and other Indic and Southeast Asian scripts. `search.Countries("टोंगा")` now finds Tonga before Togo.
 
 ## [v1.20261223.0] - 2026-12-23
 

@@ -109,12 +109,9 @@ type Calendar struct {
 // ForCountry returns the national holiday calendar for country.
 // An unrecognized country returns a Calendar with no coverage.
 func ForCountry(country choros.Alpha2) Calendar {
-	c := country
+	c := textfold.CodeOr(country, choros.Alpha2.IsValid)
 	if !c.IsValid() {
-		c = textfold.Code(country)
-		if !c.IsValid() {
-			return Calendar{label: strings.TrimSpace(string(country))}
-		}
+		return Calendar{label: strings.TrimSpace(string(country))}
 	}
 	return Calendar{area: string(c), label: string(c), country: c}
 }
@@ -122,12 +119,9 @@ func ForCountry(country choros.Alpha2) Calendar {
 // ForSubdivision returns the regional holiday calendar for an ISO 3166-2
 // subdivision. An unrecognized subdivision returns a Calendar with no coverage.
 func ForSubdivision(region subdivision.Code) Calendar {
-	r := region
+	r := textfold.CodeOr(region, subdivision.Code.IsValid)
 	if !r.IsValid() {
-		r = textfold.Code(region)
-		if !r.IsValid() {
-			return Calendar{label: strings.TrimSpace(string(region))}
-		}
+		return Calendar{label: strings.TrimSpace(string(region))}
 	}
 	return Calendar{area: string(r), label: string(r), country: r.Country(), region: r}
 }

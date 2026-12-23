@@ -107,18 +107,36 @@ func easterSunday(year int) time.Time {
 	return time.Date(year, time.Month(n/31), n%31+1, 0, 0, 0, 0, time.UTC)
 }
 
+// rules builds the calculated national holidays of one calendar and year.
+type rules struct {
+	year   int
+	easter time.Time
+	source string
+}
+
+// on returns a holiday on date, in time.DateOnly form.
+func (r rules) on(date, name string) event {
+	return event{date: date, kind: "National", source: r.source, name: name, status: "Calculated"}
+}
+
+// fixed returns a holiday on the same month and day every year, such as "12-25".
+func (r rules) fixed(monthDay, name string) event {
+	return r.on(fmt.Sprintf("%d-%s", r.year, monthDay), name)
+}
+
+// easterDay returns a holiday offset days after Easter Sunday.
+func (r rules) easterDay(offset int, name string) event {
+	return r.on(r.easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
+}
+
 func portugal(year int) []event {
-	easter := easterSunday(year)
-	fixed := func(md, name string) event {
-		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "PT-234", name: name, status: "Calculated"}
-	}
-	movable := func(offset int, name string) event { return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name) }
+	r := rules{year, easterSunday(year), "PT-234"}
 	return []event{
-		fixed("01-01", "Ano Novo"), movable(-2, "Sexta-feira Santa"), movable(0, "Domingo de Páscoa"),
-		fixed("04-25", "Dia da Liberdade"), fixed("05-01", "Dia do Trabalhador"), movable(60, "Corpo de Deus"),
-		fixed("06-10", "Dia de Portugal"), fixed("08-15", "Assunção de Nossa Senhora"),
-		fixed("10-05", "Implantação da República"), fixed("11-01", "Dia de Todos os Santos"),
-		fixed("12-01", "Restauração da Independência"), fixed("12-08", "Imaculada Conceição"), fixed("12-25", "Natal"),
+		r.fixed("01-01", "Ano Novo"), r.easterDay(-2, "Sexta-feira Santa"), r.easterDay(0, "Domingo de Páscoa"),
+		r.fixed("04-25", "Dia da Liberdade"), r.fixed("05-01", "Dia do Trabalhador"), r.easterDay(60, "Corpo de Deus"),
+		r.fixed("06-10", "Dia de Portugal"), r.fixed("08-15", "Assunção de Nossa Senhora"),
+		r.fixed("10-05", "Implantação da República"), r.fixed("11-01", "Dia de Todos os Santos"),
+		r.fixed("12-01", "Restauração da Independência"), r.fixed("12-08", "Imaculada Conceição"), r.fixed("12-25", "Natal"),
 	}
 }
 
@@ -609,50 +627,38 @@ func canadaProvince(code string, year int) []event {
 
 // Austria nationwide statutory holidays under Arbeitsruhegesetz § 7 Abs. 2.
 func austria(year int) []event {
-	easter := easterSunday(year)
-	fixed := func(md, name string) event {
-		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "AT-ARG", name: name, status: "Calculated"}
-	}
-	movable := func(offset int, name string) event {
-		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name)
-	}
+	r := rules{year, easterSunday(year), "AT-ARG"}
 	return []event{
-		fixed("01-01", "Neujahr"),
-		fixed("01-06", "Heilige Drei Könige"),
-		movable(1, "Ostermontag"),
-		fixed("05-01", "Staatsfeiertag"),
-		movable(39, "Christi Himmelfahrt"),
-		movable(50, "Pfingstmontag"),
-		movable(60, "Fronleichnam"),
-		fixed("08-15", "Mariä Himmelfahrt"),
-		fixed("10-26", "Nationalfeiertag"),
-		fixed("11-01", "Allerheiligen"),
-		fixed("12-08", "Mariä Empfängnis"),
-		fixed("12-25", "Christtag"),
-		fixed("12-26", "Stefanitag"),
+		r.fixed("01-01", "Neujahr"),
+		r.fixed("01-06", "Heilige Drei Könige"),
+		r.easterDay(1, "Ostermontag"),
+		r.fixed("05-01", "Staatsfeiertag"),
+		r.easterDay(39, "Christi Himmelfahrt"),
+		r.easterDay(50, "Pfingstmontag"),
+		r.easterDay(60, "Fronleichnam"),
+		r.fixed("08-15", "Mariä Himmelfahrt"),
+		r.fixed("10-26", "Nationalfeiertag"),
+		r.fixed("11-01", "Allerheiligen"),
+		r.fixed("12-08", "Mariä Empfängnis"),
+		r.fixed("12-25", "Christtag"),
+		r.fixed("12-26", "Stefanitag"),
 	}
 }
 
 // Belgium nationwide statutory holidays (10 wettelijke feestdagen).
 func belgium(year int) []event {
-	easter := easterSunday(year)
-	fixed := func(md, name string) event {
-		return event{date: fmt.Sprintf("%d-%s", year, md), kind: "National", source: "BE-WET", name: name, status: "Calculated"}
-	}
-	movable := func(offset int, name string) event {
-		return fixed(easter.AddDate(0, 0, offset).Format("01-02"), name)
-	}
+	r := rules{year, easterSunday(year), "BE-WET"}
 	return []event{
-		fixed("01-01", "Nieuwjaar"),
-		movable(1, "Paasmaandag"),
-		fixed("05-01", "Feest van de Arbeid"),
-		movable(39, "Onze-Lieve-Heer-Hemelvaart"),
-		movable(50, "Pinkstermaandag"),
-		fixed("07-21", "Nationale feestdag"),
-		fixed("08-15", "Onze-Lieve-Vrouw-Hemelvaart"),
-		fixed("11-01", "Allerheiligen"),
-		fixed("11-11", "Wapenstilstand"),
-		fixed("12-25", "Kerstmis"),
+		r.fixed("01-01", "Nieuwjaar"),
+		r.easterDay(1, "Paasmaandag"),
+		r.fixed("05-01", "Feest van de Arbeid"),
+		r.easterDay(39, "Onze-Lieve-Heer-Hemelvaart"),
+		r.easterDay(50, "Pinkstermaandag"),
+		r.fixed("07-21", "Nationale feestdag"),
+		r.fixed("08-15", "Onze-Lieve-Vrouw-Hemelvaart"),
+		r.fixed("11-01", "Allerheiligen"),
+		r.fixed("11-11", "Wapenstilstand"),
+		r.fixed("12-25", "Kerstmis"),
 	}
 }
 
@@ -917,49 +923,37 @@ func lastWeekday(year int, month time.Month, wd time.Weekday) string {
 }
 
 func denmark(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "DK-LOV", name: name, status: "Calculated"}
-	}
-	mov := func(offset int, name string) event {
-		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
-	}
+	r := rules{year, easterSunday(year), "DK-LOV"}
 	return []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Nytårsdag"),
-		mov(-3, "Skærtorsdag"),
-		mov(-2, "Langfredag"),
-		mov(0, "Påskedag"),
-		mov(1, "Anden påskedag"),
-		mov(39, "Kristi himmelfartsdag"),
-		mov(49, "Pinsedag"),
-		mov(50, "Anden pinsedag"),
-		ev(fmt.Sprintf("%d-12-25", year), "Juledag"),
-		ev(fmt.Sprintf("%d-12-26", year), "Anden juledag"),
+		r.fixed("01-01", "Nytårsdag"),
+		r.easterDay(-3, "Skærtorsdag"),
+		r.easterDay(-2, "Langfredag"),
+		r.easterDay(0, "Påskedag"),
+		r.easterDay(1, "Anden påskedag"),
+		r.easterDay(39, "Kristi himmelfartsdag"),
+		r.easterDay(49, "Pinsedag"),
+		r.easterDay(50, "Anden pinsedag"),
+		r.fixed("12-25", "Juledag"),
+		r.fixed("12-26", "Anden juledag"),
 	}
 }
 
 func finland(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "FI-FIN", name: name, status: "Calculated"}
-	}
-	mov := func(offset int, name string) event {
-		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
-	}
+	r := rules{year, easterSunday(year), "FI-FIN"}
 	return []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Uudenvuodenpäivä"),
-		ev(fmt.Sprintf("%d-01-06", year), "Loppiainen"),
-		mov(-2, "Pitkäperjantai"),
-		mov(0, "Pääsiäispäivä"),
-		mov(1, "2. pääsiäispäivä"),
-		ev(fmt.Sprintf("%d-05-01", year), "Vappu"),
-		mov(39, "Helatorstai"),
-		mov(49, "Helluntaipäivä"),
-		ev(saturdayFrom(year, time.June, 20), "Juhannuspäivä"),
-		ev(saturdayFrom(year, time.October, 31), "Pyhäinpäivä"),
-		ev(fmt.Sprintf("%d-12-06", year), "Itsenäisyyspäivä"),
-		ev(fmt.Sprintf("%d-12-25", year), "Joulupäivä"),
-		ev(fmt.Sprintf("%d-12-26", year), "Tapaninpäivä"),
+		r.fixed("01-01", "Uudenvuodenpäivä"),
+		r.fixed("01-06", "Loppiainen"),
+		r.easterDay(-2, "Pitkäperjantai"),
+		r.easterDay(0, "Pääsiäispäivä"),
+		r.easterDay(1, "2. pääsiäispäivä"),
+		r.fixed("05-01", "Vappu"),
+		r.easterDay(39, "Helatorstai"),
+		r.easterDay(49, "Helluntaipäivä"),
+		r.on(saturdayFrom(year, time.June, 20), "Juhannuspäivä"),
+		r.on(saturdayFrom(year, time.October, 31), "Pyhäinpäivä"),
+		r.fixed("12-06", "Itsenäisyyspäivä"),
+		r.fixed("12-25", "Joulupäivä"),
+		r.fixed("12-26", "Tapaninpäivä"),
 	}
 }
 
@@ -1049,27 +1043,21 @@ func poland(year int) []event {
 }
 
 func sweden(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "SE-SFS", name: name, status: "Calculated"}
-	}
-	mov := func(offset int, name string) event {
-		return ev(easter.AddDate(0, 0, offset).Format(time.DateOnly), name)
-	}
+	r := rules{year, easterSunday(year), "SE-SFS"}
 	return []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Nyårsdagen"),
-		ev(fmt.Sprintf("%d-01-06", year), "Trettondedag jul"),
-		mov(-2, "Långfredagen"),
-		mov(0, "Påskdagen"),
-		mov(1, "Annandag påsk"),
-		ev(fmt.Sprintf("%d-05-01", year), "Första maj"),
-		mov(39, "Kristi himmelfärdsdag"),
-		mov(49, "Pingstdagen"),
-		ev(fmt.Sprintf("%d-06-06", year), "Sveriges nationaldag"),
-		ev(saturdayFrom(year, time.June, 20), "Midsommardagen"),
-		ev(saturdayFrom(year, time.October, 31), "Alla helgons dag"),
-		ev(fmt.Sprintf("%d-12-25", year), "Juldagen"),
-		ev(fmt.Sprintf("%d-12-26", year), "Annandag jul"),
+		r.fixed("01-01", "Nyårsdagen"),
+		r.fixed("01-06", "Trettondedag jul"),
+		r.easterDay(-2, "Långfredagen"),
+		r.easterDay(0, "Påskdagen"),
+		r.easterDay(1, "Annandag påsk"),
+		r.fixed("05-01", "Första maj"),
+		r.easterDay(39, "Kristi himmelfärdsdag"),
+		r.easterDay(49, "Pingstdagen"),
+		r.fixed("06-06", "Sveriges nationaldag"),
+		r.on(saturdayFrom(year, time.June, 20), "Midsommardagen"),
+		r.on(saturdayFrom(year, time.October, 31), "Alla helgons dag"),
+		r.fixed("12-25", "Juldagen"),
+		r.fixed("12-26", "Annandag jul"),
 	}
 }
 
@@ -1163,47 +1151,41 @@ func colombia(year int) []event {
 
 // Czech Republic statutory holidays under Act No. 245/2000 Coll. (13 days, no weekend substitution).
 func czechia(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "CZ-245", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "CZ-245"}
 	return []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Den obnovy samostatného českého státu"),
-		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Velký pátek"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Velikonoční pondělí"),
-		ev(fmt.Sprintf("%d-05-01", year), "Svátek práce"),
-		ev(fmt.Sprintf("%d-05-08", year), "Den vítězství"),
-		ev(fmt.Sprintf("%d-07-05", year), "Den slovanských věrozvěstů Cyrila a Metoděje"),
-		ev(fmt.Sprintf("%d-07-06", year), "Den upálení mistra Jana Husa"),
-		ev(fmt.Sprintf("%d-09-28", year), "Den české státnosti"),
-		ev(fmt.Sprintf("%d-10-28", year), "Den vzniku samostatného československého státu"),
-		ev(fmt.Sprintf("%d-11-17", year), "Den boje za svobodu a demokracii"),
-		ev(fmt.Sprintf("%d-12-24", year), "Štědrý den"),
-		ev(fmt.Sprintf("%d-12-25", year), "1. svátek vánoční"),
-		ev(fmt.Sprintf("%d-12-26", year), "2. svátek vánoční"),
+		r.fixed("01-01", "Den obnovy samostatného českého státu"),
+		r.easterDay(-2, "Velký pátek"),
+		r.easterDay(1, "Velikonoční pondělí"),
+		r.fixed("05-01", "Svátek práce"),
+		r.fixed("05-08", "Den vítězství"),
+		r.fixed("07-05", "Den slovanských věrozvěstů Cyrila a Metoděje"),
+		r.fixed("07-06", "Den upálení mistra Jana Husa"),
+		r.fixed("09-28", "Den české státnosti"),
+		r.fixed("10-28", "Den vzniku samostatného československého státu"),
+		r.fixed("11-17", "Den boje za svobodu a demokracii"),
+		r.fixed("12-24", "Štědrý den"),
+		r.fixed("12-25", "1. svátek vánoční"),
+		r.fixed("12-26", "2. svátek vánoční"),
 	}
 }
 
 // Hungary statutory public holidays under Act I of 2012 § 102(1), including
 // December 24 (Szenteste) added permanently by Act LXXII of 2026 (effective 2026-11-14).
 func hungary(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "HU-MT", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "HU-MT"}
 	return []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Újév"),
-		ev(fmt.Sprintf("%d-03-15", year), "Nemzeti ünnep"),
-		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Nagypéntek"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Húsvéthétfő"),
-		ev(fmt.Sprintf("%d-05-01", year), "A munka ünnepe"),
-		ev(easter.AddDate(0, 0, 50).Format(time.DateOnly), "Pünkösdhétfő"),
-		ev(fmt.Sprintf("%d-08-20", year), "Az államalapítás ünnepe"),
-		ev(fmt.Sprintf("%d-10-23", year), "Az 1956-os forradalom ünnepe"),
-		ev(fmt.Sprintf("%d-11-01", year), "Mindenszentek"),
-		ev(fmt.Sprintf("%d-12-24", year), "Szenteste"),
-		ev(fmt.Sprintf("%d-12-25", year), "Karácsony"),
-		ev(fmt.Sprintf("%d-12-26", year), "Karácsony másnapja"),
+		r.fixed("01-01", "Újév"),
+		r.fixed("03-15", "Nemzeti ünnep"),
+		r.easterDay(-2, "Nagypéntek"),
+		r.easterDay(1, "Húsvéthétfő"),
+		r.fixed("05-01", "A munka ünnepe"),
+		r.easterDay(50, "Pünkösdhétfő"),
+		r.fixed("08-20", "Az államalapítás ünnepe"),
+		r.fixed("10-23", "Az 1956-os forradalom ünnepe"),
+		r.fixed("11-01", "Mindenszentek"),
+		r.fixed("12-24", "Szenteste"),
+		r.fixed("12-25", "Karácsony"),
+		r.fixed("12-26", "Karácsony másnapja"),
 	}
 }
 
@@ -1211,27 +1193,26 @@ func hungary(year int) []event {
 // When Orthodox Easter/Pentecost coincides with a fixed holiday (e.g. June 1 in 2026),
 // both names are preserved on the single civil-date entry via Note.
 func romania(year int) []event {
-	easter := orthodoxEasterSunday(year)
-	raw := []event{
-		{date: fmt.Sprintf("%d-01-01", year), kind: "National", source: "RO-CM", name: "Anul Nou", status: "Calculated"},
-		{date: fmt.Sprintf("%d-01-02", year), kind: "National", source: "RO-CM", name: "A doua zi de Anul Nou", status: "Calculated"},
-		{date: fmt.Sprintf("%d-01-06", year), kind: "National", source: "RO-CM", name: "Boboteaza", status: "Calculated"},
-		{date: fmt.Sprintf("%d-01-07", year), kind: "National", source: "RO-CM", name: "Sfântul Ioan Botezătorul", status: "Calculated"},
-		{date: fmt.Sprintf("%d-01-24", year), kind: "National", source: "RO-CM", name: "Ziua Unirii Principatelor Române", status: "Calculated"},
-		{date: easter.AddDate(0, 0, -2).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "Vinerea Mare", status: "Calculated"},
-		{date: easter.Format(time.DateOnly), kind: "National", source: "RO-CM", name: "Paștele", status: "Calculated"},
-		{date: easter.AddDate(0, 0, 1).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "A doua zi de Paște", status: "Calculated"},
-		{date: fmt.Sprintf("%d-05-01", year), kind: "National", source: "RO-CM", name: "Ziua Muncii", status: "Calculated"},
-		{date: easter.AddDate(0, 0, 49).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "Rusaliile", status: "Calculated"},
-		{date: easter.AddDate(0, 0, 50).Format(time.DateOnly), kind: "National", source: "RO-CM", name: "A doua zi de Rusalii", status: "Calculated"},
-		{date: fmt.Sprintf("%d-06-01", year), kind: "National", source: "RO-CM", name: "Ziua Copilului", status: "Calculated"},
-		{date: fmt.Sprintf("%d-08-15", year), kind: "National", source: "RO-CM", name: "Adormirea Maicii Domnului", status: "Calculated"},
-		{date: fmt.Sprintf("%d-11-30", year), kind: "National", source: "RO-CM", name: "Sfântul Andrei", status: "Calculated"},
-		{date: fmt.Sprintf("%d-12-01", year), kind: "National", source: "RO-CM", name: "Ziua Națională", status: "Calculated"},
-		{date: fmt.Sprintf("%d-12-25", year), kind: "National", source: "RO-CM", name: "Crăciunul", status: "Calculated"},
-		{date: fmt.Sprintf("%d-12-26", year), kind: "National", source: "RO-CM", name: "A doua zi de Crăciun", status: "Calculated"},
-	}
-	return mergeSameDate(raw)
+	r := rules{year, orthodoxEasterSunday(year), "RO-CM"}
+	return mergeSameDate([]event{
+		r.fixed("01-01", "Anul Nou"),
+		r.fixed("01-02", "A doua zi de Anul Nou"),
+		r.fixed("01-06", "Boboteaza"),
+		r.fixed("01-07", "Sfântul Ioan Botezătorul"),
+		r.fixed("01-24", "Ziua Unirii Principatelor Române"),
+		r.easterDay(-2, "Vinerea Mare"),
+		r.easterDay(0, "Paștele"),
+		r.easterDay(1, "A doua zi de Paște"),
+		r.fixed("05-01", "Ziua Muncii"),
+		r.easterDay(49, "Rusaliile"),
+		r.easterDay(50, "A doua zi de Rusalii"),
+		r.fixed("06-01", "Ziua Copilului"),
+		r.fixed("08-15", "Adormirea Maicii Domnului"),
+		r.fixed("11-30", "Sfântul Andrei"),
+		r.fixed("12-01", "Ziua Națională"),
+		r.fixed("12-25", "Crăciunul"),
+		r.fixed("12-26", "A doua zi de Crăciun"),
+	})
 }
 
 // South Africa statutory public holidays under Public Holidays Act 36 of 1994.
@@ -1330,114 +1311,99 @@ func bulgaria(year int) []event {
 
 // Estonia statutory public holidays under Pühade ja tähtpäevade seadus (§ 1–2).
 func estonia(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "EE-PETS", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "EE-PETS"}
 	return []event{
-		ev(fmt.Sprintf("%d-01-01", year), "uusaasta"),
-		ev(fmt.Sprintf("%d-02-24", year), "iseseisvuspäev"),
-		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "suur reede"),
-		ev(easter.Format(time.DateOnly), "ülestõusmispühade 1. püha"),
-		ev(fmt.Sprintf("%d-05-01", year), "kevadpüha"),
-		ev(easter.AddDate(0, 0, 49).Format(time.DateOnly), "nelipühade 1. püha"),
-		ev(fmt.Sprintf("%d-06-23", year), "võidupüha"),
-		ev(fmt.Sprintf("%d-06-24", year), "jaanipäev"),
-		ev(fmt.Sprintf("%d-08-20", year), "taasiseseisvumispäev"),
-		ev(fmt.Sprintf("%d-12-24", year), "jõululaupäev"),
-		ev(fmt.Sprintf("%d-12-25", year), "esimene jõulupüha"),
-		ev(fmt.Sprintf("%d-12-26", year), "teine jõulupüha"),
+		r.fixed("01-01", "uusaasta"),
+		r.fixed("02-24", "iseseisvuspäev"),
+		r.easterDay(-2, "suur reede"),
+		r.easterDay(0, "ülestõusmispühade 1. püha"),
+		r.fixed("05-01", "kevadpüha"),
+		r.easterDay(49, "nelipühade 1. püha"),
+		r.fixed("06-23", "võidupüha"),
+		r.fixed("06-24", "jaanipäev"),
+		r.fixed("08-20", "taasiseseisvumispäev"),
+		r.fixed("12-24", "jõululaupäev"),
+		r.fixed("12-25", "esimene jõulupüha"),
+		r.fixed("12-26", "teine jõulupüha"),
 	}
 }
 
 // Greece mandatory statutory public holidays under Law 4808/2021 Art. 60.
 // Customary/sector-specific days (Clean Monday, Good Friday, Whit Monday) are excluded.
 func greece(year int) []event {
-	easter := orthodoxEasterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "GR-4808", name: name, status: "Calculated"}
-	}
+	r := rules{year, orthodoxEasterSunday(year), "GR-4808"}
 	return mergeSameDate([]event{
-		ev(fmt.Sprintf("%d-01-01", year), "Πρωτοχρονιά"),
-		ev(fmt.Sprintf("%d-01-06", year), "Θεοφάνεια"),
-		ev(fmt.Sprintf("%d-03-25", year), "25η Μαρτίου"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Δευτέρα του Πάσχα"),
-		ev(fmt.Sprintf("%d-05-01", year), "Πρωτομαγιά"),
-		ev(fmt.Sprintf("%d-08-15", year), "Κοίμηση της Θεοτόκου"),
-		ev(fmt.Sprintf("%d-10-28", year), "28η Οκτωβρίου"),
-		ev(fmt.Sprintf("%d-12-25", year), "Χριστούγεννα"),
-		ev(fmt.Sprintf("%d-12-26", year), "Επόμενη των Χριστουγέννων"),
+		r.fixed("01-01", "Πρωτοχρονιά"),
+		r.fixed("01-06", "Θεοφάνεια"),
+		r.fixed("03-25", "25η Μαρτίου"),
+		r.easterDay(1, "Δευτέρα του Πάσχα"),
+		r.fixed("05-01", "Πρωτομαγιά"),
+		r.fixed("08-15", "Κοίμηση της Θεοτόκου"),
+		r.fixed("10-28", "28η Οκτωβρίου"),
+		r.fixed("12-25", "Χριστούγεννα"),
+		r.fixed("12-26", "Επόμενη των Χριστουγέννων"),
 	})
 }
 
 // Croatia statutory public holidays under Act NN 110/2019 (14 non-working days).
 func croatia(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "HR-110", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "HR-110"}
 	return mergeSameDate([]event{
-		ev(fmt.Sprintf("%d-01-01", year), "Nova godina"),
-		ev(fmt.Sprintf("%d-01-06", year), "Bogojavljenje"),
-		ev(easter.Format(time.DateOnly), "Uskrs"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Uskrsni ponedjeljak"),
-		ev(fmt.Sprintf("%d-05-01", year), "Praznik rada"),
-		ev(fmt.Sprintf("%d-05-30", year), "Dan državnosti"),
-		ev(easter.AddDate(0, 0, 60).Format(time.DateOnly), "Tijelovo"),
-		ev(fmt.Sprintf("%d-06-22", year), "Dan antifašističke borbe"),
-		ev(fmt.Sprintf("%d-08-05", year), "Dan pobjede i domovinske zahvalnosti"),
-		ev(fmt.Sprintf("%d-08-15", year), "Velika Gospa"),
-		ev(fmt.Sprintf("%d-11-01", year), "Svi sveti"),
-		ev(fmt.Sprintf("%d-11-18", year), "Dan sjećanja na žrtve Domovinskog rata"),
-		ev(fmt.Sprintf("%d-12-25", year), "Božić"),
-		ev(fmt.Sprintf("%d-12-26", year), "Sveti Stjepan"),
+		r.fixed("01-01", "Nova godina"),
+		r.fixed("01-06", "Bogojavljenje"),
+		r.easterDay(0, "Uskrs"),
+		r.easterDay(1, "Uskrsni ponedjeljak"),
+		r.fixed("05-01", "Praznik rada"),
+		r.fixed("05-30", "Dan državnosti"),
+		r.easterDay(60, "Tijelovo"),
+		r.fixed("06-22", "Dan antifašističke borbe"),
+		r.fixed("08-05", "Dan pobjede i domovinske zahvalnosti"),
+		r.fixed("08-15", "Velika Gospa"),
+		r.fixed("11-01", "Svi sveti"),
+		r.fixed("11-18", "Dan sjećanja na žrtve Domovinskog rata"),
+		r.fixed("12-25", "Božić"),
+		r.fixed("12-26", "Sveti Stjepan"),
 	})
 }
 
 // Lithuania statutory public holidays under Labour Code Art. 123 (16 days).
 func lithuania(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "LT-DK", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "LT-DK"}
 	return mergeSameDate([]event{
-		ev(fmt.Sprintf("%d-01-01", year), "Naujųjų metų diena"),
-		ev(fmt.Sprintf("%d-02-16", year), "Lietuvos valstybės atkūrimo diena"),
-		ev(fmt.Sprintf("%d-03-11", year), "Lietuvos nepriklausomybės atkūrimo diena"),
-		ev(easter.Format(time.DateOnly), "Velykų diena"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Antroji Velykų diena"),
-		ev(fmt.Sprintf("%d-05-01", year), "Tarptautinė darbo diena"),
-		ev(nthWeekday(year, time.May, time.Sunday, 1), "Motinos diena"),
-		ev(nthWeekday(year, time.June, time.Sunday, 1), "Tėvo diena"),
-		ev(fmt.Sprintf("%d-06-24", year), "Rasos ir Joninių diena"),
-		ev(fmt.Sprintf("%d-07-06", year), "Valstybės diena"),
-		ev(fmt.Sprintf("%d-08-15", year), "Žolinė"),
-		ev(fmt.Sprintf("%d-11-01", year), "Visų Šventųjų diena"),
-		ev(fmt.Sprintf("%d-11-02", year), "Mirusiųjų atminimo (Vėlinių) diena"),
-		ev(fmt.Sprintf("%d-12-24", year), "Kūčių diena"),
-		ev(fmt.Sprintf("%d-12-25", year), "Kalėdų pirmoji diena"),
-		ev(fmt.Sprintf("%d-12-26", year), "Kalėdų antroji diena"),
+		r.fixed("01-01", "Naujųjų metų diena"),
+		r.fixed("02-16", "Lietuvos valstybės atkūrimo diena"),
+		r.fixed("03-11", "Lietuvos nepriklausomybės atkūrimo diena"),
+		r.easterDay(0, "Velykų diena"),
+		r.easterDay(1, "Antroji Velykų diena"),
+		r.fixed("05-01", "Tarptautinė darbo diena"),
+		r.on(nthWeekday(year, time.May, time.Sunday, 1), "Motinos diena"),
+		r.on(nthWeekday(year, time.June, time.Sunday, 1), "Tėvo diena"),
+		r.fixed("06-24", "Rasos ir Joninių diena"),
+		r.fixed("07-06", "Valstybės diena"),
+		r.fixed("08-15", "Žolinė"),
+		r.fixed("11-01", "Visų Šventųjų diena"),
+		r.fixed("11-02", "Mirusiųjų atminimo (Vėlinių) diena"),
+		r.fixed("12-24", "Kūčių diena"),
+		r.fixed("12-25", "Kalėdų pirmoji diena"),
+		r.fixed("12-26", "Kalėdų antroji diena"),
 	})
 }
 
 // Luxembourg statutory public holidays under Labour Code Art. L.232-2 (11 days).
 func luxembourg(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "LU-CT", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "LU-CT"}
 	return mergeSameDate([]event{
-		ev(fmt.Sprintf("%d-01-01", year), "Jour de l'an"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Lundi de Pâques"),
-		ev(fmt.Sprintf("%d-05-01", year), "Fête du Travail"),
-		ev(fmt.Sprintf("%d-05-09", year), "Journée de l'Europe"),
-		ev(easter.AddDate(0, 0, 39).Format(time.DateOnly), "Ascension"),
-		ev(easter.AddDate(0, 0, 50).Format(time.DateOnly), "Lundi de Pentecôte"),
-		ev(fmt.Sprintf("%d-06-23", year), "Fête nationale"),
-		ev(fmt.Sprintf("%d-08-15", year), "Assomption"),
-		ev(fmt.Sprintf("%d-11-01", year), "Toussaint"),
-		ev(fmt.Sprintf("%d-12-25", year), "Jour de Noël"),
-		ev(fmt.Sprintf("%d-12-26", year), "Saint-Étienne"),
+		r.fixed("01-01", "Jour de l'an"),
+		r.easterDay(1, "Lundi de Pâques"),
+		r.fixed("05-01", "Fête du Travail"),
+		r.fixed("05-09", "Journée de l'Europe"),
+		r.easterDay(39, "Ascension"),
+		r.easterDay(50, "Lundi de Pentecôte"),
+		r.fixed("06-23", "Fête nationale"),
+		r.fixed("08-15", "Assomption"),
+		r.fixed("11-01", "Toussaint"),
+		r.fixed("12-25", "Jour de Noël"),
+		r.fixed("12-26", "Saint-Étienne"),
 	})
 }
 
@@ -1445,26 +1411,23 @@ func luxembourg(year int) []event {
 // If May 4 or November 18 falls on a Saturday or Sunday, the following Monday is
 // also a statutory day off (Observed: true).
 func latvia(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "LV-SAD", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "LV-SAD"}
 	raw := []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Jaungada diena"),
-		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Lielā Piektdiena"),
-		ev(easter.Format(time.DateOnly), "Pirmās Lieldienas"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Otrās Lieldienas"),
-		ev(fmt.Sprintf("%d-05-01", year), "Darba svētki"),
-		ev(fmt.Sprintf("%d-05-04", year), "Latvijas Republikas Neatkarības atjaunošanas diena"),
-		ev(nthWeekday(year, time.May, time.Sunday, 2), "Mātes diena"),
-		ev(easter.AddDate(0, 0, 49).Format(time.DateOnly), "Vasarsvētki"),
-		ev(fmt.Sprintf("%d-06-23", year), "Līgo diena"),
-		ev(fmt.Sprintf("%d-06-24", year), "Jāņu diena"),
-		ev(fmt.Sprintf("%d-11-18", year), "Latvijas Republikas Proklamēšanas diena"),
-		ev(fmt.Sprintf("%d-12-24", year), "Ziemassvētku vakars"),
-		ev(fmt.Sprintf("%d-12-25", year), "Pirmie Ziemassvētki"),
-		ev(fmt.Sprintf("%d-12-26", year), "Otrie Ziemassvētki"),
-		ev(fmt.Sprintf("%d-12-31", year), "Vecgada diena"),
+		r.fixed("01-01", "Jaungada diena"),
+		r.easterDay(-2, "Lielā Piektdiena"),
+		r.easterDay(0, "Pirmās Lieldienas"),
+		r.easterDay(1, "Otrās Lieldienas"),
+		r.fixed("05-01", "Darba svētki"),
+		r.fixed("05-04", "Latvijas Republikas Neatkarības atjaunošanas diena"),
+		r.on(nthWeekday(year, time.May, time.Sunday, 2), "Mātes diena"),
+		r.easterDay(49, "Vasarsvētki"),
+		r.fixed("06-23", "Līgo diena"),
+		r.fixed("06-24", "Jāņu diena"),
+		r.fixed("11-18", "Latvijas Republikas Proklamēšanas diena"),
+		r.fixed("12-24", "Ziemassvētku vakars"),
+		r.fixed("12-25", "Pirmie Ziemassvētki"),
+		r.fixed("12-26", "Otrie Ziemassvētki"),
+		r.fixed("12-31", "Vecgada diena"),
 	}
 	for _, shift := range []struct {
 		month time.Month
@@ -1485,26 +1448,23 @@ func latvia(year int) []event {
 
 // Slovenia statutory work-free public holidays under ZPDPD (15 days).
 func slovenia(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "SI-ZPDPD", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "SI-ZPDPD"}
 	return mergeSameDate([]event{
-		ev(fmt.Sprintf("%d-01-01", year), "Novo leto"),
-		ev(fmt.Sprintf("%d-01-02", year), "Novo leto (2. dan)"),
-		ev(fmt.Sprintf("%d-02-08", year), "Prešernov dan"),
-		ev(easter.Format(time.DateOnly), "Velikonočna nedelja"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Velikonočni ponedeljek"),
-		ev(fmt.Sprintf("%d-04-27", year), "Dan upora proti okupatorju"),
-		ev(fmt.Sprintf("%d-05-01", year), "Praznik dela"),
-		ev(fmt.Sprintf("%d-05-02", year), "Praznik dela (2. dan)"),
-		ev(easter.AddDate(0, 0, 49).Format(time.DateOnly), "Binkošti"),
-		ev(fmt.Sprintf("%d-06-25", year), "Dan državnosti"),
-		ev(fmt.Sprintf("%d-08-15", year), "Marijino vnebovzetje"),
-		ev(fmt.Sprintf("%d-10-31", year), "Dan reformacije"),
-		ev(fmt.Sprintf("%d-11-01", year), "Dan spomina na mrtve"),
-		ev(fmt.Sprintf("%d-12-25", year), "Božič"),
-		ev(fmt.Sprintf("%d-12-26", year), "Dan samostojnosti in enotnosti"),
+		r.fixed("01-01", "Novo leto"),
+		r.fixed("01-02", "Novo leto (2. dan)"),
+		r.fixed("02-08", "Prešernov dan"),
+		r.easterDay(0, "Velikonočna nedelja"),
+		r.easterDay(1, "Velikonočni ponedeljek"),
+		r.fixed("04-27", "Dan upora proti okupatorju"),
+		r.fixed("05-01", "Praznik dela"),
+		r.fixed("05-02", "Praznik dela (2. dan)"),
+		r.easterDay(49, "Binkošti"),
+		r.fixed("06-25", "Dan državnosti"),
+		r.fixed("08-15", "Marijino vnebovzetje"),
+		r.fixed("10-31", "Dan reformacije"),
+		r.fixed("11-01", "Dan spomina na mrtve"),
+		r.fixed("12-25", "Božič"),
+		r.fixed("12-26", "Dan samostojnosti in enotnosti"),
 	})
 }
 
@@ -1512,27 +1472,24 @@ func slovenia(year int) []event {
 // Sep 1 (Constitution Day) and Nov 17 (Freedom and Democracy Day) are working state
 // holidays; May 8 and Sep 15 were temporarily converted to working days for 2026 only.
 func slovakia(year int) []event {
-	easter := easterSunday(year)
-	ev := func(date, name string) event {
-		return event{date: date, kind: "National", source: "SK-241", name: name, status: "Calculated"}
-	}
+	r := rules{year, easterSunday(year), "SK-241"}
 	raw := []event{
-		ev(fmt.Sprintf("%d-01-01", year), "Deň vzniku Slovenskej republiky"),
-		ev(fmt.Sprintf("%d-01-06", year), "Zjavenie Pána"),
-		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Veľký piatok"),
-		ev(easter.AddDate(0, 0, 1).Format(time.DateOnly), "Veľkonočný pondelok"),
-		ev(fmt.Sprintf("%d-05-01", year), "Sviatok práce"),
-		ev(fmt.Sprintf("%d-07-05", year), "Sviatok svätého Cyrila a Metoda"),
-		ev(fmt.Sprintf("%d-08-29", year), "Výročie SNP"),
-		ev(fmt.Sprintf("%d-11-01", year), "Sviatok všetkých svätých"),
-		ev(fmt.Sprintf("%d-12-24", year), "Štedrý deň"),
-		ev(fmt.Sprintf("%d-12-25", year), "Prvý sviatok vianočný"),
-		ev(fmt.Sprintf("%d-12-26", year), "Druhý sviatok vianočný"),
+		r.fixed("01-01", "Deň vzniku Slovenskej republiky"),
+		r.fixed("01-06", "Zjavenie Pána"),
+		r.easterDay(-2, "Veľký piatok"),
+		r.easterDay(1, "Veľkonočný pondelok"),
+		r.fixed("05-01", "Sviatok práce"),
+		r.fixed("07-05", "Sviatok svätého Cyrila a Metoda"),
+		r.fixed("08-29", "Výročie SNP"),
+		r.fixed("11-01", "Sviatok všetkých svätých"),
+		r.fixed("12-24", "Štedrý deň"),
+		r.fixed("12-25", "Prvý sviatok vianočný"),
+		r.fixed("12-26", "Druhý sviatok vianočný"),
 	}
 	if year != 2026 {
 		raw = append(raw,
-			ev(fmt.Sprintf("%d-05-08", year), "Deň víťazstva nad fašizmom"),
-			ev(fmt.Sprintf("%d-09-15", year), "Sedembolestná Panna Mária"),
+			r.fixed("05-08", "Deň víťazstva nad fašizmom"),
+			r.fixed("09-15", "Sedembolestná Panna Mária"),
 		)
 	}
 	return mergeSameDate(raw)

@@ -26,10 +26,26 @@ func TestFold(t *testing.T) {
 		{"Łódź", "lodz"},
 		{"München", "munchen"},
 		{"S\u0061\u0303o Paulo", "sao paulo"}, // NFD combining tilde
+		{"مُحَمَّد", "محمد"},                  // Arabic short vowels
+		{"टोंगा", "टोंगा"},                    // Hindi vowel signs and anusvara
 	}
 	for _, tc := range tests {
 		if got := textfold.Fold(tc.in); got != tc.want {
 			t.Errorf("Fold(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestWords(t *testing.T) {
+	for in, want := range map[string]string{
+		"America/Sao_Paulo": "america sao paulo",
+		"Côte d’Ivoire":     "cote d ivoire",
+		"टोंगा, टोगो":       "टोंगा टोगो",
+		"ประเทศไทย":         "ประเทศไทย",
+		" - ":               "",
+	} {
+		if got := textfold.Words(in); got != want {
+			t.Errorf("Words(%q) = %q, want %q", in, got, want)
 		}
 	}
 }
@@ -64,13 +80,25 @@ func TestCode(t *testing.T) {
 	}
 }
 
-func TestCodeInAndCodeOr(t *testing.T) {
-	known := map[testCode]bool{"BR": true}
-	if got := textfold.CodeIn(testCode("BR"), known); got != "BR" {
-		t.Errorf("CodeIn(BR) = %q", got)
+func TestDigits(t *testing.T) {
+	for in, want := range map[string]string{"(11) 9.9999-0000\t": "11999990000", "": "", " - ": ""} {
+		if got, ok := textfold.Digits(in); !ok || got != want {
+			t.Errorf("Digits(%q) = %q, %v, want %q", in, got, ok, want)
+		}
 	}
-	if got := textfold.CodeIn(testCode(" br"), known); got != "BR" {
-		t.Errorf("CodeIn( br) = %q, want BR", got)
+	for _, in := range []string{"+55", "12a", "١٢"} {
+		if got, ok := textfold.Digits(in); ok || got != "" {
+			t.Errorf("Digits(%q) = %q, %v, want a rejection", in, got, ok)
+		}
+	}
+}
+
+func TestLookupAndCodeOr(t *testing.T) {
+	known := map[testCode]int{"BR": 1}
+	for in, want := range map[testCode]int{"BR": 1, " br": 1, "XX": 0, "": 0} {
+		if got, ok := textfold.Lookup(known, in); got != want || ok != (want != 0) {
+			t.Errorf("Lookup(%q) = %d, %v, want %d", in, got, ok, want)
+		}
 	}
 	isUpper := func(c testCode) bool { return c == "BR" }
 	if got := textfold.CodeOr(testCode("br"), isUpper); got != "BR" {

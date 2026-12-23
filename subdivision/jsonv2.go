@@ -4,7 +4,6 @@ package subdivision
 
 import (
 	"encoding/json/jsontext"
-	"fmt"
 
 	"github.com/tabularium-orbis/choros/internal/codec"
 )
@@ -16,9 +15,9 @@ func (s Code) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (s *Code) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	str, err := codec.UnmarshalStringFrom(dec)
+	str, err := codec.DecodeJSONStringFrom(dec, "subdivision: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("subdivision: invalid JSON: %w", err)
+		return err
 	}
 	return s.UnmarshalText([]byte(str))
 }
