@@ -9,6 +9,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - `holidays.Between` and `Calendar.Between` list the holidays in a date range that can cross years. They return `ErrNoCoverage` when a required year is missing.
 - `currency.CashIncrement` and `currency.RoundCash` apply CLDR cash rounding, such as 0.05 for CHF and 1 krona for SEK.
 - `phone.ParseWithExtension` reads extensions and RFC 3966 `tel:` URIs, and `Number.RFC3966` writes them. `Parse` still rejects extensions.
+- Holiday calendars for Cyprus (`CY`), from the Central Bank of Cyprus schedules, and Malta (`MT`), under Cap. 252, for 2026–2030. The catalog now covers 39 countries and 79 subdivisions.
 
 ### Fixed
 - Documentation for `currency.Currency.MinorUnits` states that it follows CLDR, which can differ from ISO 4217. The values are unchanged.

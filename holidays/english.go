@@ -436,6 +436,34 @@ var englishNames = map[string]string{
 	"Χριστούγεννα":              "Christmas Day",
 	"Επόμενη των Χριστουγέννων": "Synaxis of the Mother of God",
 
+	// Cyprus
+	"Ημέρα των Θεοφανίων":              "Epiphany",
+	"Καθαρά Δευτέρα":                   "Green Monday",
+	"Ημέρα της Ελληνικής Ανεξαρτησίας": "Greek Independence Day",
+	"1η Απριλίου":                      "Cyprus National Day",
+	"Μεγάλη Παρασκευή":                 "Orthodox Good Friday",
+	"Δευτέρα της Διακαινησίμου":        "Orthodox Easter Monday",
+	"Τρίτη της Διακαινησίμου":          "Orthodox Easter Tuesday",
+	"Δευτέρα του Αγίου Πνεύματος":      "Orthodox Pentecost Monday",
+	"Ημέρα της Κυπριακής Ανεξαρτησίας": "Cyprus Independence Day",
+	"Επομένη Χριστουγέννων":            "Boxing Day",
+
+	// Malta
+	"L-Ewwel tas-Sena":                    "New Year's Day",
+	"Il-Festa tan-Nawfraġju ta' San Pawl": "Feast of Saint Paul's Shipwreck",
+	"Il-Festa ta' San Ġużepp":             "Feast of Saint Joseph",
+	"Il-Ġimgħa l-Kbira":                   "Good Friday",
+	"Jum il-Ħelsien":                      "Freedom Day",
+	"Jum il-Ħaddiem":                      "Workers' Day",
+	"Sette Giugno":                        "Sette Giugno",
+	"Il-Festa ta' San Pietru u San Pawl":  "Feast of Saints Peter and Paul",
+	"Il-Festa ta' Santa Marija":           "Feast of the Assumption",
+	"Jum il-Vittorja":                     "Victory Day",
+	"Jum l-Indipendenza":                  "Independence Day",
+	"Il-Festa tal-Immakulata Kunċizzjoni": "Feast of the Immaculate Conception",
+	"Jum ir-Repubblika":                   "Republic Day",
+	"Il-Milied":                           "Christmas Day",
+
 	// Croatia
 	"Nova godina":                          "New Year's Day",
 	"Bogojavljenje":                        "Epiphany",

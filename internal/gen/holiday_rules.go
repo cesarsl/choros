@@ -86,6 +86,12 @@ var reviewedSources = map[string]calendarSource{
 	"SI-ZPDPD": {"SI", "https://www.pisrs.si/Pis.web/pregledPredpisa?id=ZAKO572", ""},
 	"SK-241":   {"SK", "https://www.slov-lex.sk/", ""},
 
+	"CY-2026": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank-Holidays-2026-GR.pdf", "2025-08-14"},
+	"CY-2027": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank_Holidays_2027_Greek.pdf", "2026-04-06"},
+	"CY-2028": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank-Holidays-2028-Greek.pdf", "2026-04-06"},
+	"CY-CBC":  {"CY", "https://www.centralbank.cy/el/the-bank/working-hours-bank-holidays", ""},
+	"MT-252":  {"MT", "https://legislation.mt/eli/cap/252/mlt/pdf", ""},
+
 	// Federal statutes for the calculated 2027 Brazilian national holidays.
 	"BR-662":   {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm", "1949-04-13"},
 	"BR-6802":  {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l6802.htm", "1980-07-01"},
@@ -1345,6 +1351,68 @@ func greece(year int) []event {
 	})
 }
 
+// Cyprus bank holidays, as published by the Central Bank of Cyprus for 2026 to
+// 2028 and calculated from the same dates afterwards. Its notes list the holidays
+// that fall on a weekend without a substitute date.
+//
+// Easter Tuesday is a Bank entry because the securities regulator, for one, does not observe it. The bank
+// schedule omits Christmas Eve, which some public bodies observe. The published
+// label for both April 1 and October 28 is "Εθνική Γιορτή", so those two entries
+// use their dates as names to stay distinct.
+func cyprus(year int) []event {
+	source, status := "CY-CBC", "Calculated"
+	if year >= 2026 && year <= 2028 {
+		source, status = fmt.Sprintf("CY-%d", year), "Confirmed"
+	}
+	r := rules{year, orthodoxEasterSunday(year), source}
+	easterTuesday := r.easterDay(2, "Τρίτη της Διακαινησίμου")
+	easterTuesday.kind = "Bank"
+	out := []event{
+		r.fixed("01-01", "Πρωτοχρονιά"),
+		r.fixed("01-06", "Ημέρα των Θεοφανίων"),
+		r.easterDay(-48, "Καθαρά Δευτέρα"),
+		r.fixed("03-25", "Ημέρα της Ελληνικής Ανεξαρτησίας"),
+		r.fixed("04-01", "1η Απριλίου"),
+		r.easterDay(-2, "Μεγάλη Παρασκευή"),
+		r.easterDay(1, "Δευτέρα της Διακαινησίμου"),
+		easterTuesday,
+		r.fixed("05-01", "Πρωτομαγιά"),
+		r.easterDay(50, "Δευτέρα του Αγίου Πνεύματος"),
+		r.fixed("08-15", "Κοίμηση της Θεοτόκου"),
+		r.fixed("10-01", "Ημέρα της Κυπριακής Ανεξαρτησίας"),
+		r.fixed("10-28", "28η Οκτωβρίου"),
+		r.fixed("12-25", "Χριστούγεννα"),
+		r.fixed("12-26", "Επομένη Χριστουγέννων"),
+	}
+	for i := range out {
+		out[i].status = status
+	}
+	return mergeSameDate(out)
+}
+
+// Malta national and public holidays under the National Holidays and Other Public
+// Holidays Act (Cap. 252), articles 2, 3 and 5 and the Schedule. A holiday on a
+// weekend adds a day of leave under article 6(c), without a substitute date.
+func malta(year int) []event {
+	r := rules{year, easterSunday(year), "MT-252"}
+	return mergeSameDate([]event{
+		r.fixed("01-01", "L-Ewwel tas-Sena"),
+		r.fixed("02-10", "Il-Festa tan-Nawfraġju ta' San Pawl"),
+		r.fixed("03-19", "Il-Festa ta' San Ġużepp"),
+		r.easterDay(-2, "Il-Ġimgħa l-Kbira"),
+		r.fixed("03-31", "Jum il-Ħelsien"),
+		r.fixed("05-01", "Jum il-Ħaddiem"),
+		r.fixed("06-07", "Sette Giugno"),
+		r.fixed("06-29", "Il-Festa ta' San Pietru u San Pawl"),
+		r.fixed("08-15", "Il-Festa ta' Santa Marija"),
+		r.fixed("09-08", "Jum il-Vittorja"),
+		r.fixed("09-21", "Jum l-Indipendenza"),
+		r.fixed("12-08", "Il-Festa tal-Immakulata Kunċizzjoni"),
+		r.fixed("12-13", "Jum ir-Repubblika"),
+		r.fixed("12-25", "Il-Milied"),
+	})
+}
+
 // Croatia statutory public holidays under Act NN 110/2019 (14 non-working days).
 func croatia(year int) []event {
 	r := rules{year, easterSunday(year), "HR-110"}
@@ -1500,7 +1568,7 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		"AT": {}, "BE": {}, "BG": {}, "CA": {}, "CL": {}, "CO": {}, "CZ": {}, "DE": {},
 		"DK": {}, "EE": {}, "FI": {}, "GR": {}, "HR": {}, "HU": {}, "IE": {}, "IT": {},
 		"LT": {}, "LU": {}, "LV": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {}, "PL": {},
-		"PT": {}, "RO": {}, "SE": {}, "SI": {}, "SK": {}, "ZA": {},
+		"PT": {}, "RO": {}, "SE": {}, "SI": {}, "SK": {}, "ZA": {}, "CY": {}, "MT": {},
 	}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
@@ -1514,6 +1582,7 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas["BG"][year] = bulgaria(year)
 		areas["CL"][year] = chile(year)
 		areas["CO"][year] = colombia(year)
+		areas["CY"][year] = cyprus(year)
 		areas["CZ"][year] = czechia(year)
 		areas["DK"][year] = denmark(year)
 		areas["EE"][year] = estonia(year)
@@ -1526,6 +1595,7 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		areas["LT"][year] = lithuania(year)
 		areas["LU"][year] = luxembourg(year)
 		areas["LV"][year] = latvia(year)
+		areas["MT"][year] = malta(year)
 		areas["MX"][year] = mexico(year)
 		areas["NL"][year] = netherlands(year)
 		areas["NO"][year] = norway(year)
