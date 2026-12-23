@@ -5,6 +5,15 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+### Added
+- `holidays.HolidayOn` and `Calendar.HolidayOn` return the calendar entry for a date's local day, including optional days. `IsHoliday` still reports only non-optional holidays.
+- `names.Group`, `GroupByName` and `GroupByAnyName` return English catalog names for groups without a CLDR name, such as "Group of Seven" for `G7`, in English locales. CLDR names still take precedence, and other locales still cover only EU, EZ and UN.
+- `timezone.ByCountry("XK")` returns Europe/Belgrade for Kosovo. zone1970.tab omits XK, so the generator adds it as a documented supplement.
+
+### Fixed
+- `names.TimezoneCity` returns a city for catalog zones whose CLDR exemplar city is omitted, such as Vienna, Sydney and Toronto, in every bundled locale. The city comes from the zone ID, and reverse lookups find it. Explicit CLDR names still take precedence.
+- `timezone.ID` text, JSON and SQL decoding wrap `timezone.ErrUnknownZone` for unknown zones, without repeating the "timezone:" prefix. The receiver is left unchanged.
+
 ## [v1.20261222.0] - 2026-12-22
 
 ### Added
