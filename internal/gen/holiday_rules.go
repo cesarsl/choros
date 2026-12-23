@@ -85,6 +85,12 @@ var reviewedSources = map[string]calendarSource{
 	"LV-SAD":   {"LV", "https://likumi.lv/ta/id/72654-par-svetku-atceres-un-atzimejamam-dienam", ""},
 	"SI-ZPDPD": {"SI", "https://www.pisrs.si/Pis.web/pregledPredpisa?id=ZAKO572", ""},
 	"SK-241":   {"SK", "https://www.slov-lex.sk/", ""},
+
+	// Federal statutes for the calculated 2027 Brazilian national holidays.
+	"BR-662":   {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm", "1949-04-13"},
+	"BR-6802":  {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l6802.htm", "1980-07-01"},
+	"BR-9093":  {"BR", "https://www.planalto.gov.br/ccivil_03/leis/l9093.htm", "1995-09-13"},
+	"BR-14759": {"BR", "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/lei/l14759.htm", "2023-12-22"},
 }
 
 // Gregorian Easter Sunday, using the Meeus/Jones/Butcher algorithm.
@@ -329,6 +335,31 @@ func mergeRegional(national, regional []event) []event {
 	}
 	slices.SortFunc(out, func(a, b event) int { return strings.Compare(a.date, b.date) })
 	return out
+}
+
+// Federal national holidays under Lei 662/1949 (as amended by Lei 10.607/2002),
+// Lei 6.802/1980 and Lei 14.759/2023. Good Friday is not in those laws: Lei
+// 9.093/1995 Art. 2 allows municipalities to declare it a religious holiday.
+// It is included because the MGI federal calendar lists it as national.
+// Optional days (ponto facultativo, Carnival, Corpus Christi, etc.) are
+// excluded. Used only until the MGI ordinance for the year is published.
+func brazilNational(year int) []event {
+	easter := easterSunday(year)
+	ev := func(date, name, source string) event {
+		return event{date: date, name: name, source: source, kind: "National", status: "Calculated"}
+	}
+	return []event{
+		ev(fmt.Sprintf("%d-01-01", year), "Confraternização Universal", "BR-662"),
+		ev(easter.AddDate(0, 0, -2).Format(time.DateOnly), "Paixão de Cristo", "BR-9093"),
+		ev(fmt.Sprintf("%d-04-21", year), "Tiradentes", "BR-662"),
+		ev(fmt.Sprintf("%d-05-01", year), "Dia Mundial do Trabalho", "BR-662"),
+		ev(fmt.Sprintf("%d-09-07", year), "Independência do Brasil", "BR-662"),
+		ev(fmt.Sprintf("%d-10-12", year), "Nossa Senhora Aparecida", "BR-6802"),
+		ev(fmt.Sprintf("%d-11-02", year), "Finados", "BR-662"),
+		ev(fmt.Sprintf("%d-11-15", year), "Proclamação da República", "BR-662"),
+		ev(fmt.Sprintf("%d-11-20", year), "Dia Nacional de Zumbi e da Consciência Negra", "BR-14759"),
+		ev(fmt.Sprintf("%d-12-25", year), "Natal", "BR-662"),
+	}
 }
 
 var canadianJurisdictions = []string{

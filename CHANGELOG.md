@@ -12,6 +12,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - `travel.PlugDetails` describes types A–O with pin counts, grounding and nominal current ratings for common variants.
 - `travel.ElectricalSupplies` returns voltage and frequency pairs. `travel.SocketDetails` describes physical fit and `travel.PlugDescription` supports English, Portuguese and Spanish.
 - `Country.GovernmentSites` returns a reviewed government website for 236 countries and territories, with its Wikidata identifier. `Website.Languages` lists recorded language variants. See [scope and exclusions](docs/government-sites.md).
+- Brazil (`BR` and all 27 `BR-*` states) now covers 2027 with calculated national holidays from Leis 662/1949, 6.802/1980 and 14.759/2023, marked `Calculated` (Good Friday follows the MGI federal listing). Optional days are absent for 2027 until the MGI ordinance is published.
 
 ### Fixed
 - Holiday sources for Finland and South Africa point to pages that load: the Helsinki University Almanac flag-days page and the gov.za Public Holidays Act page. The former URLs returned 404.

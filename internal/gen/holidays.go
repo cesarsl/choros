@@ -709,6 +709,18 @@ func expandSpain(events []event) []event {
 	return out
 }
 
+// addBrazilCalculatedFallback supplies the statutory national holidays for
+// 2027 until the MGI publishes the ordinance. Official CSV data for a year
+// always takes precedence.
+func addBrazilCalculatedFallback(byArea map[string]map[int][]event) {
+	if byArea["BR"] == nil {
+		byArea["BR"] = map[int][]event{}
+	}
+	if _, ok := byArea["BR"][2027]; !ok {
+		byArea["BR"][2027] = brazilNational(2027)
+	}
+}
+
 func emitHolidays(root, dir string) error {
 	var b bytes.Buffer
 	emitHeader(&b, "holidays")
@@ -748,6 +760,7 @@ func emitHolidays(root, dir string) error {
 			byArea[area][year] = append(byArea[area][year], e)
 		}
 	}
+	addBrazilCalculatedFallback(byArea)
 	maps.Copy(byArea, reviewedCalendars(byArea["BR"]))
 	for _, area := range sortedMapKeys(byArea) {
 		fmt.Fprintf(&b, "%q:{\n", area)

@@ -2,8 +2,10 @@ package main
 
 import (
 	"bytes"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -338,5 +340,34 @@ func TestSingaporeAdapter(t *testing.T) {
 		if _, err := parseSingapore([]byte(bad), "2027"); err == nil {
 			t.Errorf("accepted invalid MOM feed (%s)", name)
 		}
+	}
+}
+
+func TestBrazilCalculatedFallback(t *testing.T) {
+	fallback := map[string]map[int][]event{}
+	addBrazilCalculatedFallback(fallback)
+	got := fallback["BR"][2027]
+	if len(got) != 10 || len(fallback["BR"]) != 1 {
+		t.Fatalf("BR fallback years/events: %v, %d events", slices.Collect(maps.Keys(fallback["BR"])), len(got))
+	}
+	for _, e := range got {
+		if e.kind != "National" || e.status != "Calculated" || e.observed || e.region != "" || e.note != "" {
+			t.Fatalf("unexpected fallback event %+v", e)
+		}
+		if _, ok := reviewedSources[e.source]; !ok || reviewedSources[e.source].country != "BR" {
+			t.Fatalf("fallback event %+v lacks a BR reviewed source", e)
+		}
+	}
+	states := reviewedCalendars(fallback["BR"])
+	if len(states["BR-SP"][2027]) == 0 || len(states["BR-SP"][2028]) != 0 {
+		t.Fatalf("state inheritance: %+v", states["BR-SP"])
+	}
+
+	// Official 2027 data must win over the calculated fallback.
+	official := event{date: "2027-01-01", kind: "National", name: "Official", source: "MGI"}
+	present := map[string]map[int][]event{"BR": {2027: {official}}}
+	addBrazilCalculatedFallback(present)
+	if list := present["BR"][2027]; len(list) != 1 || list[0] != official {
+		t.Fatalf("fallback overwrote official 2027 data: %+v", list)
 	}
 }

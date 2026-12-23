@@ -24,7 +24,12 @@ func TestCatalog(t *testing.T) {
 			}
 			var previous time.Time
 			for _, h := range list {
-				if h.Country != c || h.Date.Year() != year || h.Status != holidays.Confirmed || !h.Date.After(previous) || !slices.ContainsFunc(holidays.Sources(c), func(s holidays.Source) bool { return s.URL == h.Source }) {
+				// Brazil's 2027 national holidays are calculated until the MGI ordinance is published.
+				status := holidays.Confirmed
+				if c == choros.BR && year == 2027 {
+					status = holidays.Calculated
+				}
+				if h.Country != c || h.Date.Year() != year || h.Status != status || !h.Date.After(previous) || !slices.ContainsFunc(holidays.Sources(c), func(s holidays.Source) bool { return s.URL == h.Source }) {
 					t.Fatalf("invalid entry %+v", h)
 				}
 				if holidays.IsHoliday(c, h.Date) != (h.Type != holidays.Optional) {
@@ -571,5 +576,64 @@ func TestSingaporeHolidays(t *testing.T) {
 	}
 	if len(observed) != 0 {
 		t.Fatalf("missing observed days: %v", observed)
+	}
+}
+
+func TestBrazil2027CalculatedNational(t *testing.T) {
+	want := map[string]string{
+		"2027-01-01": "Confraternização Universal",
+		"2027-03-26": "Paixão de Cristo",
+		"2027-04-21": "Tiradentes",
+		"2027-05-01": "Dia Mundial do Trabalho",
+		"2027-09-07": "Independência do Brasil",
+		"2027-10-12": "Nossa Senhora Aparecida",
+		"2027-11-02": "Finados",
+		"2027-11-15": "Proclamação da República",
+		"2027-11-20": "Dia Nacional de Zumbi e da Consciência Negra",
+		"2027-12-25": "Natal",
+	}
+	list := holidays.ByCountry(choros.BR, 2027)
+	if len(list) != len(want) {
+		t.Fatalf("BR 2027: got %d entries, want %d: %+v", len(list), len(want), list)
+	}
+	for _, h := range list {
+		name, ok := want[h.Date.Format(time.DateOnly)]
+		if !ok || h.Name != name || h.Type != holidays.National || h.Status != holidays.Calculated || h.Observed {
+			t.Fatalf("unexpected BR 2027 entry %+v", h)
+		}
+	}
+	if !holidays.HasCoverage(choros.BR, 2027) || holidays.HasCoverage(choros.BR, 2028) || holidays.ByCountry(choros.BR, 2028) != nil {
+		t.Fatal("BR coverage should end at 2027")
+	}
+	for _, s := range subdivision.ByCountry(choros.BR) {
+		if !holidays.ForSubdivision(s.Code).HasCoverage(2027) {
+			t.Fatalf("%s missing 2027 coverage", s.Code)
+		}
+	}
+	for _, tc := range []struct {
+		region subdivision.Code
+		date   string
+		want   bool
+	}{
+		{"BR-ES", "2027-04-05", true},
+		{"BR-RJ", "2027-02-09", true},
+		{"BR-RJ", "2027-05-27", true},
+		{"BR-SP", "2027-02-09", false},
+		{"BR-SP", "2027-05-27", false},
+		{"BR-SC", "2027-08-15", true},
+		{"BR-SC", "2027-11-28", true},
+		{"BR-CE", "2027-03-25", true},
+	} {
+		d, err := time.Parse(time.DateOnly, tc.date)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := holidays.ForSubdivision(tc.region).IsHoliday(d); got != tc.want {
+			t.Fatalf("%s %s: IsHoliday = %v, want %v", tc.region, tc.date, got, tc.want)
+		}
+	}
+	next, err := holidays.AddBusinessDays(choros.BR, time.Date(2026, 12, 31, 9, 0, 0, 0, time.UTC), 1)
+	if err != nil || next.Format(time.DateOnly) != "2027-01-04" {
+		t.Fatalf("AddBusinessDays across 2027-01-01: %v %v", next, err)
 	}
 }
