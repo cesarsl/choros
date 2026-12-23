@@ -9,6 +9,10 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - `-fetch-holidays` retries timeouts and server errors. A failed source no longer blocks other countries: that country keeps its previous calendar and the command still exits with an error.
 - `-check-holiday-notices` also searches Brazil's official gazette for the next holiday ordinance.
 
+### Fixed
+- `group.OPEC` no longer includes the United Arab Emirates, which [left on 1 May 2026](https://www.eia.gov/todayinenergy/detail.php?id=67804).
+- `group.SEPA` includes Serbia, [added in May 2025](https://www.europeanpaymentscouncil.eu/news-insights/news/inclusion-serbia-sepa-payment-schemes-geographical-scope).
+
 ## [v1.20261223.0] - 2026-12-23
 
 ### Added
