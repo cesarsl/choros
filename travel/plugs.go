@@ -2,7 +2,6 @@ package travel
 
 import (
 	"slices"
-	"strings"
 
 	"github.com/tabularium-orbis/choros/internal/textfold"
 )
@@ -26,7 +25,7 @@ type PlugVariant struct {
 }
 
 func normalizePlug(plug PlugType) PlugType {
-	return PlugType(textfold.UpperASCII(strings.TrimSpace(string(plug))))
+	return textfold.Code(plug)
 }
 
 // PlugDetails returns a caller-owned description of a plug classification.

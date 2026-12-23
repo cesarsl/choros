@@ -99,6 +99,31 @@ func UpperASCII(s string) string {
 	return strings.ToUpper(s)
 }
 
+// CodeOr returns s unchanged when known reports that it is already a valid code,
+// so valid codes skip trimming and case conversion. Otherwise it returns Code(s).
+func CodeOr[T ~string](s T, known func(T) bool) T {
+	if known(s) {
+		return s
+	}
+	return Code(s)
+}
+
+// CodeIn returns s unchanged when it is a key of m, so valid codes skip trimming
+// and case conversion. Otherwise it returns Code(s).
+func CodeIn[T ~string, V any](s T, m map[T]V) T {
+	if _, ok := m[s]; ok {
+		return s
+	}
+	return Code(s)
+}
+
+// Code trims surrounding space and upper-cases ASCII letters, keeping the type of s.
+// It normalizes user-supplied codes before a lookup. Non-ASCII input is not
+// case-converted (see UpperASCII).
+func Code[T ~string](s T) T {
+	return T(UpperASCII(strings.TrimSpace(string(s))))
+}
+
 // LowerASCII is the lowercase counterpart of UpperASCII.
 func LowerASCII(s string) string {
 	if !isASCII(s) {

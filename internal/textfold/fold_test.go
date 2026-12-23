@@ -47,3 +47,33 @@ func TestASCIIHelpers(t *testing.T) {
 		t.Fatal("unexpected TitleCaseASCII result")
 	}
 }
+
+type testCode string
+
+func TestCode(t *testing.T) {
+	tests := []struct{ in, want string }{
+		{"br", "BR"},
+		{"  de ", "DE"},
+		{"ſu", "ſu"},
+		{"", ""},
+	}
+	for _, tc := range tests {
+		if got := textfold.Code(testCode(tc.in)); got != testCode(tc.want) {
+			t.Errorf("Code(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestCodeInAndCodeOr(t *testing.T) {
+	known := map[testCode]bool{"BR": true}
+	if got := textfold.CodeIn(testCode("BR"), known); got != "BR" {
+		t.Errorf("CodeIn(BR) = %q", got)
+	}
+	if got := textfold.CodeIn(testCode(" br"), known); got != "BR" {
+		t.Errorf("CodeIn( br) = %q, want BR", got)
+	}
+	isUpper := func(c testCode) bool { return c == "BR" }
+	if got := textfold.CodeOr(testCode("br"), isUpper); got != "BR" {
+		t.Errorf("CodeOr(br) = %q, want BR", got)
+	}
+}

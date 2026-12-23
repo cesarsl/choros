@@ -20,7 +20,7 @@ func lookupAlpha2(code Alpha2) (int, bool) {
 	if idx, ok := byAlpha2[code]; ok {
 		return idx, true
 	}
-	idx, ok := byAlpha2[Alpha2(textfold.UpperASCII(strings.TrimSpace(string(code))))]
+	idx, ok := byAlpha2[textfold.Code(code)]
 	return idx, ok
 }
 
@@ -38,7 +38,7 @@ func ByAlpha2(code Alpha2) (Country, bool) {
 func ByAlpha3(code Alpha3) (Country, bool) {
 	idx, ok := byAlpha3[code]
 	if !ok {
-		idx, ok = byAlpha3[Alpha3(textfold.UpperASCII(strings.TrimSpace(string(code))))]
+		idx, ok = byAlpha3[textfold.Code(code)]
 		if !ok {
 			return Country{}, false
 		}
@@ -62,7 +62,7 @@ func ByNumeric(code Numeric) (Country, bool) {
 // ByIOC returns the Country matching the given International Olympic Committee (IOC)
 // 3-letter code (case-insensitive, e.g. "GER" -> DE, "SUI" -> CH) in O(1) time.
 func ByIOC(code string) (Country, bool) {
-	key := textfold.UpperASCII(strings.TrimSpace(code))
+	key := textfold.Code(code)
 	if key == "" {
 		return Country{}, false
 	}
@@ -76,7 +76,7 @@ func ByIOC(code string) (Country, bool) {
 // ByFIFA returns the Country matching the given FIFA 3-letter member association
 // code (case-insensitive, e.g. "GER" -> DE, "KVX" -> XK, "NED" -> NL) in O(1) time.
 func ByFIFA(code string) (Country, bool) {
-	key := textfold.UpperASCII(strings.TrimSpace(code))
+	key := textfold.Code(code)
 	if key == "" {
 		return Country{}, false
 	}
@@ -107,7 +107,7 @@ func ByTLD(tld string) (Country, bool) {
 // ByVehicleCode returns the Country matching the given UN/Vienna Convention
 // international vehicle registration code (case-insensitive, e.g. "D" -> DE, "UK" -> GB, "USA" -> US) in O(1) time.
 func ByVehicleCode(code string) (Country, bool) {
-	key := textfold.UpperASCII(strings.TrimSpace(code))
+	key := textfold.Code(code)
 	if key == "" {
 		return Country{}, false
 	}
@@ -237,7 +237,7 @@ func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 func ByCurrency(code CurrencyCode) []Country {
 	codes, ok := byCurrency[code]
 	if !ok {
-		codes = byCurrency[CurrencyCode(textfold.UpperASCII(strings.TrimSpace(string(code))))]
+		codes = byCurrency[textfold.Code(code)]
 	}
 	if len(codes) == 0 {
 		return nil

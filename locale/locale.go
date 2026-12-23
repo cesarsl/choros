@@ -412,10 +412,7 @@ func ByScript(code ScriptCode) (Script, bool) {
 }
 
 func normCountry(country choros.Alpha2) choros.Alpha2 {
-	if _, ok := byCountry[country]; ok {
-		return country
-	}
-	return choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
+	return textfold.CodeIn(country, byCountry)
 }
 
 // ByCountry returns nationwide official and de facto official languages associated
@@ -439,7 +436,7 @@ func SpokenIn(country choros.Alpha2) []CountryLanguage {
 	if entries, ok := spokenByCountry[country]; ok {
 		return slices.Clone(entries)
 	}
-	return slices.Clone(spokenByCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))])
+	return slices.Clone(spokenByCountry[textfold.Code(country)])
 }
 
 // OfficialIn returns languages that have official, de facto official, or official regional
@@ -447,7 +444,7 @@ func SpokenIn(country choros.Alpha2) []CountryLanguage {
 func OfficialIn(country choros.Alpha2) []Language {
 	entries, ok := spokenByCountry[country]
 	if !ok {
-		entries = spokenByCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+		entries = spokenByCountry[textfold.Code(country)]
 	}
 	if len(entries) == 0 {
 		return nil
