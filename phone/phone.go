@@ -56,7 +56,7 @@ func cloneMetadata(m Metadata) Metadata {
 func lookupMeta(country choros.Alpha2) (Metadata, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[textfold.Code(country)]
 		if !ok {
 			return Metadata{}, false
 		}

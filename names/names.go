@@ -147,7 +147,7 @@ func lookupLocale[K comparable, V any](table map[string]map[K]V, key K, loc stri
 // fallback chain (for example, "zh-Hant-TW" -> "zh-Hant" -> "zh", or "es-CO" -> "es").
 func CountryEntry(code choros.Alpha2, loc string) (Entry, bool) {
 	if !code.IsValid() {
-		code = choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(code))))
+		code = textfold.Code(code)
 	}
 	return lookupLocale(byLocale, code, loc)
 }
@@ -189,7 +189,7 @@ func Region(code choros.RegionCode, loc string) (string, bool) {
 // "G7" -> "Group of Seven"). Other locales return false for those groups.
 func Group(code group.Code, loc string) (string, bool) {
 	if !code.IsValid() {
-		code = group.Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
+		code = textfold.Code(code)
 	}
 	return lookupLocale(groupsByLocale, code, loc)
 }
@@ -200,7 +200,7 @@ func Currency(code currency.Code, loc string) (string, bool) {
 	if name, ok := lookupLocale(currenciesByLocale, code, loc); ok {
 		return name, true
 	}
-	norm := currency.Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
+	norm := textfold.Code(code)
 	if norm == code {
 		return "", false
 	}
@@ -214,7 +214,7 @@ func CurrencySymbol(code currency.Code, loc string) (string, bool) {
 	if sym, ok := lookupLocale(currencySymbolsByLocale, code, loc); ok {
 		return sym, true
 	}
-	norm := currency.Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
+	norm := textfold.Code(code)
 	if norm == code {
 		return "", false
 	}
@@ -308,7 +308,7 @@ func NativeCountry(code choros.Alpha2) (string, bool) {
 	if name, ok := nativeCountries[code]; ok {
 		return name, true
 	}
-	norm := choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(code))))
+	norm := textfold.Code(code)
 	if norm == code {
 		return "", false
 	}

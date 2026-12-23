@@ -239,7 +239,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 		for _, c := range countries {
 			norm := c
 			if !norm.IsValid() {
-				norm = choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(c))))
+				norm = textfold.Code(c)
 			}
 			if norm.IsValid() && !slices.Contains(filter, norm) {
 				filter = append(filter, norm)

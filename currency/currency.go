@@ -36,15 +36,12 @@ func lookupIndex(code Code) (int, bool) {
 	if idx, ok := byCode[code]; ok {
 		return idx, true
 	}
-	idx, ok := byCode[Code(textfold.UpperASCII(strings.TrimSpace(string(code))))]
+	idx, ok := byCode[textfold.Code(code)]
 	return idx, ok
 }
 
 func normCountry(country choros.Alpha2) choros.Alpha2 {
-	if _, ok := byCountry[country]; ok {
-		return country
-	}
-	return choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
+	return textfold.CodeIn(country, byCountry)
 }
 
 // IsValid reports whether code is a recognized canonical ISO 4217 currency code
@@ -123,7 +120,7 @@ func HistoricalByCountry(country choros.Alpha2) []HistoricalEntry {
 	if list, ok := historicalByCountry[country]; ok {
 		return slices.Clone(list)
 	}
-	return slices.Clone(historicalByCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))])
+	return slices.Clone(historicalByCountry[textfold.Code(country)])
 }
 
 // All returns a deep-copied slice of all ISO 4217 currencies.

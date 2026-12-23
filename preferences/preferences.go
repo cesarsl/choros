@@ -11,7 +11,6 @@ package preferences
 import (
 	"iter"
 	"slices"
-	"strings"
 	"time"
 
 	"github.com/tabularium-orbis/choros"
@@ -105,7 +104,7 @@ type Preferences struct {
 func ByCountry(country choros.Alpha2) (Preferences, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[textfold.Code(country)]
 		if !ok {
 			return Preferences{}, false
 		}

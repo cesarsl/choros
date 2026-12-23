@@ -54,7 +54,7 @@ func (a Alpha2) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (a *Alpha2) UnmarshalText(text []byte) error {
-	candidate := Alpha2(textfold.UpperASCII(strings.TrimSpace(string(text))))
+	candidate := Alpha2(textfold.Code(string(text)))
 	if !candidate.IsValid() {
 		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-2 code %q", string(text))
 	}
@@ -110,7 +110,7 @@ func (a Alpha3) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (a *Alpha3) UnmarshalText(text []byte) error {
-	candidate := Alpha3(textfold.UpperASCII(strings.TrimSpace(string(text))))
+	candidate := Alpha3(textfold.Code(string(text)))
 	if !candidate.IsValid() {
 		return fmt.Errorf("choros: invalid ISO 3166-1 alpha-3 code %q", string(text))
 	}
@@ -346,7 +346,7 @@ func (c CurrencyCode) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with format validation.
 func (c *CurrencyCode) UnmarshalText(text []byte) error {
-	candidate := CurrencyCode(textfold.UpperASCII(strings.TrimSpace(string(text))))
+	candidate := CurrencyCode(textfold.Code(string(text)))
 	if !candidate.IsValidFormat() {
 		return fmt.Errorf("choros: invalid ISO 4217 currency code %q", string(text))
 	}

@@ -7,7 +7,6 @@ import (
 	"fmt"
 	"iter"
 	"slices"
-	"strings"
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/codec"
@@ -38,7 +37,7 @@ func (h Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (h *Code) UnmarshalText(text []byte) error {
-	candidate := Code(textfold.UpperASCII(strings.TrimSpace(string(text))))
+	candidate := Code(textfold.Code(string(text)))
 	if !candidate.IsValid() {
 		return fmt.Errorf("historic: invalid ISO 3166-3 code %q", string(text))
 	}
@@ -91,7 +90,7 @@ func cloneHistoric(h Country) Country {
 func ByCode(code Code) (Country, bool) {
 	idx, ok := byCode[code]
 	if !ok {
-		idx, ok = byCode[Code(textfold.UpperASCII(strings.TrimSpace(string(code))))]
+		idx, ok = byCode[textfold.Code(code)]
 		if !ok {
 			return Country{}, false
 		}
@@ -102,7 +101,7 @@ func ByCode(code Code) (Country, bool) {
 // ByFormerAlpha2 returns all historic countries that formerly held the given alpha-2 code
 // (for example, "CS" returns both Czechoslovakia CSHH and Serbia and Montenegro CSXX).
 func ByFormerAlpha2(code string) []Country {
-	key := textfold.UpperASCII(strings.TrimSpace(code))
+	key := textfold.Code(code)
 	codes := byFormerAlpha2[key]
 	if len(codes) == 0 {
 		return nil
@@ -118,7 +117,7 @@ func ByFormerAlpha2(code string) []Country {
 func BySuccessor(code choros.Alpha2) []Country {
 	codes, ok := bySuccessor[code]
 	if !ok {
-		codes = bySuccessor[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(code))))]
+		codes = bySuccessor[textfold.Code(code)]
 	}
 	if len(codes) == 0 {
 		return nil

@@ -250,7 +250,7 @@ func FromWindows(name string, territory ...choros.Alpha2) (ID, bool) {
 		}
 	}
 	if len(territory) > 0 {
-		cc := textfold.UpperASCII(strings.TrimSpace(string(territory[0])))
+		cc := string(textfold.Code(territory[0]))
 		if cc != "" {
 			if id, ok := windowsTerritoryToIANA[winName+"|"+cc]; ok {
 				return id, true
@@ -307,7 +307,7 @@ func Nearest(coords choros.Coordinates) (Zone, float64) {
 func ByCountry(country choros.Alpha2) []Zone {
 	ids, ok := byCountry[country]
 	if !ok {
-		ids = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+		ids = byCountry[textfold.Code(country)]
 	}
 	if len(ids) == 0 {
 		return nil

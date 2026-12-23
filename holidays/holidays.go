@@ -111,7 +111,7 @@ type Calendar struct {
 func ForCountry(country choros.Alpha2) Calendar {
 	c := country
 	if !c.IsValid() {
-		c = choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))
+		c = textfold.Code(country)
 		if !c.IsValid() {
 			return Calendar{label: strings.TrimSpace(string(country))}
 		}
@@ -124,7 +124,7 @@ func ForCountry(country choros.Alpha2) Calendar {
 func ForSubdivision(region subdivision.Code) Calendar {
 	r := region
 	if !r.IsValid() {
-		r = subdivision.Code(textfold.UpperASCII(strings.TrimSpace(string(region))))
+		r = textfold.Code(region)
 		if !r.IsValid() {
 			return Calendar{label: strings.TrimSpace(string(region))}
 		}

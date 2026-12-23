@@ -39,7 +39,7 @@ func (g Code) MarshalText() ([]byte, error) {
 
 // UnmarshalText implements encoding.TextUnmarshaler with validation.
 func (g *Code) UnmarshalText(text []byte) error {
-	candidate := Code(textfold.UpperASCII(strings.TrimSpace(string(text))))
+	candidate := Code(textfold.Code(string(text)))
 	if !candidate.IsValid() {
 		return fmt.Errorf("group: invalid group code %q", string(text))
 	}
@@ -99,7 +99,7 @@ func cloneGroup(g Group) Group {
 func ByCode(code Code) (Group, bool) {
 	idx, ok := byCode[code]
 	if !ok {
-		norm := Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
+		norm := textfold.Code(code)
 		idx, ok = byCode[norm]
 		if !ok {
 			return Group{}, false
@@ -136,7 +136,7 @@ func MemberCountries(code Code) []choros.Country {
 func IsMember(country choros.Alpha2, code Code) bool {
 	set, ok := memberSet[code]
 	if !ok {
-		norm := Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
+		norm := textfold.Code(code)
 		set, ok = memberSet[norm]
 		if !ok {
 			return false
@@ -145,14 +145,14 @@ func IsMember(country choros.Alpha2, code Code) bool {
 	if set[country] {
 		return true
 	}
-	return set[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+	return set[textfold.Code(country)]
 }
 
 // ByCountry returns all groups to which the given country belongs.
 func ByCountry(country choros.Alpha2) []Group {
 	codes, ok := byCountry[country]
 	if !ok {
-		codes = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+		codes = byCountry[textfold.Code(country)]
 	}
 	if len(codes) == 0 {
 		return nil

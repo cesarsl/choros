@@ -64,7 +64,7 @@ func cloneInfo(info Info) Info {
 func lookupInfo(country choros.Alpha2) (Info, bool) {
 	idx, ok := byCountry[country]
 	if !ok {
-		idx, ok = byCountry[choros.Alpha2(textfold.UpperASCII(strings.TrimSpace(string(country))))]
+		idx, ok = byCountry[textfold.Code(country)]
 		if !ok {
 			return Info{}, false
 		}
