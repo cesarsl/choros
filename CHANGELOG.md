@@ -9,6 +9,9 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - Holiday calendars for Cyprus (`CY`), from the Central Bank of Cyprus schedules, and Malta (`MT`), under Cap. 252, for 2026–2030.
 - Holiday calendars for Switzerland (`CH`) and its 26 cantons for 2026–2030, from the SECO table of days treated like Sundays. The catalog now covers 40 countries and 105 subdivisions.
 
+### Changed
+- Holiday calendars are static sorted tables, so programs that import `holidays` no longer build them at startup. Startup allocations drop from 0.66 MB to 0.02 MB.
+
 ## [v1.20261223.1] - 2026-12-23
 
 ### Changed

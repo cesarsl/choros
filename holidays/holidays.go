@@ -77,6 +77,39 @@ type entry struct {
 	status       Status
 }
 
+// yearEntries and areaCalendar hold the generated calendars as static slices,
+// which need no allocation during package initialization.
+type yearEntries struct {
+	year    int
+	entries []entry
+}
+
+type areaCalendar struct {
+	area  string
+	years []yearEntries
+}
+
+func yearsFor(area string) []yearEntries {
+	i, ok := slices.BinarySearchFunc(calendars, area, func(c areaCalendar, area string) int {
+		return strings.Compare(c.area, area)
+	})
+	if !ok {
+		return nil
+	}
+	return calendars[i].years
+}
+
+func entriesFor(area string, year int) []entry {
+	years := yearsFor(area)
+	i, ok := slices.BinarySearchFunc(years, year, func(y yearEntries, year int) int {
+		return cmp.Compare(y.year, year)
+	})
+	if !ok {
+		return nil
+	}
+	return years[i].entries
+}
+
 func (e entry) holiday(year int, region subdivision.Code) Holiday {
 	s := sources[e.source]
 	status := e.status
@@ -144,15 +177,14 @@ func (c Calendar) Coverage() []int {
 	if c.area == "" {
 		return nil
 	}
-	byYear := calendars[c.area]
+	byYear := yearsFor(c.area)
 	if len(byYear) == 0 {
 		return nil
 	}
-	years := make([]int, 0, len(byYear))
-	for year := range byYear {
-		years = append(years, year)
+	years := make([]int, len(byYear))
+	for i, y := range byYear {
+		years[i] = y.year
 	}
-	slices.Sort(years)
 	return years
 }
 
@@ -164,8 +196,8 @@ func (c Calendar) Sources() []Source {
 	}
 	seen := map[Source]bool{}
 	var out []Source
-	for _, entries := range calendars[c.area] {
-		for _, e := range entries {
+	for _, y := range yearsFor(c.area) {
+		for _, e := range y.entries {
 			if s, ok := sources[e.source]; ok && !seen[s] {
 				seen[s] = true
 				out = append(out, s)
@@ -182,7 +214,7 @@ func (c Calendar) Holidays(year int) []Holiday {
 	if c.area == "" {
 		return nil
 	}
-	entries := calendars[c.area][year]
+	entries := entriesFor(c.area, year)
 	if len(entries) == 0 {
 		return nil
 	}
@@ -200,7 +232,7 @@ func (c Calendar) IsHoliday(t time.Time) bool {
 		return false
 	}
 	year, month, day := t.Date()
-	for _, e := range calendars[c.area][year] {
+	for _, e := range entriesFor(c.area, year) {
 		if e.month == month && e.day == day && e.kind != Optional {
 			return true
 		}
@@ -220,7 +252,7 @@ func (c Calendar) HolidayOn(t time.Time) (Holiday, bool) {
 		return Holiday{}, false
 	}
 	year, month, day := t.Date()
-	for _, e := range calendars[c.area][year] {
+	for _, e := range entriesFor(c.area, year) {
 		if e.month == month && e.day == day {
 			return e.holiday(year, c.region), true
 		}
@@ -236,7 +268,7 @@ func (c Calendar) NextHoliday(t time.Time) (Holiday, bool) {
 	}
 	year, month, day := t.Date()
 	for {
-		entries := calendars[c.area][year]
+		entries := entriesFor(c.area, year)
 		if len(entries) == 0 {
 			return Holiday{}, false
 		}
@@ -260,12 +292,11 @@ func sortSources(out []Source) {
 // holiday calendar coverage in ascending order.
 func SupportedCountries() []choros.Alpha2 {
 	var out []choros.Alpha2
-	for area := range calendars {
-		if !strings.Contains(area, "-") {
-			out = append(out, choros.Alpha2(area))
+	for _, c := range calendars {
+		if !strings.Contains(c.area, "-") {
+			out = append(out, choros.Alpha2(c.area))
 		}
 	}
-	slices.Sort(out)
 	return out
 }
 
@@ -273,12 +304,11 @@ func SupportedCountries() []choros.Alpha2 {
 // holiday calendar coverage in ascending order.
 func SupportedSubdivisions() []subdivision.Code {
 	var out []subdivision.Code
-	for area := range calendars {
-		if strings.Contains(area, "-") {
-			out = append(out, subdivision.Code(area))
+	for _, c := range calendars {
+		if strings.Contains(c.area, "-") {
+			out = append(out, subdivision.Code(c.area))
 		}
 	}
-	slices.Sort(out)
 	return out
 }
 
