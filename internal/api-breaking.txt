@@ -1,0 +1,3 @@
+# Accepted breaking API changes since the latest release, one per line.
+# Copy the exact line that "sh internal/api.sh --check" prints, without the
+# leading "-". Remove entries after the release that contains the change.
