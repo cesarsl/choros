@@ -83,3 +83,18 @@ func ExampleForCountry() {
 	// Output:
 	// 2026-09-24
 }
+
+func ExampleBetween() {
+	start := time.Date(2026, time.December, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2027, time.January, 31, 0, 0, 0, 0, time.UTC)
+	entries, err := holidays.Between(choros.DE, start, end)
+	if err == nil {
+		for _, h := range entries {
+			fmt.Println(h.Date.Format(time.DateOnly), h.EnglishName())
+		}
+	}
+	// Output:
+	// 2026-12-25 Christmas Day
+	// 2026-12-26 Second Day of Christmas
+	// 2027-01-01 New Year's Day
+}

@@ -14,7 +14,9 @@ import (
 // Code is an alias for choros.CurrencyCode representing an ISO 4217 3-letter currency code.
 type Code = choros.CurrencyCode
 
-// Currency represents an ISO 4217 currency.
+// Currency represents an ISO 4217 currency. MinorUnits is the number of decimal
+// places from CLDR where available. It can differ from the ISO 4217 minor unit:
+// HUF has 0 here, so an amount of 100 means 100 forints.
 type Currency struct {
 	Code       Code            `json:"code"`
 	Numeric    string          `json:"numeric"`

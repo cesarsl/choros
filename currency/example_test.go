@@ -42,3 +42,13 @@ func ExampleFormatMinorWithSymbol() {
 	// Output:
 	// US$ 1.234,56
 }
+
+func ExampleRoundCash() {
+	total, ok := currency.RoundCash(1997, currency.CHF)
+	if ok {
+		s, _ := currency.FormatMinorWithSymbol(total, currency.CHF, choros.CH, "CHF")
+		fmt.Println(s)
+	}
+	// Output:
+	// CHF 19.95
+}

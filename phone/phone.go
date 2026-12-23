@@ -5,7 +5,7 @@
 // Use [Parse] for input with a default country and [ParseE164] for
 // international numbers beginning with "+". When several territories
 // share a calling code, [ParseE164Candidates] returns plausible matches
-// in preference order.
+// in preference order. [ParseWithExtension] also reads extensions and "tel:" URIs.
 package phone
 
 import (

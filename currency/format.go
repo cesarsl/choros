@@ -11,7 +11,7 @@ import (
 )
 
 // FormatMinor formats an integer amount in the currency's minor units (e.g. cents for USD/BRL,
-// yen for JPY, fils for BHD) using the currency's ISO 4217 MinorUnits & Symbol and the
+// yen for JPY, fils for BHD) using the currency's MinorUnits & Symbol and the
 // country's CLDR standard currency pattern and separators for Latin digits.
 // Pattern spacing uses ordinary spaces. Unknown countries use English defaults.
 //

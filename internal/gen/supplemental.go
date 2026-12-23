@@ -61,7 +61,7 @@ type currencyMeta struct {
 	MinorUnits int
 }
 
-// currencyExtras provides ISO 4217 minor units (defaulting to 2 when omitted) and symbols.
+// currencyExtras provides symbols, and minor units for currencies without CLDR digits.
 var currencyExtras = map[string]currencyMeta{
 	"AED": {"د.إ", 2}, "AFN": {"؋", 2}, "ALL": {"L", 2}, "AMD": {"֏", 2},
 	"ANG": {"ƒ", 2}, "AOA": {"Kz", 2}, "ARS": {"$", 2}, "AUD": {"A$", 2},
