@@ -10,6 +10,10 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - `names.Group`, `GroupByName` and `GroupByAnyName` return English catalog names for groups without a CLDR name, such as "Group of Seven" for `G7`, in English locales. CLDR names still take precedence, and other locales still cover only EU, EZ and UN.
 - `timezone.ByCountry("XK")` returns Europe/Belgrade for Kosovo. zone1970.tab omits XK, so the generator adds it as a documented supplement.
 
+### Changed
+- Name catalogs are static sorted tables, so programs no longer rebuild them at startup. Startup allocations for `names.Country` drop from 1.11 MB to 0.05 MB, and for `search.Timezones` from 1.47 MB to 0.07 MB. Single lookups take tens of nanoseconds longer.
+- `search.Groups` uses labels prepared by the generator, so its first query no longer builds an index. That query allocates 608 bytes instead of 34 KB.
+
 ### Fixed
 - `names.TimezoneCity` returns a city for catalog zones whose CLDR exemplar city is omitted, such as Vienna, Sydney and Toronto, in every bundled locale. The city comes from the zone ID, and reverse lookups find it. Explicit CLDR names still take precedence.
 - `timezone.ID` text, JSON and SQL decoding wrap `timezone.ErrUnknownZone` for unknown zones, without repeating the "timezone:" prefix. The receiver is left unchanged.

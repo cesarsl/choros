@@ -3,6 +3,8 @@ package search
 import (
 	"testing"
 	"unicode/utf8"
+
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // Compare the filter against exhaustive ranking, including mask collisions,
@@ -18,7 +20,7 @@ func FuzzMatcher(f *testing.F) {
 		f.Add(pair[0], pair[1])
 	}
 	f.Fuzz(func(t *testing.T, rawQuery, rawLabel string) {
-		q, s := normalize(rawQuery), normalize(rawLabel)
+		q, s := textfold.Words(rawQuery), textfold.Words(rawLabel)
 		if q == "" || s == "" {
 			return
 		}

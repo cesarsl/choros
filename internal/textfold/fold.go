@@ -160,3 +160,22 @@ func TitleCaseASCII(s string) string {
 	}
 	return strings.ToUpper(s[:1]) + strings.ToLower(s[1:])
 }
+
+// Words folds s and joins its runs of letters and numbers with single spaces.
+// Search compares queries and labels in this form.
+func Words(s string) string {
+	return strings.Join(strings.FieldsFunc(Fold(s), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
+	}), " ")
+}
+
+// RuneMask returns a 64-bit set of the runes in s, used to skip labels that cannot
+// match. A missing rune rules out a substring match, and a single edit can remove at
+// most one distinct query rune. Collisions only cause extra rank checks.
+func RuneMask(s string) uint64 {
+	var mask uint64
+	for _, r := range s {
+		mask |= 1 << (r & 63)
+	}
+	return mask
+}

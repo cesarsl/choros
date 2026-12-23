@@ -217,7 +217,7 @@ func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
 	}
 	pkgs := []string{
 		"address", "currency", "geo", "group", "historic", "holidays",
-		"locale", "names", "phone", "preferences", "subdivision", "timezone", "travel",
+		"locale", "names", "phone", "preferences", "search", "subdivision", "timezone", "travel",
 	}
 	for _, pkg := range pkgs {
 		if err := os.MkdirAll(filepath.Join(outRoot, pkg), 0o755); err != nil {
@@ -248,6 +248,7 @@ func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
 		"names/data_gen.go",
 		"phone/data_gen.go",
 		"preferences/data_gen.go",
+		"search/data_gen.go",
 		"subdivision/data_gen.go",
 		"timezone/data_gen.go",
 		"travel/data_gen.go",
