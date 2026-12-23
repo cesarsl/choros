@@ -11,6 +11,9 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 - `phone.ParseWithExtension` reads extensions and RFC 3966 `tel:` URIs, and `Number.RFC3966` writes them. `Parse` still rejects extensions.
 - Holiday calendars for Cyprus (`CY`), from the Central Bank of Cyprus schedules, and Malta (`MT`), under Cap. 252, for 2026–2030. The catalog now covers 39 countries and 79 subdivisions.
 
+### Changed
+- Choros-authored code is now licensed under Apache-2.0 instead of MIT, with a `NOTICE` file. Releases up to `v1.20261223.1` remain available under MIT. Bundled data keeps its [upstream terms](docs/data-licenses.md).
+
 ### Fixed
 - Documentation for `currency.Currency.MinorUnits` states that it follows CLDR, which can differ from ISO 4217. The values are unchanged.
 
