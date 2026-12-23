@@ -5,6 +5,8 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+## [v1.20261223.1] - 2026-12-23
+
 ### Changed
 - `-fetch-holidays` retries timeouts and server errors. A failed source no longer blocks other countries: that country keeps its previous calendar and the command still exits with an error.
 - `-fetch` and its partial variants retry timeouts and server errors too, so one brief failure no longer cancels the monthly data refresh. CLDR locale files download in parallel, which cuts a full refresh from about 90 to 11 seconds.
