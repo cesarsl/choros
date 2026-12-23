@@ -346,7 +346,7 @@ type genCurrency struct {
 	Countries  []string
 }
 
-func emitCurrencies(path string, currencies []genCurrency, historical map[string][]genHistoricalCurrency) error {
+func emitCurrencies(path string, currencies []genCurrency, historical map[string][]genHistoricalCurrency, cash map[string]int64) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "currency", "github.com/tabularium-orbis/choros")
 
@@ -389,6 +389,15 @@ func emitCurrencies(path string, currencies []genCurrency, historical map[string
 	buf.WriteString("}\n\n")
 
 	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
+
+	buf.WriteString("// cashIncrements holds CLDR cash steps above one minor unit.\n")
+	buf.WriteString("var cashIncrements = map[Code]int64{\n")
+	for _, code := range sortedMapKeys(cash) {
+		if _, ok := idxCode[code]; ok {
+			fmt.Fprintf(&buf, "\t%q: %d,\n", code, cash[code])
+		}
+	}
+	buf.WriteString("}\n\n")
 
 	buf.WriteString("var byNumeric = map[string]Code{\n")
 	for _, k := range sortedMapKeys(byNumeric) {
