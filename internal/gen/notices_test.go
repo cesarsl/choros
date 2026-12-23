@@ -55,6 +55,8 @@ func TestHolidayNoticePartialFailure(t *testing.T) {
 			return response(200, "unexpected layout", r), nil
 		case "data.gov.sg":
 			return response(200, "Public Holidays for 2099", r), nil
+		case "pesquisa.in.gov.br":
+			return response(200, "Edição nr 248 de 30/12/2026 - Pág. 59", r), nil
 		default:
 			t.Fatalf("unexpected URL %s", r.URL)
 			return nil, nil
@@ -66,7 +68,7 @@ func TestHolidayNoticePartialFailure(t *testing.T) {
 		t.Fatalf("expected both index errors, got %v", err)
 	}
 	got := out.String()
-	if strings.Contains(got, "678388627") || !strings.Contains(got, "portaria-mgi-n-123") || strings.Count(got, "2099") != 2 {
+	if strings.Contains(got, "678388627") || !strings.Contains(got, "portaria-mgi-n-123") || !strings.Contains(got, "for 2027 in the official gazette: Edição nr 248") || strings.Count(got, "2099") != 2 {
 		t.Fatalf("unexpected notices %q", got)
 	}
 }

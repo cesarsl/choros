@@ -5,6 +5,10 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+### Changed
+- `-fetch-holidays` retries timeouts and server errors. A failed source no longer blocks other countries: that country keeps its previous calendar and the command still exits with an error.
+- `-check-holiday-notices` also searches Brazil's official gazette for the next holiday ordinance.
+
 ## [v1.20261223.0] - 2026-12-23
 
 ### Added

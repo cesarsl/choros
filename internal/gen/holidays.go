@@ -6,9 +6,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
+	"errors"
 	"fmt"
 	"html"
-	"io"
 	"maps"
 	"net/http"
 	"os"
@@ -553,25 +553,34 @@ func decodeCalendar(country string, data []byte) ([]event, error) {
 
 func calendarFile(country string) string { return "holidays_" + strings.ToLower(country) + ".csv" }
 
+// partialRefreshError reports countries that kept their previous calendar while
+// the others were refreshed.
+type partialRefreshError struct{ err error }
+
+func (e *partialRefreshError) Error() string {
+	return "holiday calendars not refreshed:\n" + e.err.Error()
+}
+
+func (e *partialRefreshError) Unwrap() error { return e.err }
+
+// fetchCalendars refreshes each country on its own, so a failed source leaves only
+// that country's previous calendar in place. It returns a partialRefreshError when
+// some countries fail, and a plain error when none could be refreshed.
 func fetchCalendars(dir string, client *http.Client) error {
+	pages := make(map[string]pageRequest, len(calendarSources))
+	for id, source := range calendarSources {
+		pages[id] = pageRequest{url: source.url}
+	}
 	inputs := map[string][]byte{}
-	for _, id := range sortedMapKeys(calendarSources) {
-		resp, err := client.Get(calendarSources[id].url)
-		if err != nil {
-			return err
+	failed := map[string][]error{}
+	results := fetchPages(client, pages)
+	for _, id := range sortedMapKeys(results) {
+		if err := results[id].err; err != nil {
+			country := calendarSources[id].country
+			failed[country] = append(failed[country], fmt.Errorf("%s: %s: %w", country, id, err))
+			continue
 		}
-		data, err := io.ReadAll(io.LimitReader(resp.Body, (8<<20)+1))
-		resp.Body.Close()
-		if err != nil {
-			return err
-		}
-		if len(data) > 8<<20 {
-			return fmt.Errorf("%s: oversized calendar response", id)
-		}
-		if resp.StatusCode != http.StatusOK {
-			return fmt.Errorf("%s: %s", id, resp.Status)
-		}
-		inputs[id] = data
+		inputs[id] = results[id].data
 	}
 	adapters := map[string]func() ([]event, error){
 		"GB": func() ([]event, error) { return parseBritain(inputs["GOV.UK"]) },
@@ -603,22 +612,32 @@ func fetchCalendars(dir string, client *http.Client) error {
 		"US": func() ([]event, error) { return parseOPM(inputs["OPM"]) },
 	}
 	pending := map[string][]byte{}
-	for country, parse := range adapters {
-		events, err := parse()
-		if err != nil {
-			return fmt.Errorf("%s: %w", country, err)
+	var errs []error
+	for _, country := range sortedMapKeys(adapters) {
+		if len(failed[country]) > 0 {
+			errs = append(errs, failed[country]...)
+			continue
 		}
 		path := filepath.Join(dir, calendarFile(country))
-		data, err := refreshCalendar(path, country, events)
-		if err != nil {
-			return err
+		events, err := adapters[country]()
+		if err == nil {
+			pending[path], err = refreshCalendar(path, country, events)
 		}
-		pending[path] = data
+		if err != nil {
+			delete(pending, path)
+			errs = append(errs, fmt.Errorf("%s: %w", country, err))
+		}
+	}
+	if len(pending) == 0 {
+		return errors.Join(errs...)
 	}
 	for path, data := range pending {
 		if err := os.WriteFile(path, data, 0644); err != nil {
 			return err
 		}
+	}
+	if len(errs) > 0 {
+		return &partialRefreshError{errors.Join(errs...)}
 	}
 	return nil
 }

@@ -34,17 +34,37 @@ jobs:
             cat "$RUNNER_TEMP/notices.txt" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Refresh official calendars and validate snapshots
+        id: refresh
         run: |
-          go run ./internal/gen -fetch-holidays -verify
+          # A failed source keeps only its own country's previous calendar.
+          if ! go run ./internal/gen -fetch-holidays -verify 2> "$RUNNER_TEMP/refresh-errors.txt"; then
+            echo "incomplete=true" >> "$GITHUB_OUTPUT"
+            echo "::warning::Some holiday calendars could not be refreshed. See job summary."
+            { echo "Some calendars were not refreshed:"; echo '```'; cat "$RUNNER_TEMP/refresh-errors.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          cat "$RUNNER_TEMP/refresh-errors.txt" >&2
           go test ./holidays ./internal/gen ./internal/consistency
           git diff --stat -- 'internal/gen/data/holidays_*.csv' >> "$GITHUB_STEP_SUMMARY"
       - name: Prepare weekly review
         id: review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INCOMPLETE: ${{ steps.refresh.outputs.incomplete }}
         run: |
           if [ "$(date -u +%u)" = 1 ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "publish=true" >> "$GITHUB_OUTPUT"
+            publish=true
+            # An incomplete refresh could drop changes from a pull request under review.
+            if [ "$INCOMPLETE" = true ] && [ "$(gh pr list --head chore/update-holidays --state open --json number --jq length)" != 0 ]; then
+              publish=false
+              echo "::warning::Kept the open holiday pull request because the refresh was incomplete."
+            fi
+            echo "publish=$publish" >> "$GITHUB_OUTPUT"
           fi
           {
+            if [ "$INCOMPLETE" = true ]; then
+              echo "**Some calendars could not be refreshed and keep their previous dates. See the workflow run.**"
+              echo
+            fi
             echo "Review official holiday additions, removals and changed observances."
             echo
             echo ' ```diff'
@@ -72,3 +92,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_BRANCH: ${{ steps.pr.outputs.pull-request-branch }}
         run: gh workflow run ci.yml --ref "$PR_BRANCH"
+      - name: Report incomplete refresh
+        if: steps.refresh.outputs.incomplete == 'true'
+        run: |
+          echo "::error::Some holiday calendars could not be refreshed. See job summary."
+          exit 1

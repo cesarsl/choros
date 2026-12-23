@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strconv"
 	"strings"
@@ -80,53 +81,91 @@ func (idx scheduleIndex) check(data []byte, out io.Writer) error {
 	return nil
 }
 
-func noticePage(client *http.Client, url string) ([]byte, error) {
-	r, err := client.Get(url)
-	if err != nil {
-		return nil, err
-	}
-	defer r.Body.Close()
-	if r.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("HTTP status %d", r.StatusCode)
-	}
-	const limit = 16 << 20
-	data, err := io.ReadAll(io.LimitReader(r.Body, limit+1))
-	if len(data) > limit {
-		return nil, errors.New("oversized holiday index")
-	}
-	return data, err
+// brazilReviewedYear is the last calendar in holidays_br.csv.
+const brazilReviewedYear = 2026
+
+const gazetteSearch = "https://pesquisa.in.gov.br/imprensa/core/consulta.action"
+
+// gazetteRequest searches section 1 of the official gazette (DOU) editions of one
+// year for the ordinance that sets a calendar. The ordinances for 2024 to 2026 all
+// use this phrase.
+func gazetteRequest(calendar, edition int) pageRequest {
+	const section1 = "1,1000,1010,1020,515,521,522,531,535,536,523,532"
+	return pageRequest{gazetteSearch, url.Values{
+		"edicao.txtPesquisa":   {fmt.Sprintf(`"ponto facultativo no ano de %d"`, calendar)},
+		"edicao.jornal":        {section1},
+		"edicao.jornal_hidden": {section1},
+		"edicao.fonetica":      {"null"},
+		"edicao.dtInicio":      {"01/01"},
+		"edicao.dtFim":         {"31/12"},
+		"edicao.ano":           {strconv.Itoa(edition)},
+	}}
 }
 
+var gazetteEdition = regexp.MustCompile(`Edição nr \d+ de \d{2}/\d{2}/\d{4} - Pág\. \d+`)
+
+// gazetteEditions returns the edition and page of each search result.
+func gazetteEditions(data []byte) ([]string, error) {
+	editions := gazetteEdition.FindAllString(plainText(data), -1)
+	if len(editions) == 0 && !strings.Contains(string(data), "Nenhum item encontrado") {
+		return nil, errors.New("unexpected gazette search layout")
+	}
+	return editions, nil
+}
+
+func ordinanceIndexURL(year int) string {
+	return fmt.Sprintf("https://www.gov.br/gestao/pt-br/acesso-a-informacao/institucional/atos-normativos/%d/%d-portarias", year, year)
+}
+
+// Brazil has two sources: the MGI ordinance index and the official gazette.
 func checkHolidayNotices(client *http.Client, year int, out io.Writer) error {
-	var errs []error
+	type check struct {
+		page  pageRequest
+		parse func([]byte) error
+	}
+	var checks []check
 	// Check both the year of publication and the prior December.
 	for _, y := range []int{year - 1, year} {
-		url := fmt.Sprintf("https://www.gov.br/gestao/pt-br/acesso-a-informacao/institucional/atos-normativos/%d/%d-portarias", y, y)
-		data, err := noticePage(client, url)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", url, err))
-			continue
-		}
-		notices, err := holidayNotices(data)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", url, err))
-			continue
-		}
-		for _, notice := range notices {
-			// Reviewed documents for the 2025 and 2026 calendars.
-			if strings.HasSuffix(notice, "-626372590") || strings.HasSuffix(notice, "-678388627") || strings.HasSuffix(notice, "-740421653") {
-				continue
+		checks = append(checks, check{pageRequest{url: ordinanceIndexURL(y)}, func(data []byte) error {
+			notices, err := holidayNotices(data)
+			for _, notice := range notices {
+				// Reviewed documents for the 2025 and 2026 calendars.
+				if strings.HasSuffix(notice, "-626372590") || strings.HasSuffix(notice, "-678388627") || strings.HasSuffix(notice, "-740421653") {
+					continue
+				}
+				fmt.Fprintln(out, "- Review Brazilian holiday ordinance", notice)
 			}
-			fmt.Fprintln(out, "- Review Brazilian holiday ordinance", notice)
+			return err
+		}})
+	}
+	for calendar := brazilReviewedYear + 1; calendar <= year+1; calendar++ {
+		for edition := calendar - 1; edition <= min(calendar, year); edition++ {
+			checks = append(checks, check{gazetteRequest(calendar, edition), func(data []byte) error {
+				editions, err := gazetteEditions(data)
+				for _, e := range editions {
+					fmt.Fprintf(out, "- Review Brazilian holiday ordinance for %d in the official gazette: %s <%s>\n", calendar, e, gazetteSearch)
+				}
+				return err
+			}})
 		}
 	}
 	for _, idx := range scheduleIndexes {
-		data, err := noticePage(client, idx.url)
-		if err == nil {
-			err = idx.check(data, out)
+		checks = append(checks, check{pageRequest{url: idx.url}, func(data []byte) error { return idx.check(data, out) }})
+	}
+
+	pages := make(map[string]pageRequest, len(checks))
+	for i, c := range checks {
+		pages[strconv.Itoa(i)] = c.page
+	}
+	results := fetchPages(client, pages)
+	var errs []error
+	for i, c := range checks {
+		r := results[strconv.Itoa(i)]
+		if r.err == nil {
+			r.err = c.parse(r.data)
 		}
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%s: %w", idx.url, err))
+		if r.err != nil {
+			errs = append(errs, fmt.Errorf("%s: %w", c.page.url, r.err))
 		}
 	}
 	return errors.Join(errs...)
