@@ -15,6 +15,14 @@ func ExampleIsHoliday() {
 	// true
 }
 
+func ExampleHolidayOn() {
+	carnival := time.Date(2026, time.February, 16, 0, 0, 0, 0, time.UTC)
+	h, ok := holidays.HolidayOn(choros.BR, carnival)
+	fmt.Println(ok, h.Name, h.Type, holidays.IsHoliday(choros.BR, carnival))
+	// Output:
+	// true Carnaval optional false
+}
+
 func ExampleNextHoliday() {
 	start := time.Date(2026, time.December, 20, 0, 0, 0, 0, time.UTC)
 	if h, ok := holidays.NextHoliday(choros.BR, start); ok {
