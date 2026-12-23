@@ -5,13 +5,15 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+## [v1.20261223.0] - 2026-12-23
+
 ### Added
 - `holidays.HolidayOn` and `Calendar.HolidayOn` return the calendar entry for a date's local day, including optional days. `IsHoliday` still reports only non-optional holidays.
 - `names.Group`, `GroupByName` and `GroupByAnyName` cover the 21 groups that CLDR does not name. English locales use the catalog name, such as "Group of Seven" for `G7`. The 24 non-English locales use 399 reviewed Wikidata labels, and es-419 falls back to es. Gaps return false or fall back along the BCP 47 chain. CLDR names still take precedence for EU, EZ and UN. `search.Groups` also finds the localized labels.
 - `timezone.ByCountry("XK")` returns Europe/Belgrade for Kosovo. zone1970.tab omits XK, so the generator adds it as a documented supplement.
 
 ### Changed
-- Name catalogs are static sorted tables, so programs no longer rebuild them at startup. Startup allocations for `names.Country` drop from 1.11 MB to 0.05 MB, and for `search.Timezones` from 1.47 MB to 0.07 MB. Single lookups take tens of nanoseconds longer.
+- Name catalogs are static sorted tables, so programs no longer rebuild them at startup. Startup allocations for `names.Country` drop from 1.11 MB to 0.05 MB, and for `search.Timezones` from 1.47 MB to 0.07 MB. Single name lookups take about 50 ns longer, and the first `search.Languages` query takes about 42 ms instead of 35 ms.
 - `search.Groups` uses labels prepared by the generator, so its first query no longer builds an index. That query allocates 608 bytes instead of 34 KB.
 
 ### Fixed
