@@ -37,6 +37,19 @@ Use `choros.ByAlpha2` for known country codes. `search.Countries` bypasses the t
 
 An alternative that wrapped generated country reverse maps in lazy builders grew the country search executable by about 440 KiB. The release keeps the generated tables and their existing collision ordering.
 
+## Name catalog storage (2026-12-23)
+
+Name catalogs are generated as sorted static slices instead of map literals, so the program does not build them on the heap during package initialization. This section compares `main` at 543d63e with this change, measured on the same machine. Values are medians from the footprint runs before and after the change.
+
+| Consumer | Init bytes (main → change) | Init time, µs | Binary bytes | Warm time, ns |
+|---|---:|---:|---:|---:|
+| `names.Country("BR", "pt")` | 1,113,688 → 45,456 | 557 → 39 | 2,490,528 → 2,437,280 | 43 → 88 |
+| `names.CountryByName("Brasil", "pt")` | 579,632 → 52,072 | 422 → 43 | 2,588,832 → 2,584,736 | 257 → 311 |
+| `search.Timezones("São Paulo")` | 1,473,232 → 74,984 | 863 → 75 | 2,871,456 → 2,875,552 | 34,387 → 36,361 |
+| `search.Languages("alemao")` | 1,562,680 → 484,888 | 1,115 → 425 | 3,977,376 → 4,038,816 | 90,499 → 88,484 |
+
+Binaries that use these catalogs changed by between -53,248 and +61,440 bytes. Each single name lookup is about 50 ns slower because it uses a binary search instead of a map. In 25 fresh processes, the median first `search.Languages` query rose from about 35 to 42 ms, since building that index checks every language in every locale.
+
 ## Reproduction
 
 From the module root with Python 3 and Go installed, run

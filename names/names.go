@@ -125,17 +125,16 @@ func SupportedLocales() []string {
 	return slices.Clone(supportedLocales)
 }
 
-func lookupLocale[K comparable, V any](table map[string]map[K]V, key K, loc string) (V, bool) {
-	if entries, ok := table[loc]; ok {
-		if v, found := entries[key]; found {
-			return v, true
-		}
+func lookupLocale[K ~string, V any](t localeTable[K, V], key K, loc string) (V, bool) {
+	if v, ok := t.get(loc, key); ok {
+		return v, true
 	}
 	for _, cand := range fallbackChain(loc) {
-		if entries, ok := table[cand]; ok {
-			if v, found := entries[key]; found {
-				return v, true
-			}
+		if cand == loc {
+			continue
+		}
+		if v, ok := t.get(cand, key); ok {
+			return v, true
 		}
 	}
 	var zero V
@@ -149,7 +148,8 @@ func CountryEntry(code choros.Alpha2, loc string) (Entry, bool) {
 	if !code.IsValid() {
 		code = textfold.Code(code)
 	}
-	return lookupLocale(byLocale, code, loc)
+	c, ok := lookupLocale(byLocale, code, loc)
+	return c.entry(), ok
 }
 
 // Country returns the primary localized display name for the given country and BCP 47 locale.
@@ -305,27 +305,25 @@ func Script(code locale.ScriptCode, loc string) (string, bool) {
 // NativeCountry returns the CLDR native endonym for a country in its preferred
 // official language (e.g. "DE" -> "Deutschland", "GR" -> "Ελλάδα", "JP" -> "日本").
 func NativeCountry(code choros.Alpha2) (string, bool) {
-	if name, ok := nativeCountries[code]; ok {
+	if name, ok := nativeCountries.get(code); ok {
 		return name, true
 	}
 	norm := textfold.Code(code)
 	if norm == code {
 		return "", false
 	}
-	name, ok := nativeCountries[norm]
-	return name, ok
+	return nativeCountries.get(norm)
 }
 
 // NativeLanguage returns the CLDR native endonym for an ISO 639 language code
 // (e.g. "de" -> "Deutsch", "el" -> "Ελληνικά", "ja" -> "日本語"). ISO 639-2/3
 // aliases such as "por" are resolved to their canonical code.
 func NativeLanguage(code locale.LanguageCode) (string, bool) {
-	if name, ok := nativeLanguages[code]; ok {
+	if name, ok := nativeLanguages.get(code); ok {
 		return name, true
 	}
 	if l, ok := locale.ByLanguage(code); ok && l.Code != code {
-		name, ok := nativeLanguages[l.Code]
-		return name, ok
+		return nativeLanguages.get(l.Code)
 	}
 	return "", false
 }
@@ -366,48 +364,44 @@ func Tag(tag locale.Tag, loc string) (string, bool) {
 	return base + " (" + strings.Join(qualifiers, ", ") + ")", true
 }
 
-func lookupReverse[K comparable](m map[string]K, key, folded string) (K, bool) {
-	if code, ok := m[key]; ok {
-		return code, true
-	}
-	if folded != key {
-		if code, ok := m[folded]; ok {
-			return code, true
-		}
-	}
-	var zero K
-	return zero, false
-}
-
-func lookupByLocale[K comparable, T any](byLoc map[string]map[string]K, name, loc string, fetch func(K) (T, bool)) (T, bool) {
+func lookupByLocale[K ~string, T any, I localeGetter[K]](idx I, name, loc string, fetch func(K) (T, bool)) (T, bool) {
 	var zero T
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return zero, false
 	}
 	folded := textfold.Fold(key)
-	if m, ok := byLoc[loc]; ok {
-		if code, found := lookupReverse(m, key, folded); found {
-			return fetch(code)
+	find := func(loc string) (K, bool) {
+		code, ok := idx.get(loc, key)
+		if !ok && folded != key {
+			code, ok = idx.get(loc, folded)
 		}
+		return code, ok
+	}
+	if code, ok := find(loc); ok {
+		return fetch(code)
 	}
 	for _, cand := range fallbackChain(loc) {
-		if m, ok := byLoc[cand]; ok {
-			if code, found := lookupReverse(m, key, folded); found {
-				return fetch(code)
-			}
+		if code, ok := find(cand); ok {
+			return fetch(code)
 		}
 	}
 	return zero, false
 }
 
-func lookupByAny[K comparable, T any](m map[string]K, name string, fetch func(K) (T, bool)) (T, bool) {
+func lookupByAny[K ~string, T any, I keyGetter[K]](idx I, name string, fetch func(K) (T, bool)) (T, bool) {
 	var zero T
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return zero, false
 	}
-	if code, found := lookupReverse(m, key, textfold.Fold(key)); found {
+	code, ok := idx.get(key)
+	if !ok {
+		if folded := textfold.Fold(key); folded != key {
+			code, ok = idx.get(folded)
+		}
+	}
+	if ok {
 		return fetch(code)
 	}
 	return zero, false
@@ -420,20 +414,20 @@ func CountryByName(name, loc string) (choros.Country, bool) {
 }
 
 // CountryByAnyName looks up a choros.Country by its localized name across all supported locales
-// or its CLDR native endonym (case- and diacritic-insensitive, Unicode-aware) in O(1) time.
+// or its CLDR native endonym (case- and diacritic-insensitive, Unicode-aware).
 func CountryByAnyName(name string) (choros.Country, bool) {
 	return lookupByAny(byAnyName, name, choros.ByAlpha2)
 }
 
-type reverseIndex[K comparable] struct {
-	byLocale map[string]map[string]K
-	byAny    map[string]K
+type reverseIndex[K ~string] struct {
+	byLocale localeMap[K]
+	byAny    keyMap[K]
 }
 
-func newReverseIndex[K comparable]() reverseIndex[K] {
+func newReverseIndex[K ~string]() reverseIndex[K] {
 	return reverseIndex[K]{
-		byLocale: make(map[string]map[string]K, len(supportedLocales)),
-		byAny:    make(map[string]K),
+		byLocale: make(localeMap[K], len(supportedLocales)),
+		byAny:    make(keyMap[K]),
 	}
 }
 
@@ -448,37 +442,32 @@ func nameKeys(name string) []string {
 
 // indexEntries adds each non-empty name to locIdx and anyIdx. An existing key is
 // replaced only when prefer reports the new code as the better match.
-func indexEntries[K ~string](locIdx, anyIdx map[string]K, entries map[K]string, prefer func(candidate, existing K) bool) {
-	codes := make([]K, 0, len(entries))
-	for code := range entries {
-		codes = append(codes, code)
-	}
-	slices.Sort(codes)
-	insert := func(m map[string]K, k string, code K) {
+func indexEntries[K ~string](locIdx, anyIdx keyMap[K], entries table[K, string], prefer func(candidate, existing K) bool) {
+	insert := func(m keyMap[K], k string, code K) {
 		if existing, exists := m[k]; !exists || prefer(code, existing) {
 			m[k] = code
 		}
 	}
-	for _, code := range codes {
-		name := entries[code]
-		if name == "" {
+	for _, e := range entries {
+		if e.value == "" {
 			continue
 		}
-		for _, k := range nameKeys(name) {
-			insert(locIdx, k, code)
-			insert(anyIdx, k, code)
+		for _, k := range nameKeys(e.value) {
+			insert(locIdx, k, e.key)
+			insert(anyIdx, k, e.key)
 		}
 	}
 }
 
 func buildReverseIndex[K ~string](
-	table map[string]map[K]string,
+	t localeTable[K, string],
 	prefer func(candidate, existing K) bool,
 ) reverseIndex[K] {
 	idx := newReverseIndex[K]()
 	for _, loc := range supportedLocales {
-		locIdx := make(map[string]K, len(table[loc])*2)
-		indexEntries(locIdx, idx.byAny, table[loc], prefer)
+		entries := t.rows(loc)
+		locIdx := make(keyMap[K], len(entries)*2)
+		indexEntries(locIdx, idx.byAny, entries, prefer)
 		idx.byLocale[loc] = locIdx
 	}
 	return idx
@@ -524,10 +513,11 @@ func buildTimezoneCityIndex() reverseIndex[timezone.ID] {
 		return candOK && !existOK
 	}
 	idx := newReverseIndex[timezone.ID]()
-	explicit := make(map[string]map[string]timezone.ID, len(supportedLocales))
+	explicit := make(localeMap[timezone.ID], len(supportedLocales))
 	for _, loc := range supportedLocales {
-		locIdx := make(map[string]timezone.ID, len(timezoneCitiesByLocale[loc])*2)
-		indexEntries(locIdx, idx.byAny, timezoneCitiesByLocale[loc], prefer)
+		cities := timezoneCitiesByLocale.rows(loc)
+		locIdx := make(keyMap[timezone.ID], len(cities)*2)
+		indexEntries(locIdx, idx.byAny, cities, prefer)
 		explicit[loc] = maps.Clone(locIdx)
 		idx.byLocale[loc] = locIdx
 	}
@@ -544,7 +534,7 @@ func buildTimezoneCityIndex() reverseIndex[timezone.ID] {
 	nextZone:
 		for _, id := range ids {
 			for _, cand := range chain {
-				if _, ok := timezoneCitiesByLocale[cand][id]; ok {
+				if _, ok := timezoneCitiesByLocale.get(cand, id); ok {
 					continue nextZone
 				}
 			}

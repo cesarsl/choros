@@ -646,6 +646,33 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string, win 
 	return writeFormattedGo(path, buf.Bytes())
 }
 
+// emitTable writes a names.table literal: rows sorted by key, as its lookups require.
+func emitTable(buf *bytes.Buffer, name, keyType, valueType string, entries map[string]string) {
+	fmt.Fprintf(buf, "var %s = table[%s, %s]{\n", name, keyType, valueType)
+	for _, k := range sortedMapKeys(entries) {
+		fmt.Fprintf(buf, "\t{%q, %q},\n", k, entries[k])
+	}
+	buf.WriteString("}\n\n")
+}
+
+// emitLocaleTable writes a names.localeTable literal with one sorted table per
+// locale that has entries.
+func emitLocaleTable[V any](buf *bytes.Buffer, name, keyType, valueType string, locales []string, byLocale map[string]map[string]V, literal func(V) string) {
+	fmt.Fprintf(buf, "var %s = localeTable[%s, %s]{\n", name, keyType, valueType)
+	for _, loc := range locales {
+		entries := byLocale[loc]
+		if len(entries) == 0 {
+			continue
+		}
+		fmt.Fprintf(buf, "\t{%q, table[%s, %s]{\n", loc, keyType, valueType)
+		for _, k := range sortedMapKeys(entries) {
+			fmt.Fprintf(buf, "\t\t{%q, %s},\n", k, literal(entries[k]))
+		}
+		buf.WriteString("\t}},\n")
+	}
+	buf.WriteString("}\n\n")
+}
+
 func emitNames(path string, locales []string, data genLocalizedNames, parentLocales, aliases map[string]string) error {
 	var buf bytes.Buffer
 	emitHeader(&buf, "names", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/group", "github.com/tabularium-orbis/choros/locale", "github.com/tabularium-orbis/choros/timezone")
@@ -672,193 +699,51 @@ func emitNames(path string, locales []string, data genLocalizedNames, parentLoca
 	}
 	buf.WriteString("}\n\n")
 
+	quote := func(v string) string { return fmt.Sprintf("%q", v) }
+	emitLocaleTable(&buf, "byLocale", "choros.Alpha2", "countryName", sortedLocales, data.Countries, func(e genNameEntry) string {
+		if e.Short == "" && e.Variant == "" {
+			return fmt.Sprintf("countryName{%q, nil}", e.Name)
+		}
+		return fmt.Sprintf("countryName{%q, &altNames{%q, %q}}", e.Name, e.Short, e.Variant)
+	})
+
+	// The first code in sorted order keeps a name shared by several countries.
 	byLocaleName := make(map[string]map[string]string, len(sortedLocales))
 	byAnyName := make(map[string]string)
-
-	buf.WriteString("var byLocale = map[string]map[choros.Alpha2]Entry{\n")
+	index := func(m map[string]string, name, code string) {
+		for _, k := range []string{strings.ToLower(name), textfold.Fold(name)} {
+			if _, exists := m[k]; !exists && k != "" {
+				m[k] = code
+			}
+		}
+	}
 	for _, loc := range sortedLocales {
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
 		perCountry := data.Countries[loc]
 		idx := make(map[string]string, len(perCountry)*2)
 		for _, a2 := range sortedMapKeys(perCountry) {
 			e := perCountry[a2]
-			fmt.Fprintf(&buf, "\t\t%q: {Name: %q", a2, e.Name)
-			if e.Short != "" {
-				fmt.Fprintf(&buf, ", Short: %q", e.Short)
-			}
-			if e.Variant != "" {
-				fmt.Fprintf(&buf, ", Variant: %q", e.Variant)
-			}
-			buf.WriteString("},\n")
-
-			for _, candidate := range []string{e.Name, e.Short, e.Variant} {
-				if candidate == "" {
-					continue
-				}
-				k := strings.ToLower(candidate)
-				if _, exists := idx[k]; !exists {
-					idx[k] = a2
-				}
-				if _, exists := byAnyName[k]; !exists {
-					byAnyName[k] = a2
-				}
-				if folded := textfold.Fold(candidate); folded != "" && folded != k {
-					if _, exists := idx[folded]; !exists {
-						idx[folded] = a2
-					}
-					if _, exists := byAnyName[folded]; !exists {
-						byAnyName[folded] = a2
-					}
-				}
+			for _, name := range []string{e.Name, e.Short, e.Variant} {
+				index(idx, name, a2)
+				index(byAnyName, name, a2)
 			}
 		}
-		buf.WriteString("},\n")
 		byLocaleName[loc] = idx
 	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var byLocaleName = map[string]map[string]choros.Alpha2{\n")
-	for _, loc := range sortedLocales {
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		idx := byLocaleName[loc]
-		for _, k := range sortedMapKeys(idx) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", k, idx[k])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
 	for _, a2 := range sortedMapKeys(data.NativeCountries) {
-		native := data.NativeCountries[a2]
-		if native == "" {
-			continue
-		}
-		k := strings.ToLower(native)
-		if _, exists := byAnyName[k]; !exists {
-			byAnyName[k] = a2
-		}
-		if folded := textfold.Fold(native); folded != "" && folded != k {
-			if _, exists := byAnyName[folded]; !exists {
-				byAnyName[folded] = a2
-			}
-		}
+		index(byAnyName, data.NativeCountries[a2], a2)
 	}
+	emitLocaleTable(&buf, "byLocaleName", "string", "choros.Alpha2", sortedLocales, byLocaleName, quote)
+	emitTable(&buf, "byAnyName", "string", "choros.Alpha2", byAnyName)
 
-	buf.WriteString("var byAnyName = map[string]choros.Alpha2{\n")
-	for _, k := range sortedMapKeys(byAnyName) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byAnyName[k])
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var regionsByLocale = map[string]map[choros.RegionCode]string{\n")
-	for _, loc := range sortedLocales {
-		perReg := data.Regions[loc]
-		if len(perReg) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, r := range sortedMapKeys(perReg) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", r, perReg[r])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var groupsByLocale = map[string]map[group.Code]string{\n")
-	for _, loc := range sortedLocales {
-		perGrp := data.Groups[loc]
-		if len(perGrp) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, g := range sortedMapKeys(perGrp) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", g, perGrp[g])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var currenciesByLocale = map[string]map[choros.CurrencyCode]string{\n")
-	for _, loc := range sortedLocales {
-		perCur := data.Currencies[loc]
-		if len(perCur) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, code := range sortedMapKeys(perCur) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perCur[code])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var currencySymbolsByLocale = map[string]map[choros.CurrencyCode]string{\n")
-	for _, loc := range sortedLocales {
-		perSym := data.CurrencySymbols[loc]
-		if len(perSym) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, code := range sortedMapKeys(perSym) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perSym[code])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var timezoneCitiesByLocale = map[string]map[timezone.ID]string{\n")
-	for _, loc := range sortedLocales {
-		perTZ := data.TimezoneCities[loc]
-		if len(perTZ) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, id := range sortedMapKeys(perTZ) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", id, perTZ[id])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var languagesByLocale = map[string]map[choros.LanguageCode]string{\n")
-	for _, loc := range sortedLocales {
-		perLang := data.Languages[loc]
-		if len(perLang) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, code := range sortedMapKeys(perLang) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perLang[code])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var scriptsByLocale = map[string]map[locale.ScriptCode]string{\n")
-	for _, loc := range sortedLocales {
-		perScript := data.Scripts[loc]
-		if len(perScript) == 0 {
-			continue
-		}
-		fmt.Fprintf(&buf, "\t%q: {\n", loc)
-		for _, code := range sortedMapKeys(perScript) {
-			fmt.Fprintf(&buf, "\t\t%q: %q,\n", code, perScript[code])
-		}
-		buf.WriteString("\t},\n")
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var nativeCountries = map[choros.Alpha2]string{\n")
-	for _, code := range sortedMapKeys(data.NativeCountries) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", code, data.NativeCountries[code])
-	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var nativeLanguages = map[choros.LanguageCode]string{\n")
-	for _, code := range sortedMapKeys(data.NativeLanguages) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", code, data.NativeLanguages[code])
-	}
-	buf.WriteString("}\n\n")
+	emitLocaleTable(&buf, "regionsByLocale", "choros.RegionCode", "string", sortedLocales, data.Regions, quote)
+	emitLocaleTable(&buf, "groupsByLocale", "group.Code", "string", sortedLocales, data.Groups, quote)
+	emitLocaleTable(&buf, "currenciesByLocale", "choros.CurrencyCode", "string", sortedLocales, data.Currencies, quote)
+	emitLocaleTable(&buf, "currencySymbolsByLocale", "choros.CurrencyCode", "string", sortedLocales, data.CurrencySymbols, quote)
+	emitLocaleTable(&buf, "timezoneCitiesByLocale", "timezone.ID", "string", sortedLocales, data.TimezoneCities, quote)
+	emitLocaleTable(&buf, "languagesByLocale", "choros.LanguageCode", "string", sortedLocales, data.Languages, quote)
+	emitLocaleTable(&buf, "scriptsByLocale", "locale.ScriptCode", "string", sortedLocales, data.Scripts, quote)
+	emitTable(&buf, "nativeCountries", "choros.Alpha2", "string", data.NativeCountries)
+	emitTable(&buf, "nativeLanguages", "choros.LanguageCode", "string", data.NativeLanguages)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
