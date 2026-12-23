@@ -326,6 +326,11 @@
       "sha256": "b8296b9ef1ece72d813878132c0f17e2c52b26af6004eeb9c37d049b64cd9401",
       "size": 14051
     },
+    "wikidata_group_names.json": {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities",
+      "sha256": "8a32e37d6280acd0e233c4922780e51d9e88c11d2574f90d032d064d33322460",
+      "size": 20609
+    },
     "zone1970.tab": {
       "url": "https://raw.githubusercontent.com/eggert/tz/8ddc342da873577625dd56cc5769dc168fc03907/zone1970.tab",
       "sha256": "5f23781702bf51408ff1581daa109ab3b9257fb433b1554e579d92172892c0cf",

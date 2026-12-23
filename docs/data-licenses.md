@@ -78,6 +78,15 @@ came from [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing) (CC0-1.0)
 Names, selections and review notes are project-authored. The linked pages are
 cited as evidence and are not bundled.
 
+## Wikidata group names
+
+`internal/gen/data/wikidata_group_names.json` holds 399 labels for 21 groups
+that CLDR does not name. Labels cover 23 locales, and es-419 uses its es
+fallback. The labels come from [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing)
+(CC0-1.0), retrieved 2026-12-23. Labels were selected in review but not edited.
+Labels rejected in review are not in the file. Each group records its Wikidata
+item and revision. This file was added after the review dated above.
+
 ## Calculated holiday rules
 
 The holiday generator also contains project-authored recurring and regional

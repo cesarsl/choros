@@ -285,6 +285,9 @@ func TestLanguagesScriptsGroups(t *testing.T) {
 		"Uniao Europeia": "EU",
 		"Eurozone":       "EZ",
 		"Schengn":        "SCHENGEN",
+		"Uniao Africana": "AU",
+		"Nordischer Rat": "NORDIC",
+		"北大西洋条約機構":       "NATO",
 	} {
 		got := search.Groups(q)
 		if len(got) == 0 || string(got[0].Code) != want {

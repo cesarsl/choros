@@ -15,6 +15,10 @@ the locale-by-locale inputs defined in `internal/gen/fetch.go`. The manifest's
 `source_releases` entries provide readable upstream release anchors; the commit
 SHAs remain the exact snapshot identity.
 
+- Note, 2026-12-23: the manifest gained `wikidata_group_names.json` (CC0-1.0
+  Wikidata labels). `-fetch` does not refresh this file, and the counts in this
+  audit do not include it.
+
 - CLDR identifies itself as version 49.0.0, matching the latest published
   [CLDR release](https://cldr.unicode.org/index/downloads).
 - libphonenumber is pinned to commit

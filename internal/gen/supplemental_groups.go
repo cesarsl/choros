@@ -1,5 +1,12 @@
 package main
 
+import (
+	"fmt"
+	"path/filepath"
+	"slices"
+	"strings"
+)
+
 type groupDef struct {
 	Code     string
 	Name     string
@@ -154,4 +161,43 @@ func addEnglishGroupNames(byLocale map[string]map[string]string) {
 			en[g.Code] = g.Name
 		}
 	}
+}
+
+const (
+	wikidataGroupNamesFile = "wikidata_group_names.json"
+	wikidataGroupNamesURL  = "https://www.wikidata.org/w/api.php?action=wbgetentities"
+)
+
+// addWikidataGroupNames fills in reviewed Wikidata labels (CC0-1.0) for groups
+// without a CLDR name. Existing CLDR names take precedence. The snapshot leaves
+// out labels rejected in review, so it is not refreshed by -fetch.
+func addWikidataGroupNames(dataDir string, locales []string, byLocale map[string]map[string]string) error {
+	var snapshot struct {
+		Groups map[string]struct {
+			Labels map[string]string `json:"labels"`
+		} `json:"groups"`
+	}
+	if err := readJSONFile(filepath.Join(dataDir, wikidataGroupNamesFile), &snapshot); err != nil {
+		return err
+	}
+	for code, g := range snapshot.Groups {
+		if !slices.ContainsFunc(curatedGroups, func(def groupDef) bool { return def.Code == code }) {
+			return fmt.Errorf("%s: unknown group %q", wikidataGroupNamesFile, code)
+		}
+		for loc, label := range g.Labels {
+			if !slices.Contains(locales, loc) {
+				return fmt.Errorf("%s: %s: unsupported locale %q", wikidataGroupNamesFile, code, loc)
+			}
+			if label == "" || strings.TrimSpace(label) != label {
+				return fmt.Errorf("%s: %s: invalid %s label %q", wikidataGroupNamesFile, code, loc, label)
+			}
+			if byLocale[loc] == nil {
+				byLocale[loc] = make(map[string]string)
+			}
+			if byLocale[loc][code] == "" {
+				byLocale[loc][code] = label
+			}
+		}
+	}
+	return nil
 }
