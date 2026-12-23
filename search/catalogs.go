@@ -15,16 +15,12 @@ import (
 	"github.com/tabularium-orbis/choros/timezone"
 )
 
-type currencyEntry struct {
-	code   currency.Code
-	active bool
-	labels labelSet
-}
-
 type currencyCatalog struct {
-	entries       []currencyEntry
+	entries       []labeledEntry[currency.Code]
 	bySymbol      map[string][]currency.Code
 	bySymbolLower map[string][]currency.Code
+	// order ranks ties: active currencies first, then by code.
+	order func(a, b currency.Code) int
 }
 
 var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog {
@@ -33,6 +29,7 @@ var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog 
 		bySymbol:      make(map[string][]currency.Code),
 		bySymbolLower: make(map[string][]currency.Code),
 	}
+	active := make(map[currency.Code]bool)
 	addSymbol := func(sym string, code currency.Code) {
 		if sym == "" {
 			return
@@ -46,10 +43,9 @@ var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog 
 		}
 	}
 	for c := range currency.AllSeq() {
-		item := currencyEntry{
+		item := labeledEntry[currency.Code]{
 			code:   c.Code,
 			labels: make(labelSet, 0, len(locales)),
-			active: len(c.Countries) > 0,
 		}
 		add := item.labels.add
 		add(c.Name)
@@ -59,6 +55,7 @@ var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog 
 			}
 		}
 		cat.entries = append(cat.entries, item)
+		active[c.Code] = len(c.Countries) > 0
 		addSymbol(c.Symbol, c.Code)
 		for _, lang := range locales {
 			if sym, ok := names.CurrencySymbol(c.Code, lang); ok {
@@ -81,6 +78,15 @@ var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog 
 	}
 	sortCodes(cat.bySymbol)
 	sortCodes(cat.bySymbolLower)
+	cat.order = func(a, b currency.Code) int {
+		if active[a] != active[b] {
+			if active[a] {
+				return -1
+			}
+			return 1
+		}
+		return cmp.Compare(a, b)
+	}
 	return cat
 }}
 
@@ -124,59 +130,21 @@ func Currencies(query string) []currency.Currency {
 	if q == "" {
 		return nil
 	}
-	type hit struct {
-		code   currency.Code
-		active bool
-		rank   int
-	}
-	var hits []hit
-	matcher := newMatcher(q)
-	for _, item := range cat.entries {
-		best := matcher.best(item.labels)
-		if best != noMatch {
-			hits = append(hits, hit{item.code, item.active, best})
-		}
-	}
-	if len(hits) == 0 {
-		return nil
-	}
-	slices.SortFunc(hits, func(a, b hit) int {
-		if c := cmp.Compare(a.rank, b.rank); c != 0 {
-			return c
-		}
-		if a.active != b.active {
-			if a.active {
-				return -1
-			}
-			return 1
-		}
-		return cmp.Compare(a.code, b.code)
-	})
-	out := make([]currency.Currency, 0, len(hits))
-	for _, h := range hits {
-		c, _ := currency.ByCode(h.code)
-		out = append(out, c)
-	}
-	return out
-}
-
-type subdivisionEntry struct {
-	code   subdivision.Code
-	labels labelSet
+	return rankLabeled(q, cat.entries, cat.order, currency.ByCode)
 }
 
 type subdivisionCatalog struct {
-	all       []subdivisionEntry
-	byCountry map[choros.Alpha2][]subdivisionEntry
+	all       []labeledEntry[subdivision.Code]
+	byCountry map[choros.Alpha2][]labeledEntry[subdivision.Code]
 }
 
 var subdivisionsIndex = lazy.Value[subdivisionCatalog]{Build: func() subdivisionCatalog {
 	cat := subdivisionCatalog{
-		byCountry: make(map[choros.Alpha2][]subdivisionEntry),
+		byCountry: make(map[choros.Alpha2][]labeledEntry[subdivision.Code]),
 	}
 	byCodeIdx := make(map[subdivision.Code]int)
 	for s := range subdivision.AllSeq() {
-		item := subdivisionEntry{code: s.Code}
+		item := labeledEntry[subdivision.Code]{code: s.Code}
 		add := item.labels.add
 		add(s.Name)
 		// Split bracketed alternate names such as "Catalunya [Cataluña]".
@@ -279,7 +247,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 	}
 
 	cat := subdivisionsIndex.Get()
-	var pool []subdivisionEntry
+	var pool []labeledEntry[subdivision.Code]
 	if len(filter) == 0 {
 		pool = cat.all
 	} else if len(filter) == 1 {
@@ -290,30 +258,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 		}
 	}
 
-	type hit struct {
-		code subdivision.Code
-		rank int
-	}
-	var hits []hit
-	matcher := newMatcher(q)
-	for _, item := range pool {
-		best := matcher.best(item.labels)
-		if best != noMatch {
-			hits = append(hits, hit{item.code, best})
-		}
-	}
-	if len(hits) == 0 {
-		return nil
-	}
-	slices.SortFunc(hits, func(a, b hit) int {
-		return cmp.Or(cmp.Compare(a.rank, b.rank), cmp.Compare(a.code, b.code))
-	})
-	out := make([]subdivision.Subdivision, 0, len(hits))
-	for _, h := range hits {
-		s, _ := subdivision.ByCode(h.code)
-		out = append(out, s)
-	}
-	return out
+	return rankLabeled(q, pool, cmp.Compare[subdivision.Code], subdivision.ByCode)
 }
 
 type tzEntry struct {
