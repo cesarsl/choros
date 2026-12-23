@@ -85,14 +85,34 @@ func report(obj types.Object) {
 		var methods []string
 		for i := 0; i < t.NumMethods(); i++ {
 			if m := t.Method(i); m.Exported() {
-				methods = append(methods, types.ObjectString(m, nil))
+				methods = append(methods, funcString(m))
 			}
 		}
 		slices.Sort(methods)
 		for _, m := range methods {
 			fmt.Println(m)
 		}
+	case *types.Func:
+		fmt.Println(funcString(o))
 	default:
 		fmt.Println(line)
 	}
+}
+
+// funcString omits parameter and result names, which callers cannot depend on.
+func funcString(f *types.Func) string {
+	sig := f.Signature()
+	if sig.TypeParams().Len() > 0 || sig.RecvTypeParams().Len() > 0 {
+		return types.ObjectString(f, nil)
+	}
+	unnamed := types.NewSignatureType(sig.Recv(), nil, nil, dropNames(sig.Params()), dropNames(sig.Results()), sig.Variadic())
+	return types.ObjectString(types.NewFunc(f.Pos(), f.Pkg(), f.Name(), unnamed), nil)
+}
+
+func dropNames(vars *types.Tuple) *types.Tuple {
+	var out []*types.Var
+	for i := 0; i < vars.Len(); i++ {
+		out = append(out, types.NewVar(token.NoPos, nil, "", vars.At(i).Type()))
+	}
+	return types.NewTuple(out...)
 }

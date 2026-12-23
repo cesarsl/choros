@@ -43,8 +43,8 @@ jobs:
       - name: Check go fix modernizations
         if: matrix.go-version == '1.27'
         run: go fix -diff ./...
-      - name: Report public API changes against the latest release tag
-        run: sh internal/api.sh >> "$GITHUB_STEP_SUMMARY"
+      - name: Check public API compatibility with the latest release tag
+        run: sh internal/api.sh --check >> "$GITHUB_STEP_SUMMARY"
       - name: Vet
         run: go vet ./...
       - name: Test with race detector
@@ -69,3 +69,21 @@ jobs:
         if: matrix.go-version == '1.27'
         continue-on-error: true
         run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  # Kept apart from "test" so the required check names stay the same.
+  platforms:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: "1.27"
+          check-latest: true
+      - name: Test
+        run: go test ./...
