@@ -184,9 +184,9 @@ func Region(code choros.RegionCode, loc string) (string, bool) {
 }
 
 // Group returns the localized display name for a group code in the given BCP 47 locale
-// using BCP 47 fallback. CLDR names cover EU, EZ and UN. In English locales (those whose
-// fallback chain reaches "en"), other groups use the catalog name (for example,
-// "G7" -> "Group of Seven"). Other locales return false for those groups.
+// using BCP 47 fallback. CLDR names cover EU, EZ and UN. Other groups use the catalog
+// name in English locales (for example, "G7" -> "Group of Seven") and reviewed Wikidata
+// labels in other locales. It returns false where no reviewed label exists.
 func Group(code group.Code, loc string) (string, bool) {
 	if !code.IsValid() {
 		code = textfold.Code(code)
@@ -577,15 +577,15 @@ func RegionByAnyName(name string) (choros.Region, bool) {
 
 // GroupByName looks up a group.Group by its display name in the given BCP 47 locale
 // (resolving via the fallback chain, case- and diacritic-insensitive). CLDR names cover
-// EU, EZ and UN. English locales also match catalog names for other groups, such as
-// "Group of Seven" for G7. Other locales do not match those.
+// EU, EZ and UN. Other groups match their catalog name in English locales, such as
+// "Group of Seven" for G7, and reviewed Wikidata labels in other locales.
 func GroupByName(name, loc string) (group.Group, bool) {
 	return lookupByLocale(groupReverse.Get().byLocale, name, loc, group.ByCode)
 }
 
 // GroupByAnyName looks up a group.Group by its display name across all supported
-// locales (case- and diacritic-insensitive). CLDR names take precedence over the
-// English catalog names used for groups without a CLDR entry.
+// locales (case- and diacritic-insensitive), including the English catalog names and
+// Wikidata labels used for groups without a CLDR entry.
 func GroupByAnyName(name string) (group.Group, bool) {
 	return lookupByAny(groupReverse.Get().byAny, name, group.ByCode)
 }

@@ -480,6 +480,9 @@ func (g *generation) buildNames() error {
 	if err != nil {
 		return err
 	}
+	if err := addWikidataGroupNames(dataDir, supportedNameLocales, locNames.Groups); err != nil {
+		return err
+	}
 	addEnglishGroupNames(locNames.Groups)
 	parentLocales, err := parseCLDRParentLocales(dataDir, supportedNameLocales)
 	if err != nil {

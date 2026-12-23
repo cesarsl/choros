@@ -171,16 +171,16 @@ func TestLocalizedByName(t *testing.T) {
 	if grp, ok := names.GroupByAnyName("North Atlantic Treaty Organization"); !ok || grp.Code != group.NATO {
 		t.Fatalf("GroupByAnyName(NATO name) = (%+v, %v), want NATO", grp, ok)
 	}
-	for _, loc := range []string{"pt", "xx", ""} {
+	for _, loc := range []string{"xx", ""} {
 		if _, ok := names.Group(group.G7, loc); ok {
 			t.Errorf("Group(G7, %q) ok = true, want false", loc)
 		}
 	}
-	if _, ok := names.Group(group.NATO, "pt"); ok {
-		t.Fatal("Group(NATO, pt) ok = true, want false (catalog names are English only)")
+	if g, ok := names.Group(group.G7, "pt"); !ok || g != "G7" {
+		t.Fatalf("Group(G7, pt) = (%q, %v), want G7", g, ok)
 	}
 	if _, ok := names.GroupByName("Group of Seven", "pt"); ok {
-		t.Fatal("GroupByName(Group of Seven, pt) ok = true, want false")
+		t.Fatal("GroupByName(Group of Seven, pt) ok = true, want false (catalog names are English only)")
 	}
 	if _, ok := names.GroupByName("Group of Seven", "xx"); ok {
 		t.Fatal("GroupByName(Group of Seven, xx) ok = true, want false")
@@ -530,6 +530,79 @@ func TestSupportedLocaleAliases(t *testing.T) {
 		want, _ := names.Country("DE", loc)
 		if got, ok := names.Country("DE", alias); !ok || got != want {
 			t.Errorf("Country(DE, %s) = %q, %v, want %q", alias, got, ok, want)
+		}
+	}
+}
+
+func TestLocalizedGroupNames(t *testing.T) {
+	for _, c := range []struct {
+		code group.Code
+		loc  string
+		want string
+	}{
+		// CLDR names take precedence.
+		{group.EU, "pt", "União Europeia"},
+		{group.EU, "de", "Europäische Union"},
+		{group.EZ, "pt", "zona do euro"},
+		{group.EZ, "de", "Eurozone"},
+		{group.UN, "pt", "Nações Unidas"},
+		{group.UN, "de", "Vereinte Nationen"},
+		// Reviewed Wikidata labels.
+		{group.NATO, "de", "Nordatlantikvertragsorganisation"},
+		{group.NATO, "fr", "Organisation du Traité de l'Atlantique Nord"},
+		{group.NATO, "ja", "北大西洋条約機構"},
+		{group.NATO, "ar", "حلف شمال الأطلسي"},
+		{group.NATO, "he", "נאט\"ו"},
+		{group.G7, "de", "G7"},
+		{group.G7, "nl", "Groep van Zeven"},
+		{group.G7, "ru", "Большая семёрка"},
+		{group.AU, "pt", "União Africana"},
+		{group.AU, "es-419", "Unión Africana"},
+		{group.OECD, "pt", "Organização para a Cooperação e Desenvolvimento Econômico"},
+		{group.OECD, "pt-PT", "Organização para a Cooperação e Desenvolvimento Económico"},
+		{group.EFTA, "pt", "Associação Europeia de Livre Comércio"},
+		{group.EFTA, "pt-PT", "Associação Europeia de Comércio Livre"},
+		{group.BRICS, "ru", "БРИКС"},
+		{group.COMMONWEALTH, "es", "Mancomunidad de Naciones"},
+		{group.ASEAN, "zh", "东南亚国家联盟"},
+		{group.ASEAN, "zh-Hant", "東南亞國家聯盟"},
+		// Missing label falls back along the BCP 47 chain.
+		{group.OPEC, "zh-Hant", "石油输出国组织"},
+	} {
+		if got, ok := names.Group(c.code, c.loc); !ok || got != c.want {
+			t.Errorf("Group(%s, %s) = (%q, %v), want %q", c.code, c.loc, got, ok, c.want)
+		}
+	}
+
+	// Labels rejected in review, and locales with no label and no parent.
+	for _, c := range []struct {
+		code group.Code
+		loc  string
+	}{
+		{group.NATO, "it"},
+		{group.SCHENGEN, "hi"},
+		{group.SEPA, "nl"},
+		{group.COMMONWEALTH, "ja"},
+	} {
+		if got, ok := names.Group(c.code, c.loc); ok {
+			t.Errorf("Group(%s, %s) = (%q, true), want false", c.code, c.loc, got)
+		}
+	}
+}
+
+func TestGroupNameReverseLookup(t *testing.T) {
+	for _, g := range group.All() {
+		for _, loc := range names.SupportedLocales() {
+			name, ok := names.Group(g.Code, loc)
+			if !ok {
+				continue
+			}
+			if got, ok := names.GroupByName(name, loc); !ok || got.Code != g.Code {
+				t.Errorf("GroupByName(%q, %s) = (%s, %v), want %s", name, loc, got.Code, ok, g.Code)
+			}
+			if got, ok := names.GroupByAnyName(name); !ok || got.Code != g.Code {
+				t.Errorf("GroupByAnyName(%q) from %s = (%s, %v), want %s", name, loc, got.Code, ok, g.Code)
+			}
 		}
 	}
 }

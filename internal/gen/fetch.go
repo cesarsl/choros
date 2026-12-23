@@ -1070,6 +1070,7 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 		source := calendarSources[id]
 		sources[calendarFile(source.country)] = source.url
 	}
+	sources[wikidataGroupNamesFile] = wikidataGroupNamesURL
 	entries, err := os.ReadDir(dataDir)
 	if err != nil {
 		return err

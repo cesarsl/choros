@@ -7,7 +7,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ### Added
 - `holidays.HolidayOn` and `Calendar.HolidayOn` return the calendar entry for a date's local day, including optional days. `IsHoliday` still reports only non-optional holidays.
-- `names.Group`, `GroupByName` and `GroupByAnyName` return English catalog names for groups without a CLDR name, such as "Group of Seven" for `G7`, in English locales. CLDR names still take precedence, and other locales still cover only EU, EZ and UN.
+- `names.Group`, `GroupByName` and `GroupByAnyName` cover the 21 groups that CLDR does not name. English locales use the catalog name, such as "Group of Seven" for `G7`. The 24 non-English locales use 399 reviewed Wikidata labels, and es-419 falls back to es. Gaps return false or fall back along the BCP 47 chain. CLDR names still take precedence for EU, EZ and UN. `search.Groups` also finds the localized labels.
 - `timezone.ByCountry("XK")` returns Europe/Belgrade for Kosovo. zone1970.tab omits XK, so the generator adds it as a documented supplement.
 
 ### Changed
