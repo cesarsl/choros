@@ -4,7 +4,7 @@ Thank you for your interest in contributing to **choros**!
 
 ## Development Requirements
 
-- Go **1.24+** (tested in CI on Go 1.24 and 1.27)
+- Go **1.24+** (tested in CI on Linux with Go 1.24 and 1.27, on Windows with Go 1.27, and weekly on macOS)
 - Zero external runtime dependencies (standard library only)
 
 ## Common Commands
