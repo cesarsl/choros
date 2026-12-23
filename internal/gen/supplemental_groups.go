@@ -144,3 +144,14 @@ var curatedGroups = []groupDef{
 		},
 	},
 }
+
+// addEnglishGroupNames fills in curated names for groups without an English
+// CLDR name. Existing CLDR names take precedence.
+func addEnglishGroupNames(byLocale map[string]map[string]string) {
+	en := byLocale["en"]
+	for _, g := range curatedGroups {
+		if en[g.Code] == "" {
+			en[g.Code] = g.Name
+		}
+	}
+}

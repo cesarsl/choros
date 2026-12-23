@@ -361,8 +361,12 @@ var timezonesIndex = lazy.Value[tzCatalog]{Build: func() tzCatalog {
 		for _, alias := range timezone.Aliases(z.ID) {
 			addZoneLabels(&item.labels, alias)
 		}
+		// Cities derived from the ID repeat a label added above. Skip them
+		// before normalization.
+		derived := string(z.ID[strings.LastIndexByte(string(z.ID), '/')+1:])
+		derived = strings.ReplaceAll(derived, "_", " ")
 		for _, lang := range locales {
-			if city, ok := names.TimezoneCity(z.ID, lang); ok {
+			if city, ok := names.TimezoneCity(z.ID, lang); ok && city != derived {
 				item.labels.add(city)
 			}
 		}

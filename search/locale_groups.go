@@ -144,7 +144,7 @@ var groupsIndex = lazy.Value[[]labeledEntry[group.Code]]{Build: func() []labeled
 		item.labels.add(g.Name)
 		item.labels.add(string(g.Category))
 		for _, loc := range locales {
-			if localized, ok := names.Group(g.Code, loc); ok {
+			if localized, ok := names.Group(g.Code, loc); ok && localized != g.Name {
 				item.labels.add(localized)
 			}
 		}

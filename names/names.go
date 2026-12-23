@@ -6,6 +6,7 @@
 package names
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
@@ -182,8 +183,10 @@ func Region(code choros.RegionCode, loc string) (string, bool) {
 	return lookupLocale(regionsByLocale, code, loc)
 }
 
-// Group returns the localized CLDR display name for CLDR-recognized grouping codes
-// ("EU", "EZ", "UN") in the given BCP 47 locale using BCP 47 fallback.
+// Group returns the localized display name for a group code in the given BCP 47 locale
+// using BCP 47 fallback. CLDR names cover EU, EZ and UN. In English locales (those whose
+// fallback chain reaches "en"), other groups use the catalog name (for example,
+// "G7" -> "Group of Seven"). Other locales return false for those groups.
 func Group(code group.Code, loc string) (string, bool) {
 	if !code.IsValid() {
 		code = group.Code(textfold.UpperASCII(strings.TrimSpace(string(code))))
@@ -234,15 +237,43 @@ func FormatMinor(amountMinor int64, code currency.Code, country choros.Alpha2, l
 // TimezoneCity returns the localized CLDR exemplar city name for an IANA timezone ID
 // (e.g. "America/Sao_Paulo" in "ja" -> "サンパウロ", "America/New_York" in "pt" -> "Nova York")
 // using BCP 47 fallback. Legacy IANA backward aliases are resolved to canonical IDs.
+//
+// CLDR omits the exemplar city when it equals the last segment of the zone ID, so
+// when no explicit name exists in the fallback chain, the city is derived from the
+// canonical ID: the last "/" segment with "_" replaced by spaces ("Europe/Vienna" in
+// "en" -> "Vienna"). Derived names are returned only for locales whose fallback chain
+// includes a bundled locale. UTC and Etc/UTC have no city.
 func TimezoneCity(id timezone.ID, loc string) (string, bool) {
 	if city, ok := lookupLocale(timezoneCitiesByLocale, id, loc); ok {
 		return city, true
 	}
 	canon, ok := timezone.Canonical(string(id))
-	if !ok || canon == id {
+	if !ok {
 		return "", false
 	}
-	return lookupLocale(timezoneCitiesByLocale, canon, loc)
+	if canon != id {
+		if city, ok := lookupLocale(timezoneCitiesByLocale, canon, loc); ok {
+			return city, true
+		}
+	}
+	if !slices.ContainsFunc(fallbackChain(loc), isSupportedLocale) {
+		return "", false
+	}
+	return derivedCityName(canon), true
+}
+
+// derivedCityName returns the CLDR exemplar city implied by omission: the last "/"
+// segment of the canonical ID with underscores replaced by spaces.
+func derivedCityName(id timezone.ID) string {
+	s := string(id)
+	if i := strings.LastIndexByte(s, '/'); i >= 0 {
+		s = s[i+1:]
+	}
+	return strings.ReplaceAll(s, "_", " ")
+}
+
+func isSupportedLocale(tag string) bool {
+	return slices.Contains(supportedLocales, tag)
 }
 
 // Language returns the localized CLDR display name for the given ISO 639 language code
@@ -399,40 +430,55 @@ type reverseIndex[K comparable] struct {
 	byAny    map[string]K
 }
 
-func buildReverseIndex[K ~string](
-	table map[string]map[K]string,
-	prefer func(candidate, existing K) bool,
-) reverseIndex[K] {
-	idx := reverseIndex[K]{
+func newReverseIndex[K comparable]() reverseIndex[K] {
+	return reverseIndex[K]{
 		byLocale: make(map[string]map[string]K, len(supportedLocales)),
 		byAny:    make(map[string]K),
 	}
+}
+
+// nameKeys returns the lowercase and folded lookup keys for a display name.
+func nameKeys(name string) []string {
+	k := strings.ToLower(name)
+	if folded := textfold.Fold(name); folded != "" && folded != k {
+		return []string{k, folded}
+	}
+	return []string{k}
+}
+
+// indexEntries adds each non-empty name to locIdx and anyIdx. An existing key is
+// replaced only when prefer reports the new code as the better match.
+func indexEntries[K ~string](locIdx, anyIdx map[string]K, entries map[K]string, prefer func(candidate, existing K) bool) {
+	codes := make([]K, 0, len(entries))
+	for code := range entries {
+		codes = append(codes, code)
+	}
+	slices.Sort(codes)
 	insert := func(m map[string]K, k string, code K) {
 		if existing, exists := m[k]; !exists || prefer(code, existing) {
 			m[k] = code
 		}
 	}
-	for _, loc := range supportedLocales {
-		entries := table[loc]
-		codes := make([]K, 0, len(entries))
-		for code := range entries {
-			codes = append(codes, code)
+	for _, code := range codes {
+		name := entries[code]
+		if name == "" {
+			continue
 		}
-		slices.Sort(codes)
-		locIdx := make(map[string]K, len(codes)*2)
-		for _, code := range codes {
-			name := entries[code]
-			if name == "" {
-				continue
-			}
-			k := strings.ToLower(name)
+		for _, k := range nameKeys(name) {
 			insert(locIdx, k, code)
-			insert(idx.byAny, k, code)
-			if folded := textfold.Fold(name); folded != "" && folded != k {
-				insert(locIdx, folded, code)
-				insert(idx.byAny, folded, code)
-			}
+			insert(anyIdx, k, code)
 		}
+	}
+}
+
+func buildReverseIndex[K ~string](
+	table map[string]map[K]string,
+	prefer func(candidate, existing K) bool,
+) reverseIndex[K] {
+	idx := newReverseIndex[K]()
+	for _, loc := range supportedLocales {
+		locIdx := make(map[string]K, len(table[loc])*2)
+		indexEntries(locIdx, idx.byAny, table[loc], prefer)
 		idx.byLocale[loc] = locIdx
 	}
 	return idx
@@ -468,13 +514,64 @@ var scriptReverse = lazy.Value[reverseIndex[locale.ScriptCode]]{Build: func() re
 	})
 }}
 
-var timezoneCityReverse = lazy.Value[reverseIndex[timezone.ID]]{Build: func() reverseIndex[timezone.ID] {
-	return buildReverseIndex(timezoneCitiesByLocale, func(candidate, existing timezone.ID) bool {
+// buildTimezoneCityIndex indexes explicit CLDR exemplar cities first. Derived cities
+// (see derivedCityName) fill in only where they cannot shadow an explicit name: not in
+// the locale's fallback chain, and not already taken in the same index.
+func buildTimezoneCityIndex() reverseIndex[timezone.ID] {
+	prefer := func(candidate, existing timezone.ID) bool {
 		_, candOK := timezone.ByID(candidate)
 		_, existOK := timezone.ByID(existing)
 		return candOK && !existOK
-	})
-}}
+	}
+	idx := newReverseIndex[timezone.ID]()
+	explicit := make(map[string]map[string]timezone.ID, len(supportedLocales))
+	for _, loc := range supportedLocales {
+		locIdx := make(map[string]timezone.ID, len(timezoneCitiesByLocale[loc])*2)
+		indexEntries(locIdx, idx.byAny, timezoneCitiesByLocale[loc], prefer)
+		explicit[loc] = maps.Clone(locIdx)
+		idx.byLocale[loc] = locIdx
+	}
+
+	zones := timezone.All()
+	ids := make([]timezone.ID, 0, len(zones))
+	for _, z := range zones {
+		ids = append(ids, z.ID)
+	}
+	slices.Sort(ids)
+	for _, loc := range supportedLocales {
+		chain := fallbackChain(loc)
+		locIdx := idx.byLocale[loc]
+	nextZone:
+		for _, id := range ids {
+			for _, cand := range chain {
+				if _, ok := timezoneCitiesByLocale[cand][id]; ok {
+					continue nextZone
+				}
+			}
+			name := derivedCityName(id)
+			keys := nameKeys(name)
+			for _, k := range keys {
+				if _, taken := locIdx[k]; taken {
+					continue nextZone
+				}
+				for _, cand := range chain {
+					if _, claimed := explicit[cand][k]; claimed {
+						continue nextZone
+					}
+				}
+			}
+			for _, k := range keys {
+				locIdx[k] = id
+				if _, exists := idx.byAny[k]; !exists {
+					idx.byAny[k] = id
+				}
+			}
+		}
+	}
+	return idx
+}
+
+var timezoneCityReverse = lazy.Value[reverseIndex[timezone.ID]]{Build: buildTimezoneCityIndex}
 
 // RegionByName looks up a choros.Region by its localized CLDR display name in
 // the given BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
@@ -488,15 +585,17 @@ func RegionByAnyName(name string) (choros.Region, bool) {
 	return lookupByAny(regionReverse.Get().byAny, name, choros.RegionByCode)
 }
 
-// GroupByName looks up a group.Group by its localized CLDR display name
-// ("EU", "EZ", "UN") in the given BCP 47 locale (resolving via the fallback chain,
-// case- and diacritic-insensitive).
+// GroupByName looks up a group.Group by its display name in the given BCP 47 locale
+// (resolving via the fallback chain, case- and diacritic-insensitive). CLDR names cover
+// EU, EZ and UN. English locales also match catalog names for other groups, such as
+// "Group of Seven" for G7. Other locales do not match those.
 func GroupByName(name, loc string) (group.Group, bool) {
 	return lookupByLocale(groupReverse.Get().byLocale, name, loc, group.ByCode)
 }
 
-// GroupByAnyName looks up a group.Group by its localized CLDR display name
-// ("EU", "EZ", "UN") across all supported locales (case- and diacritic-insensitive).
+// GroupByAnyName looks up a group.Group by its display name across all supported
+// locales (case- and diacritic-insensitive). CLDR names take precedence over the
+// English catalog names used for groups without a CLDR entry.
 func GroupByAnyName(name string) (group.Group, bool) {
 	return lookupByAny(groupReverse.Get().byAny, name, group.ByCode)
 }
@@ -537,15 +636,16 @@ func ScriptByAnyName(name string) (locale.Script, bool) {
 	return lookupByAny(scriptReverse.Get().byAny, name, locale.ByScript)
 }
 
-// TimezoneCityByName looks up a timezone.Zone by its localized CLDR exemplar
-// city name in the given BCP 47 locale (resolving via the fallback chain,
-// case- and diacritic-insensitive).
+// TimezoneCityByName looks up a timezone.Zone by its exemplar city name in the given
+// BCP 47 locale (resolving via the fallback chain, case- and diacritic-insensitive).
+// Explicit CLDR names win over names derived from the zone ID (see TimezoneCity).
 func TimezoneCityByName(name, loc string) (timezone.Zone, bool) {
 	return lookupByLocale(timezoneCityReverse.Get().byLocale, name, loc, timezone.ByID)
 }
 
-// TimezoneCityByAnyName looks up a timezone.Zone by its localized CLDR exemplar
-// city name across all supported locales (case- and diacritic-insensitive).
+// TimezoneCityByAnyName looks up a timezone.Zone by its exemplar city name across all
+// supported locales (case- and diacritic-insensitive). Explicit CLDR names take
+// precedence over names derived from the zone ID.
 func TimezoneCityByAnyName(name string) (timezone.Zone, bool) {
 	return lookupByAny(timezoneCityReverse.Get().byAny, name, timezone.ByID)
 }

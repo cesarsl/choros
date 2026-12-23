@@ -213,6 +213,26 @@ func (c Calendar) IsHoliday(t time.Time) bool {
 	return false
 }
 
+// HolidayOn returns the calendar entry for the local date of t, including optional
+// days. Check Holiday.Type to tell optional days apart. The generator stores at most
+// one entry per date per calendar. It returns false outside Coverage.
+//
+// IsHoliday answers a narrower question: it reports true only for non-optional
+// entries. Use HolidayOn when a caller needs the name, type, or source of any entry
+// on that date.
+func (c Calendar) HolidayOn(t time.Time) (Holiday, bool) {
+	if c.area == "" {
+		return Holiday{}, false
+	}
+	year, month, day := t.Date()
+	for _, e := range calendars[c.area][year] {
+		if e.month == month && e.day == day {
+			return e.holiday(year, c.region), true
+		}
+	}
+	return Holiday{}, false
+}
+
 // NextHoliday returns the first non-optional holiday in c strictly after t's
 // local date. It stops at the first year without coverage.
 func (c Calendar) NextHoliday(t time.Time) (Holiday, bool) {
@@ -291,6 +311,12 @@ func ByCountry(country choros.Alpha2, year int) []Holiday {
 // holiday. It returns false outside Coverage and does not add weekends.
 func IsHoliday(country choros.Alpha2, t time.Time) bool {
 	return ForCountry(country).IsHoliday(t)
+}
+
+// HolidayOn returns the national calendar entry for the local date of t in country,
+// including optional days. It returns false outside Coverage. See [Calendar.HolidayOn].
+func HolidayOn(country choros.Alpha2, t time.Time) (Holiday, bool) {
+	return ForCountry(country).HolidayOn(t)
 }
 
 // NextHoliday returns the first non-optional national holiday strictly after

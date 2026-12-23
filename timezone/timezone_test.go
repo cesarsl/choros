@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/tabularium-orbis/choros"
@@ -269,5 +270,59 @@ func TestIDCodecErrors(t *testing.T) {
 	}
 	if err := id.Scan(nil); err == nil || id != "Etc/UTC" {
 		t.Errorf("scanning NULL left %q, err=%v", id, err)
+	}
+}
+
+func TestUnknownZoneUnmarshalErrors(t *testing.T) {
+	const start = timezone.ID("Europe/Zurich")
+	for _, input := range []string{"Mars/Olympus_Mons", "Asia/Calcutta"} {
+		id := start
+		err := id.UnmarshalText([]byte(input))
+		if !errors.Is(err, timezone.ErrUnknownZone) {
+			t.Errorf("UnmarshalText(%q) err = %v, want ErrUnknownZone", input, err)
+		}
+		if err != nil && strings.Contains(err.Error(), "timezone: timezone:") {
+			t.Errorf("UnmarshalText(%q) duplicated prefix: %v", input, err)
+		}
+		if id != start {
+			t.Errorf("UnmarshalText(%q) changed receiver to %q", input, id)
+		}
+
+		id = start
+		err = id.UnmarshalJSON([]byte(`"` + input + `"`))
+		if !errors.Is(err, timezone.ErrUnknownZone) {
+			t.Errorf("UnmarshalJSON(%q) err = %v, want ErrUnknownZone", input, err)
+		}
+		if err != nil && strings.Contains(err.Error(), "timezone: timezone:") {
+			t.Errorf("UnmarshalJSON(%q) duplicated prefix: %v", input, err)
+		}
+		if id != start {
+			t.Errorf("UnmarshalJSON(%q) changed receiver to %q", input, id)
+		}
+
+		id = start
+		err = id.Scan(input)
+		if !errors.Is(err, timezone.ErrUnknownZone) {
+			t.Errorf("Scan(%q) err = %v, want ErrUnknownZone", input, err)
+		}
+		if err != nil && strings.Contains(err.Error(), "timezone: timezone:") {
+			t.Errorf("Scan(%q) duplicated prefix: %v", input, err)
+		}
+		if id != start {
+			t.Errorf("Scan(%q) changed receiver to %q", input, id)
+		}
+	}
+}
+
+func TestByCountryKosovoSupplement(t *testing.T) {
+	zones := timezone.ByCountry("XK")
+	if len(zones) != 1 || zones[0].ID != "Europe/Belgrade" {
+		t.Fatalf("ByCountry(XK) = %v, want [Europe/Belgrade]", zones)
+	}
+	if got := timezone.ByCountry("xk"); len(got) != 1 || got[0].ID != "Europe/Belgrade" {
+		t.Fatalf("ByCountry(xk) = %v, want [Europe/Belgrade]", got)
+	}
+	if got := timezone.CountriesFor("Europe/Belgrade"); !slices.Contains(got, "XK") || got[len(got)-1] != "XK" {
+		t.Fatalf("CountriesFor(Europe/Belgrade) = %v, want XK appended last", got)
 	}
 }
