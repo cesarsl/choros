@@ -16,9 +16,9 @@ func (a Alpha2) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (a *Alpha2) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid alpha-2 JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid alpha-2 JSON: %w", err)
+		return err
 	}
 	return a.UnmarshalText([]byte(s))
 }
@@ -30,9 +30,9 @@ func (a Alpha3) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (a *Alpha3) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid alpha-3 JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid alpha-3 JSON: %w", err)
+		return err
 	}
 	return a.UnmarshalText([]byte(s))
 }
@@ -44,9 +44,9 @@ func (n Numeric) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (n *Numeric) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid numeric JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid numeric JSON: %w", err)
+		return err
 	}
 	return n.UnmarshalText([]byte(s))
 }
@@ -58,9 +58,9 @@ func (r RegionCode) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (r *RegionCode) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid region code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid region code JSON: %w", err)
+		return err
 	}
 	return r.UnmarshalText([]byte(s))
 }
@@ -72,9 +72,9 @@ func (c CallingCode) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (c *CallingCode) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid calling code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid calling code JSON: %w", err)
+		return err
 	}
 	return c.UnmarshalText([]byte(s))
 }
@@ -86,9 +86,9 @@ func (c CurrencyCode) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with format validation.
 func (c *CurrencyCode) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid currency code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid currency code JSON: %w", err)
+		return err
 	}
 	return c.UnmarshalText([]byte(s))
 }
@@ -100,9 +100,9 @@ func (l LanguageCode) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with format validation.
 func (l *LanguageCode) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "choros: invalid language code JSON")
 	if err != nil {
-		return fmt.Errorf("choros: invalid language code JSON: %w", err)
+		return err
 	}
 	return l.UnmarshalText([]byte(s))
 }

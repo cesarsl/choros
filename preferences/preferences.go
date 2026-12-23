@@ -102,12 +102,9 @@ type Preferences struct {
 
 // ByCountry returns the CLDR regional preferences for the given country in O(1) time.
 func ByCountry(country choros.Alpha2) (Preferences, bool) {
-	idx, ok := byCountry[country]
+	idx, ok := textfold.Lookup(byCountry, country)
 	if !ok {
-		idx, ok = byCountry[textfold.Code(country)]
-		if !ok {
-			return Preferences{}, false
-		}
+		return Preferences{}, false
 	}
 	return allPreferences[idx], true
 }

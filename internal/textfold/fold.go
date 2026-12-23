@@ -117,13 +117,31 @@ func CodeOr[T ~string](s T, known func(T) bool) T {
 	return Code(s)
 }
 
-// CodeIn returns s unchanged when it is a key of m, so valid codes skip trimming
-// and case conversion. Otherwise it returns Code(s).
-func CodeIn[T ~string, V any](s T, m map[T]V) T {
-	if _, ok := m[s]; ok {
-		return s
+// Lookup returns m[code], or the entry for Code(code) when code is not a key.
+// Valid codes need a single map access and skip trimming and case conversion.
+func Lookup[K ~string, V any](m map[K]V, code K) (V, bool) {
+	if v, ok := m[code]; ok {
+		return v, true
 	}
-	return Code(s)
+	v, ok := m[Code(code)]
+	return v, ok
+}
+
+// Digits returns the ASCII digits of a phone number, skipping spaces, tabs,
+// hyphens, dots and parentheses. It reports false for any other character.
+func Digits(s string) (string, bool) {
+	var b strings.Builder
+	b.Grow(len(s))
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; c {
+		case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
+			b.WriteByte(c)
+		case ' ', '\t', '-', '.', '(', ')':
+		default:
+			return "", false
+		}
+	}
+	return b.String(), true
 }
 
 // Code trims surrounding space and upper-cases ASCII letters, keeping the type of s.

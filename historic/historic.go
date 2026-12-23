@@ -82,12 +82,9 @@ func cloneHistoric(h Country) Country {
 
 // ByCode returns the Country matching the given ISO 3166-3 code in O(1) time.
 func ByCode(code Code) (Country, bool) {
-	idx, ok := byCode[code]
+	idx, ok := textfold.Lookup(byCode, code)
 	if !ok {
-		idx, ok = byCode[textfold.Code(code)]
-		if !ok {
-			return Country{}, false
-		}
+		return Country{}, false
 	}
 	return cloneHistoric(allHistoric[idx]), true
 }
@@ -109,10 +106,7 @@ func ByFormerAlpha2(code string) []Country {
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.
 func BySuccessor(code choros.Alpha2) []Country {
-	codes, ok := bySuccessor[code]
-	if !ok {
-		codes = bySuccessor[textfold.Code(code)]
-	}
+	codes, _ := textfold.Lookup(bySuccessor, code)
 	if len(codes) == 0 {
 		return nil
 	}

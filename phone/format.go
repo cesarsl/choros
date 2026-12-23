@@ -7,6 +7,7 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/regcache"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
 // Type classifies a telephone number using Google libphonenumber metadata.
@@ -225,7 +226,7 @@ func matchFormatRule(m Metadata, digits string) (formatRule, *regexp.Regexp, boo
 }
 
 func normalizeNationalInput(m Metadata, national string) (string, bool) {
-	digits, ok := cleanDigits(national)
+	digits, ok := textfold.Digits(national)
 	if !ok || digits == "" {
 		return "", false
 	}

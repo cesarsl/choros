@@ -14,11 +14,11 @@ import (
 	"math"
 	"slices"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/codec"
+	"github.com/tabularium-orbis/choros/internal/lazy"
 	"github.com/tabularium-orbis/choros/internal/textfold"
 )
 
@@ -32,6 +32,16 @@ func (z ID) String() string { return string(z) }
 func (z ID) IsValid() bool {
 	_, ok := byID[z]
 	return ok || z == "UTC" || z == "Etc/UTC"
+}
+
+// utcID returns the UTC identifier that raw matches, ignoring case.
+func utcID(raw string) (ID, bool) {
+	for _, id := range [...]ID{"UTC", "Etc/UTC"} {
+		if strings.EqualFold(raw, string(id)) {
+			return id, true
+		}
+	}
+	return "", false
 }
 
 // LoadLocation loads the standard library *time.Location for this ID.
@@ -62,12 +72,8 @@ func (z ID) MarshalText() ([]byte, error) {
 func (z *ID) UnmarshalText(text []byte) error {
 	// UTC identifiers have no geographic record in zone1970.tab.
 	raw := strings.TrimSpace(string(text))
-	switch {
-	case strings.EqualFold(raw, "UTC"):
-		*z = "UTC"
-		return nil
-	case strings.EqualFold(raw, "Etc/UTC"):
-		*z = "Etc/UTC"
+	if utc, ok := utcID(raw); ok {
+		*z = utc
 		return nil
 	}
 	canon, ok := lookupCanonicalID(ID(raw))
@@ -85,9 +91,9 @@ func (z ID) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (z *ID) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "timezone: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("timezone: invalid JSON: %w", err)
+		return err
 	}
 	return z.UnmarshalText([]byte(s))
 }
@@ -121,7 +127,7 @@ type lowerMaps struct {
 	byWindows map[string]string
 }
 
-var lowerIndex = sync.OnceValue(func() lowerMaps {
+var lowerIndex = lazy.Value[lowerMaps]{Build: func() lowerMaps {
 	m := lowerMaps{
 		byID:      make(map[string]ID, len(allZones)),
 		byAlias:   make(map[string]ID, len(aliasToCanonical)),
@@ -137,7 +143,7 @@ var lowerIndex = sync.OnceValue(func() lowerMaps {
 		m.byWindows[strings.ToLower(name)] = name
 	}
 	return m
-})
+}}
 
 func lookupCanonicalID(id ID) (ID, bool) {
 	if _, ok := byID[id]; ok {
@@ -150,7 +156,7 @@ func lookupCanonicalID(id ID) (ID, bool) {
 	if _, ok := byID[ID(trimmed)]; ok {
 		return ID(trimmed), true
 	}
-	canon, ok := lowerIndex().byID[textfold.LowerASCII(trimmed)]
+	canon, ok := lowerIndex.Get().byID[textfold.LowerASCII(trimmed)]
 	return canon, ok
 }
 
@@ -185,7 +191,7 @@ func Canonical(id string) (ID, bool) {
 		return canon, true
 	}
 	lower := textfold.LowerASCII(trimmed)
-	idx := lowerIndex()
+	idx := lowerIndex.Get()
 	if canon, ok := idx.byID[lower]; ok {
 		return canon, true
 	}
@@ -218,7 +224,7 @@ func IsAlias(id string) bool {
 	if _, ok := aliasToCanonical[trimmed]; ok {
 		return true
 	}
-	_, ok := lowerIndex().byAlias[textfold.LowerASCII(trimmed)]
+	_, ok := lowerIndex.Get().byAlias[textfold.LowerASCII(trimmed)]
 	return ok
 }
 
@@ -244,7 +250,7 @@ func FromWindows(name string, territory ...choros.Alpha2) (ID, bool) {
 	winName := trimmed
 	if _, ok := windowsToIANA[winName]; !ok {
 		var found bool
-		winName, found = lowerIndex().byWindows[textfold.LowerASCII(trimmed)]
+		winName, found = lowerIndex.Get().byWindows[textfold.LowerASCII(trimmed)]
 		if !found {
 			return "", false
 		}
@@ -266,7 +272,7 @@ func FromWindows(name string, territory ...choros.Alpha2) (ID, bool) {
 // CLDR windowsZones.json (e.g. "America/Sao_Paulo" -> "E. South America Standard Time").
 func ToWindows(id ID) (string, bool) {
 	raw := strings.TrimSpace(string(id))
-	if strings.EqualFold(raw, "UTC") || strings.EqualFold(raw, "Etc/UTC") {
+	if _, ok := utcID(raw); ok {
 		return "UTC", true
 	}
 	canon, ok := Canonical(raw)
@@ -305,10 +311,7 @@ func Nearest(coords choros.Coordinates) (Zone, float64) {
 // Kosovo ("XK") is not in zone1970.tab; it is added as a curated supplement to
 // Europe/Belgrade, which is its only zone. Its country coordinates are unchanged.
 func ByCountry(country choros.Alpha2) []Zone {
-	ids, ok := byCountry[country]
-	if !ok {
-		ids = byCountry[textfold.Code(country)]
-	}
+	ids, _ := textfold.Lookup(byCountry, country)
 	if len(ids) == 0 {
 		return nil
 	}

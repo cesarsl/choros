@@ -62,12 +62,9 @@ func cloneInfo(info Info) Info {
 }
 
 func lookupInfo(country choros.Alpha2) (Info, bool) {
-	idx, ok := byCountry[country]
+	idx, ok := textfold.Lookup(byCountry, country)
 	if !ok {
-		idx, ok = byCountry[textfold.Code(country)]
-		if !ok {
-			return Info{}, false
-		}
+		return Info{}, false
 	}
 	return allTravel[idx], true
 }

@@ -250,9 +250,9 @@ func (t Tag) MarshalJSON() ([]byte, error) {
 
 // UnmarshalJSON implements json.Unmarshaler with validation.
 func (t *Tag) UnmarshalJSON(data []byte) error {
-	s, err := codec.UnmarshalString(data)
+	s, err := codec.DecodeJSONString(data, "locale: invalid BCP 47 tag JSON")
 	if err != nil {
-		return fmt.Errorf("locale: invalid BCP 47 tag JSON: %w", err)
+		return err
 	}
 	return t.UnmarshalText([]byte(s))
 }
@@ -411,15 +411,11 @@ func ByScript(code ScriptCode) (Script, bool) {
 	return allScripts[idx], true
 }
 
-func normCountry(country choros.Alpha2) choros.Alpha2 {
-	return textfold.CodeIn(country, byCountry)
-}
-
 // ByCountry returns nationwide official and de facto official languages associated
 // with the given country (matching choros.Country.Languages). For regional official
 // languages or full speaker-share demographics, use OfficialIn or SpokenIn.
 func ByCountry(country choros.Alpha2) []Language {
-	codes := byCountry[normCountry(country)]
+	codes, _ := textfold.Lookup(byCountry, country)
 	if len(codes) == 0 {
 		return nil
 	}
@@ -433,19 +429,14 @@ func ByCountry(country choros.Alpha2) []Language {
 // SpokenIn returns per-language speaker share and official status entries for country
 // sorted by descending population share (from Unicode CLDR territoryInfo).
 func SpokenIn(country choros.Alpha2) []CountryLanguage {
-	if entries, ok := spokenByCountry[country]; ok {
-		return slices.Clone(entries)
-	}
-	return slices.Clone(spokenByCountry[textfold.Code(country)])
+	entries, _ := textfold.Lookup(spokenByCountry, country)
+	return slices.Clone(entries)
 }
 
 // OfficialIn returns languages that have official, de facto official, or official regional
 // status in country according to Unicode CLDR territoryInfo, ordered by descending speaker share.
 func OfficialIn(country choros.Alpha2) []Language {
-	entries, ok := spokenByCountry[country]
-	if !ok {
-		entries = spokenByCountry[textfold.Code(country)]
-	}
+	entries, _ := textfold.Lookup(spokenByCountry, country)
 	if len(entries) == 0 {
 		return nil
 	}

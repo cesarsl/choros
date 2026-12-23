@@ -16,7 +16,7 @@ var ErrUnknownZone = errors.New("timezone: unknown zone")
 // Unrecognized zone identifiers wrap ErrUnknownZone.
 func Convert(id string, t time.Time) (time.Time, error) {
 	trimmed := strings.TrimSpace(id)
-	if strings.EqualFold(trimmed, "UTC") || strings.EqualFold(trimmed, "Etc/UTC") {
+	if _, ok := utcID(trimmed); ok {
 		return t.UTC(), nil
 	}
 	canonical, ok := Canonical(trimmed)

@@ -54,12 +54,9 @@ func cloneMetadata(m Metadata) Metadata {
 }
 
 func lookupMeta(country choros.Alpha2) (Metadata, bool) {
-	idx, ok := byCountry[country]
+	idx, ok := textfold.Lookup(byCountry, country)
 	if !ok {
-		idx, ok = byCountry[textfold.Code(country)]
-		if !ok {
-			return Metadata{}, false
-		}
+		return Metadata{}, false
 	}
 	return allPhone[idx], true
 }
@@ -146,7 +143,7 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 	if !strings.HasPrefix(s, "+") {
 		return nil, fmt.Errorf("%w: must start with '+'", ErrInvalidNumber)
 	}
-	digits, ok := cleanDigits(s[1:])
+	digits, ok := textfold.Digits(s[1:])
 	if !ok || !validE164Length(len(digits)) {
 		return nil, fmt.Errorf("%w: invalid digits in %q", ErrInvalidNumber, raw)
 	}
@@ -240,7 +237,7 @@ func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	if !ok || m.CallingCode == "" {
 		return Number{}, fmt.Errorf("%w: unknown default country %q", ErrInvalidNumber, defaultCountry)
 	}
-	digits, ok := cleanDigits(s)
+	digits, ok := textfold.Digits(s)
 	if !ok || digits == "" {
 		return Number{}, fmt.Errorf("%w: invalid digits in %q", ErrInvalidNumber, raw)
 	}
@@ -329,21 +326,4 @@ func FormatDialing(from, to choros.Alpha2, national string) (string, bool) {
 		return "", false
 	}
 	return fromMeta.InternationalPrefix + string(toMeta.CallingCode) + digits, true
-}
-
-func cleanDigits(s string) (string, bool) {
-	var b strings.Builder
-	b.Grow(len(s))
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		switch {
-		case c >= '0' && c <= '9':
-			b.WriteByte(c)
-		case c == ' ' || c == '-' || c == '(' || c == ')' || c == '.' || c == '\t':
-			continue
-		default:
-			return "", false
-		}
-	}
-	return b.String(), true
 }

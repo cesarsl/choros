@@ -97,12 +97,9 @@ func cloneFormat(f Format) Format {
 }
 
 func lookupFormat(country choros.Alpha2) (Format, bool) {
-	idx, ok := byCountry[country]
+	idx, ok := textfold.Lookup(byCountry, country)
 	if !ok {
-		idx, ok = byCountry[textfold.Code(country)]
-		if !ok {
-			return Format{}, false
-		}
+		return Format{}, false
 	}
 	return allFormats[idx], true
 }
@@ -163,12 +160,9 @@ func Subdivisions(country choros.Alpha2) []SubdivisionFormat {
 // BySubdivision returns the Google libaddressinput subdivision postal metadata
 // matching the given ISO 3166-2 subdivision code, if present.
 func BySubdivision(code subdivision.Code) (SubdivisionFormat, bool) {
-	norm := code
+	norm := textfold.CodeOr(code, subdivision.Code.IsValid)
 	if !norm.IsValid() {
-		norm = textfold.Code(code)
-		if !norm.IsValid() {
-			return SubdivisionFormat{}, false
-		}
+		return SubdivisionFormat{}, false
 	}
 	for _, s := range subdivisionsByCountry[norm.Country()] {
 		if s.Code == norm {

@@ -4,7 +4,6 @@ package locale
 
 import (
 	"encoding/json/jsontext"
-	"fmt"
 
 	"github.com/tabularium-orbis/choros/internal/codec"
 )
@@ -16,9 +15,9 @@ func (t Tag) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (t *Tag) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "locale: invalid BCP 47 tag JSON")
 	if err != nil {
-		return fmt.Errorf("locale: invalid BCP 47 tag JSON: %w", err)
+		return err
 	}
 	return t.UnmarshalText([]byte(s))
 }

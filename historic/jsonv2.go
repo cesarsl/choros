@@ -4,7 +4,6 @@ package historic
 
 import (
 	"encoding/json/jsontext"
-	"fmt"
 
 	"github.com/tabularium-orbis/choros/internal/codec"
 )
@@ -16,9 +15,9 @@ func (h Code) MarshalJSONTo(enc *jsontext.Encoder) error {
 
 // UnmarshalJSONFrom implements encoding/json/v2.UnmarshalerFrom with validation.
 func (h *Code) UnmarshalJSONFrom(dec *jsontext.Decoder) error {
-	s, err := codec.UnmarshalStringFrom(dec)
+	s, err := codec.DecodeJSONStringFrom(dec, "historic: invalid JSON")
 	if err != nil {
-		return fmt.Errorf("historic: invalid JSON: %w", err)
+		return err
 	}
 	return h.UnmarshalText([]byte(s))
 }

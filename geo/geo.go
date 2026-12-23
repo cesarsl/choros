@@ -75,39 +75,45 @@ func hasCoords(c choros.Coordinates) bool {
 	return c.Latitude != 0 || c.Longitude != 0
 }
 
+// endpoints returns the reference coordinates of a and b, and false when either
+// country is unknown or has none.
+func endpoints(a, b choros.Alpha2) (from, to choros.Coordinates, ok bool) {
+	ca, okA := choros.ByAlpha2(a)
+	cb, okB := choros.ByAlpha2(b)
+	from, to = ca.Coordinates, cb.Coordinates
+	return from, to, okA && okB && hasCoords(from) && hasCoords(to)
+}
+
 // DistanceKm returns the great-circle distance in kilometers between the reference
 // coordinates of countries a and b. Returns false if either country is unknown or
 // lacks reference coordinates.
 func DistanceKm(a, b choros.Alpha2) (float64, bool) {
-	ca, okA := choros.ByAlpha2(a)
-	cb, okB := choros.ByAlpha2(b)
-	if !okA || !okB || !hasCoords(ca.Coordinates) || !hasCoords(cb.Coordinates) {
+	from, to, ok := endpoints(a, b)
+	if !ok {
 		return 0, false
 	}
-	return ca.Coordinates.DistanceKm(cb.Coordinates), true
+	return from.DistanceKm(to), true
 }
 
 // DistanceMiles returns the great-circle distance in statute miles between the reference
 // coordinates of countries a and b. Returns false if either country is unknown or
 // lacks reference coordinates.
 func DistanceMiles(a, b choros.Alpha2) (float64, bool) {
-	ca, okA := choros.ByAlpha2(a)
-	cb, okB := choros.ByAlpha2(b)
-	if !okA || !okB || !hasCoords(ca.Coordinates) || !hasCoords(cb.Coordinates) {
+	from, to, ok := endpoints(a, b)
+	if !ok {
 		return 0, false
 	}
-	return ca.Coordinates.DistanceMiles(cb.Coordinates), true
+	return from.DistanceMiles(to), true
 }
 
 // Bearing returns the initial compass bearing in degrees [0, 360) from country a to country b.
 // Returns false if either country is unknown or lacks reference coordinates.
 func Bearing(a, b choros.Alpha2) (float64, bool) {
-	ca, okA := choros.ByAlpha2(a)
-	cb, okB := choros.ByAlpha2(b)
-	if !okA || !okB || !hasCoords(ca.Coordinates) || !hasCoords(cb.Coordinates) {
+	from, to, ok := endpoints(a, b)
+	if !ok {
 		return 0, false
 	}
-	return ca.Coordinates.Bearing(cb.Coordinates), true
+	return from.Bearing(to), true
 }
 
 type referencePoint struct {

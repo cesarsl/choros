@@ -16,34 +16,36 @@ func cloneCountry(c Country) Country {
 	return c
 }
 
-func lookupAlpha2(code Alpha2) (int, bool) {
-	if idx, ok := byAlpha2[code]; ok {
-		return idx, true
-	}
-	idx, ok := byAlpha2[textfold.Code(code)]
-	return idx, ok
-}
-
-// ByAlpha2 returns the Country matching the given ISO 3166-1 alpha-2 code in O(1) time.
-// Includes widely used user-assigned codes (such as "XK" for Kosovo, where Country.UserAssigned is true).
-func ByAlpha2(code Alpha2) (Country, bool) {
-	idx, ok := lookupAlpha2(code)
+// lookupCountry finds code, in canonical or normalized form, in a country index.
+func lookupCountry[K ~string](index map[K]int, code K) (Country, bool) {
+	idx, ok := textfold.Lookup(index, code)
 	if !ok {
 		return Country{}, false
 	}
 	return cloneCountry(allCountries[idx]), true
 }
 
+// countriesFor returns copies of the countries in codes, or nil when it is empty.
+func countriesFor(codes []Alpha2) []Country {
+	if len(codes) == 0 {
+		return nil
+	}
+	out := make([]Country, len(codes))
+	for i, a2 := range codes {
+		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
+	}
+	return out
+}
+
+// ByAlpha2 returns the Country matching the given ISO 3166-1 alpha-2 code in O(1) time.
+// Includes widely used user-assigned codes (such as "XK" for Kosovo, where Country.UserAssigned is true).
+func ByAlpha2(code Alpha2) (Country, bool) {
+	return lookupCountry(byAlpha2, code)
+}
+
 // ByAlpha3 returns the Country matching the given ISO 3166-1 alpha-3 code in O(1) time.
 func ByAlpha3(code Alpha3) (Country, bool) {
-	idx, ok := byAlpha3[code]
-	if !ok {
-		idx, ok = byAlpha3[textfold.Code(code)]
-		if !ok {
-			return Country{}, false
-		}
-	}
-	return cloneCountry(allCountries[idx]), true
+	return lookupCountry(byAlpha3, code)
 }
 
 // ByNumeric returns the Country matching the given ISO 3166-1 numeric-3 code in O(1) time.
@@ -62,29 +64,13 @@ func ByNumeric(code Numeric) (Country, bool) {
 // ByIOC returns the Country matching the given International Olympic Committee (IOC)
 // 3-letter code (case-insensitive, e.g. "GER" -> DE, "SUI" -> CH) in O(1) time.
 func ByIOC(code string) (Country, bool) {
-	key := textfold.Code(code)
-	if key == "" {
-		return Country{}, false
-	}
-	idx, ok := byIOC[key]
-	if !ok {
-		return Country{}, false
-	}
-	return cloneCountry(allCountries[idx]), true
+	return lookupCountry(byIOC, code)
 }
 
 // ByFIFA returns the Country matching the given FIFA 3-letter member association
 // code (case-insensitive, e.g. "GER" -> DE, "KVX" -> XK, "NED" -> NL) in O(1) time.
 func ByFIFA(code string) (Country, bool) {
-	key := textfold.Code(code)
-	if key == "" {
-		return Country{}, false
-	}
-	idx, ok := byFIFA[key]
-	if !ok {
-		return Country{}, false
-	}
-	return cloneCountry(allCountries[idx]), true
+	return lookupCountry(byFIFA, code)
 }
 
 // ByTLD returns the Country matching the given IANA country-code top-level domain
@@ -107,15 +93,7 @@ func ByTLD(tld string) (Country, bool) {
 // ByVehicleCode returns the Country matching the given UN/Vienna Convention
 // international vehicle registration code (case-insensitive, e.g. "D" -> DE, "UK" -> GB, "USA" -> US) in O(1) time.
 func ByVehicleCode(code string) (Country, bool) {
-	key := textfold.Code(code)
-	if key == "" {
-		return Country{}, false
-	}
-	idx, ok := byVehicle[key]
-	if !ok {
-		return Country{}, false
-	}
-	return cloneCountry(allCountries[idx]), true
+	return lookupCountry(byVehicle, code)
 }
 
 // ByName returns the Country matching the given English/ISO-canonical name, official name,
@@ -162,14 +140,7 @@ func ByRegion(code RegionCode) []Country {
 	if !ok {
 		codes = byRegion[RegionCode(strings.TrimSpace(string(code)))]
 	}
-	if len(codes) == 0 {
-		return nil
-	}
-	out := make([]Country, len(codes))
-	for i, a2 := range codes {
-		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
-	}
-	return out
+	return countriesFor(codes)
 }
 
 // ByCallingCode returns all countries using the given ITU-T E.164 calling code
@@ -177,14 +148,7 @@ func ByRegion(code RegionCode) []Country {
 func ByCallingCode(code CallingCode) []Country {
 	normalized := CallingCode(strings.TrimPrefix(strings.TrimSpace(string(code)), "+"))
 	codes := byCallingCode[normalized]
-	if len(codes) == 0 {
-		return nil
-	}
-	out := make([]Country, len(codes))
-	for i, a2 := range codes {
-		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
-	}
-	return out
+	return countriesFor(codes)
 }
 
 // ByPhoneNumber matches an international phone number (e.g. "+55 11 99999-9999",
@@ -193,41 +157,14 @@ func ByCallingCode(code CallingCode) []Country {
 // For number validation, use phone.ParseE164 in package choros/phone.
 // Use phone.ParseE164Candidates to see all plausible territories for a shared code.
 func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
-	s := strings.TrimSpace(phone)
-	s = strings.TrimPrefix(s, "+")
-	if s == "" {
+	digits, ok := textfold.Digits(strings.TrimPrefix(strings.TrimSpace(phone), "+"))
+	if !ok || len(digits) > 15 {
 		return nil, "", false
 	}
-	var digits [15]byte
-	n := 0
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		switch {
-		case c >= '0' && c <= '9':
-			if n >= len(digits) {
-				return nil, "", false
-			}
-			digits[n] = c
-			n++
-		case c == ' ' || c == '-' || c == '(' || c == ')' || c == '.' || c == '\t':
-			continue
-		default:
-			return nil, "", false
-		}
-	}
-	if n == 0 {
-		return nil, "", false
-	}
-	maxPrefix := min(n, 3)
-	rawDigits := string(digits[:maxPrefix])
-	for l := maxPrefix; l >= 1; l-- {
-		cc := CallingCode(rawDigits[:l])
+	for l := min(len(digits), 3); l >= 1; l-- {
+		cc := CallingCode(digits[:l])
 		if codes := byCallingCode[cc]; len(codes) > 0 {
-			out := make([]Country, len(codes))
-			for i, a2 := range codes {
-				out[i] = cloneCountry(allCountries[byAlpha2[a2]])
-			}
-			return out, cc, true
+			return countriesFor(codes), cc, true
 		}
 	}
 	return nil, "", false
@@ -235,18 +172,8 @@ func ByPhoneNumber(phone string) ([]Country, CallingCode, bool) {
 
 // ByCurrency returns all countries that use the given ISO 4217 currency code.
 func ByCurrency(code CurrencyCode) []Country {
-	codes, ok := byCurrency[code]
-	if !ok {
-		codes = byCurrency[textfold.Code(code)]
-	}
-	if len(codes) == 0 {
-		return nil
-	}
-	out := make([]Country, len(codes))
-	for i, a2 := range codes {
-		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
-	}
-	return out
+	codes, _ := textfold.Lookup(byCurrency, code)
+	return countriesFor(codes)
 }
 
 // ByLanguage returns all countries where the given ISO 639 language code is an
@@ -258,14 +185,7 @@ func ByLanguage(code LanguageCode) []Country {
 	if !ok {
 		codes = byLanguage[LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(code))))]
 	}
-	if len(codes) == 0 {
-		return nil
-	}
-	out := make([]Country, len(codes))
-	for i, a2 := range codes {
-		out[i] = cloneCountry(allCountries[byAlpha2[a2]])
-	}
-	return out
+	return countriesFor(codes)
 }
 
 // RegionByCode returns the UN M.49 Region metadata for the given region code.
