@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -65,11 +66,13 @@ func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
 		*cldrRef = resolved
 	}
 	addressFetchedAt := ""
+	var partial *partialRefreshError
 	if *refresh {
 		if err := verifyManifest(dataDir); err != nil {
 			return err
 		}
-		if err := fetchCalendars(dataDir, client); err != nil {
+		err := fetchCalendars(dataDir, client)
+		if err != nil && !errors.As(err, &partial) {
 			return err
 		}
 		*writeMan = true
@@ -128,6 +131,10 @@ func runCLI(flags *flag.FlagSet, args []string, client *http.Client) error {
 		}
 	}
 	fmt.Println("choros: code generation complete")
+	// The other calendars are published by now. Still exit with an error.
+	if partial != nil {
+		return partial
+	}
 	return nil
 }
 
