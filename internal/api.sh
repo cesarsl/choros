@@ -1,6 +1,13 @@
 #!/bin/sh
 # Compare the working tree with a release using the same toolchain for both.
+# With --check, fail when a declaration was removed or changed and is not
+# listed in internal/api-breaking.txt. Additions always pass.
 set -eu
+check=false
+if [ "${1:-}" = --check ]; then
+	check=true
+	shift
+fi
 base=${1:-$(git describe --tags --abbrev=0 --match 'v1.[0-9]*.[0-9]*' HEAD)}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -13,6 +20,7 @@ go build -o "$tmp/api" internal/api.go
 printf '### Public API compared with %s (%s)\n\n' "$base" "$(go env GOVERSION)"
 if diff -U0 -L "$base" -L current "$tmp/before" "$tmp/after" > "$tmp/diff"; then
 	echo 'No exported declaration changes.'
+	exit 0
 else
 	status=$?
 	[ "$status" = 1 ] || exit "$status"
@@ -21,4 +29,20 @@ else
 	echo '```diff'
 	cat "$tmp/diff"
 	echo '```'
+fi
+[ "$check" = true ] || exit 0
+
+# A changed declaration appears as a removal plus an addition.
+sed -n '1,2d; s/^-//p' "$tmp/diff" > "$tmp/removed"
+grep -v -e '^#' -e '^$' internal/api-breaking.txt > "$tmp/accepted" || [ $? = 1 ]
+if grep -Fxv -f "$tmp/accepted" "$tmp/removed" > "$tmp/breaking"; then
+	{
+		echo "Breaking API changes since $base:"
+		sed 's/^/-/' "$tmp/breaking"
+		echo 'Restore these declarations, or list them in internal/api-breaking.txt if the break is intended.'
+	} >&2
+	exit 1
+else
+	status=$?
+	[ "$status" = 1 ] || exit "$status"
 fi
