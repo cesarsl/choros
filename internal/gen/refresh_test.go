@@ -133,8 +133,12 @@ func TestCLIRefreshFailures(t *testing.T) {
 
 func TestDownloadSnapshot(t *testing.T) {
 	dest := filepath.Join(t.TempDir(), "snapshot")
-	body := "first"
+	body, busy := "first", true
 	client := &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+		if busy {
+			busy = false
+			return response(503, "", r), nil
+		}
 		return response(200, body, r), nil
 	})}
 	for _, tc := range []struct{ input, want string }{
@@ -163,7 +167,7 @@ func TestFailedRefreshDiscardsEarlierDownloads(t *testing.T) {
 		return response(503, "", r), nil
 	})}
 	err := runCLI(flag.NewFlagSet("gen", flag.ContinueOnError), []string{"-root", root, "-fetch"}, client)
-	if requests != 2 || err == nil || !strings.Contains(err.Error(), "503") {
+	if requests != 2+len(retryDelays) || err == nil || !strings.Contains(err.Error(), "503") {
 		t.Fatalf("requests=%d, error=%v", requests, err)
 	}
 	if err := verifyManifest(dir); err != nil {

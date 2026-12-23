@@ -2,8 +2,8 @@ package main
 
 import (
 	"errors"
-	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"net/url"
 	"strings"
@@ -13,13 +13,27 @@ import (
 
 const maxPageSize = 16 << 20
 
-// Official sites sometimes time out from CI runners. Tests replace the delays.
+// Upstream sites sometimes time out from CI runners. Tests replace the delays.
 var retryDelays = []time.Duration{3 * time.Second, 10 * time.Second}
 
 // pageRequest is a GET of url, or a form POST when form is set.
 type pageRequest struct {
-	url  string
-	form url.Values
+	url    string
+	form   url.Values
+	header http.Header
+}
+
+// statusError reports a response other than 200 OK.
+type statusError struct {
+	code   int
+	status string
+}
+
+func (e statusError) Error() string { return "HTTP status " + e.status }
+
+func isNotFound(err error) bool {
+	var status statusError
+	return errors.As(err, &status) && status.code == http.StatusNotFound
 }
 
 type pageResult struct {
@@ -48,6 +62,7 @@ func requestPage(client *http.Client, p pageRequest) (data []byte, retry bool, e
 	if err != nil {
 		return nil, false, err
 	}
+	maps.Copy(req.Header, p.header)
 	if p.form != nil {
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	}
@@ -58,7 +73,7 @@ func requestPage(client *http.Client, p pageRequest) (data []byte, retry bool, e
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
 		retry := resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500
-		return nil, retry, fmt.Errorf("HTTP status %s", resp.Status)
+		return nil, retry, statusError{resp.StatusCode, resp.Status}
 	}
 	data, err = io.ReadAll(io.LimitReader(resp.Body, maxPageSize+1))
 	if err != nil {
