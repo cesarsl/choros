@@ -126,7 +126,7 @@ func Currencies(query string) []currency.Currency {
 		return out
 	}
 
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}
@@ -241,7 +241,7 @@ func Subdivisions(query string, countries ...choros.Alpha2) []subdivision.Subdiv
 		}
 	}
 
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}
@@ -337,7 +337,7 @@ func Timezones(query string) []timezone.Zone {
 	}
 	cat := timezonesIndex.Get()
 
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}

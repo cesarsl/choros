@@ -12,6 +12,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ### Changed
 - Name catalogs are static sorted tables, so programs no longer rebuild them at startup. Startup allocations for `names.Country` drop from 1.11 MB to 0.05 MB, and for `search.Timezones` from 1.47 MB to 0.07 MB. Single lookups take tens of nanoseconds longer.
+- `search.Groups` uses labels prepared by the generator, so its first query no longer builds an index. That query allocates 608 bytes instead of 34 KB.
 
 ### Fixed
 - `names.TimezoneCity` returns a city for catalog zones whose CLDR exemplar city is omitted, such as Vienna, Sydney and Toronto, in every bundled locale. The city comes from the zone ID, and reverse lookups find it. Explicit CLDR names still take precedence.

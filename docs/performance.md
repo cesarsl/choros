@@ -50,6 +50,8 @@ Name catalogs are generated as sorted static slices instead of map literals, so 
 
 Binaries that use these catalogs changed by between -53,248 and +61,440 bytes. Each single name lookup is about 50 ns slower because it uses a binary search instead of a map. In 25 fresh processes, the median first `search.Languages` query rose from about 35 to 42 ms, since building that index checks every language in every locale.
 
+`search.Groups` labels are normalized by the generator. Its first query went from 184 to 14 µs and from 34,424 to 608 allocated bytes. The other searches still build their indexes on first use, because prepared labels for larger catalogs would grow binaries.
+
 ## Reproduction
 
 From the module root with Python 3 and Go installed, run

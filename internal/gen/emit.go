@@ -1171,3 +1171,28 @@ func emitPhone(path string, items []genPhone) error {
 
 	return writeFormattedGo(path, buf.Bytes())
 }
+
+// emitSearch writes the group search labels in the normalized form that
+// textfold.Words gives queries, so the first search builds no index.
+func emitSearch(path string, groups []groupDef, byLocale map[string]map[string]string) error {
+	var buf bytes.Buffer
+	emitHeader(&buf, "search", "github.com/tabularium-orbis/choros/group")
+	buf.WriteString("var groupLabels = []labeledEntry[group.Code]{\n")
+	sorted := slices.SortedFunc(slices.Values(groups), func(a, b groupDef) int { return strings.Compare(a.Code, b.Code) })
+	for _, g := range sorted {
+		labels := []string{textfold.Words(g.Code), textfold.Words(g.Name), textfold.Words(g.Category)}
+		for _, perGroup := range byLocale {
+			labels = append(labels, textfold.Words(perGroup[g.Code]))
+		}
+		slices.Sort(labels)
+		fmt.Fprintf(&buf, "\t{%q, labelSet{\n", g.Code)
+		for _, l := range slices.Compact(labels) {
+			if l != "" {
+				fmt.Fprintf(&buf, "\t\t{%q, %#x},\n", l, textfold.RuneMask(l))
+			}
+		}
+		buf.WriteString("\t}},\n")
+	}
+	buf.WriteString("}\n")
+	return writeFormattedGo(path, buf.Bytes())
+}

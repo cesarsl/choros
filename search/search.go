@@ -8,7 +8,6 @@ import (
 	"cmp"
 	"slices"
 	"strings"
-	"unicode"
 	"unicode/utf8"
 
 	"github.com/tabularium-orbis/choros"
@@ -20,12 +19,6 @@ import (
 type countryNames struct {
 	code   choros.Alpha2
 	labels labelSet
-}
-
-func normalize(text string) string {
-	return strings.Join(strings.FieldsFunc(textfold.Fold(text), func(r rune) bool {
-		return !unicode.IsLetter(r) && !unicode.IsNumber(r)
-	}), " ")
 }
 
 // Build once on the first text query. Identifier lookups use the root indexes.
@@ -132,7 +125,7 @@ func Countries(query string) []choros.Country {
 	if matches := exact(raw); len(matches) > 0 {
 		return matches
 	}
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}
@@ -202,16 +195,6 @@ func oneEdit(a, b string) bool {
 	return utf8.RuneCountInString(a)+utf8.RuneCountInString(b) == 1
 }
 
-// A missing rune rules out a substring match. A single edit can remove at
-// most one distinct query rune. Collisions only cause extra rank checks.
-func runeMask(s string) uint64 {
-	var mask uint64
-	for _, r := range s {
-		mask |= 1 << (r & 63)
-	}
-	return mask
-}
-
 type label struct {
 	text string
 	mask uint64
@@ -220,11 +203,11 @@ type label struct {
 type labelSet []label
 
 func (labels *labelSet) add(raw string) {
-	s := normalize(raw)
+	s := textfold.Words(raw)
 	if s == "" {
 		return
 	}
-	l := label{s, runeMask(s)}
+	l := label{s, textfold.RuneMask(s)}
 	if !slices.Contains(*labels, l) {
 		*labels = append(*labels, l)
 	}
@@ -237,7 +220,7 @@ type matcher struct {
 }
 
 func newMatcher(q string) matcher {
-	return matcher{q, " " + q, utf8.RuneCountInString(q), runeMask(q)}
+	return matcher{q, " " + q, utf8.RuneCountInString(q), textfold.RuneMask(q)}
 }
 
 func (m *matcher) best(labels labelSet) int {

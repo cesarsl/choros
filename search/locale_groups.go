@@ -7,6 +7,7 @@ import (
 
 	"github.com/tabularium-orbis/choros/group"
 	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/textfold"
 	"github.com/tabularium-orbis/choros/locale"
 	"github.com/tabularium-orbis/choros/names"
 )
@@ -86,7 +87,7 @@ func Languages(query string) []locale.Language {
 			return []locale.Language{l}
 		}
 	}
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}
@@ -128,30 +129,12 @@ func Scripts(query string) []locale.Script {
 			return []locale.Script{s}
 		}
 	}
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}
 	return rankLabeled(q, scriptsIndex.Get(), cmp.Compare[locale.ScriptCode], locale.ByScript)
 }
-
-var groupsIndex = lazy.Value[[]labeledEntry[group.Code]]{Build: func() []labeledEntry[group.Code] {
-	locales := names.SupportedLocales()
-	var out []labeledEntry[group.Code]
-	for g := range group.AllSeq() {
-		item := labeledEntry[group.Code]{code: g.Code}
-		item.labels.add(string(g.Code))
-		item.labels.add(g.Name)
-		item.labels.add(string(g.Category))
-		for _, loc := range locales {
-			if localized, ok := names.Group(g.Code, loc); ok && localized != g.Name {
-				item.labels.add(localized)
-			}
-		}
-		out = append(out, item)
-	}
-	return out
-}}
 
 // Groups returns a fresh, deduplicated slice of geopolitical and economic groups
 // matching query. Exact group codes (e.g. "EU", "MERCOSUR") take precedence over
@@ -166,9 +149,9 @@ func Groups(query string) []group.Group {
 	if g, ok := group.ByCode(group.Code(raw)); ok {
 		return []group.Group{g}
 	}
-	q := normalize(raw)
+	q := textfold.Words(raw)
 	if q == "" {
 		return nil
 	}
-	return rankLabeled(q, groupsIndex.Get(), cmp.Compare[group.Code], group.ByCode)
+	return rankLabeled(q, groupLabels, cmp.Compare[group.Code], group.ByCode)
 }

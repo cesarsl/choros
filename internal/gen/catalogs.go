@@ -488,6 +488,9 @@ func (g *generation) buildNames() error {
 	if err := emitNames(filepath.Join(rootDir, "names", "data_gen.go"), supportedNameLocales, locNames, parentLocales, aliases); err != nil {
 		return err
 	}
+	if err := emitSearch(filepath.Join(rootDir, "search", "data_gen.go"), curatedGroups, locNames.Groups); err != nil {
+		return err
+	}
 
 	return nil
 }
