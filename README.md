@@ -9,7 +9,7 @@
 [![Go Reference](https://pkg.go.dev/badge/github.com/tabularium-orbis/choros.svg)](https://pkg.go.dev/github.com/tabularium-orbis/choros)
 [![CI](https://github.com/tabularium-orbis/choros/actions/workflows/ci.yml/badge.svg)](https://github.com/tabularium-orbis/choros/actions/workflows/ci.yml)
 [![Go Version](https://img.shields.io/badge/go-1.24%2B-00ADD8.svg)](https://go.dev/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#)
 
 **choros** is a zero-dependency Go library for country and regional data. Look up a country by code, search localized names, format money and phone numbers, or calculate business days. The catalogs ship with the module and work offline.
@@ -56,7 +56,7 @@ func main() {
 
 Each release includes a snapshot. The [manifest](internal/gen/data/MANIFEST.json) records upstream revisions and checksums. The [monthly standards workflow](.github/workflows/update-data.yml) and [holiday workflow](.github/workflows/update-holidays.yml) propose updates separately. See the [provenance audit](docs/data-provenance-audit.md) for source and verification details. Upgrade the module to pick up accepted changes.
 
-Choros-authored code is MIT-licensed. Bundled data has separate upstream terms and attribution requirements; see [data licenses and attribution](docs/data-licenses.md).
+Choros-authored code is licensed under [Apache-2.0](LICENSE). Releases up to `v1.20261223.1` remain available under MIT. Bundled data has separate upstream terms and attribution requirements; see [data licenses and attribution](docs/data-licenses.md).
 
 An experimental, standalone Rust package is available in the [Choros Rust repository](https://github.com/tabularium-orbis/choros-rs).
 

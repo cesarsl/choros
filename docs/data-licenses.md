@@ -4,7 +4,7 @@ Reviewed 2026-12-21 against the 61 checked-in inputs listed in
 `internal/gen/data/MANIFEST.json` and the upstream terms linked below.
 
 The root `LICENSE` applies to Choros-authored code. Bundled datasets and
-generated tables may carry the terms of their sources. The MIT badge does not
+generated tables may carry the terms of their sources. The Apache-2.0 badge does not
 relicense upstream material.
 
 The experimental [Choros Rust crate](https://github.com/tabularium-orbis/choros-rs)
