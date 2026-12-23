@@ -5,6 +5,9 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+### Added
+- Holiday calendars for Cyprus (`CY`), from the Central Bank of Cyprus schedules, and Malta (`MT`), under Cap. 252, for 2026–2030. The catalog now covers 39 countries and 79 subdivisions.
+
 ## [v1.20261223.1] - 2026-12-23
 
 ### Changed
