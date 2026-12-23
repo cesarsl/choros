@@ -14,6 +14,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ### Changed
 - Holiday calendars are static sorted tables, so programs that import `holidays` no longer build them at startup. Startup allocations drop from 0.66 MB to 0.02 MB.
+- Choros-authored code is now licensed under Apache-2.0 instead of MIT, with a `NOTICE` file. Releases up to `v1.20261223.1` remain available under MIT. Bundled data keeps its [upstream terms](docs/data-licenses.md).
 
 ### Fixed
 - Documentation for `currency.Currency.MinorUnits` states that it follows CLDR, which can differ from ISO 4217. The values are unchanged.
