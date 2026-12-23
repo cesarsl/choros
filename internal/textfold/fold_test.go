@@ -26,10 +26,26 @@ func TestFold(t *testing.T) {
 		{"Łódź", "lodz"},
 		{"München", "munchen"},
 		{"S\u0061\u0303o Paulo", "sao paulo"}, // NFD combining tilde
+		{"مُحَمَّد", "محمد"},                  // Arabic short vowels
+		{"टोंगा", "टोंगा"},                    // Hindi vowel signs and anusvara
 	}
 	for _, tc := range tests {
 		if got := textfold.Fold(tc.in); got != tc.want {
 			t.Errorf("Fold(%q) = %q, want %q", tc.in, got, tc.want)
+		}
+	}
+}
+
+func TestWords(t *testing.T) {
+	for in, want := range map[string]string{
+		"America/Sao_Paulo": "america sao paulo",
+		"Côte d’Ivoire":     "cote d ivoire",
+		"टोंगा, टोगो":       "टोंगा टोगो",
+		"ประเทศไทย":         "ประเทศไทย",
+		" - ":               "",
+	} {
+		if got := textfold.Words(in); got != want {
+			t.Errorf("Words(%q) = %q, want %q", in, got, want)
 		}
 	}
 }

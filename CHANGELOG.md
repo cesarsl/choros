@@ -13,6 +13,7 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 ### Fixed
 - `group.OPEC` no longer includes the United Arab Emirates, which [left on 1 May 2026](https://www.eia.gov/todayinenergy/detail.php?id=67804).
 - `group.SEPA` includes Serbia, [added in May 2025](https://www.europeanpaymentscouncil.eu/news-insights/news/inclusion-serbia-sepa-payment-schemes-geographical-scope).
+- Name lookups and search keep vowel signs in Hindi, Tamil and other Indic and Southeast Asian scripts. `search.Countries("टोंगा")` now finds Tonga before Togo.
 
 ## [v1.20261223.0] - 2026-12-23
 
