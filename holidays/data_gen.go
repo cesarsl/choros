@@ -50,6 +50,7 @@ var sources = map[string]Source{
 	"CA-SK":    {Country: "CA", URL: "https://www.saskatchewan.ca/business/employment-standards/public-statutory-holidays/list-of-saskatchewan-public-holidays", Published: ""},
 	"CA-YT":    {Country: "CA", URL: "https://yukon.ca/en/find-yukon-statutory-holiday", Published: ""},
 	"CAO-JP":   {Country: "JP", URL: "https://www8.cao.go.jp/chosei/shukujitsu/syukujitsu.csv", Published: ""},
+	"CH-SECO":  {Country: "CH", URL: "https://www.seco.admin.ch/dam/de/sd-web/x5LtHPJdNis5/Anhang-Feiertage-Schweiz-Auszug-ArG-ArGV1-5-SECO-SB-2024-DE.pdf", Published: "2024-12-12"},
 	"CL-21357": {Country: "CL", URL: "https://www.bcn.cl/leychile/navegar?idNorma=1161547", Published: "2021-06-19"},
 	"CL-BCN":   {Country: "CL", URL: "https://www.bcn.cl/leychile/navegar?idNorma=1098409", Published: ""},
 	"CO-2578":  {Country: "CO", URL: "https://www.secretariasenado.gov.co/", Published: "2026-06-01"},
@@ -99,9 +100,10 @@ var sources = map[string]Source{
 	"ZA-PHA":   {Country: "ZA", URL: "https://www.gov.za/documents/public-holidays-act", Published: "1994-12-07"},
 }
 
-var calendars = map[string]map[int][]entry{
-	"AT": {
-		2026: {
+// calendars is sorted by area, and each area by year.
+var calendars = []areaCalendar{
+	{"AT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "AT-ARG", false, Calculated},
 			{1, 6, "Heilige Drei Könige", National, "", "AT-ARG", false, Calculated},
 			{4, 6, "Ostermontag", National, "", "AT-ARG", false, Calculated},
@@ -115,8 +117,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Mariä Empfängnis", National, "", "AT-ARG", false, Calculated},
 			{12, 25, "Christtag", National, "", "AT-ARG", false, Calculated},
 			{12, 26, "Stefanitag", National, "", "AT-ARG", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "AT-ARG", false, Calculated},
 			{1, 6, "Heilige Drei Könige", National, "", "AT-ARG", false, Calculated},
 			{3, 29, "Ostermontag", National, "", "AT-ARG", false, Calculated},
@@ -130,8 +132,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Mariä Empfängnis", National, "", "AT-ARG", false, Calculated},
 			{12, 25, "Christtag", National, "", "AT-ARG", false, Calculated},
 			{12, 26, "Stefanitag", National, "", "AT-ARG", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "AT-ARG", false, Calculated},
 			{1, 6, "Heilige Drei Könige", National, "", "AT-ARG", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "AT-ARG", false, Calculated},
@@ -145,8 +147,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Mariä Empfängnis", National, "", "AT-ARG", false, Calculated},
 			{12, 25, "Christtag", National, "", "AT-ARG", false, Calculated},
 			{12, 26, "Stefanitag", National, "", "AT-ARG", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "AT-ARG", false, Calculated},
 			{1, 6, "Heilige Drei Könige", National, "", "AT-ARG", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "AT-ARG", false, Calculated},
@@ -160,8 +162,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Mariä Empfängnis", National, "", "AT-ARG", false, Calculated},
 			{12, 25, "Christtag", National, "", "AT-ARG", false, Calculated},
 			{12, 26, "Stefanitag", National, "", "AT-ARG", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "AT-ARG", false, Calculated},
 			{1, 6, "Heilige Drei Könige", National, "", "AT-ARG", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "AT-ARG", false, Calculated},
@@ -175,10 +177,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Mariä Empfängnis", National, "", "AT-ARG", false, Calculated},
 			{12, 25, "Christtag", National, "", "AT-ARG", false, Calculated},
 			{12, 26, "Stefanitag", National, "", "AT-ARG", false, Calculated},
-		},
-	},
-	"BE": {
-		2026: {
+		}},
+	}},
+	{"BE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Nieuwjaar", National, "", "BE-WET", false, Calculated},
 			{4, 6, "Paasmaandag", National, "", "BE-WET", false, Calculated},
 			{5, 1, "Feest van de Arbeid", National, "", "BE-WET", false, Calculated},
@@ -189,8 +191,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", National, "", "BE-WET", false, Calculated},
 			{11, 11, "Wapenstilstand", National, "", "BE-WET", false, Calculated},
 			{12, 25, "Kerstmis", National, "", "BE-WET", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Nieuwjaar", National, "", "BE-WET", false, Calculated},
 			{3, 29, "Paasmaandag", National, "", "BE-WET", false, Calculated},
 			{5, 1, "Feest van de Arbeid", National, "", "BE-WET", false, Calculated},
@@ -201,8 +203,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", National, "", "BE-WET", false, Calculated},
 			{11, 11, "Wapenstilstand", National, "", "BE-WET", false, Calculated},
 			{12, 25, "Kerstmis", National, "", "BE-WET", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Nieuwjaar", National, "", "BE-WET", false, Calculated},
 			{4, 17, "Paasmaandag", National, "", "BE-WET", false, Calculated},
 			{5, 1, "Feest van de Arbeid", National, "", "BE-WET", false, Calculated},
@@ -213,8 +215,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", National, "", "BE-WET", false, Calculated},
 			{11, 11, "Wapenstilstand", National, "", "BE-WET", false, Calculated},
 			{12, 25, "Kerstmis", National, "", "BE-WET", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Nieuwjaar", National, "", "BE-WET", false, Calculated},
 			{4, 2, "Paasmaandag", National, "", "BE-WET", false, Calculated},
 			{5, 1, "Feest van de Arbeid", National, "", "BE-WET", false, Calculated},
@@ -225,8 +227,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", National, "", "BE-WET", false, Calculated},
 			{11, 11, "Wapenstilstand", National, "", "BE-WET", false, Calculated},
 			{12, 25, "Kerstmis", National, "", "BE-WET", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Nieuwjaar", National, "", "BE-WET", false, Calculated},
 			{4, 22, "Paasmaandag", National, "", "BE-WET", false, Calculated},
 			{5, 1, "Feest van de Arbeid", National, "", "BE-WET", false, Calculated},
@@ -237,10 +239,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", National, "", "BE-WET", false, Calculated},
 			{11, 11, "Wapenstilstand", National, "", "BE-WET", false, Calculated},
 			{12, 25, "Kerstmis", National, "", "BE-WET", false, Calculated},
-		},
-	},
-	"BG": {
-		2026: {
+		}},
+	}},
+	{"BG", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Нова година", National, "", "BG-LC", false, Calculated},
 			{3, 3, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", false, Calculated},
 			{4, 10, "Велики петък", National, "", "BG-LC", false, Calculated},
@@ -258,8 +260,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Рождество Христово", National, "", "BG-LC", false, Calculated},
 			{12, 26, "Рождество Христово (втори ден)", National, "", "BG-LC", false, Calculated},
 			{12, 28, "Рождество Христово (втори ден)", National, "", "BG-LC", true, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Нова година", National, "", "BG-LC", false, Calculated},
 			{3, 3, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", false, Calculated},
 			{4, 30, "Велики петък", National, "", "BG-LC", false, Calculated},
@@ -276,8 +278,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 26, "Рождество Христово (втори ден)", National, "", "BG-LC", false, Calculated},
 			{12, 27, "Рождество Христово", National, "", "BG-LC", true, Calculated},
 			{12, 28, "Рождество Христово (втори ден)", National, "", "BG-LC", true, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Нова година", National, "", "BG-LC", false, Calculated},
 			{1, 3, "Нова година", National, "", "BG-LC", true, Calculated},
 			{3, 3, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", false, Calculated},
@@ -295,8 +297,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Рождество Христово", National, "", "BG-LC", false, Calculated},
 			{12, 26, "Рождество Христово (втори ден)", National, "", "BG-LC", false, Calculated},
 			{12, 27, "Бъдни вечер", National, "", "BG-LC", true, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Нова година", National, "", "BG-LC", false, Calculated},
 			{3, 3, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", false, Calculated},
 			{3, 5, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", true, Calculated},
@@ -314,8 +316,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Бъдни вечер", National, "", "BG-LC", false, Calculated},
 			{12, 25, "Рождество Христово", National, "", "BG-LC", false, Calculated},
 			{12, 26, "Рождество Христово (втори ден)", National, "", "BG-LC", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Нова година", National, "", "BG-LC", false, Calculated},
 			{3, 3, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", false, Calculated},
 			{3, 4, "Ден на Освобождението на България от османско иго", National, "", "BG-LC", true, Calculated},
@@ -332,10 +334,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Бъдни вечер", National, "", "BG-LC", false, Calculated},
 			{12, 25, "Рождество Христово", National, "", "BG-LC", false, Calculated},
 			{12, 26, "Рождество Христово (втори ден)", National, "", "BG-LC", false, Calculated},
-		},
-	},
-	"BR": {
-		2026: {
+		}},
+	}},
+	{"BR", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{2, 16, "Carnaval", Optional, "", "MGI", false, Confirmed},
 			{2, 17, "Carnaval", Optional, "", "MGI", false, Confirmed},
@@ -355,8 +357,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Véspera do Natal", Optional, "após as 13 horas", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
 			{12, 31, "Véspera do Ano Novo", Optional, "após as 13 horas", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -367,10 +369,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-AC": {
-		2026: {
+		}},
+	}},
+	{"BR-AC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{1, 20, "Dia do Católico", Regional, "", "BR-AC", false, Calculated},
 			{1, 23, "Dia do Evangélico", Regional, "", "BR-AC", false, Calculated},
@@ -387,8 +389,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 17, "Assinatura do Tratado de Petrópolis", Regional, "", "BR-AC", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{1, 20, "Dia do Católico", Regional, "", "BR-AC", false, Calculated},
 			{1, 23, "Dia do Evangélico", Regional, "", "BR-AC", false, Calculated},
@@ -405,10 +407,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 17, "Assinatura do Tratado de Petrópolis", Regional, "", "BR-AC", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-AL": {
-		2026: {
+		}},
+	}},
+	{"BR-AL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -422,8 +424,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -437,10 +439,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-AM": {
-		2026: {
+		}},
+	}},
+	{"BR-AM", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -453,8 +455,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 8, "Nossa Senhora da Conceição", Regional, "", "BR-AM", false, Calculated},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -467,10 +469,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 8, "Nossa Senhora da Conceição", Regional, "", "BR-AM", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-AP": {
-		2026: {
+		}},
+	}},
+	{"BR-AP", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{3, 19, "Dia de São José", Regional, "", "BR-AP", false, Calculated},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
@@ -485,8 +487,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 19, "Dia de São José", Regional, "", "BR-AP", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
@@ -501,10 +503,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-BA": {
-		2026: {
+		}},
+	}},
+	{"BR-BA", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -516,8 +518,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -529,10 +531,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-CE": {
-		2026: {
+		}},
+	}},
+	{"BR-CE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{3, 19, "Dia de São José", Regional, "", "BR-CE", false, Calculated},
 			{3, 25, "Data Magna do Ceará", Regional, "", "BR-CE", false, Calculated},
@@ -545,8 +547,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 19, "Dia de São José", Regional, "", "BR-CE", false, Calculated},
 			{3, 25, "Data Magna do Ceará", Regional, "", "BR-CE", false, Calculated},
@@ -559,10 +561,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-DF": {
-		2026: {
+		}},
+	}},
+	{"BR-DF", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -574,8 +576,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{11, 30, "Dia do Evangélico", Regional, "", "BR-DF", false, Calculated},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -587,10 +589,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{11, 30, "Dia do Evangélico", Regional, "", "BR-DF", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-ES": {
-		2026: {
+		}},
+	}},
+	{"BR-ES", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 13, "Nossa Senhora da Penha", Regional, "", "BR-ES", false, Calculated},
@@ -602,8 +604,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 5, "Nossa Senhora da Penha", Regional, "", "BR-ES", false, Calculated},
@@ -615,10 +617,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-GO": {
-		2026: {
+		}},
+	}},
+	{"BR-GO", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -629,8 +631,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -641,10 +643,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-MA": {
-		2026: {
+		}},
+	}},
+	{"BR-MA", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -656,8 +658,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -669,10 +671,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-MG": {
-		2026: {
+		}},
+	}},
+	{"BR-MG", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -683,8 +685,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -695,10 +697,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-MS": {
-		2026: {
+		}},
+	}},
+	{"BR-MS", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -710,8 +712,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -723,10 +725,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-MT": {
-		2026: {
+		}},
+	}},
+	{"BR-MT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -737,8 +739,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -749,10 +751,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-PA": {
-		2026: {
+		}},
+	}},
+	{"BR-PA", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -764,8 +766,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -777,10 +779,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-PB": {
-		2026: {
+		}},
+	}},
+	{"BR-PB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -792,8 +794,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -805,10 +807,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-PE": {
-		2026: {
+		}},
+	}},
+	{"BR-PE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{3, 6, "Data Magna de Pernambuco", Regional, "", "BR-PE", false, Calculated},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
@@ -820,8 +822,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 6, "Data Magna de Pernambuco", Regional, "", "BR-PE", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
@@ -833,10 +835,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-PI": {
-		2026: {
+		}},
+	}},
+	{"BR-PI", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -848,8 +850,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -861,10 +863,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-PR": {
-		2026: {
+		}},
+	}},
+	{"BR-PR", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -875,8 +877,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -887,10 +889,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-RJ": {
-		2026: {
+		}},
+	}},
+	{"BR-RJ", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{2, 17, "Terça-feira de Carnaval", Regional, "", "BR-RJ", false, Calculated},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
@@ -904,8 +906,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{2, 9, "Terça-feira de Carnaval", Regional, "", "BR-RJ", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
@@ -919,10 +921,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-RN": {
-		2026: {
+		}},
+	}},
+	{"BR-RN", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -934,8 +936,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -947,10 +949,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-RO": {
-		2026: {
+		}},
+	}},
+	{"BR-RO", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{1, 4, "Criação do Estado de Rondônia", Regional, "", "BR-RO", false, Calculated},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
@@ -962,8 +964,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{1, 4, "Criação do Estado de Rondônia", Regional, "", "BR-RO", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
@@ -975,10 +977,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-RR": {
-		2026: {
+		}},
+	}},
+	{"BR-RR", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -990,8 +992,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -1003,10 +1005,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-RS": {
-		2026: {
+		}},
+	}},
+	{"BR-RS", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -1018,8 +1020,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -1031,10 +1033,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-SC": {
-		2026: {
+		}},
+	}},
+	{"BR-SC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -1047,8 +1049,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{11, 29, "Dia de Santa Catarina de Alexandria", Regional, "", "BR-SC", true, Calculated},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -1061,10 +1063,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{11, 28, "Dia de Santa Catarina de Alexandria", Regional, "", "BR-SC", true, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-SE": {
-		2026: {
+		}},
+	}},
+	{"BR-SE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -1076,8 +1078,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -1089,10 +1091,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-SP": {
-		2026: {
+		}},
+	}},
+	{"BR-SP", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -1104,8 +1106,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -1117,10 +1119,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"BR-TO": {
-		2026: {
+		}},
+	}},
+	{"BR-TO", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Confraternização Universal", National, "", "MGI", false, Confirmed},
 			{4, 3, "Paixão de Cristo", National, "", "MGI", false, Confirmed},
 			{4, 21, "Tiradentes", National, "", "MGI", false, Confirmed},
@@ -1134,8 +1136,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "MGI", false, Confirmed},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "MGI", false, Confirmed},
 			{12, 25, "Natal", National, "", "MGI", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Confraternização Universal", National, "", "BR-662", false, Calculated},
 			{3, 26, "Paixão de Cristo", National, "", "BR-9093", false, Calculated},
 			{4, 21, "Tiradentes", National, "", "BR-662", false, Calculated},
@@ -1149,10 +1151,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Proclamação da República", National, "", "BR-662", false, Calculated},
 			{11, 20, "Dia Nacional de Zumbi e da Consciência Negra", National, "", "BR-14759", false, Calculated},
 			{12, 25, "Natal", National, "", "BR-662", false, Calculated},
-		},
-	},
-	"CA": {
-		2026: {
+		}},
+	}},
+	{"CA", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-CLC", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-CLC", false, Calculated},
 			{5, 18, "Victoria Day", National, "", "CA-CLC", false, Calculated},
@@ -1163,8 +1165,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Remembrance Day", National, "", "CA-CLC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-CLC", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-CLC", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-CLC", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-CLC", false, Calculated},
 			{5, 24, "Victoria Day", National, "", "CA-CLC", false, Calculated},
@@ -1175,8 +1177,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Remembrance Day", National, "", "CA-CLC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-CLC", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-CLC", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-CLC", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-CLC", false, Calculated},
 			{5, 22, "Victoria Day", National, "", "CA-CLC", false, Calculated},
@@ -1187,8 +1189,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Remembrance Day", National, "", "CA-CLC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-CLC", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-CLC", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-CLC", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-CLC", false, Calculated},
 			{5, 21, "Victoria Day", National, "", "CA-CLC", false, Calculated},
@@ -1199,8 +1201,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Remembrance Day", National, "", "CA-CLC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-CLC", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-CLC", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-CLC", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-CLC", false, Calculated},
 			{5, 20, "Victoria Day", National, "", "CA-CLC", false, Calculated},
@@ -1211,10 +1213,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Remembrance Day", National, "", "CA-CLC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-CLC", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-CLC", false, Calculated},
-		},
-	},
-	"CA-AB": {
-		2026: {
+		}},
+	}},
+	{"CA-AB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-AB", false, Calculated},
 			{2, 16, "Alberta Family Day", Regional, "", "CA-AB", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-AB", false, Calculated},
@@ -1224,8 +1226,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-AB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-AB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-AB", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-AB", false, Calculated},
 			{2, 15, "Alberta Family Day", Regional, "", "CA-AB", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-AB", false, Calculated},
@@ -1235,8 +1237,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-AB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-AB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-AB", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-AB", false, Calculated},
 			{2, 21, "Alberta Family Day", Regional, "", "CA-AB", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-AB", false, Calculated},
@@ -1246,8 +1248,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-AB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-AB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-AB", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-AB", false, Calculated},
 			{2, 19, "Alberta Family Day", Regional, "", "CA-AB", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-AB", false, Calculated},
@@ -1257,8 +1259,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-AB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-AB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-AB", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-AB", false, Calculated},
 			{2, 18, "Alberta Family Day", Regional, "", "CA-AB", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-AB", false, Calculated},
@@ -1268,10 +1270,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-AB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-AB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-AB", false, Calculated},
-		},
-	},
-	"CA-BC": {
-		2026: {
+		}},
+	}},
+	{"CA-BC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-BC", false, Calculated},
 			{2, 16, "Family Day", Regional, "", "CA-BC", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-BC", false, Calculated},
@@ -1283,8 +1285,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-BC", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-BC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-BC", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-BC", false, Calculated},
 			{2, 15, "Family Day", Regional, "", "CA-BC", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-BC", false, Calculated},
@@ -1296,8 +1298,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-BC", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-BC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-BC", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-BC", false, Calculated},
 			{2, 21, "Family Day", Regional, "", "CA-BC", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-BC", false, Calculated},
@@ -1309,8 +1311,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-BC", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-BC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-BC", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-BC", false, Calculated},
 			{2, 19, "Family Day", Regional, "", "CA-BC", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-BC", false, Calculated},
@@ -1322,8 +1324,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-BC", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-BC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-BC", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-BC", false, Calculated},
 			{2, 18, "Family Day", Regional, "", "CA-BC", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-BC", false, Calculated},
@@ -1335,10 +1337,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-BC", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-BC", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-BC", false, Calculated},
-		},
-	},
-	"CA-MB": {
-		2026: {
+		}},
+	}},
+	{"CA-MB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-MB", false, Calculated},
 			{2, 16, "Louis Riel Day", Regional, "", "CA-MB", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-MB", false, Calculated},
@@ -1348,8 +1350,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-MB", false, Calculated},
 			{10, 12, "Thanksgiving Day", National, "", "CA-MB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-MB", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-MB", false, Calculated},
 			{2, 15, "Louis Riel Day", Regional, "", "CA-MB", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-MB", false, Calculated},
@@ -1359,8 +1361,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-MB", false, Calculated},
 			{10, 11, "Thanksgiving Day", National, "", "CA-MB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-MB", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-MB", false, Calculated},
 			{2, 21, "Louis Riel Day", Regional, "", "CA-MB", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-MB", false, Calculated},
@@ -1370,8 +1372,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-MB", false, Calculated},
 			{10, 9, "Thanksgiving Day", National, "", "CA-MB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-MB", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-MB", false, Calculated},
 			{2, 19, "Louis Riel Day", Regional, "", "CA-MB", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-MB", false, Calculated},
@@ -1381,8 +1383,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-MB", false, Calculated},
 			{10, 8, "Thanksgiving Day", National, "", "CA-MB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-MB", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-MB", false, Calculated},
 			{2, 18, "Louis Riel Day", Regional, "", "CA-MB", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-MB", false, Calculated},
@@ -1392,10 +1394,10 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-MB", false, Calculated},
 			{10, 14, "Thanksgiving Day", National, "", "CA-MB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-MB", false, Calculated},
-		},
-	},
-	"CA-NB": {
-		2026: {
+		}},
+	}},
+	{"CA-NB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NB", false, Calculated},
 			{2, 16, "Family Day", Regional, "", "CA-NB", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-NB", false, Calculated},
@@ -1404,8 +1406,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 7, "Labour Day", National, "", "CA-NB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NB", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NB", false, Calculated},
 			{2, 15, "Family Day", Regional, "", "CA-NB", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-NB", false, Calculated},
@@ -1414,8 +1416,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 6, "Labour Day", National, "", "CA-NB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NB", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NB", false, Calculated},
 			{2, 21, "Family Day", Regional, "", "CA-NB", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-NB", false, Calculated},
@@ -1424,8 +1426,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 4, "Labour Day", National, "", "CA-NB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NB", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NB", false, Calculated},
 			{2, 19, "Family Day", Regional, "", "CA-NB", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-NB", false, Calculated},
@@ -1434,8 +1436,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 3, "Labour Day", National, "", "CA-NB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NB", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NB", false, Calculated},
 			{2, 18, "Family Day", Regional, "", "CA-NB", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-NB", false, Calculated},
@@ -1444,94 +1446,94 @@ var calendars = map[string]map[int][]entry{
 			{9, 2, "Labour Day", National, "", "CA-NB", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NB", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NB", false, Calculated},
-		},
-	},
-	"CA-NL": {
-		2026: {
+		}},
+	}},
+	{"CA-NL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NL", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-NL", false, Calculated},
 			{7, 1, "Memorial Day", National, "", "CA-NL", false, Calculated},
 			{9, 7, "Labour Day", National, "", "CA-NL", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NL", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NL", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NL", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-NL", false, Calculated},
 			{7, 1, "Memorial Day", National, "", "CA-NL", false, Calculated},
 			{9, 6, "Labour Day", National, "", "CA-NL", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NL", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NL", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NL", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-NL", false, Calculated},
 			{7, 1, "Memorial Day", National, "", "CA-NL", false, Calculated},
 			{9, 4, "Labour Day", National, "", "CA-NL", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NL", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NL", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NL", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-NL", false, Calculated},
 			{7, 2, "Memorial Day", National, "", "CA-NL", true, Calculated},
 			{9, 3, "Labour Day", National, "", "CA-NL", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NL", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NL", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NL", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-NL", false, Calculated},
 			{7, 1, "Memorial Day", National, "", "CA-NL", false, Calculated},
 			{9, 2, "Labour Day", National, "", "CA-NL", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NL", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NL", false, Calculated},
-		},
-	},
-	"CA-NS": {
-		2026: {
+		}},
+	}},
+	{"CA-NS", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NS", false, Calculated},
 			{2, 16, "Nova Scotia Heritage Day", Regional, "", "CA-NS", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-NS", false, Calculated},
 			{7, 1, "Canada Day", National, "", "CA-NS", false, Calculated},
 			{9, 7, "Labour Day", National, "", "CA-NS", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NS", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NS", false, Calculated},
 			{2, 15, "Nova Scotia Heritage Day", Regional, "", "CA-NS", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-NS", false, Calculated},
 			{7, 1, "Canada Day", National, "", "CA-NS", false, Calculated},
 			{9, 6, "Labour Day", National, "", "CA-NS", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NS", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NS", false, Calculated},
 			{2, 21, "Nova Scotia Heritage Day", Regional, "", "CA-NS", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-NS", false, Calculated},
 			{7, 1, "Canada Day", National, "", "CA-NS", false, Calculated},
 			{9, 4, "Labour Day", National, "", "CA-NS", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NS", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NS", false, Calculated},
 			{2, 19, "Nova Scotia Heritage Day", Regional, "", "CA-NS", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-NS", false, Calculated},
 			{7, 2, "Canada Day", National, "", "CA-NS", true, Calculated},
 			{9, 3, "Labour Day", National, "", "CA-NS", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NS", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NS", false, Calculated},
 			{2, 18, "Nova Scotia Heritage Day", Regional, "", "CA-NS", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-NS", false, Calculated},
 			{7, 1, "Canada Day", National, "", "CA-NS", false, Calculated},
 			{9, 2, "Labour Day", National, "", "CA-NS", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NS", false, Calculated},
-		},
-	},
-	"CA-NT": {
-		2026: {
+		}},
+	}},
+	{"CA-NT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NT", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-NT", false, Calculated},
 			{5, 18, "Victoria Day", National, "", "CA-NT", false, Calculated},
@@ -1543,8 +1545,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-NT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NT", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NT", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-NT", false, Calculated},
 			{5, 24, "Victoria Day", National, "", "CA-NT", false, Calculated},
@@ -1556,8 +1558,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-NT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NT", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NT", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-NT", false, Calculated},
 			{5, 22, "Victoria Day", National, "", "CA-NT", false, Calculated},
@@ -1569,8 +1571,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-NT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NT", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NT", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-NT", false, Calculated},
 			{5, 21, "Victoria Day", National, "", "CA-NT", false, Calculated},
@@ -1582,8 +1584,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-NT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NT", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NT", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-NT", false, Calculated},
 			{5, 20, "Victoria Day", National, "", "CA-NT", false, Calculated},
@@ -1595,10 +1597,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-NT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NT", false, Calculated},
-		},
-	},
-	"CA-NU": {
-		2026: {
+		}},
+	}},
+	{"CA-NU", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NU", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-NU", false, Calculated},
 			{5, 18, "Victoria Day", National, "", "CA-NU", false, Calculated},
@@ -1610,8 +1612,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-NU", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NU", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NU", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NU", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-NU", false, Calculated},
 			{5, 24, "Victoria Day", National, "", "CA-NU", false, Calculated},
@@ -1623,8 +1625,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-NU", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NU", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NU", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NU", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-NU", false, Calculated},
 			{5, 22, "Victoria Day", National, "", "CA-NU", false, Calculated},
@@ -1636,8 +1638,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-NU", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NU", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NU", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NU", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-NU", false, Calculated},
 			{5, 21, "Victoria Day", National, "", "CA-NU", false, Calculated},
@@ -1649,8 +1651,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-NU", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NU", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NU", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-NU", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-NU", false, Calculated},
 			{5, 20, "Victoria Day", National, "", "CA-NU", false, Calculated},
@@ -1662,10 +1664,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-NU", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-NU", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-NU", false, Calculated},
-		},
-	},
-	"CA-ON": {
-		2026: {
+		}},
+	}},
+	{"CA-ON", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-ON", false, Calculated},
 			{2, 16, "Family Day", Regional, "", "CA-ON", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-ON", false, Calculated},
@@ -1675,8 +1677,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-ON", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-ON", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-ON", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-ON", false, Calculated},
 			{2, 15, "Family Day", Regional, "", "CA-ON", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-ON", false, Calculated},
@@ -1686,8 +1688,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-ON", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-ON", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-ON", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-ON", false, Calculated},
 			{2, 21, "Family Day", Regional, "", "CA-ON", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-ON", false, Calculated},
@@ -1697,8 +1699,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-ON", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-ON", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-ON", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-ON", false, Calculated},
 			{2, 19, "Family Day", Regional, "", "CA-ON", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-ON", false, Calculated},
@@ -1708,8 +1710,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-ON", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-ON", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-ON", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-ON", false, Calculated},
 			{2, 18, "Family Day", Regional, "", "CA-ON", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-ON", false, Calculated},
@@ -1719,10 +1721,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-ON", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-ON", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "CA-ON", false, Calculated},
-		},
-	},
-	"CA-PE": {
-		2026: {
+		}},
+	}},
+	{"CA-PE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-PE", false, Calculated},
 			{2, 16, "Islander Day", Regional, "", "CA-PE", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-PE", false, Calculated},
@@ -1731,8 +1733,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-PE", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-PE", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-PE", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-PE", false, Calculated},
 			{2, 15, "Islander Day", Regional, "", "CA-PE", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-PE", false, Calculated},
@@ -1741,8 +1743,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-PE", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-PE", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-PE", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-PE", false, Calculated},
 			{2, 21, "Islander Day", Regional, "", "CA-PE", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-PE", false, Calculated},
@@ -1751,8 +1753,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-PE", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-PE", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-PE", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-PE", false, Calculated},
 			{2, 19, "Islander Day", Regional, "", "CA-PE", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-PE", false, Calculated},
@@ -1761,8 +1763,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-PE", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-PE", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-PE", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-PE", false, Calculated},
 			{2, 18, "Islander Day", Regional, "", "CA-PE", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-PE", false, Calculated},
@@ -1771,10 +1773,10 @@ var calendars = map[string]map[int][]entry{
 			{9, 30, "National Day for Truth and Reconciliation", National, "", "CA-PE", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-PE", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-PE", false, Calculated},
-		},
-	},
-	"CA-QC": {
-		2026: {
+		}},
+	}},
+	{"CA-QC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Jour de l'An", National, "", "CA-QC", false, Calculated},
 			{4, 3, "Vendredi saint", National, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
 			{4, 6, "Lundi de Pâques", Optional, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
@@ -1784,8 +1786,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 7, "Fête du Travail", National, "", "CA-QC", false, Calculated},
 			{10, 12, "Action de grâces", National, "", "CA-QC", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "CA-QC", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Jour de l'An", National, "", "CA-QC", false, Calculated},
 			{3, 26, "Vendredi saint", National, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
 			{3, 29, "Lundi de Pâques", Optional, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
@@ -1795,8 +1797,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 6, "Fête du Travail", National, "", "CA-QC", false, Calculated},
 			{10, 11, "Action de grâces", National, "", "CA-QC", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "CA-QC", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Jour de l'An", National, "", "CA-QC", false, Calculated},
 			{4, 14, "Vendredi saint", National, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
 			{4, 17, "Lundi de Pâques", Optional, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
@@ -1806,8 +1808,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 4, "Fête du Travail", National, "", "CA-QC", false, Calculated},
 			{10, 9, "Action de grâces", National, "", "CA-QC", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "CA-QC", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Jour de l'An", National, "", "CA-QC", false, Calculated},
 			{3, 30, "Vendredi saint", National, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
 			{4, 2, "Lundi de Pâques", Optional, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
@@ -1817,8 +1819,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 3, "Fête du Travail", National, "", "CA-QC", false, Calculated},
 			{10, 8, "Action de grâces", National, "", "CA-QC", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "CA-QC", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Jour de l'An", National, "", "CA-QC", false, Calculated},
 			{4, 19, "Vendredi saint", National, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
 			{4, 22, "Lundi de Pâques", Optional, "Vendredi saint ou lundi de Pâques, au choix de l'employeur", "CA-QC", false, Calculated},
@@ -1828,10 +1830,10 @@ var calendars = map[string]map[int][]entry{
 			{9, 2, "Fête du Travail", National, "", "CA-QC", false, Calculated},
 			{10, 14, "Action de grâces", National, "", "CA-QC", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "CA-QC", false, Calculated},
-		},
-	},
-	"CA-SK": {
-		2026: {
+		}},
+	}},
+	{"CA-SK", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-SK", false, Calculated},
 			{2, 16, "Family Day", Regional, "", "CA-SK", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-SK", false, Calculated},
@@ -1842,8 +1844,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-SK", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-SK", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-SK", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-SK", false, Calculated},
 			{2, 15, "Family Day", Regional, "", "CA-SK", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-SK", false, Calculated},
@@ -1854,8 +1856,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-SK", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-SK", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-SK", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-SK", false, Calculated},
 			{2, 21, "Family Day", Regional, "", "CA-SK", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-SK", false, Calculated},
@@ -1866,8 +1868,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-SK", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-SK", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-SK", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-SK", false, Calculated},
 			{2, 19, "Family Day", Regional, "", "CA-SK", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-SK", false, Calculated},
@@ -1878,8 +1880,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-SK", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-SK", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-SK", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-SK", false, Calculated},
 			{2, 18, "Family Day", Regional, "", "CA-SK", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-SK", false, Calculated},
@@ -1890,10 +1892,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-SK", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-SK", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-SK", false, Calculated},
-		},
-	},
-	"CA-YT": {
-		2026: {
+		}},
+	}},
+	{"CA-YT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-YT", false, Calculated},
 			{4, 3, "Good Friday", National, "", "CA-YT", false, Calculated},
 			{5, 18, "Victoria Day", National, "", "CA-YT", false, Calculated},
@@ -1905,8 +1907,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Thanksgiving Day", National, "", "CA-YT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-YT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-YT", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-YT", false, Calculated},
 			{3, 26, "Good Friday", National, "", "CA-YT", false, Calculated},
 			{5, 24, "Victoria Day", National, "", "CA-YT", false, Calculated},
@@ -1918,8 +1920,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "Thanksgiving Day", National, "", "CA-YT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-YT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-YT", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-YT", false, Calculated},
 			{4, 14, "Good Friday", National, "", "CA-YT", false, Calculated},
 			{5, 22, "Victoria Day", National, "", "CA-YT", false, Calculated},
@@ -1931,8 +1933,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "Thanksgiving Day", National, "", "CA-YT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-YT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-YT", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-YT", false, Calculated},
 			{3, 30, "Good Friday", National, "", "CA-YT", false, Calculated},
 			{5, 21, "Victoria Day", National, "", "CA-YT", false, Calculated},
@@ -1944,8 +1946,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 8, "Thanksgiving Day", National, "", "CA-YT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-YT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-YT", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "CA-YT", false, Calculated},
 			{4, 19, "Good Friday", National, "", "CA-YT", false, Calculated},
 			{5, 20, "Victoria Day", National, "", "CA-YT", false, Calculated},
@@ -1957,10 +1959,1530 @@ var calendars = map[string]map[int][]entry{
 			{10, 14, "Thanksgiving Day", National, "", "CA-YT", false, Calculated},
 			{11, 11, "Remembrance Day", National, "", "CA-YT", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "CA-YT", false, Calculated},
-		},
-	},
-	"CL": {
-		2026: {
+		}},
+	}},
+	{"CH", []yearEntries{
+		{2026, []entry{
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-AG", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Optional, "Nur in einzelnen Bezirken oder Gemeinden", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-AI", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-AR", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-BE", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-BL", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-BS", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-FR", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{4, 3, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Lundi de Pâques", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 14, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Lundi de Pentecôte", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{6, 4, "Fête-Dieu", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Saint-Etienne", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{3, 26, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Lundi de Pâques", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 6, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Lundi de Pentecôte", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 27, "Fête-Dieu", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Saint-Etienne", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{4, 14, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Lundi de Pâques", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 25, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Lundi de Pentecôte", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{6, 15, "Fête-Dieu", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Saint-Etienne", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{3, 30, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Lundi de Pâques", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 10, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Lundi de Pentecôte", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 31, "Fête-Dieu", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Saint-Etienne", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{4, 19, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Lundi de Pâques", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{5, 30, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Lundi de Pentecôte", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+			{6, 20, "Fête-Dieu", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Optional, "Communes à population majoritairement catholique romaine", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Saint-Etienne", Optional, "Communes à population majoritairement évangélique réformée", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-GE", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 10, "Jeûne genevois", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 31, "Restauration de la République", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 9, "Jeûne genevois", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 31, "Restauration de la République", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 7, "Jeûne genevois", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 31, "Restauration de la République", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 6, "Jeûne genevois", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 31, "Restauration de la République", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 5, "Jeûne genevois", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+			{12, 31, "Restauration de la République", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-GL", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 9, "Fahrtsfest", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 1, "Fahrtsfest", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Fahrtsfest", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 5, "Fahrtsfest", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 4, "Fahrtsfest", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-GR", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-JU", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-LU", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-NE", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 1, "Instauration de la République", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fête-Dieu", Optional, "Commune du Landeron", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 1, "Instauration de la République", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fête-Dieu", Optional, "Commune du Landeron", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 1, "Instauration de la République", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fête-Dieu", Optional, "Commune du Landeron", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 1, "Instauration de la République", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fête-Dieu", Optional, "Commune du Landeron", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 1, "Instauration de la République", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Fête du travail", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fête-Dieu", Optional, "Commune du Landeron", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-NW", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-OW", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-SG", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-SH", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-SO", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Optional, "Nur nachmittags", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Optional, "Nur nachmittags", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Optional, "Nur nachmittags", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Optional, "Nur nachmittags", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Optional, "Nur nachmittags", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Optional, "Ausgenommen Bezirk Bucheggberg", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-SZ", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Josephstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Josephstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Josephstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Josephstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Josephstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-TG", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Berchtoldstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-TI", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Capodanno", Regional, "", "CH-SECO", false, Calculated},
+			{1, 6, "Epifania", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Lunedì di Pasqua", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Ascensione", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Festa nazionale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assunzione", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Ognissanti", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Natale", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Santo Stefano", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Capodanno", Regional, "", "CH-SECO", false, Calculated},
+			{1, 6, "Epifania", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Lunedì di Pasqua", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Ascensione", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Festa nazionale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assunzione", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Ognissanti", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Natale", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Santo Stefano", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Capodanno", Regional, "", "CH-SECO", false, Calculated},
+			{1, 6, "Epifania", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Lunedì di Pasqua", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Ascensione", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Festa nazionale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assunzione", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Ognissanti", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Natale", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Santo Stefano", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Capodanno", Regional, "", "CH-SECO", false, Calculated},
+			{1, 6, "Epifania", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Lunedì di Pasqua", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Ascensione", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Festa nazionale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assunzione", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Ognissanti", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Natale", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Santo Stefano", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Capodanno", Regional, "", "CH-SECO", false, Calculated},
+			{1, 6, "Epifania", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Lunedì di Pasqua", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Ascensione", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Festa nazionale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assunzione", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Ognissanti", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Natale", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Santo Stefano", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-UR", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-VD", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 21, "Lundi du Jeûne fédéral", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 20, "Lundi du Jeûne fédéral", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 18, "Lundi du Jeûne fédéral", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 17, "Lundi du Jeûne fédéral", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{1, 2, "Saint-Berchtold", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Vendredi saint", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Lundi de Pâques", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Lundi de Pentecôte", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{9, 16, "Lundi du Jeûne fédéral", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-VS", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Saint-Joseph", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Saint-Joseph", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Saint-Joseph", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Saint-Joseph", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Nouvel an", Regional, "", "CH-SECO", false, Calculated},
+			{3, 19, "Saint-Joseph", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Ascension", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fête-Dieu", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Fête nationale", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Assomption", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Toussaint", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Immaculée Conception", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Noël", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-ZG", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 4, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 27, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{8, 15, "Maria Himmelfahrt", Regional, "", "CH-SECO", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "CH-SECO", false, Calculated},
+			{12, 8, "Maria Empfängnis", Regional, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CH-ZH", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 3, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 6, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 14, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 26, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 29, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 6, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 17, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 14, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 17, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 25, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 5, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{3, 30, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 2, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 10, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{5, 21, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahrstag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 19, "Karfreitag", Regional, "", "CH-SECO", false, Calculated},
+			{4, 22, "Ostermontag", Regional, "", "CH-SECO", false, Calculated},
+			{5, 1, "Tag der Arbeit", Regional, "", "CH-SECO", false, Calculated},
+			{5, 30, "Auffahrt", Regional, "", "CH-SECO", false, Calculated},
+			{6, 10, "Pfingstmontag", Regional, "", "CH-SECO", false, Calculated},
+			{8, 1, "Bundesfeiertag", National, "", "CH-SECO", false, Calculated},
+			{12, 25, "Weihnachtstag", Regional, "", "CH-SECO", false, Calculated},
+			{12, 26, "Stephanstag", Regional, "", "CH-SECO", false, Calculated},
+		}},
+	}},
+	{"CL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "CL-BCN", false, Calculated},
 			{4, 3, "Viernes Santo", National, "", "CL-BCN", false, Calculated},
 			{4, 4, "Sábado Santo", National, "", "CL-BCN", false, Calculated},
@@ -1977,8 +3499,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Todos los Santos", National, "", "CL-BCN", false, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CL-BCN", false, Calculated},
 			{12, 25, "Navidad", National, "", "CL-BCN", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "CL-BCN", false, Calculated},
 			{3, 26, "Viernes Santo", National, "", "CL-BCN", false, Calculated},
 			{3, 27, "Sábado Santo", National, "", "CL-BCN", false, Calculated},
@@ -1996,8 +3518,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Todos los Santos", National, "", "CL-BCN", false, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CL-BCN", false, Calculated},
 			{12, 25, "Navidad", National, "", "CL-BCN", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Año Nuevo", National, "", "CL-BCN", false, Calculated},
 			{4, 14, "Viernes Santo", National, "", "CL-BCN", false, Calculated},
 			{4, 15, "Sábado Santo", National, "", "CL-BCN", false, Calculated},
@@ -2014,8 +3536,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Todos los Santos", National, "", "CL-BCN", false, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CL-BCN", false, Calculated},
 			{12, 25, "Navidad", National, "", "CL-BCN", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Año Nuevo", National, "", "CL-BCN", false, Calculated},
 			{3, 30, "Viernes Santo", National, "", "CL-BCN", false, Calculated},
 			{3, 31, "Sábado Santo", National, "", "CL-BCN", false, Calculated},
@@ -2032,8 +3554,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 2, "Día Nacional de las Iglesias Evangélicas y Protestantes", National, "", "CL-BCN", true, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CL-BCN", false, Calculated},
 			{12, 25, "Navidad", National, "", "CL-BCN", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Año Nuevo", National, "", "CL-BCN", false, Calculated},
 			{4, 19, "Viernes Santo", National, "", "CL-BCN", false, Calculated},
 			{4, 20, "Sábado Santo", National, "", "CL-BCN", false, Calculated},
@@ -2050,10 +3572,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Todos los Santos", National, "", "CL-BCN", false, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CL-BCN", false, Calculated},
 			{12, 25, "Navidad", National, "", "CL-BCN", false, Calculated},
-		},
-	},
-	"CO": {
-		2026: {
+		}},
+	}},
+	{"CO", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "CO-51", false, Calculated},
 			{1, 12, "Día de los Reyes Magos", National, "", "CO-51", true, Calculated},
 			{3, 23, "Día de San José", National, "", "CO-51", true, Calculated},
@@ -2073,8 +3595,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 16, "Independencia de Cartagena", National, "", "CO-51", true, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CO-51", false, Calculated},
 			{12, 25, "Navidad", National, "", "CO-51", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "CO-51", false, Calculated},
 			{1, 11, "Día de los Reyes Magos", National, "", "CO-51", true, Calculated},
 			{3, 22, "Día de San José", National, "", "CO-51", true, Calculated},
@@ -2094,8 +3616,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 15, "Independencia de Cartagena", National, "", "CO-51", true, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CO-51", false, Calculated},
 			{12, 25, "Navidad", National, "", "CO-51", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Año Nuevo", National, "", "CO-51", false, Calculated},
 			{1, 10, "Día de los Reyes Magos", National, "", "CO-51", true, Calculated},
 			{3, 20, "Día de San José", National, "", "CO-51", true, Calculated},
@@ -2115,8 +3637,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 13, "Independencia de Cartagena", National, "", "CO-51", true, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CO-51", false, Calculated},
 			{12, 25, "Navidad", National, "", "CO-51", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Año Nuevo", National, "", "CO-51", false, Calculated},
 			{1, 8, "Día de los Reyes Magos", National, "", "CO-51", true, Calculated},
 			{3, 19, "Día de San José", National, "", "CO-51", false, Calculated},
@@ -2136,8 +3658,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 12, "Independencia de Cartagena", National, "", "CO-51", true, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CO-51", false, Calculated},
 			{12, 25, "Navidad", National, "", "CO-51", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Año Nuevo", National, "", "CO-51", false, Calculated},
 			{1, 7, "Día de los Reyes Magos", National, "", "CO-51", true, Calculated},
 			{3, 25, "Día de San José", National, "", "CO-51", true, Calculated},
@@ -2156,10 +3678,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Independencia de Cartagena", National, "", "CO-51", false, Calculated},
 			{12, 8, "Inmaculada Concepción", National, "", "CO-51", false, Calculated},
 			{12, 25, "Navidad", National, "", "CO-51", false, Calculated},
-		},
-	},
-	"CY": {
-		2026: {
+		}},
+	}},
+	{"CY", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "CY-2026", false, Confirmed},
 			{1, 6, "Ημέρα των Θεοφανίων", National, "", "CY-2026", false, Confirmed},
 			{2, 23, "Καθαρά Δευτέρα", National, "", "CY-2026", false, Confirmed},
@@ -2175,8 +3697,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "CY-2026", false, Confirmed},
 			{12, 25, "Χριστούγεννα", National, "", "CY-2026", false, Confirmed},
 			{12, 26, "Επομένη Χριστουγέννων", National, "", "CY-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "CY-2027", false, Confirmed},
 			{1, 6, "Ημέρα των Θεοφανίων", National, "", "CY-2027", false, Confirmed},
 			{3, 15, "Καθαρά Δευτέρα", National, "", "CY-2027", false, Confirmed},
@@ -2192,8 +3714,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "CY-2027", false, Confirmed},
 			{12, 25, "Χριστούγεννα", National, "", "CY-2027", false, Confirmed},
 			{12, 26, "Επομένη Χριστουγέννων", National, "", "CY-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "CY-2028", false, Confirmed},
 			{1, 6, "Ημέρα των Θεοφανίων", National, "", "CY-2028", false, Confirmed},
 			{2, 28, "Καθαρά Δευτέρα", National, "", "CY-2028", false, Confirmed},
@@ -2209,8 +3731,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "CY-2028", false, Confirmed},
 			{12, 25, "Χριστούγεννα", National, "", "CY-2028", false, Confirmed},
 			{12, 26, "Επομένη Χριστουγέννων", National, "", "CY-2028", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "CY-CBC", false, Calculated},
 			{1, 6, "Ημέρα των Θεοφανίων", National, "", "CY-CBC", false, Calculated},
 			{2, 19, "Καθαρά Δευτέρα", National, "", "CY-CBC", false, Calculated},
@@ -2226,8 +3748,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "CY-CBC", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "CY-CBC", false, Calculated},
 			{12, 26, "Επομένη Χριστουγέννων", National, "", "CY-CBC", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "CY-CBC", false, Calculated},
 			{1, 6, "Ημέρα των Θεοφανίων", National, "", "CY-CBC", false, Calculated},
 			{3, 11, "Καθαρά Δευτέρα", National, "", "CY-CBC", false, Calculated},
@@ -2243,10 +3765,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "CY-CBC", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "CY-CBC", false, Calculated},
 			{12, 26, "Επομένη Χριστουγέννων", National, "", "CY-CBC", false, Calculated},
-		},
-	},
-	"CZ": {
-		2026: {
+		}},
+	}},
+	{"CZ", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Den obnovy samostatného českého státu", National, "", "CZ-245", false, Calculated},
 			{4, 3, "Velký pátek", National, "", "CZ-245", false, Calculated},
 			{4, 6, "Velikonoční pondělí", National, "", "CZ-245", false, Calculated},
@@ -2260,8 +3782,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štědrý den", National, "", "CZ-245", false, Calculated},
 			{12, 25, "1. svátek vánoční", National, "", "CZ-245", false, Calculated},
 			{12, 26, "2. svátek vánoční", National, "", "CZ-245", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Den obnovy samostatného českého státu", National, "", "CZ-245", false, Calculated},
 			{3, 26, "Velký pátek", National, "", "CZ-245", false, Calculated},
 			{3, 29, "Velikonoční pondělí", National, "", "CZ-245", false, Calculated},
@@ -2275,8 +3797,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štědrý den", National, "", "CZ-245", false, Calculated},
 			{12, 25, "1. svátek vánoční", National, "", "CZ-245", false, Calculated},
 			{12, 26, "2. svátek vánoční", National, "", "CZ-245", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Den obnovy samostatného českého státu", National, "", "CZ-245", false, Calculated},
 			{4, 14, "Velký pátek", National, "", "CZ-245", false, Calculated},
 			{4, 17, "Velikonoční pondělí", National, "", "CZ-245", false, Calculated},
@@ -2290,8 +3812,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štědrý den", National, "", "CZ-245", false, Calculated},
 			{12, 25, "1. svátek vánoční", National, "", "CZ-245", false, Calculated},
 			{12, 26, "2. svátek vánoční", National, "", "CZ-245", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Den obnovy samostatného českého státu", National, "", "CZ-245", false, Calculated},
 			{3, 30, "Velký pátek", National, "", "CZ-245", false, Calculated},
 			{4, 2, "Velikonoční pondělí", National, "", "CZ-245", false, Calculated},
@@ -2305,8 +3827,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štědrý den", National, "", "CZ-245", false, Calculated},
 			{12, 25, "1. svátek vánoční", National, "", "CZ-245", false, Calculated},
 			{12, 26, "2. svátek vánoční", National, "", "CZ-245", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Den obnovy samostatného českého státu", National, "", "CZ-245", false, Calculated},
 			{4, 19, "Velký pátek", National, "", "CZ-245", false, Calculated},
 			{4, 22, "Velikonoční pondělí", National, "", "CZ-245", false, Calculated},
@@ -2320,10 +3842,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štědrý den", National, "", "CZ-245", false, Calculated},
 			{12, 25, "1. svátek vánoční", National, "", "CZ-245", false, Calculated},
 			{12, 26, "2. svátek vánoční", National, "", "CZ-245", false, Calculated},
-		},
-	},
-	"DE": {
-		2026: {
+		}},
+	}},
+	{"DE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -2333,8 +3855,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2026", false, Confirmed},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -2344,8 +3866,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2027", false, Confirmed},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2355,8 +3877,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2366,8 +3888,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2377,10 +3899,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-BB": {
-		2026: {
+		}},
+	}},
+	{"DE-BB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 5, "Ostersonntag", Regional, "", "DE-BMI", false, Calculated},
@@ -2393,8 +3915,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 28, "Ostersonntag", Regional, "", "DE-BMI", false, Calculated},
@@ -2407,8 +3929,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 16, "Ostersonntag", Regional, "", "DE-BMI", false, Calculated},
@@ -2421,8 +3943,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 1, "Ostersonntag", Regional, "", "DE-BMI", false, Calculated},
@@ -2435,8 +3957,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 21, "Ostersonntag", Regional, "", "DE-BMI", false, Calculated},
@@ -2449,10 +3971,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-BE": {
-		2026: {
+		}},
+	}},
+	{"DE-BE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
@@ -2463,8 +3985,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2026", false, Confirmed},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
@@ -2475,8 +3997,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2027", false, Confirmed},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2488,8 +4010,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2500,8 +4022,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2512,10 +4034,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-BW": {
-		2026: {
+		}},
+	}},
+	{"DE-BW", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
@@ -2528,8 +4050,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
@@ -2542,8 +4064,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2556,8 +4078,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2570,8 +4092,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2584,10 +4106,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-BY": {
-		2026: {
+		}},
+	}},
+	{"DE-BY", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
@@ -2600,8 +4122,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
@@ -2614,8 +4136,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2628,8 +4150,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2642,8 +4164,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2656,10 +4178,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-HB": {
-		2026: {
+		}},
+	}},
+	{"DE-HB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -2670,8 +4192,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -2682,8 +4204,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2694,8 +4216,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2706,8 +4228,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2718,10 +4240,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-HE": {
-		2026: {
+		}},
+	}},
+	{"DE-HE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -2732,8 +4254,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2026", false, Confirmed},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -2744,8 +4266,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2027", false, Confirmed},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2756,8 +4278,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2768,8 +4290,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2780,10 +4302,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-HH": {
-		2026: {
+		}},
+	}},
+	{"DE-HH", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -2794,8 +4316,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -2806,8 +4328,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2818,8 +4340,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2830,8 +4352,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2842,10 +4364,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-MV": {
-		2026: {
+		}},
+	}},
+	{"DE-MV", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
@@ -2857,8 +4379,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
@@ -2870,8 +4392,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2883,8 +4405,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2896,8 +4418,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 8, "Internationaler Frauentag", Regional, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -2909,10 +4431,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-NI": {
-		2026: {
+		}},
+	}},
+	{"DE-NI", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -2923,8 +4445,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -2935,8 +4457,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2947,8 +4469,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2959,8 +4481,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -2971,77 +4493,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-NW": {
-		2026: {
-			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
-			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
-			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
-			{5, 1, "Tag der Arbeit", National, "", "DE-2026", false, Confirmed},
-			{5, 14, "Christi Himmelfahrt", National, "", "DE-2026", false, Confirmed},
-			{5, 25, "Pfingstmontag", National, "", "DE-2026", false, Confirmed},
-			{6, 4, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
-			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2026", false, Confirmed},
-			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
-			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
-			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
-			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
-			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
-			{5, 1, "Tag der Arbeit", National, "", "DE-2027", false, Confirmed},
-			{5, 6, "Christi Himmelfahrt", National, "", "DE-2027", false, Confirmed},
-			{5, 17, "Pfingstmontag", National, "", "DE-2027", false, Confirmed},
-			{5, 27, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
-			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2027", false, Confirmed},
-			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
-			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
-			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
-			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
-			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
-			{5, 1, "Tag der Arbeit", National, "", "DE-BMI", false, Calculated},
-			{5, 25, "Christi Himmelfahrt", National, "", "DE-BMI", false, Calculated},
-			{6, 5, "Pfingstmontag", National, "", "DE-BMI", false, Calculated},
-			{6, 15, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
-			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
-			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
-			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
-			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
-			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
-			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
-			{5, 1, "Tag der Arbeit", National, "", "DE-BMI", false, Calculated},
-			{5, 10, "Christi Himmelfahrt", National, "", "DE-BMI", false, Calculated},
-			{5, 21, "Pfingstmontag", National, "", "DE-BMI", false, Calculated},
-			{5, 31, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
-			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
-			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
-			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
-			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
-			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
-			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
-			{5, 1, "Tag der Arbeit", National, "", "DE-BMI", false, Calculated},
-			{5, 30, "Christi Himmelfahrt", National, "", "DE-BMI", false, Calculated},
-			{6, 10, "Pfingstmontag", National, "", "DE-BMI", false, Calculated},
-			{6, 20, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
-			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
-			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
-			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-RP": {
-		2026: {
+		}},
+	}},
+	{"DE-NW", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -3053,8 +4508,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -3066,8 +4521,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3079,8 +4534,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3092,8 +4547,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3105,10 +4560,77 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-SH": {
-		2026: {
+		}},
+	}},
+	{"DE-RP", []yearEntries{
+		{2026, []entry{
+			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
+			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
+			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
+			{5, 1, "Tag der Arbeit", National, "", "DE-2026", false, Confirmed},
+			{5, 14, "Christi Himmelfahrt", National, "", "DE-2026", false, Confirmed},
+			{5, 25, "Pfingstmontag", National, "", "DE-2026", false, Confirmed},
+			{6, 4, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
+			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2026", false, Confirmed},
+			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
+			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
+			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
+		}},
+		{2027, []entry{
+			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
+			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
+			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
+			{5, 1, "Tag der Arbeit", National, "", "DE-2027", false, Confirmed},
+			{5, 6, "Christi Himmelfahrt", National, "", "DE-2027", false, Confirmed},
+			{5, 17, "Pfingstmontag", National, "", "DE-2027", false, Confirmed},
+			{5, 27, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
+			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-2027", false, Confirmed},
+			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
+			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
+			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
+		}},
+		{2028, []entry{
+			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
+			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
+			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
+			{5, 1, "Tag der Arbeit", National, "", "DE-BMI", false, Calculated},
+			{5, 25, "Christi Himmelfahrt", National, "", "DE-BMI", false, Calculated},
+			{6, 5, "Pfingstmontag", National, "", "DE-BMI", false, Calculated},
+			{6, 15, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
+			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
+			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
+			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
+		}},
+		{2029, []entry{
+			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
+			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
+			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
+			{5, 1, "Tag der Arbeit", National, "", "DE-BMI", false, Calculated},
+			{5, 10, "Christi Himmelfahrt", National, "", "DE-BMI", false, Calculated},
+			{5, 21, "Pfingstmontag", National, "", "DE-BMI", false, Calculated},
+			{5, 31, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
+			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
+			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
+			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
+		}},
+		{2030, []entry{
+			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
+			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
+			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
+			{5, 1, "Tag der Arbeit", National, "", "DE-BMI", false, Calculated},
+			{5, 30, "Christi Himmelfahrt", National, "", "DE-BMI", false, Calculated},
+			{6, 10, "Pfingstmontag", National, "", "DE-BMI", false, Calculated},
+			{6, 20, "Fronleichnam", Regional, "", "DE-BMI", false, Calculated},
+			{10, 3, "Tag der Deutschen Einheit", National, "", "DE-BMI", false, Calculated},
+			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
+			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
+			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
+		}},
+	}},
+	{"DE-SH", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -3119,8 +4641,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -3131,8 +4653,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3143,8 +4665,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3155,8 +4677,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3167,10 +4689,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-SL": {
-		2026: {
+		}},
+	}},
+	{"DE-SL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -3183,8 +4705,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -3197,8 +4719,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3211,8 +4733,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3225,8 +4747,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3239,10 +4761,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Allerheiligen", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-SN": {
-		2026: {
+		}},
+	}},
+	{"DE-SN", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -3254,8 +4776,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 18, "Buß- und Bettag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -3267,8 +4789,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 17, "Buß- und Bettag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3280,8 +4802,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 22, "Buß- und Bettag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3293,8 +4815,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 21, "Buß- und Bettag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3306,10 +4828,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 20, "Buß- und Bettag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-ST": {
-		2026: {
+		}},
+	}},
+	{"DE-ST", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
@@ -3321,8 +4843,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
@@ -3334,8 +4856,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -3347,8 +4869,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -3360,8 +4882,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{1, 6, "Heilige Drei Könige", Regional, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
@@ -3373,10 +4895,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DE-TH": {
-		2026: {
+		}},
+	}},
+	{"DE-TH", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2026", false, Confirmed},
 			{4, 3, "Karfreitag", National, "", "DE-2026", false, Confirmed},
 			{4, 6, "Ostermontag", National, "", "DE-2026", false, Confirmed},
@@ -3388,8 +4910,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2026", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Neujahr", National, "", "DE-2027", false, Confirmed},
 			{3, 26, "Karfreitag", National, "", "DE-2027", false, Confirmed},
 			{3, 29, "Ostermontag", National, "", "DE-2027", false, Confirmed},
@@ -3401,8 +4923,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-2027", false, Confirmed},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-2027", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 14, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 17, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3414,8 +4936,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{3, 30, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 2, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3427,8 +4949,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Neujahr", National, "", "DE-BMI", false, Calculated},
 			{4, 19, "Karfreitag", National, "", "DE-BMI", false, Calculated},
 			{4, 22, "Ostermontag", National, "", "DE-BMI", false, Calculated},
@@ -3440,10 +4962,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Reformationstag", Regional, "", "DE-BMI", false, Calculated},
 			{12, 25, "Erster Weihnachtstag", National, "", "DE-BMI", false, Calculated},
 			{12, 26, "Zweiter Weihnachtstag", National, "", "DE-BMI", false, Calculated},
-		},
-	},
-	"DK": {
-		2026: {
+		}},
+	}},
+	{"DK", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Nytårsdag", National, "", "DK-LOV", false, Calculated},
 			{4, 2, "Skærtorsdag", National, "", "DK-LOV", false, Calculated},
 			{4, 3, "Langfredag", National, "", "DK-LOV", false, Calculated},
@@ -3454,8 +4976,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 25, "Anden pinsedag", National, "", "DK-LOV", false, Calculated},
 			{12, 25, "Juledag", National, "", "DK-LOV", false, Calculated},
 			{12, 26, "Anden juledag", National, "", "DK-LOV", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Nytårsdag", National, "", "DK-LOV", false, Calculated},
 			{3, 25, "Skærtorsdag", National, "", "DK-LOV", false, Calculated},
 			{3, 26, "Langfredag", National, "", "DK-LOV", false, Calculated},
@@ -3466,8 +4988,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 17, "Anden pinsedag", National, "", "DK-LOV", false, Calculated},
 			{12, 25, "Juledag", National, "", "DK-LOV", false, Calculated},
 			{12, 26, "Anden juledag", National, "", "DK-LOV", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Nytårsdag", National, "", "DK-LOV", false, Calculated},
 			{4, 13, "Skærtorsdag", National, "", "DK-LOV", false, Calculated},
 			{4, 14, "Langfredag", National, "", "DK-LOV", false, Calculated},
@@ -3478,8 +5000,8 @@ var calendars = map[string]map[int][]entry{
 			{6, 5, "Anden pinsedag", National, "", "DK-LOV", false, Calculated},
 			{12, 25, "Juledag", National, "", "DK-LOV", false, Calculated},
 			{12, 26, "Anden juledag", National, "", "DK-LOV", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Nytårsdag", National, "", "DK-LOV", false, Calculated},
 			{3, 29, "Skærtorsdag", National, "", "DK-LOV", false, Calculated},
 			{3, 30, "Langfredag", National, "", "DK-LOV", false, Calculated},
@@ -3490,8 +5012,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 21, "Anden pinsedag", National, "", "DK-LOV", false, Calculated},
 			{12, 25, "Juledag", National, "", "DK-LOV", false, Calculated},
 			{12, 26, "Anden juledag", National, "", "DK-LOV", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Nytårsdag", National, "", "DK-LOV", false, Calculated},
 			{4, 18, "Skærtorsdag", National, "", "DK-LOV", false, Calculated},
 			{4, 19, "Langfredag", National, "", "DK-LOV", false, Calculated},
@@ -3502,10 +5024,10 @@ var calendars = map[string]map[int][]entry{
 			{6, 10, "Anden pinsedag", National, "", "DK-LOV", false, Calculated},
 			{12, 25, "Juledag", National, "", "DK-LOV", false, Calculated},
 			{12, 26, "Anden juledag", National, "", "DK-LOV", false, Calculated},
-		},
-	},
-	"EE": {
-		2026: {
+		}},
+	}},
+	{"EE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "uusaasta", National, "", "EE-PETS", false, Calculated},
 			{2, 24, "iseseisvuspäev", National, "", "EE-PETS", false, Calculated},
 			{4, 3, "suur reede", National, "", "EE-PETS", false, Calculated},
@@ -3518,8 +5040,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "jõululaupäev", National, "", "EE-PETS", false, Calculated},
 			{12, 25, "esimene jõulupüha", National, "", "EE-PETS", false, Calculated},
 			{12, 26, "teine jõulupüha", National, "", "EE-PETS", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "uusaasta", National, "", "EE-PETS", false, Calculated},
 			{2, 24, "iseseisvuspäev", National, "", "EE-PETS", false, Calculated},
 			{3, 26, "suur reede", National, "", "EE-PETS", false, Calculated},
@@ -3532,8 +5054,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "jõululaupäev", National, "", "EE-PETS", false, Calculated},
 			{12, 25, "esimene jõulupüha", National, "", "EE-PETS", false, Calculated},
 			{12, 26, "teine jõulupüha", National, "", "EE-PETS", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "uusaasta", National, "", "EE-PETS", false, Calculated},
 			{2, 24, "iseseisvuspäev", National, "", "EE-PETS", false, Calculated},
 			{4, 14, "suur reede", National, "", "EE-PETS", false, Calculated},
@@ -3546,8 +5068,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "jõululaupäev", National, "", "EE-PETS", false, Calculated},
 			{12, 25, "esimene jõulupüha", National, "", "EE-PETS", false, Calculated},
 			{12, 26, "teine jõulupüha", National, "", "EE-PETS", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "uusaasta", National, "", "EE-PETS", false, Calculated},
 			{2, 24, "iseseisvuspäev", National, "", "EE-PETS", false, Calculated},
 			{3, 30, "suur reede", National, "", "EE-PETS", false, Calculated},
@@ -3560,8 +5082,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "jõululaupäev", National, "", "EE-PETS", false, Calculated},
 			{12, 25, "esimene jõulupüha", National, "", "EE-PETS", false, Calculated},
 			{12, 26, "teine jõulupüha", National, "", "EE-PETS", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "uusaasta", National, "", "EE-PETS", false, Calculated},
 			{2, 24, "iseseisvuspäev", National, "", "EE-PETS", false, Calculated},
 			{4, 19, "suur reede", National, "", "EE-PETS", false, Calculated},
@@ -3574,10 +5096,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "jõululaupäev", National, "", "EE-PETS", false, Calculated},
 			{12, 25, "esimene jõulupüha", National, "", "EE-PETS", false, Calculated},
 			{12, 26, "teine jõulupüha", National, "", "EE-PETS", false, Calculated},
-		},
-	},
-	"ES": {
-		2026: {
+		}},
+	}},
+	{"ES", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 3, "Viernes Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3586,8 +5108,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Fiesta Nacional de España", National, "", "BOE-2026", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 26, "Viernes Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3597,10 +5119,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-AN": {
-		2026: {
+		}},
+	}},
+	{"ES-AN", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{2, 28, "Día de Andalucía", Regional, "", "BOE-2026", false, Confirmed},
@@ -3613,8 +5135,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 1, "Día de Andalucía", Regional, "", "BOE-2027", false, Confirmed},
@@ -3627,10 +5149,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-AR": {
-		2026: {
+		}},
+	}},
+	{"ES-AR", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3643,8 +5165,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3657,10 +5179,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-AS": {
-		2026: {
+		}},
+	}},
+	{"ES-AS", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3673,8 +5195,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3687,10 +5209,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-CB": {
-		2026: {
+		}},
+	}},
+	{"ES-CB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3703,8 +5225,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3717,10 +5239,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-CE": {
-		2026: {
+		}},
+	}},
+	{"ES-CE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3733,8 +5255,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Fiesta Nacional de España", National, "", "BOE-2026", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3747,10 +5269,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-CL": {
-		2026: {
+		}},
+	}},
+	{"ES-CL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3763,8 +5285,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3777,10 +5299,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-CM": {
-		2026: {
+		}},
+	}},
+	{"ES-CM", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3793,8 +5315,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 2, "Día siguiente a Todos los Santos", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3807,10 +5329,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-CN": {
-		2026: {
+		}},
+	}},
+	{"ES-CN", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3822,8 +5344,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 2, "Día siguiente a Todos los Santos", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3835,10 +5357,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-CT": {
-		2026: {
+		}},
+	}},
+	{"ES-CT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 3, "Viernes Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3851,8 +5373,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
 			{12, 26, "San Esteban", Regional, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 26, "Viernes Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3865,10 +5387,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-EX": {
-		2026: {
+		}},
+	}},
+	{"ES-EX", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -3881,8 +5403,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -3895,10 +5417,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-GA": {
-		2026: {
+		}},
+	}},
+	{"ES-GA", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2026", false, Confirmed},
@@ -3911,8 +5433,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Fiesta Nacional de España", National, "", "BOE-2026", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2027", false, Confirmed},
@@ -3925,10 +5447,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-IB": {
-		2026: {
+		}},
+	}},
+	{"ES-IB", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 2, "Lunes siguiente al Día de les Illes Balears", Regional, "", "BOE-2026", true, Confirmed},
@@ -3941,8 +5463,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
 			{12, 26, "San Esteban", Regional, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 1, "Día de les Illes Balears", Regional, "", "BOE-2027", false, Confirmed},
@@ -3955,10 +5477,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-MC": {
-		2026: {
+		}},
+	}},
+	{"ES-MC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2026", false, Confirmed},
@@ -3971,8 +5493,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2027", false, Confirmed},
@@ -3985,10 +5507,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-MD": {
-		2026: {
+		}},
+	}},
+	{"ES-MD", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -4001,8 +5523,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2027", false, Confirmed},
@@ -4015,10 +5537,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-ML": {
-		2026: {
+		}},
+	}},
+	{"ES-ML", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 20, "Fiesta del Eid Fitr", Regional, "", "BOE-2026", false, Confirmed},
@@ -4031,8 +5553,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 10, "Fiesta del Eid Fitr", Regional, "", "BOE-2027", false, Confirmed},
@@ -4045,10 +5567,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-NC": {
-		2026: {
+		}},
+	}},
+	{"ES-NC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2026", false, Confirmed},
@@ -4061,8 +5583,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 2, "Día siguiente a Todos los Santos", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2027", false, Confirmed},
@@ -4075,10 +5597,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-PV": {
-		2026: {
+		}},
+	}},
+	{"ES-PV", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2026", false, Confirmed},
@@ -4091,8 +5613,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Fiesta Nacional de España", National, "", "BOE-2026", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -4105,10 +5627,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-RI": {
-		2026: {
+		}},
+	}},
+	{"ES-RI", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{4, 2, "Jueves Santo", National, "", "BOE-2026", false, Confirmed},
@@ -4121,8 +5643,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 7, "Lunes siguiente al Día de la Constitución Española", National, "", "BOE-2026", true, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 25, "Jueves Santo", National, "", "BOE-2027", false, Confirmed},
@@ -4135,10 +5657,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"ES-VC": {
-		2026: {
+		}},
+	}},
+	{"ES-VC", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2026", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2026", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2026", false, Confirmed},
@@ -4151,8 +5673,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "Fiesta Nacional de España", National, "", "BOE-2026", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2026", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "BOE-2027", false, Confirmed},
 			{1, 6, "Epifanía del Señor", National, "", "BOE-2027", false, Confirmed},
 			{3, 19, "San José", National, "", "BOE-2027", false, Confirmed},
@@ -4165,10 +5687,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Día de la Constitución Española", National, "", "BOE-2027", false, Confirmed},
 			{12, 8, "Inmaculada Concepción", National, "", "BOE-2027", false, Confirmed},
 			{12, 25, "Natividad del Señor", National, "", "BOE-2027", false, Confirmed},
-		},
-	},
-	"FI": {
-		2026: {
+		}},
+	}},
+	{"FI", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Uudenvuodenpäivä", National, "", "FI-FIN", false, Calculated},
 			{1, 6, "Loppiainen", National, "", "FI-FIN", false, Calculated},
 			{4, 3, "Pitkäperjantai", National, "", "FI-FIN", false, Calculated},
@@ -4182,8 +5704,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Itsenäisyyspäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 25, "Joulupäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 26, "Tapaninpäivä", National, "", "FI-FIN", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Uudenvuodenpäivä", National, "", "FI-FIN", false, Calculated},
 			{1, 6, "Loppiainen", National, "", "FI-FIN", false, Calculated},
 			{3, 26, "Pitkäperjantai", National, "", "FI-FIN", false, Calculated},
@@ -4197,8 +5719,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Itsenäisyyspäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 25, "Joulupäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 26, "Tapaninpäivä", National, "", "FI-FIN", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Uudenvuodenpäivä", National, "", "FI-FIN", false, Calculated},
 			{1, 6, "Loppiainen", National, "", "FI-FIN", false, Calculated},
 			{4, 14, "Pitkäperjantai", National, "", "FI-FIN", false, Calculated},
@@ -4212,8 +5734,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Itsenäisyyspäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 25, "Joulupäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 26, "Tapaninpäivä", National, "", "FI-FIN", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Uudenvuodenpäivä", National, "", "FI-FIN", false, Calculated},
 			{1, 6, "Loppiainen", National, "", "FI-FIN", false, Calculated},
 			{3, 30, "Pitkäperjantai", National, "", "FI-FIN", false, Calculated},
@@ -4227,8 +5749,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Itsenäisyyspäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 25, "Joulupäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 26, "Tapaninpäivä", National, "", "FI-FIN", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Uudenvuodenpäivä", National, "", "FI-FIN", false, Calculated},
 			{1, 6, "Loppiainen", National, "", "FI-FIN", false, Calculated},
 			{4, 19, "Pitkäperjantai", National, "", "FI-FIN", false, Calculated},
@@ -4242,10 +5764,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 6, "Itsenäisyyspäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 25, "Joulupäivä", National, "", "FI-FIN", false, Calculated},
 			{12, 26, "Tapaninpäivä", National, "", "FI-FIN", false, Calculated},
-		},
-	},
-	"FR": {
-		2006: {
+		}},
+	}},
+	{"FR", []yearEntries{
+		{2006, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 17, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4257,8 +5779,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2007: {
+		}},
+		{2007, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 9, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4270,8 +5792,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2008: {
+		}},
+		{2008, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{3, 24, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "Ascension", National, "", "DINUM", false, Confirmed},
@@ -4282,8 +5804,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2009: {
+		}},
+		{2009, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 13, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4295,8 +5817,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2010: {
+		}},
+		{2010, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 5, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4308,8 +5830,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2011: {
+		}},
+		{2011, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 25, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4321,8 +5843,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2012: {
+		}},
+		{2012, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 9, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4334,8 +5856,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2013: {
+		}},
+		{2013, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 1, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4347,8 +5869,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2014: {
+		}},
+		{2014, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 21, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4360,8 +5882,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2015: {
+		}},
+		{2015, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 6, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4373,8 +5895,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2016: {
+		}},
+		{2016, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{3, 28, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4386,8 +5908,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2017: {
+		}},
+		{2017, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 17, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4399,8 +5921,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2018: {
+		}},
+		{2018, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 2, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4412,8 +5934,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2019: {
+		}},
+		{2019, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 22, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4425,8 +5947,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2020: {
+		}},
+		{2020, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 13, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4438,8 +5960,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2021: {
+		}},
+		{2021, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 5, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4451,8 +5973,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 18, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4464,8 +5986,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 10, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4477,8 +5999,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 1, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4490,8 +6012,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 21, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4503,8 +6025,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 6, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4516,8 +6038,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{3, 29, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4529,8 +6051,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 17, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4542,8 +6064,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 2, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4555,8 +6077,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 22, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4568,8 +6090,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-		2031: {
+		}},
+		{2031, []entry{
 			{1, 1, "1er janvier", National, "", "DINUM", false, Confirmed},
 			{4, 14, "Lundi de Pâques", National, "", "DINUM", false, Confirmed},
 			{5, 1, "1er mai", National, "", "DINUM", false, Confirmed},
@@ -4581,18 +6103,18 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "DINUM", false, Confirmed},
 			{11, 11, "11 novembre", National, "", "DINUM", false, Confirmed},
 			{12, 25, "Jour de Noël", National, "", "DINUM", false, Confirmed},
-		},
-	},
-	"GB": {
-		2021: {
+		}},
+	}},
+	{"GB", []yearEntries{
+		{2021, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 2, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 3, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 31, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 15, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 2, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4601,8 +6123,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 19, "Bank Holiday for the State Funeral of Queen Elizabeth II", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 2, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 7, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 1, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4610,58 +6132,58 @@ var calendars = map[string]map[int][]entry{
 			{5, 29, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 29, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 6, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 27, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 5, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 26, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 3, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 4, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 25, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 26, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 3, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 31, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 14, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 1, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 29, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 30, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 7, "Early May bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{5, 28, "Spring bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-	},
-	"GB-ENG": {
-		2021: {
+		}},
+	}},
+	{"GB-ENG", []yearEntries{
+		{2021, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 2, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 5, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4670,8 +6192,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 30, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 15, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4682,8 +6204,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 19, "Bank Holiday for the State Funeral of Queen Elizabeth II", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 2, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 7, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 10, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4693,8 +6215,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 28, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 29, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 1, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4703,8 +6225,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 26, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 21, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4713,8 +6235,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 25, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 3, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 6, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4723,8 +6245,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 31, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 26, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 29, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4733,8 +6255,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 30, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 14, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 17, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4743,8 +6265,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 28, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 30, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 2, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4753,10 +6275,10 @@ var calendars = map[string]map[int][]entry{
 			{8, 27, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-	},
-	"GB-NIR": {
-		2021: {
+		}},
+	}},
+	{"GB-NIR", []yearEntries{
+		{2021, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 2, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4767,8 +6289,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 30, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 15, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4781,8 +6303,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 19, "Bank Holiday for the State Funeral of Queen Elizabeth II", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 2, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 7, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4794,8 +6316,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 28, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 18, "St Patrick’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{3, 29, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4806,8 +6328,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 26, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4818,8 +6340,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 25, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 3, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4830,8 +6352,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 31, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 26, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4842,8 +6364,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 30, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{3, 17, "St Patrick’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 14, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4854,8 +6376,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 28, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 19, "St Patrick’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{3, 30, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4866,10 +6388,10 @@ var calendars = map[string]map[int][]entry{
 			{8, 27, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-	},
-	"GB-SCT": {
-		2021: {
+		}},
+	}},
+	{"GB-SCT", []yearEntries{
+		{2021, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{1, 4, "2nd January", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 2, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4879,8 +6401,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{1, 4, "2nd January", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 15, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4892,8 +6414,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 2, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{1, 3, "2nd January", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 7, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4904,8 +6426,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{1, 2, "2nd January", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 29, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4915,8 +6437,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 2, "St Andrew’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{1, 2, "2nd January", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4926,8 +6448,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "St Andrew’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{1, 2, "2nd January", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 3, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4938,8 +6460,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{1, 4, "2nd January", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{3, 26, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4949,8 +6471,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{1, 4, "2nd January", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 14, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4960,8 +6482,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{1, 2, "2nd January", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 30, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4971,10 +6493,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 30, "St Andrew’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-	},
-	"GB-WLS": {
-		2021: {
+		}},
+	}},
+	{"GB-WLS", []yearEntries{
+		{2021, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 2, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 5, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4983,8 +6505,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 30, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 15, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -4995,8 +6517,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 19, "Bank Holiday for the State Funeral of Queen Elizabeth II", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 2, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 7, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 10, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5006,8 +6528,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 28, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 29, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 1, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5016,8 +6538,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 26, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 18, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 21, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5026,8 +6548,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 25, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 3, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 6, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5036,8 +6558,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 31, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 26, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 29, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5046,8 +6568,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 30, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 27, "Christmas Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{12, 28, "Boxing Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 3, "New Year’s Day", Bank, "Substitute day", "GOV.UK", true, Confirmed},
 			{4, 14, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 17, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5056,8 +6578,8 @@ var calendars = map[string]map[int][]entry{
 			{8, 28, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year’s Day", Bank, "", "GOV.UK", false, Confirmed},
 			{3, 30, "Good Friday", Bank, "", "GOV.UK", false, Confirmed},
 			{4, 2, "Easter Monday", Bank, "", "GOV.UK", false, Confirmed},
@@ -5066,10 +6588,10 @@ var calendars = map[string]map[int][]entry{
 			{8, 27, "Summer bank holiday", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 25, "Christmas Day", Bank, "", "GOV.UK", false, Confirmed},
 			{12, 26, "Boxing Day", Bank, "", "GOV.UK", false, Confirmed},
-		},
-	},
-	"GR": {
-		2026: {
+		}},
+	}},
+	{"GR", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "GR-4808", false, Calculated},
 			{1, 6, "Θεοφάνεια", National, "", "GR-4808", false, Calculated},
 			{3, 25, "25η Μαρτίου", National, "", "GR-4808", false, Calculated},
@@ -5079,8 +6601,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "GR-4808", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "GR-4808", false, Calculated},
 			{12, 26, "Επόμενη των Χριστουγέννων", National, "", "GR-4808", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "GR-4808", false, Calculated},
 			{1, 6, "Θεοφάνεια", National, "", "GR-4808", false, Calculated},
 			{3, 25, "25η Μαρτίου", National, "", "GR-4808", false, Calculated},
@@ -5090,8 +6612,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "GR-4808", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "GR-4808", false, Calculated},
 			{12, 26, "Επόμενη των Χριστουγέννων", National, "", "GR-4808", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "GR-4808", false, Calculated},
 			{1, 6, "Θεοφάνεια", National, "", "GR-4808", false, Calculated},
 			{3, 25, "25η Μαρτίου", National, "", "GR-4808", false, Calculated},
@@ -5101,8 +6623,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "GR-4808", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "GR-4808", false, Calculated},
 			{12, 26, "Επόμενη των Χριστουγέννων", National, "", "GR-4808", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "GR-4808", false, Calculated},
 			{1, 6, "Θεοφάνεια", National, "", "GR-4808", false, Calculated},
 			{3, 25, "25η Μαρτίου", National, "", "GR-4808", false, Calculated},
@@ -5112,8 +6634,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "GR-4808", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "GR-4808", false, Calculated},
 			{12, 26, "Επόμενη των Χριστουγέννων", National, "", "GR-4808", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Πρωτοχρονιά", National, "", "GR-4808", false, Calculated},
 			{1, 6, "Θεοφάνεια", National, "", "GR-4808", false, Calculated},
 			{3, 25, "25η Μαρτίου", National, "", "GR-4808", false, Calculated},
@@ -5123,10 +6645,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "28η Οκτωβρίου", National, "", "GR-4808", false, Calculated},
 			{12, 25, "Χριστούγεννα", National, "", "GR-4808", false, Calculated},
 			{12, 26, "Επόμενη των Χριστουγέννων", National, "", "GR-4808", false, Calculated},
-		},
-	},
-	"HR": {
-		2026: {
+		}},
+	}},
+	{"HR", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Nova godina", National, "", "HR-110", false, Calculated},
 			{1, 6, "Bogojavljenje", National, "", "HR-110", false, Calculated},
 			{4, 5, "Uskrs", National, "", "HR-110", false, Calculated},
@@ -5141,8 +6663,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 18, "Dan sjećanja na žrtve Domovinskog rata", National, "", "HR-110", false, Calculated},
 			{12, 25, "Božić", National, "", "HR-110", false, Calculated},
 			{12, 26, "Sveti Stjepan", National, "", "HR-110", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Nova godina", National, "", "HR-110", false, Calculated},
 			{1, 6, "Bogojavljenje", National, "", "HR-110", false, Calculated},
 			{3, 28, "Uskrs", National, "", "HR-110", false, Calculated},
@@ -5157,8 +6679,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 18, "Dan sjećanja na žrtve Domovinskog rata", National, "", "HR-110", false, Calculated},
 			{12, 25, "Božić", National, "", "HR-110", false, Calculated},
 			{12, 26, "Sveti Stjepan", National, "", "HR-110", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Nova godina", National, "", "HR-110", false, Calculated},
 			{1, 6, "Bogojavljenje", National, "", "HR-110", false, Calculated},
 			{4, 16, "Uskrs", National, "", "HR-110", false, Calculated},
@@ -5173,8 +6695,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 18, "Dan sjećanja na žrtve Domovinskog rata", National, "", "HR-110", false, Calculated},
 			{12, 25, "Božić", National, "", "HR-110", false, Calculated},
 			{12, 26, "Sveti Stjepan", National, "", "HR-110", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Nova godina", National, "", "HR-110", false, Calculated},
 			{1, 6, "Bogojavljenje", National, "", "HR-110", false, Calculated},
 			{4, 1, "Uskrs", National, "", "HR-110", false, Calculated},
@@ -5189,8 +6711,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 18, "Dan sjećanja na žrtve Domovinskog rata", National, "", "HR-110", false, Calculated},
 			{12, 25, "Božić", National, "", "HR-110", false, Calculated},
 			{12, 26, "Sveti Stjepan", National, "", "HR-110", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Nova godina", National, "", "HR-110", false, Calculated},
 			{1, 6, "Bogojavljenje", National, "", "HR-110", false, Calculated},
 			{4, 21, "Uskrs", National, "", "HR-110", false, Calculated},
@@ -5205,10 +6727,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 18, "Dan sjećanja na žrtve Domovinskog rata", National, "", "HR-110", false, Calculated},
 			{12, 25, "Božić", National, "", "HR-110", false, Calculated},
 			{12, 26, "Sveti Stjepan", National, "", "HR-110", false, Calculated},
-		},
-	},
-	"HU": {
-		2026: {
+		}},
+	}},
+	{"HU", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Újév", National, "", "HU-MT", false, Calculated},
 			{3, 15, "Nemzeti ünnep", National, "", "HU-MT", false, Calculated},
 			{4, 3, "Nagypéntek", National, "", "HU-MT", false, Calculated},
@@ -5221,8 +6743,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Szenteste", National, "", "HU-MT", false, Calculated},
 			{12, 25, "Karácsony", National, "", "HU-MT", false, Calculated},
 			{12, 26, "Karácsony másnapja", National, "", "HU-MT", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Újév", National, "", "HU-MT", false, Calculated},
 			{3, 15, "Nemzeti ünnep", National, "", "HU-MT", false, Calculated},
 			{3, 26, "Nagypéntek", National, "", "HU-MT", false, Calculated},
@@ -5235,8 +6757,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Szenteste", National, "", "HU-MT", false, Calculated},
 			{12, 25, "Karácsony", National, "", "HU-MT", false, Calculated},
 			{12, 26, "Karácsony másnapja", National, "", "HU-MT", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Újév", National, "", "HU-MT", false, Calculated},
 			{3, 15, "Nemzeti ünnep", National, "", "HU-MT", false, Calculated},
 			{4, 14, "Nagypéntek", National, "", "HU-MT", false, Calculated},
@@ -5249,8 +6771,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Szenteste", National, "", "HU-MT", false, Calculated},
 			{12, 25, "Karácsony", National, "", "HU-MT", false, Calculated},
 			{12, 26, "Karácsony másnapja", National, "", "HU-MT", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Újév", National, "", "HU-MT", false, Calculated},
 			{3, 15, "Nemzeti ünnep", National, "", "HU-MT", false, Calculated},
 			{3, 30, "Nagypéntek", National, "", "HU-MT", false, Calculated},
@@ -5263,8 +6785,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Szenteste", National, "", "HU-MT", false, Calculated},
 			{12, 25, "Karácsony", National, "", "HU-MT", false, Calculated},
 			{12, 26, "Karácsony másnapja", National, "", "HU-MT", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Újév", National, "", "HU-MT", false, Calculated},
 			{3, 15, "Nemzeti ünnep", National, "", "HU-MT", false, Calculated},
 			{4, 19, "Nagypéntek", National, "", "HU-MT", false, Calculated},
@@ -5277,10 +6799,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Szenteste", National, "", "HU-MT", false, Calculated},
 			{12, 25, "Karácsony", National, "", "HU-MT", false, Calculated},
 			{12, 26, "Karácsony másnapja", National, "", "HU-MT", false, Calculated},
-		},
-	},
-	"IE": {
-		2026: {
+		}},
+	}},
+	{"IE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "IE-OWTA", false, Calculated},
 			{2, 2, "St. Brigid's Day", National, "", "IE-SI50", false, Calculated},
 			{3, 17, "St. Patrick's Day", National, "", "IE-OWTA", false, Calculated},
@@ -5291,8 +6813,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 26, "October Bank Holiday", National, "", "IE-OWTA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "IE-OWTA", false, Calculated},
 			{12, 26, "St. Stephen's Day", National, "", "IE-OWTA", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "IE-OWTA", false, Calculated},
 			{2, 1, "St. Brigid's Day", National, "", "IE-SI50", false, Calculated},
 			{3, 17, "St. Patrick's Day", National, "", "IE-OWTA", false, Calculated},
@@ -5303,8 +6825,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 25, "October Bank Holiday", National, "", "IE-OWTA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "IE-OWTA", false, Calculated},
 			{12, 26, "St. Stephen's Day", National, "", "IE-OWTA", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "IE-OWTA", false, Calculated},
 			{2, 7, "St. Brigid's Day", National, "", "IE-SI50", false, Calculated},
 			{3, 17, "St. Patrick's Day", National, "", "IE-OWTA", false, Calculated},
@@ -5315,8 +6837,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 30, "October Bank Holiday", National, "", "IE-OWTA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "IE-OWTA", false, Calculated},
 			{12, 26, "St. Stephen's Day", National, "", "IE-OWTA", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "IE-OWTA", false, Calculated},
 			{2, 5, "St. Brigid's Day", National, "", "IE-SI50", false, Calculated},
 			{3, 17, "St. Patrick's Day", National, "", "IE-OWTA", false, Calculated},
@@ -5327,8 +6849,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 29, "October Bank Holiday", National, "", "IE-OWTA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "IE-OWTA", false, Calculated},
 			{12, 26, "St. Stephen's Day", National, "", "IE-OWTA", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "IE-OWTA", false, Calculated},
 			{2, 1, "St. Brigid's Day", National, "", "IE-SI50", false, Calculated},
 			{3, 17, "St. Patrick's Day", National, "", "IE-OWTA", false, Calculated},
@@ -5339,10 +6861,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "October Bank Holiday", National, "", "IE-OWTA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "IE-OWTA", false, Calculated},
 			{12, 26, "St. Stephen's Day", National, "", "IE-OWTA", false, Calculated},
-		},
-	},
-	"IT": {
-		2026: {
+		}},
+	}},
+	{"IT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Capodanno", National, "", "IT-260", false, Calculated},
 			{1, 6, "Epifania", National, "", "IT-260", false, Calculated},
 			{4, 5, "Pasqua", National, "", "IT-260", false, Calculated},
@@ -5356,8 +6878,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Immacolata Concezione", National, "", "IT-260", false, Calculated},
 			{12, 25, "Natale", National, "", "IT-260", false, Calculated},
 			{12, 26, "Santo Stefano", National, "", "IT-260", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Capodanno", National, "", "IT-260", false, Calculated},
 			{1, 6, "Epifania", National, "", "IT-260", false, Calculated},
 			{3, 28, "Pasqua", National, "", "IT-260", false, Calculated},
@@ -5371,8 +6893,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Immacolata Concezione", National, "", "IT-260", false, Calculated},
 			{12, 25, "Natale", National, "", "IT-260", false, Calculated},
 			{12, 26, "Santo Stefano", National, "", "IT-260", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Capodanno", National, "", "IT-260", false, Calculated},
 			{1, 6, "Epifania", National, "", "IT-260", false, Calculated},
 			{4, 16, "Pasqua", National, "", "IT-260", false, Calculated},
@@ -5386,8 +6908,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Immacolata Concezione", National, "", "IT-260", false, Calculated},
 			{12, 25, "Natale", National, "", "IT-260", false, Calculated},
 			{12, 26, "Santo Stefano", National, "", "IT-260", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Capodanno", National, "", "IT-260", false, Calculated},
 			{1, 6, "Epifania", National, "", "IT-260", false, Calculated},
 			{4, 1, "Pasqua", National, "", "IT-260", false, Calculated},
@@ -5401,8 +6923,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Immacolata Concezione", National, "", "IT-260", false, Calculated},
 			{12, 25, "Natale", National, "", "IT-260", false, Calculated},
 			{12, 26, "Santo Stefano", National, "", "IT-260", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Capodanno", National, "", "IT-260", false, Calculated},
 			{1, 6, "Epifania", National, "", "IT-260", false, Calculated},
 			{4, 21, "Pasqua", National, "", "IT-260", false, Calculated},
@@ -5416,10 +6938,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Immacolata Concezione", National, "", "IT-260", false, Calculated},
 			{12, 25, "Natale", National, "", "IT-260", false, Calculated},
 			{12, 26, "Santo Stefano", National, "", "IT-260", false, Calculated},
-		},
-	},
-	"JP": {
-		2021: {
+		}},
+	}},
+	{"JP", []yearEntries{
+		{2021, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 11, "成人の日", National, "", "CAO-JP", false, Confirmed},
 			{2, 11, "建国記念の日", National, "", "CAO-JP", false, Confirmed},
@@ -5437,8 +6959,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 23, "秋分の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
-		},
-		2022: {
+		}},
+		{2022, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 10, "成人の日", National, "", "CAO-JP", false, Confirmed},
 			{2, 11, "建国記念の日", National, "", "CAO-JP", false, Confirmed},
@@ -5455,8 +6977,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 10, "スポーツの日", National, "", "CAO-JP", false, Confirmed},
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
-		},
-		2023: {
+		}},
+		{2023, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 2, "休日", National, "振替休日", "CAO-JP", true, Confirmed},
 			{1, 9, "成人の日", National, "", "CAO-JP", false, Confirmed},
@@ -5474,8 +6996,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 9, "スポーツの日", National, "", "CAO-JP", false, Confirmed},
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
-		},
-		2024: {
+		}},
+		{2024, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 8, "成人の日", National, "", "CAO-JP", false, Confirmed},
 			{2, 11, "建国記念の日", National, "", "CAO-JP", false, Confirmed},
@@ -5497,8 +7019,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 4, "休日", National, "振替休日", "CAO-JP", true, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
-		},
-		2025: {
+		}},
+		{2025, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 13, "成人の日", National, "", "CAO-JP", false, Confirmed},
 			{2, 11, "建国記念の日", National, "", "CAO-JP", false, Confirmed},
@@ -5518,8 +7040,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 24, "休日", National, "振替休日", "CAO-JP", true, Confirmed},
-		},
-		2026: {
+		}},
+		{2026, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 12, "成人の日", National, "", "CAO-JP", false, Confirmed},
 			{2, 11, "建国記念の日", National, "", "CAO-JP", false, Confirmed},
@@ -5538,8 +7060,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 12, "スポーツの日", National, "", "CAO-JP", false, Confirmed},
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "元日", National, "", "CAO-JP", false, Confirmed},
 			{1, 11, "成人の日", National, "", "CAO-JP", false, Confirmed},
 			{2, 11, "建国記念の日", National, "", "CAO-JP", false, Confirmed},
@@ -5557,10 +7079,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 11, "スポーツの日", National, "", "CAO-JP", false, Confirmed},
 			{11, 3, "文化の日", National, "", "CAO-JP", false, Confirmed},
 			{11, 23, "勤労感謝の日", National, "", "CAO-JP", false, Confirmed},
-		},
-	},
-	"LT": {
-		2026: {
+		}},
+	}},
+	{"LT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Naujųjų metų diena", National, "", "LT-DK", false, Calculated},
 			{2, 16, "Lietuvos valstybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
 			{3, 11, "Lietuvos nepriklausomybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
@@ -5577,8 +7099,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Kūčių diena", National, "", "LT-DK", false, Calculated},
 			{12, 25, "Kalėdų pirmoji diena", National, "", "LT-DK", false, Calculated},
 			{12, 26, "Kalėdų antroji diena", National, "", "LT-DK", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Naujųjų metų diena", National, "", "LT-DK", false, Calculated},
 			{2, 16, "Lietuvos valstybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
 			{3, 11, "Lietuvos nepriklausomybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
@@ -5595,8 +7117,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Kūčių diena", National, "", "LT-DK", false, Calculated},
 			{12, 25, "Kalėdų pirmoji diena", National, "", "LT-DK", false, Calculated},
 			{12, 26, "Kalėdų antroji diena", National, "", "LT-DK", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Naujųjų metų diena", National, "", "LT-DK", false, Calculated},
 			{2, 16, "Lietuvos valstybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
 			{3, 11, "Lietuvos nepriklausomybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
@@ -5613,8 +7135,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Kūčių diena", National, "", "LT-DK", false, Calculated},
 			{12, 25, "Kalėdų pirmoji diena", National, "", "LT-DK", false, Calculated},
 			{12, 26, "Kalėdų antroji diena", National, "", "LT-DK", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Naujųjų metų diena", National, "", "LT-DK", false, Calculated},
 			{2, 16, "Lietuvos valstybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
 			{3, 11, "Lietuvos nepriklausomybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
@@ -5631,8 +7153,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Kūčių diena", National, "", "LT-DK", false, Calculated},
 			{12, 25, "Kalėdų pirmoji diena", National, "", "LT-DK", false, Calculated},
 			{12, 26, "Kalėdų antroji diena", National, "", "LT-DK", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Naujųjų metų diena", National, "", "LT-DK", false, Calculated},
 			{2, 16, "Lietuvos valstybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
 			{3, 11, "Lietuvos nepriklausomybės atkūrimo diena", National, "", "LT-DK", false, Calculated},
@@ -5649,10 +7171,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Kūčių diena", National, "", "LT-DK", false, Calculated},
 			{12, 25, "Kalėdų pirmoji diena", National, "", "LT-DK", false, Calculated},
 			{12, 26, "Kalėdų antroji diena", National, "", "LT-DK", false, Calculated},
-		},
-	},
-	"LU": {
-		2026: {
+		}},
+	}},
+	{"LU", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Jour de l'an", National, "", "LU-CT", false, Calculated},
 			{4, 6, "Lundi de Pâques", National, "", "LU-CT", false, Calculated},
 			{5, 1, "Fête du Travail", National, "", "LU-CT", false, Calculated},
@@ -5664,8 +7186,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "LU-CT", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "LU-CT", false, Calculated},
 			{12, 26, "Saint-Étienne", National, "", "LU-CT", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Jour de l'an", National, "", "LU-CT", false, Calculated},
 			{3, 29, "Lundi de Pâques", National, "", "LU-CT", false, Calculated},
 			{5, 1, "Fête du Travail", National, "", "LU-CT", false, Calculated},
@@ -5677,8 +7199,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "LU-CT", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "LU-CT", false, Calculated},
 			{12, 26, "Saint-Étienne", National, "", "LU-CT", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Jour de l'an", National, "", "LU-CT", false, Calculated},
 			{4, 17, "Lundi de Pâques", National, "", "LU-CT", false, Calculated},
 			{5, 1, "Fête du Travail", National, "", "LU-CT", false, Calculated},
@@ -5690,8 +7212,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "LU-CT", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "LU-CT", false, Calculated},
 			{12, 26, "Saint-Étienne", National, "", "LU-CT", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Jour de l'an", National, "", "LU-CT", false, Calculated},
 			{4, 2, "Lundi de Pâques", National, "", "LU-CT", false, Calculated},
 			{5, 1, "Fête du Travail", National, "", "LU-CT", false, Calculated},
@@ -5703,8 +7225,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "LU-CT", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "LU-CT", false, Calculated},
 			{12, 26, "Saint-Étienne", National, "", "LU-CT", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Jour de l'an", National, "", "LU-CT", false, Calculated},
 			{4, 22, "Lundi de Pâques", National, "", "LU-CT", false, Calculated},
 			{5, 1, "Fête du Travail", National, "", "LU-CT", false, Calculated},
@@ -5716,10 +7238,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Toussaint", National, "", "LU-CT", false, Calculated},
 			{12, 25, "Jour de Noël", National, "", "LU-CT", false, Calculated},
 			{12, 26, "Saint-Étienne", National, "", "LU-CT", false, Calculated},
-		},
-	},
-	"LV": {
-		2026: {
+		}},
+	}},
+	{"LV", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Jaungada diena", National, "", "LV-SAD", false, Calculated},
 			{4, 3, "Lielā Piektdiena", National, "", "LV-SAD", false, Calculated},
 			{4, 5, "Pirmās Lieldienas", National, "", "LV-SAD", false, Calculated},
@@ -5735,8 +7257,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Pirmie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 26, "Otrie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 31, "Vecgada diena", National, "", "LV-SAD", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Jaungada diena", National, "", "LV-SAD", false, Calculated},
 			{3, 26, "Lielā Piektdiena", National, "", "LV-SAD", false, Calculated},
 			{3, 28, "Pirmās Lieldienas", National, "", "LV-SAD", false, Calculated},
@@ -5752,8 +7274,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Pirmie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 26, "Otrie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 31, "Vecgada diena", National, "", "LV-SAD", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Jaungada diena", National, "", "LV-SAD", false, Calculated},
 			{4, 14, "Lielā Piektdiena", National, "", "LV-SAD", false, Calculated},
 			{4, 16, "Pirmās Lieldienas", National, "", "LV-SAD", false, Calculated},
@@ -5770,8 +7292,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Pirmie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 26, "Otrie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 31, "Vecgada diena", National, "", "LV-SAD", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Jaungada diena", National, "", "LV-SAD", false, Calculated},
 			{3, 30, "Lielā Piektdiena", National, "", "LV-SAD", false, Calculated},
 			{4, 1, "Pirmās Lieldienas", National, "", "LV-SAD", false, Calculated},
@@ -5788,8 +7310,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Pirmie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 26, "Otrie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 31, "Vecgada diena", National, "", "LV-SAD", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Jaungada diena", National, "", "LV-SAD", false, Calculated},
 			{4, 19, "Lielā Piektdiena", National, "", "LV-SAD", false, Calculated},
 			{4, 21, "Pirmās Lieldienas", National, "", "LV-SAD", false, Calculated},
@@ -5806,10 +7328,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Pirmie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 26, "Otrie Ziemassvētki", National, "", "LV-SAD", false, Calculated},
 			{12, 31, "Vecgada diena", National, "", "LV-SAD", false, Calculated},
-		},
-	},
-	"MT": {
-		2026: {
+		}},
+	}},
+	{"MT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "L-Ewwel tas-Sena", National, "", "MT-252", false, Calculated},
 			{2, 10, "Il-Festa tan-Nawfraġju ta' San Pawl", National, "", "MT-252", false, Calculated},
 			{3, 19, "Il-Festa ta' San Ġużepp", National, "", "MT-252", false, Calculated},
@@ -5824,8 +7346,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Il-Festa tal-Immakulata Kunċizzjoni", National, "", "MT-252", false, Calculated},
 			{12, 13, "Jum ir-Repubblika", National, "", "MT-252", false, Calculated},
 			{12, 25, "Il-Milied", National, "", "MT-252", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "L-Ewwel tas-Sena", National, "", "MT-252", false, Calculated},
 			{2, 10, "Il-Festa tan-Nawfraġju ta' San Pawl", National, "", "MT-252", false, Calculated},
 			{3, 19, "Il-Festa ta' San Ġużepp", National, "", "MT-252", false, Calculated},
@@ -5840,8 +7362,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Il-Festa tal-Immakulata Kunċizzjoni", National, "", "MT-252", false, Calculated},
 			{12, 13, "Jum ir-Repubblika", National, "", "MT-252", false, Calculated},
 			{12, 25, "Il-Milied", National, "", "MT-252", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "L-Ewwel tas-Sena", National, "", "MT-252", false, Calculated},
 			{2, 10, "Il-Festa tan-Nawfraġju ta' San Pawl", National, "", "MT-252", false, Calculated},
 			{3, 19, "Il-Festa ta' San Ġużepp", National, "", "MT-252", false, Calculated},
@@ -5856,8 +7378,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Il-Festa tal-Immakulata Kunċizzjoni", National, "", "MT-252", false, Calculated},
 			{12, 13, "Jum ir-Repubblika", National, "", "MT-252", false, Calculated},
 			{12, 25, "Il-Milied", National, "", "MT-252", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "L-Ewwel tas-Sena", National, "", "MT-252", false, Calculated},
 			{2, 10, "Il-Festa tan-Nawfraġju ta' San Pawl", National, "", "MT-252", false, Calculated},
 			{3, 19, "Il-Festa ta' San Ġużepp", National, "", "MT-252", false, Calculated},
@@ -5872,8 +7394,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Il-Festa tal-Immakulata Kunċizzjoni", National, "", "MT-252", false, Calculated},
 			{12, 13, "Jum ir-Repubblika", National, "", "MT-252", false, Calculated},
 			{12, 25, "Il-Milied", National, "", "MT-252", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "L-Ewwel tas-Sena", National, "", "MT-252", false, Calculated},
 			{2, 10, "Il-Festa tan-Nawfraġju ta' San Pawl", National, "", "MT-252", false, Calculated},
 			{3, 19, "Il-Festa ta' San Ġużepp", National, "", "MT-252", false, Calculated},
@@ -5888,10 +7410,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 8, "Il-Festa tal-Immakulata Kunċizzjoni", National, "", "MT-252", false, Calculated},
 			{12, 13, "Jum ir-Repubblika", National, "", "MT-252", false, Calculated},
 			{12, 25, "Il-Milied", National, "", "MT-252", false, Calculated},
-		},
-	},
-	"MX": {
-		2026: {
+		}},
+	}},
+	{"MX", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Año Nuevo", National, "", "MX-LFT", false, Calculated},
 			{2, 2, "Día de la Constitución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{3, 16, "Natalicio de Benito Juárez", National, "", "MX-LFT", true, Calculated},
@@ -5899,8 +7421,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 16, "Día de la Independencia", National, "", "MX-LFT", false, Calculated},
 			{11, 16, "Día de la Revolución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{12, 25, "Navidad", National, "", "MX-LFT", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Año Nuevo", National, "", "MX-LFT", false, Calculated},
 			{2, 1, "Día de la Constitución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{3, 15, "Natalicio de Benito Juárez", National, "", "MX-LFT", true, Calculated},
@@ -5908,8 +7430,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 16, "Día de la Independencia", National, "", "MX-LFT", false, Calculated},
 			{11, 15, "Día de la Revolución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{12, 25, "Navidad", National, "", "MX-LFT", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Año Nuevo", National, "", "MX-LFT", false, Calculated},
 			{2, 7, "Día de la Constitución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{3, 20, "Natalicio de Benito Juárez", National, "", "MX-LFT", true, Calculated},
@@ -5917,8 +7439,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 16, "Día de la Independencia", National, "", "MX-LFT", false, Calculated},
 			{11, 20, "Día de la Revolución Mexicana", National, "", "MX-LFT", false, Calculated},
 			{12, 25, "Navidad", National, "", "MX-LFT", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Año Nuevo", National, "", "MX-LFT", false, Calculated},
 			{2, 5, "Día de la Constitución Mexicana", National, "", "MX-LFT", false, Calculated},
 			{3, 19, "Natalicio de Benito Juárez", National, "", "MX-LFT", true, Calculated},
@@ -5926,8 +7448,8 @@ var calendars = map[string]map[int][]entry{
 			{9, 16, "Día de la Independencia", National, "", "MX-LFT", false, Calculated},
 			{11, 19, "Día de la Revolución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{12, 25, "Navidad", National, "", "MX-LFT", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Año Nuevo", National, "", "MX-LFT", false, Calculated},
 			{2, 4, "Día de la Constitución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{3, 18, "Natalicio de Benito Juárez", National, "", "MX-LFT", true, Calculated},
@@ -5936,10 +7458,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 1, "Transmisión del Poder Ejecutivo Federal", National, "", "MX-LFT", false, Calculated},
 			{11, 18, "Día de la Revolución Mexicana", National, "", "MX-LFT", true, Calculated},
 			{12, 25, "Navidad", National, "", "MX-LFT", false, Calculated},
-		},
-	},
-	"NL": {
-		2026: {
+		}},
+	}},
+	{"NL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Nieuwjaarsdag", National, "", "NL-ATW", false, Calculated},
 			{4, 3, "Goede Vrijdag", Optional, "Gelijk gesteld in Algemene termijnenwet; niet algemeen vrij", "NL-ATW", false, Calculated},
 			{4, 5, "Eerste Paasdag", National, "", "NL-ATW", false, Calculated},
@@ -5951,8 +7473,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 25, "Tweede Pinksterdag", National, "", "NL-ATW", false, Calculated},
 			{12, 25, "Eerste Kerstdag", National, "", "NL-ATW", false, Calculated},
 			{12, 26, "Tweede Kerstdag", National, "", "NL-ATW", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Nieuwjaarsdag", National, "", "NL-ATW", false, Calculated},
 			{3, 26, "Goede Vrijdag", Optional, "Gelijk gesteld in Algemene termijnenwet; niet algemeen vrij", "NL-ATW", false, Calculated},
 			{3, 28, "Eerste Paasdag", National, "", "NL-ATW", false, Calculated},
@@ -5964,8 +7486,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 17, "Tweede Pinksterdag", National, "", "NL-ATW", false, Calculated},
 			{12, 25, "Eerste Kerstdag", National, "", "NL-ATW", false, Calculated},
 			{12, 26, "Tweede Kerstdag", National, "", "NL-ATW", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Nieuwjaarsdag", National, "", "NL-ATW", false, Calculated},
 			{4, 14, "Goede Vrijdag", Optional, "Gelijk gesteld in Algemene termijnenwet; niet algemeen vrij", "NL-ATW", false, Calculated},
 			{4, 16, "Eerste Paasdag", National, "", "NL-ATW", false, Calculated},
@@ -5977,8 +7499,8 @@ var calendars = map[string]map[int][]entry{
 			{6, 5, "Tweede Pinksterdag", National, "", "NL-ATW", false, Calculated},
 			{12, 25, "Eerste Kerstdag", National, "", "NL-ATW", false, Calculated},
 			{12, 26, "Tweede Kerstdag", National, "", "NL-ATW", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Nieuwjaarsdag", National, "", "NL-ATW", false, Calculated},
 			{3, 30, "Goede Vrijdag", Optional, "Gelijk gesteld in Algemene termijnenwet; niet algemeen vrij", "NL-ATW", false, Calculated},
 			{4, 1, "Eerste Paasdag", National, "", "NL-ATW", false, Calculated},
@@ -5990,8 +7512,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 21, "Tweede Pinksterdag", National, "", "NL-ATW", false, Calculated},
 			{12, 25, "Eerste Kerstdag", National, "", "NL-ATW", false, Calculated},
 			{12, 26, "Tweede Kerstdag", National, "", "NL-ATW", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Nieuwjaarsdag", National, "", "NL-ATW", false, Calculated},
 			{4, 19, "Goede Vrijdag", Optional, "Gelijk gesteld in Algemene termijnenwet; niet algemeen vrij", "NL-ATW", false, Calculated},
 			{4, 21, "Eerste Paasdag", National, "", "NL-ATW", false, Calculated},
@@ -6003,10 +7525,10 @@ var calendars = map[string]map[int][]entry{
 			{6, 10, "Tweede Pinksterdag", National, "", "NL-ATW", false, Calculated},
 			{12, 25, "Eerste Kerstdag", National, "", "NL-ATW", false, Calculated},
 			{12, 26, "Tweede Kerstdag", National, "", "NL-ATW", false, Calculated},
-		},
-	},
-	"NO": {
-		2026: {
+		}},
+	}},
+	{"NO", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Første nyttårsdag", National, "", "NO-LOV", false, Calculated},
 			{4, 2, "Skjærtorsdag", National, "", "NO-LOV", false, Calculated},
 			{4, 3, "Langfredag", National, "", "NO-LOV", false, Calculated},
@@ -6019,8 +7541,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 25, "Andre pinsedag", National, "", "NO-LOV", false, Calculated},
 			{12, 25, "Første juledag", National, "", "NO-LOV", false, Calculated},
 			{12, 26, "Andre juledag", National, "", "NO-LOV", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Første nyttårsdag", National, "", "NO-LOV", false, Calculated},
 			{3, 25, "Skjærtorsdag", National, "", "NO-LOV", false, Calculated},
 			{3, 26, "Langfredag", National, "", "NO-LOV", false, Calculated},
@@ -6032,8 +7554,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 17, "Grunnlovsdagen", National, "Andre pinsedag", "NO-MAY", false, Calculated},
 			{12, 25, "Første juledag", National, "", "NO-LOV", false, Calculated},
 			{12, 26, "Andre juledag", National, "", "NO-LOV", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Første nyttårsdag", National, "", "NO-LOV", false, Calculated},
 			{4, 13, "Skjærtorsdag", National, "", "NO-LOV", false, Calculated},
 			{4, 14, "Langfredag", National, "", "NO-LOV", false, Calculated},
@@ -6046,8 +7568,8 @@ var calendars = map[string]map[int][]entry{
 			{6, 5, "Andre pinsedag", National, "", "NO-LOV", false, Calculated},
 			{12, 25, "Første juledag", National, "", "NO-LOV", false, Calculated},
 			{12, 26, "Andre juledag", National, "", "NO-LOV", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Første nyttårsdag", National, "", "NO-LOV", false, Calculated},
 			{3, 29, "Skjærtorsdag", National, "", "NO-LOV", false, Calculated},
 			{3, 30, "Langfredag", National, "", "NO-LOV", false, Calculated},
@@ -6060,8 +7582,8 @@ var calendars = map[string]map[int][]entry{
 			{5, 21, "Andre pinsedag", National, "", "NO-LOV", false, Calculated},
 			{12, 25, "Første juledag", National, "", "NO-LOV", false, Calculated},
 			{12, 26, "Andre juledag", National, "", "NO-LOV", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Første nyttårsdag", National, "", "NO-LOV", false, Calculated},
 			{4, 18, "Skjærtorsdag", National, "", "NO-LOV", false, Calculated},
 			{4, 19, "Langfredag", National, "", "NO-LOV", false, Calculated},
@@ -6074,10 +7596,10 @@ var calendars = map[string]map[int][]entry{
 			{6, 10, "Andre pinsedag", National, "", "NO-LOV", false, Calculated},
 			{12, 25, "Første juledag", National, "", "NO-LOV", false, Calculated},
 			{12, 26, "Andre juledag", National, "", "NO-LOV", false, Calculated},
-		},
-	},
-	"NZ": {
-		2026: {
+		}},
+	}},
+	{"NZ", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{1, 2, "Day after New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{2, 6, "Waitangi Day", National, "", "NZ-HA", false, Calculated},
@@ -6089,8 +7611,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 26, "Labour Day", National, "", "NZ-HA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "NZ-HA", false, Calculated},
 			{12, 28, "Boxing Day", National, "", "NZ-HA", true, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{1, 4, "Day after New Year's Day", National, "", "NZ-HA", true, Calculated},
 			{2, 8, "Waitangi Day", National, "", "NZ-HA", true, Calculated},
@@ -6102,8 +7624,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 25, "Labour Day", National, "", "NZ-HA", false, Calculated},
 			{12, 27, "Christmas Day", National, "", "NZ-HA", true, Calculated},
 			{12, 28, "Boxing Day", National, "", "NZ-HA", true, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 3, "New Year's Day", National, "", "NZ-HA", true, Calculated},
 			{1, 4, "Day after New Year's Day", National, "", "NZ-HA", true, Calculated},
 			{2, 7, "Waitangi Day", National, "", "NZ-HA", true, Calculated},
@@ -6115,8 +7637,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 23, "Labour Day", National, "", "NZ-HA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "NZ-HA", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "NZ-HA", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{1, 2, "Day after New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{2, 6, "Waitangi Day", National, "", "NZ-HA", false, Calculated},
@@ -6128,8 +7650,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 22, "Labour Day", National, "", "NZ-HA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "NZ-HA", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "NZ-HA", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{1, 2, "Day after New Year's Day", National, "", "NZ-HA", false, Calculated},
 			{2, 6, "Waitangi Day", National, "", "NZ-HA", false, Calculated},
@@ -6141,10 +7663,10 @@ var calendars = map[string]map[int][]entry{
 			{10, 28, "Labour Day", National, "", "NZ-HA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "NZ-HA", false, Calculated},
 			{12, 26, "Boxing Day", National, "", "NZ-HA", false, Calculated},
-		},
-	},
-	"PL": {
-		2026: {
+		}},
+	}},
+	{"PL", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Nowy Rok", National, "", "PL-1951", false, Calculated},
 			{1, 6, "Święto Trzech Króli", National, "", "PL-1951", false, Calculated},
 			{4, 5, "Wielkanoc", National, "", "PL-1951", false, Calculated},
@@ -6159,8 +7681,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Wigilia Bożego Narodzenia", National, "", "PL-2024", false, Calculated},
 			{12, 25, "Pierwszy dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
 			{12, 26, "Drugi dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Nowy Rok", National, "", "PL-1951", false, Calculated},
 			{1, 6, "Święto Trzech Króli", National, "", "PL-1951", false, Calculated},
 			{3, 28, "Wielkanoc", National, "", "PL-1951", false, Calculated},
@@ -6175,8 +7697,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Wigilia Bożego Narodzenia", National, "", "PL-2024", false, Calculated},
 			{12, 25, "Pierwszy dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
 			{12, 26, "Drugi dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Nowy Rok", National, "", "PL-1951", false, Calculated},
 			{1, 6, "Święto Trzech Króli", National, "", "PL-1951", false, Calculated},
 			{4, 16, "Wielkanoc", National, "", "PL-1951", false, Calculated},
@@ -6191,8 +7713,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Wigilia Bożego Narodzenia", National, "", "PL-2024", false, Calculated},
 			{12, 25, "Pierwszy dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
 			{12, 26, "Drugi dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Nowy Rok", National, "", "PL-1951", false, Calculated},
 			{1, 6, "Święto Trzech Króli", National, "", "PL-1951", false, Calculated},
 			{4, 1, "Wielkanoc", National, "", "PL-1951", false, Calculated},
@@ -6207,8 +7729,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Wigilia Bożego Narodzenia", National, "", "PL-2024", false, Calculated},
 			{12, 25, "Pierwszy dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
 			{12, 26, "Drugi dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Nowy Rok", National, "", "PL-1951", false, Calculated},
 			{1, 6, "Święto Trzech Króli", National, "", "PL-1951", false, Calculated},
 			{4, 21, "Wielkanoc", National, "", "PL-1951", false, Calculated},
@@ -6223,10 +7745,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Wigilia Bożego Narodzenia", National, "", "PL-2024", false, Calculated},
 			{12, 25, "Pierwszy dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
 			{12, 26, "Drugi dzień Bożego Narodzenia", National, "", "PL-1951", false, Calculated},
-		},
-	},
-	"PT": {
-		2026: {
+		}},
+	}},
+	{"PT", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Ano Novo", National, "", "PT-234", false, Calculated},
 			{4, 3, "Sexta-feira Santa", National, "", "PT-234", false, Calculated},
 			{4, 5, "Domingo de Páscoa", National, "", "PT-234", false, Calculated},
@@ -6240,8 +7762,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Restauração da Independência", National, "", "PT-234", false, Calculated},
 			{12, 8, "Imaculada Conceição", National, "", "PT-234", false, Calculated},
 			{12, 25, "Natal", National, "", "PT-234", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Ano Novo", National, "", "PT-234", false, Calculated},
 			{3, 26, "Sexta-feira Santa", National, "", "PT-234", false, Calculated},
 			{3, 28, "Domingo de Páscoa", National, "", "PT-234", false, Calculated},
@@ -6255,8 +7777,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Restauração da Independência", National, "", "PT-234", false, Calculated},
 			{12, 8, "Imaculada Conceição", National, "", "PT-234", false, Calculated},
 			{12, 25, "Natal", National, "", "PT-234", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Ano Novo", National, "", "PT-234", false, Calculated},
 			{4, 14, "Sexta-feira Santa", National, "", "PT-234", false, Calculated},
 			{4, 16, "Domingo de Páscoa", National, "", "PT-234", false, Calculated},
@@ -6270,8 +7792,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Restauração da Independência", National, "", "PT-234", false, Calculated},
 			{12, 8, "Imaculada Conceição", National, "", "PT-234", false, Calculated},
 			{12, 25, "Natal", National, "", "PT-234", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Ano Novo", National, "", "PT-234", false, Calculated},
 			{3, 30, "Sexta-feira Santa", National, "", "PT-234", false, Calculated},
 			{4, 1, "Domingo de Páscoa", National, "", "PT-234", false, Calculated},
@@ -6285,8 +7807,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Restauração da Independência", National, "", "PT-234", false, Calculated},
 			{12, 8, "Imaculada Conceição", National, "", "PT-234", false, Calculated},
 			{12, 25, "Natal", National, "", "PT-234", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Ano Novo", National, "", "PT-234", false, Calculated},
 			{4, 19, "Sexta-feira Santa", National, "", "PT-234", false, Calculated},
 			{4, 21, "Domingo de Páscoa", National, "", "PT-234", false, Calculated},
@@ -6300,10 +7822,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Restauração da Independência", National, "", "PT-234", false, Calculated},
 			{12, 8, "Imaculada Conceição", National, "", "PT-234", false, Calculated},
 			{12, 25, "Natal", National, "", "PT-234", false, Calculated},
-		},
-	},
-	"RO": {
-		2026: {
+		}},
+	}},
+	{"RO", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 2, "A doua zi de Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 6, "Boboteaza", National, "", "RO-CM", false, Calculated},
@@ -6320,8 +7842,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Ziua Națională", National, "", "RO-CM", false, Calculated},
 			{12, 25, "Crăciunul", National, "", "RO-CM", false, Calculated},
 			{12, 26, "A doua zi de Crăciun", National, "", "RO-CM", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 2, "A doua zi de Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 6, "Boboteaza", National, "", "RO-CM", false, Calculated},
@@ -6339,8 +7861,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Ziua Națională", National, "", "RO-CM", false, Calculated},
 			{12, 25, "Crăciunul", National, "", "RO-CM", false, Calculated},
 			{12, 26, "A doua zi de Crăciun", National, "", "RO-CM", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 2, "A doua zi de Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 6, "Boboteaza", National, "", "RO-CM", false, Calculated},
@@ -6358,8 +7880,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Ziua Națională", National, "", "RO-CM", false, Calculated},
 			{12, 25, "Crăciunul", National, "", "RO-CM", false, Calculated},
 			{12, 26, "A doua zi de Crăciun", National, "", "RO-CM", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 2, "A doua zi de Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 6, "Boboteaza", National, "", "RO-CM", false, Calculated},
@@ -6377,8 +7899,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Ziua Națională", National, "", "RO-CM", false, Calculated},
 			{12, 25, "Crăciunul", National, "", "RO-CM", false, Calculated},
 			{12, 26, "A doua zi de Crăciun", National, "", "RO-CM", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 2, "A doua zi de Anul Nou", National, "", "RO-CM", false, Calculated},
 			{1, 6, "Boboteaza", National, "", "RO-CM", false, Calculated},
@@ -6396,10 +7918,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 1, "Ziua Națională", National, "", "RO-CM", false, Calculated},
 			{12, 25, "Crăciunul", National, "", "RO-CM", false, Calculated},
 			{12, 26, "A doua zi de Crăciun", National, "", "RO-CM", false, Calculated},
-		},
-	},
-	"SE": {
-		2026: {
+		}},
+	}},
+	{"SE", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Nyårsdagen", National, "", "SE-SFS", false, Calculated},
 			{1, 6, "Trettondedag jul", National, "", "SE-SFS", false, Calculated},
 			{4, 3, "Långfredagen", National, "", "SE-SFS", false, Calculated},
@@ -6413,8 +7935,8 @@ var calendars = map[string]map[int][]entry{
 			{10, 31, "Alla helgons dag", National, "", "SE-SFS", false, Calculated},
 			{12, 25, "Juldagen", National, "", "SE-SFS", false, Calculated},
 			{12, 26, "Annandag jul", National, "", "SE-SFS", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Nyårsdagen", National, "", "SE-SFS", false, Calculated},
 			{1, 6, "Trettondedag jul", National, "", "SE-SFS", false, Calculated},
 			{3, 26, "Långfredagen", National, "", "SE-SFS", false, Calculated},
@@ -6428,8 +7950,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 6, "Alla helgons dag", National, "", "SE-SFS", false, Calculated},
 			{12, 25, "Juldagen", National, "", "SE-SFS", false, Calculated},
 			{12, 26, "Annandag jul", National, "", "SE-SFS", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Nyårsdagen", National, "", "SE-SFS", false, Calculated},
 			{1, 6, "Trettondedag jul", National, "", "SE-SFS", false, Calculated},
 			{4, 14, "Långfredagen", National, "", "SE-SFS", false, Calculated},
@@ -6443,8 +7965,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 4, "Alla helgons dag", National, "", "SE-SFS", false, Calculated},
 			{12, 25, "Juldagen", National, "", "SE-SFS", false, Calculated},
 			{12, 26, "Annandag jul", National, "", "SE-SFS", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Nyårsdagen", National, "", "SE-SFS", false, Calculated},
 			{1, 6, "Trettondedag jul", National, "", "SE-SFS", false, Calculated},
 			{3, 30, "Långfredagen", National, "", "SE-SFS", false, Calculated},
@@ -6458,8 +7980,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 3, "Alla helgons dag", National, "", "SE-SFS", false, Calculated},
 			{12, 25, "Juldagen", National, "", "SE-SFS", false, Calculated},
 			{12, 26, "Annandag jul", National, "", "SE-SFS", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Nyårsdagen", National, "", "SE-SFS", false, Calculated},
 			{1, 6, "Trettondedag jul", National, "", "SE-SFS", false, Calculated},
 			{4, 19, "Långfredagen", National, "", "SE-SFS", false, Calculated},
@@ -6473,10 +7995,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 2, "Alla helgons dag", National, "", "SE-SFS", false, Calculated},
 			{12, 25, "Juldagen", National, "", "SE-SFS", false, Calculated},
 			{12, 26, "Annandag jul", National, "", "SE-SFS", false, Calculated},
-		},
-	},
-	"SG": {
-		2026: {
+		}},
+	}},
+	{"SG", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year’s Day", National, "", "MOM-2026", false, Confirmed},
 			{2, 17, "Chinese New Year", National, "", "MOM-2026", false, Confirmed},
 			{2, 18, "Chinese New Year", National, "", "MOM-2026", false, Confirmed},
@@ -6491,8 +8013,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 8, "Deepavali", National, "", "MOM-2026", false, Confirmed},
 			{11, 9, "Deepavali", National, "", "MOM-2026", true, Confirmed},
 			{12, 25, "Christmas Day", National, "", "MOM-2026", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", National, "", "MOM-2027", false, Confirmed},
 			{2, 6, "Chinese New Year", National, "", "MOM-2027", false, Confirmed},
 			{2, 7, "Chinese New Year", National, "", "MOM-2027", false, Confirmed},
@@ -6505,10 +8027,10 @@ var calendars = map[string]map[int][]entry{
 			{8, 9, "National Day", National, "", "MOM-2027", false, Confirmed},
 			{10, 28, "Deepavali", National, "", "MOM-2027", false, Confirmed},
 			{12, 25, "Christmas Day", National, "", "MOM-2027", false, Confirmed},
-		},
-	},
-	"SI": {
-		2026: {
+		}},
+	}},
+	{"SI", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Novo leto", National, "", "SI-ZPDPD", false, Calculated},
 			{1, 2, "Novo leto (2. dan)", National, "", "SI-ZPDPD", false, Calculated},
 			{2, 8, "Prešernov dan", National, "", "SI-ZPDPD", false, Calculated},
@@ -6524,8 +8046,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Dan spomina na mrtve", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 25, "Božič", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 26, "Dan samostojnosti in enotnosti", National, "", "SI-ZPDPD", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Novo leto", National, "", "SI-ZPDPD", false, Calculated},
 			{1, 2, "Novo leto (2. dan)", National, "", "SI-ZPDPD", false, Calculated},
 			{2, 8, "Prešernov dan", National, "", "SI-ZPDPD", false, Calculated},
@@ -6541,8 +8063,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Dan spomina na mrtve", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 25, "Božič", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 26, "Dan samostojnosti in enotnosti", National, "", "SI-ZPDPD", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Novo leto", National, "", "SI-ZPDPD", false, Calculated},
 			{1, 2, "Novo leto (2. dan)", National, "", "SI-ZPDPD", false, Calculated},
 			{2, 8, "Prešernov dan", National, "", "SI-ZPDPD", false, Calculated},
@@ -6558,8 +8080,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Dan spomina na mrtve", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 25, "Božič", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 26, "Dan samostojnosti in enotnosti", National, "", "SI-ZPDPD", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Novo leto", National, "", "SI-ZPDPD", false, Calculated},
 			{1, 2, "Novo leto (2. dan)", National, "", "SI-ZPDPD", false, Calculated},
 			{2, 8, "Prešernov dan", National, "", "SI-ZPDPD", false, Calculated},
@@ -6575,8 +8097,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Dan spomina na mrtve", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 25, "Božič", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 26, "Dan samostojnosti in enotnosti", National, "", "SI-ZPDPD", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Novo leto", National, "", "SI-ZPDPD", false, Calculated},
 			{1, 2, "Novo leto (2. dan)", National, "", "SI-ZPDPD", false, Calculated},
 			{2, 8, "Prešernov dan", National, "", "SI-ZPDPD", false, Calculated},
@@ -6592,10 +8114,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 1, "Dan spomina na mrtve", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 25, "Božič", National, "", "SI-ZPDPD", false, Calculated},
 			{12, 26, "Dan samostojnosti in enotnosti", National, "", "SI-ZPDPD", false, Calculated},
-		},
-	},
-	"SK": {
-		2026: {
+		}},
+	}},
+	{"SK", []yearEntries{
+		{2026, []entry{
 			{1, 1, "Deň vzniku Slovenskej republiky", National, "", "SK-241", false, Calculated},
 			{1, 6, "Zjavenie Pána", National, "", "SK-241", false, Calculated},
 			{4, 3, "Veľký piatok", National, "", "SK-241", false, Calculated},
@@ -6607,8 +8129,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štedrý deň", National, "", "SK-241", false, Calculated},
 			{12, 25, "Prvý sviatok vianočný", National, "", "SK-241", false, Calculated},
 			{12, 26, "Druhý sviatok vianočný", National, "", "SK-241", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "Deň vzniku Slovenskej republiky", National, "", "SK-241", false, Calculated},
 			{1, 6, "Zjavenie Pána", National, "", "SK-241", false, Calculated},
 			{3, 26, "Veľký piatok", National, "", "SK-241", false, Calculated},
@@ -6622,8 +8144,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štedrý deň", National, "", "SK-241", false, Calculated},
 			{12, 25, "Prvý sviatok vianočný", National, "", "SK-241", false, Calculated},
 			{12, 26, "Druhý sviatok vianočný", National, "", "SK-241", false, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "Deň vzniku Slovenskej republiky", National, "", "SK-241", false, Calculated},
 			{1, 6, "Zjavenie Pána", National, "", "SK-241", false, Calculated},
 			{4, 14, "Veľký piatok", National, "", "SK-241", false, Calculated},
@@ -6637,8 +8159,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štedrý deň", National, "", "SK-241", false, Calculated},
 			{12, 25, "Prvý sviatok vianočný", National, "", "SK-241", false, Calculated},
 			{12, 26, "Druhý sviatok vianočný", National, "", "SK-241", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "Deň vzniku Slovenskej republiky", National, "", "SK-241", false, Calculated},
 			{1, 6, "Zjavenie Pána", National, "", "SK-241", false, Calculated},
 			{3, 30, "Veľký piatok", National, "", "SK-241", false, Calculated},
@@ -6652,8 +8174,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štedrý deň", National, "", "SK-241", false, Calculated},
 			{12, 25, "Prvý sviatok vianočný", National, "", "SK-241", false, Calculated},
 			{12, 26, "Druhý sviatok vianočný", National, "", "SK-241", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "Deň vzniku Slovenskej republiky", National, "", "SK-241", false, Calculated},
 			{1, 6, "Zjavenie Pána", National, "", "SK-241", false, Calculated},
 			{4, 19, "Veľký piatok", National, "", "SK-241", false, Calculated},
@@ -6667,10 +8189,10 @@ var calendars = map[string]map[int][]entry{
 			{12, 24, "Štedrý deň", National, "", "SK-241", false, Calculated},
 			{12, 25, "Prvý sviatok vianočný", National, "", "SK-241", false, Calculated},
 			{12, 26, "Druhý sviatok vianočný", National, "", "SK-241", false, Calculated},
-		},
-	},
-	"US": {
-		2026: {
+		}},
+	}},
+	{"US", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year’s Day", Government, "", "OPM", false, Confirmed},
 			{1, 19, "Birthday of Martin Luther King, Jr.", Government, "", "OPM", false, Confirmed},
 			{2, 16, "Washington’s Birthday", Government, "", "OPM", false, Confirmed},
@@ -6682,8 +8204,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Veterans Day", Government, "", "OPM", false, Confirmed},
 			{11, 26, "Thanksgiving Day", Government, "", "OPM", false, Confirmed},
 			{12, 25, "Christmas Day", Government, "", "OPM", false, Confirmed},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year’s Day", Government, "", "OPM", false, Confirmed},
 			{1, 18, "Birthday of Martin Luther King, Jr.", Government, "", "OPM", false, Confirmed},
 			{2, 15, "Washington’s Birthday", Government, "", "OPM", false, Confirmed},
@@ -6696,8 +8218,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 25, "Thanksgiving Day", Government, "", "OPM", false, Confirmed},
 			{12, 24, "Christmas Day", Government, "", "OPM", true, Confirmed},
 			{12, 31, "New Year’s Day", Government, "", "OPM", true, Confirmed},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 17, "Birthday of Martin Luther King, Jr.", Government, "", "OPM", false, Confirmed},
 			{2, 21, "Washington’s Birthday", Government, "", "OPM", false, Confirmed},
 			{5, 29, "Memorial Day", Government, "", "OPM", false, Confirmed},
@@ -6708,8 +8230,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 10, "Veterans Day", Government, "", "OPM", true, Confirmed},
 			{11, 23, "Thanksgiving Day", Government, "", "OPM", false, Confirmed},
 			{12, 25, "Christmas Day", Government, "", "OPM", false, Confirmed},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year’s Day", Government, "", "OPM", false, Confirmed},
 			{1, 15, "Birthday of Martin Luther King, Jr.", Government, "", "OPM", false, Confirmed},
 			{2, 19, "Washington’s Birthday", Government, "", "OPM", false, Confirmed},
@@ -6721,8 +8243,8 @@ var calendars = map[string]map[int][]entry{
 			{11, 12, "Veterans Day", Government, "", "OPM", true, Confirmed},
 			{11, 22, "Thanksgiving Day", Government, "", "OPM", false, Confirmed},
 			{12, 25, "Christmas Day", Government, "", "OPM", false, Confirmed},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year’s Day", Government, "", "OPM", false, Confirmed},
 			{1, 21, "Birthday of Martin Luther King, Jr.", Government, "", "OPM", false, Confirmed},
 			{2, 18, "Washington’s Birthday", Government, "", "OPM", false, Confirmed},
@@ -6734,10 +8256,10 @@ var calendars = map[string]map[int][]entry{
 			{11, 11, "Veterans Day", Government, "", "OPM", false, Confirmed},
 			{11, 28, "Thanksgiving Day", Government, "", "OPM", false, Confirmed},
 			{12, 25, "Christmas Day", Government, "", "OPM", false, Confirmed},
-		},
-	},
-	"ZA": {
-		2026: {
+		}},
+	}},
+	{"ZA", []yearEntries{
+		{2026, []entry{
 			{1, 1, "New Year's Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 21, "Human Rights Day", National, "", "ZA-PHA", false, Calculated},
 			{4, 3, "Good Friday", National, "", "ZA-PHA", false, Calculated},
@@ -6751,8 +8273,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 16, "Day of Reconciliation", National, "", "ZA-PHA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "ZA-PHA", false, Calculated},
 			{12, 26, "Day of Goodwill", National, "", "ZA-PHA", false, Calculated},
-		},
-		2027: {
+		}},
+		{2027, []entry{
 			{1, 1, "New Year's Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 21, "Human Rights Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 22, "Human Rights Day", National, "", "ZA-PHA", true, Calculated},
@@ -6767,8 +8289,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 25, "Christmas Day", National, "", "ZA-PHA", false, Calculated},
 			{12, 26, "Day of Goodwill", National, "", "ZA-PHA", false, Calculated},
 			{12, 27, "Day of Goodwill", National, "", "ZA-PHA", true, Calculated},
-		},
-		2028: {
+		}},
+		{2028, []entry{
 			{1, 1, "New Year's Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 21, "Human Rights Day", National, "", "ZA-PHA", false, Calculated},
 			{4, 14, "Good Friday", National, "", "ZA-PHA", false, Calculated},
@@ -6782,8 +8304,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 16, "Day of Reconciliation", National, "", "ZA-PHA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "ZA-PHA", false, Calculated},
 			{12, 26, "Day of Goodwill", National, "", "ZA-PHA", false, Calculated},
-		},
-		2029: {
+		}},
+		{2029, []entry{
 			{1, 1, "New Year's Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 21, "Human Rights Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 30, "Good Friday", National, "", "ZA-PHA", false, Calculated},
@@ -6797,8 +8319,8 @@ var calendars = map[string]map[int][]entry{
 			{12, 17, "Day of Reconciliation", National, "", "ZA-PHA", true, Calculated},
 			{12, 25, "Christmas Day", National, "", "ZA-PHA", false, Calculated},
 			{12, 26, "Day of Goodwill", National, "", "ZA-PHA", false, Calculated},
-		},
-		2030: {
+		}},
+		{2030, []entry{
 			{1, 1, "New Year's Day", National, "", "ZA-PHA", false, Calculated},
 			{3, 21, "Human Rights Day", National, "", "ZA-PHA", false, Calculated},
 			{4, 19, "Good Friday", National, "", "ZA-PHA", false, Calculated},
@@ -6812,6 +8334,6 @@ var calendars = map[string]map[int][]entry{
 			{12, 16, "Day of Reconciliation", National, "", "ZA-PHA", false, Calculated},
 			{12, 25, "Christmas Day", National, "", "ZA-PHA", false, Calculated},
 			{12, 26, "Day of Goodwill", National, "", "ZA-PHA", false, Calculated},
-		},
-	},
+		}},
+	}},
 }

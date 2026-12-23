@@ -750,7 +750,7 @@ func emitHolidays(root, dir string) error {
 		s := allSources[id]
 		fmt.Fprintf(&b, "%q: {Country:%q, URL:%q, Published:%q},\n", id, s.country, s.url, s.published)
 	}
-	b.WriteString("}\n\nvar calendars = map[string]map[int][]entry{\n")
+	b.WriteString("}\n\n// calendars is sorted by area, and each area by year.\nvar calendars = []areaCalendar{\n")
 	byArea := map[string]map[int][]event{}
 	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "SG", "US"} {
 		data, err := os.ReadFile(filepath.Join(dir, calendarFile(country)))
@@ -782,14 +782,14 @@ func emitHolidays(root, dir string) error {
 	addBrazilCalculatedFallback(byArea)
 	maps.Copy(byArea, reviewedCalendars(byArea["BR"]))
 	for _, area := range sortedMapKeys(byArea) {
-		fmt.Fprintf(&b, "%q:{\n", area)
+		fmt.Fprintf(&b, "{%q, []yearEntries{\n", area)
 		var years []int
 		for year := range byArea[area] {
 			years = append(years, year)
 		}
 		slices.Sort(years)
 		for _, year := range years {
-			fmt.Fprintf(&b, "%d:{\n", year)
+			fmt.Fprintf(&b, "{%d, []entry{\n", year)
 			entries := byArea[area][year]
 			slices.SortFunc(entries, func(a, b event) int { return strings.Compare(a.date, b.date) })
 			for i, e := range entries {
@@ -803,9 +803,9 @@ func emitHolidays(root, dir string) error {
 				}
 				fmt.Fprintf(&b, "{%d,%d,%q,%s,%q,%q,%t,%s},\n", d.Month(), d.Day(), e.name, e.kind, e.note, e.source, e.observed, status)
 			}
-			b.WriteString("},\n")
+			b.WriteString("}},\n")
 		}
-		b.WriteString("},\n")
+		b.WriteString("}},\n")
 	}
 	b.WriteString("}\n")
 	return writeFormattedGo(filepath.Join(root, "holidays", "data_gen.go"), b.Bytes())

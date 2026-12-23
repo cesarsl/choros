@@ -14,7 +14,7 @@ var ErrNoCoverage = errors.New("holidays: no calendar coverage")
 
 // HasCoverage reports whether c has calendar entries for year.
 func (c Calendar) HasCoverage(year int) bool {
-	return c.area != "" && len(calendars[c.area][year]) > 0
+	return len(entriesFor(c.area, year)) > 0
 }
 
 func (c Calendar) checkYear(year int) error {
@@ -96,7 +96,7 @@ func (c Calendar) Between(start, end time.Time) ([]Holiday, error) {
 	}
 	var out []Holiday
 	for year := a.Year(); year <= last; year++ {
-		for _, e := range calendars[c.area][year] {
+		for _, e := range entriesFor(c.area, year) {
 			if h := e.holiday(year, c.region); !h.Date.Before(a) && h.Date.Before(b) {
 				out = append(out, h)
 			}
@@ -129,7 +129,7 @@ func (c Calendar) BusinessDaysBetween(start, end time.Time) (int, error) {
 		}
 		var prevMonth time.Month
 		var prevDay int
-		for _, e := range calendars[c.area][year] {
+		for _, e := range entriesFor(c.area, year) {
 			if e.kind == Optional || (e.month == prevMonth && e.day == prevDay) {
 				continue
 			}

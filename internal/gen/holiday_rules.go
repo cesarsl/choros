@@ -90,6 +90,7 @@ var reviewedSources = map[string]calendarSource{
 	"CY-2027": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank_Holidays_2027_Greek.pdf", "2026-04-06"},
 	"CY-2028": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank-Holidays-2028-Greek.pdf", "2026-04-06"},
 	"CY-CBC":  {"CY", "https://www.centralbank.cy/el/the-bank/working-hours-bank-holidays", ""},
+	"CH-SECO": {"CH", "https://www.seco.admin.ch/dam/de/sd-web/x5LtHPJdNis5/Anhang-Feiertage-Schweiz-Auszug-ArG-ArGV1-5-SECO-SB-2024-DE.pdf", "2024-12-12"},
 	"MT-252":  {"MT", "https://legislation.mt/eli/cap/252/mlt/pdf", ""},
 
 	// Federal statutes for the calculated 2027 Brazilian national holidays.
@@ -1568,7 +1569,7 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		"AT": {}, "BE": {}, "BG": {}, "CA": {}, "CL": {}, "CO": {}, "CZ": {}, "DE": {},
 		"DK": {}, "EE": {}, "FI": {}, "GR": {}, "HR": {}, "HU": {}, "IE": {}, "IT": {},
 		"LT": {}, "LU": {}, "LV": {}, "MX": {}, "NL": {}, "NO": {}, "NZ": {}, "PL": {},
-		"PT": {}, "RO": {}, "SE": {}, "SI": {}, "SK": {}, "ZA": {}, "CY": {}, "MT": {},
+		"PT": {}, "RO": {}, "SE": {}, "SI": {}, "SK": {}, "ZA": {}, "CY": {}, "MT": {}, "CH": {},
 	}
 	for _, land := range germanLaender {
 		areas[land] = map[int][]event{}
@@ -1576,10 +1577,17 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	for _, prov := range canadianJurisdictions {
 		areas[prov] = map[int][]event{}
 	}
+	for canton := range swissCantons {
+		areas[canton] = map[int][]event{}
+	}
 	for year := 2026; year <= 2030; year++ {
 		areas["AT"][year] = austria(year)
 		areas["BE"][year] = belgium(year)
 		areas["BG"][year] = bulgaria(year)
+		areas["CH"][year] = switzerland(year)
+		for canton := range swissCantons {
+			areas[canton][year] = swissCanton(canton, year)
+		}
 		areas["CL"][year] = chile(year)
 		areas["CO"][year] = colombia(year)
 		areas["CY"][year] = cyprus(year)
