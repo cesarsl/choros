@@ -38,6 +38,7 @@ ministry or a single agency, or when the site itself is unsuitable.
 | NA | Only an embassy site was verified. |
 | LY | The government site was a placeholder during the review. |
 | HT, UG | The site contained injected spam links during the review. |
+| BW | The official portal's certificate fails verification, and no other government site was approved. |
 
 These choices do not express a position on sovereignty or representation.
 

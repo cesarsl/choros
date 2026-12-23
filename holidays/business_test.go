@@ -12,18 +12,18 @@ import (
 )
 
 func TestCoverageBoundaries(t *testing.T) {
-	last := time.Date(2026, 12, 31, 14, 0, 0, 0, time.UTC)
-	if !holidays.HasCoverage(choros.BR, 2026) || holidays.HasCoverage("XX", 2026) {
+	last := time.Date(2027, 12, 31, 14, 0, 0, 0, time.UTC)
+	if !holidays.HasCoverage(choros.BR, 2027) || holidays.HasCoverage(choros.BR, 2028) || holidays.HasCoverage("XX", 2027) {
 		t.Fatal("coverage")
 	}
 	if ok, err := holidays.IsBusinessDay(choros.BR, last); err != nil || !ok {
-		t.Fatal("optional day", err)
+		t.Fatal("last covered day", err)
 	}
 	if n, err := holidays.BusinessDaysBetween(choros.BR, last, last.AddDate(0, 0, 1)); err != nil || n != 1 {
 		t.Fatal(n, err)
 	}
 	years := holidays.Coverage(choros.BR)
-	last = last.AddDate(years[len(years)-1]-2026, 0, 0)
+	last = last.AddDate(years[len(years)-1]-2027, 0, 0)
 	nextYear := last.AddDate(0, 0, 1)
 	forward, err := holidays.BusinessDaysBetween(choros.BR, last, nextYear)
 	if err != nil {
