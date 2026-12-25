@@ -249,6 +249,7 @@ func TestRunGeneratorMatchesCheckedInOutput(t *testing.T) {
 		"phone/data_gen.go",
 		"preferences/data_gen.go",
 		"search/data_gen.go",
+		"sites_gen.go",
 		"subdivision/data_gen.go",
 		"timezone/data_gen.go",
 		"travel/data_gen.go",

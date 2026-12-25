@@ -18,6 +18,19 @@ func snapshotRoot(t *testing.T) (string, string) {
 	if err := os.CopyFS(dir, os.DirFS("data")); err != nil {
 		t.Fatal(err)
 	}
+	sitesDir := filepath.Join(root, "internal", "sites")
+	if err := os.MkdirAll(sitesDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"decisions.csv", "review.csv", "national.csv", "territories.csv", "languages.csv"} {
+		data, err := os.ReadFile(filepath.Join("..", "sites", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(sitesDir, name), data, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
 	return root, dir
 }
 

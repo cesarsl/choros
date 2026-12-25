@@ -169,6 +169,9 @@ func runGenerator(rootDir, dataDir string) error {
 	if err := g.buildCountries(); err != nil {
 		return err
 	}
+	if err := g.emitSites(); err != nil {
+		return err
+	}
 	if err := g.buildSubdivisions(); err != nil {
 		return err
 	}

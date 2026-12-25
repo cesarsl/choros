@@ -24,8 +24,18 @@ func (c *Cache[K]) MatchFull(key K, pattern, s string) bool {
 
 // MatchPrefix compiles "^(?:"+pattern+")" once per key and reports whether s matches.
 func (c *Cache[K]) MatchPrefix(key K, pattern, s string) bool {
-	re, ok := c.get(cacheKey[K]{key: key, prefix: true}, "^(?:"+pattern+")")
+	re, ok := c.CompilePrefix(key, pattern)
 	return ok && re.MatchString(s)
+}
+
+// CompilePrefix compiles a start-anchored expression once per key and pattern.
+func (c *Cache[K]) CompilePrefix(key K, pattern string) (*regexp.Regexp, bool) {
+	return c.get(cacheKey[K]{key: key, prefix: true}, "^(?:"+pattern+")")
+}
+
+// CompileFull compiles a fully anchored expression once per key and pattern.
+func (c *Cache[K]) CompileFull(key K, pattern string) (*regexp.Regexp, bool) {
+	return c.get(cacheKey[K]{key: key}, "^(?:"+pattern+")$")
 }
 
 func (c *Cache[K]) get(key cacheKey[K], expr string) (*regexp.Regexp, bool) {
