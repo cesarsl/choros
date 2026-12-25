@@ -180,6 +180,9 @@ func parseISO6709(s string) (coordPair, error) {
 }
 
 func parseDMS(s string, isLat bool) (float64, error) {
+	if len(s) == 0 {
+		return 0, fmt.Errorf("invalid dms %q", s)
+	}
 	sign := 1.0
 	if s[0] == '-' {
 		sign = -1.0
@@ -1104,9 +1107,12 @@ func parsePossibleLengths(spec string) []int {
 			if bounds := strings.SplitN(inner, "-", 2); len(bounds) == 2 {
 				lo, err1 := strconv.Atoi(bounds[0])
 				hi, err2 := strconv.Atoi(bounds[1])
-				if err1 == nil && err2 == nil && lo <= hi {
-					for l := lo; l <= hi; l++ {
+				if err1 == nil && err2 == nil && lo <= hi && uint(hi)-uint(lo) <= 1000 {
+					for l := lo; ; l++ {
 						out = append(out, l)
+						if l == hi {
+							break
+						}
 					}
 				}
 			}

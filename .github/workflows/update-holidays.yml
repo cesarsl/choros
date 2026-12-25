@@ -24,6 +24,7 @@ jobs:
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version: "1.27"
+          check-latest: true
       - name: Check for new holiday schedules
         continue-on-error: true
         run: |
@@ -44,7 +45,7 @@ jobs:
             { echo "Some calendars were not refreshed:"; echo '```'; cat "$RUNNER_TEMP/refresh-errors.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           fi
           cat "$RUNNER_TEMP/refresh-errors.txt" >&2
-          go test ./holidays ./internal/gen ./internal/consistency
+          go test -race ./holidays ./internal/gen ./internal/consistency
           git diff --stat -- 'internal/gen/data/holidays_*.csv' >> "$GITHUB_STEP_SUMMARY"
       - name: Prepare weekly review
         id: review
@@ -68,9 +69,9 @@ jobs:
             fi
             echo "Review official holiday additions, removals and changed observances."
             echo
-            echo ' ```diff'
+            echo '```diff'
             git diff --unified=0 -- 'internal/gen/data/holidays_*.csv'
-            echo ' ```'
+            echo '```'
           } > "$RUNNER_TEMP/holiday-changes.md"
       - name: Create or update holiday pull request
         if: steps.review.outputs.publish == 'true'

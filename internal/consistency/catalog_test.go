@@ -63,6 +63,23 @@ func TestCountryReferences(t *testing.T) {
 	}
 }
 
+func TestGovernmentWebsiteLanguageTags(t *testing.T) {
+	for c := range choros.AllSeq() {
+		for _, site := range c.GovernmentSites() {
+			for _, raw := range site.Languages() {
+				tag, err := locale.ParseBCP47(raw)
+				if err != nil {
+					t.Errorf("%s website %s: invalid language tag %q: %v", c.Alpha2, site.URL, raw, err)
+					continue
+				}
+				if !tag.IsValid() || !locale.IsValidLanguage(tag.Language) {
+					t.Errorf("%s website %s: invalid language in tag %q", c.Alpha2, site.URL, raw)
+				}
+			}
+		}
+	}
+}
+
 func TestTerritoryReferences(t *testing.T) {
 	for z := range timezone.AllSeq() {
 		for _, country := range z.Countries {

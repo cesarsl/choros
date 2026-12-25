@@ -8,7 +8,14 @@ if [ "${1:-}" = --check ]; then
 	check=true
 	shift
 fi
-base=${1:-$(git describe --tags --abbrev=0 --match 'v1.[0-9]*.[0-9]*' HEAD)}
+if [ "$#" -gt 0 ]; then
+	base=$1
+else
+	if ! base=$(git describe --tags --abbrev=0 --match 'v1.[0-9]*.[0-9]*' HEAD 2>/dev/null); then
+		echo "No matching v1.* tag found; fetch tags or pass a base ref explicitly." >&2
+		exit 1
+	fi
+fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 git archive --format=tar --output="$tmp/base.tar" "$base"
