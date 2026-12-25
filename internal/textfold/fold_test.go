@@ -93,13 +93,7 @@ func TestDigits(t *testing.T) {
 	}
 }
 
-func TestLookupAndCodeOr(t *testing.T) {
-	known := map[testCode]int{"BR": 1}
-	for in, want := range map[testCode]int{"BR": 1, " br": 1, "XX": 0, "": 0} {
-		if got, ok := textfold.Lookup(known, in); got != want || ok != (want != 0) {
-			t.Errorf("Lookup(%q) = %d, %v, want %d", in, got, ok, want)
-		}
-	}
+func TestCodeOr(t *testing.T) {
 	isUpper := func(c testCode) bool { return c == "BR" }
 	if got := textfold.CodeOr(testCode("br"), isUpper); got != "BR" {
 		t.Errorf("CodeOr(br) = %q, want BR", got)

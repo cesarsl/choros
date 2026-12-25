@@ -19,14 +19,14 @@ func (a Alpha2) String() string { return string(a) }
 // IsValid reports whether a is a recognized ISO 3166-1 alpha-2 code
 // (including widely used user-assigned codes such as "XK").
 func (a Alpha2) IsValid() bool {
-	_, ok := byAlpha2[a]
+	_, ok := byAlpha2.Get(a)
 	return ok
 }
 
 // IsUserAssigned reports whether a is a user-assigned code (such as "XK" for Kosovo)
 // rather than an officially assigned ISO 3166-1 alpha-2 code.
 func (a Alpha2) IsUserAssigned() bool {
-	idx, ok := byAlpha2[a]
+	idx, ok := byAlpha2.Get(a)
 	return ok && allCountries[idx].UserAssigned
 }
 
@@ -89,7 +89,7 @@ func (a Alpha3) String() string { return string(a) }
 
 // IsValid reports whether a is a recognized ISO 3166-1 alpha-3 code.
 func (a Alpha3) IsValid() bool {
-	_, ok := byAlpha3[a]
+	_, ok := byAlpha3.Get(a)
 	return ok
 }
 
@@ -141,7 +141,7 @@ func (n Numeric) String() string { return string(n) }
 
 // IsValid reports whether n is a recognized ISO 3166-1 numeric-3 code.
 func (n Numeric) IsValid() bool {
-	_, ok := byNumeric[n]
+	_, ok := byNumeric.Get(n)
 	return ok
 }
 
@@ -193,7 +193,7 @@ func (r RegionCode) String() string { return string(r) }
 
 // IsValid reports whether r is a recognized UN M.49 region code.
 func (r RegionCode) IsValid() bool {
-	_, ok := regionsByCode[r]
+	_, ok := regionsByCode.Get(r)
 	return ok
 }
 
@@ -245,7 +245,7 @@ func (c CallingCode) String() string { return string(c) }
 
 // IsValid reports whether c is a recognized ITU-T E.164 calling code.
 func (c CallingCode) IsValid() bool {
-	_, ok := byCallingCode[c]
+	_, ok := byCallingCode.Get(c)
 	return ok
 }
 

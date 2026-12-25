@@ -21,12 +21,13 @@ func normCountry(country choros.Alpha2) choros.Alpha2 {
 // Neighbors returns a sorted copy of the ISO 3166-1 alpha-2 codes of countries and
 // territories that share a land border with country.
 func Neighbors(country choros.Alpha2) []choros.Alpha2 {
-	return slices.Clone(byCountry[normCountry(country)])
+	codes, _ := byCountry.Get(normCountry(country))
+	return slices.Clone(codes)
 }
 
 // NeighborCountries returns full choros.Country entries for all land-border neighbors of country.
 func NeighborCountries(country choros.Alpha2) []choros.Country {
-	codes := byCountry[normCountry(country)]
+	codes, _ := byCountry.Get(normCountry(country))
 	if len(codes) == 0 {
 		return nil
 	}
@@ -41,18 +42,21 @@ func NeighborCountries(country choros.Alpha2) []choros.Country {
 
 // SharesBorder reports whether countries a and b share a land border.
 func SharesBorder(a, b choros.Alpha2) bool {
-	return slices.Contains(byCountry[normCountry(a)], normCountry(b))
+	codes, _ := byCountry.Get(normCountry(a))
+	return slices.Contains(codes, normCountry(b))
 }
 
 // IsLandlocked reports whether country has no direct access to the open ocean.
 func IsLandlocked(country choros.Alpha2) bool {
-	return landlockedSet[normCountry(country)]
+	_, ok := slices.BinarySearch(allLandlocked, normCountry(country))
+	return ok
 }
 
 // HasLandBorders reports whether country shares at least one land border
 // with another country or territory.
 func HasLandBorders(country choros.Alpha2) bool {
-	return len(byCountry[normCountry(country)]) > 0
+	codes, _ := byCountry.Get(normCountry(country))
+	return len(codes) > 0
 }
 
 // Landlocked returns a sorted copy of all landlocked country/territory codes.

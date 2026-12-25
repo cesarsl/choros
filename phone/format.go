@@ -64,7 +64,7 @@ var typeRegexpCache regcache.Cache[typeKey]
 var nationalPrefixRegexpCache regcache.Cache[choros.Alpha2]
 
 func applyNationalPrefixRule(country choros.Alpha2, digits string) (string, bool) {
-	rule, ok := nationalPrefixRules[country]
+	rule, ok := nationalPrefixRules.Get(country)
 	if !ok {
 		return "", false
 	}
@@ -109,7 +109,7 @@ func classifyDigits(m Metadata, digits string) Type {
 	if !matchNational(m, digits) {
 		return Unknown
 	}
-	tp, ok := typePatterns[m.Country]
+	tp, ok := typePatterns.Get(m.Country)
 	if !ok {
 		return Unknown
 	}
@@ -158,7 +158,7 @@ type compiledFormatRule struct {
 var formatRuleCache lazy.Map[choros.Alpha2, []compiledFormatRule]
 
 func compiledRulesFor(country choros.Alpha2) ([]formatRule, []compiledFormatRule) {
-	rules := numberFormats[country]
+	rules, _ := numberFormats.Get(country)
 	if len(rules) == 0 {
 		return nil, nil
 	}
@@ -180,12 +180,14 @@ func compiledRulesFor(country choros.Alpha2) ([]formatRule, []compiledFormatRule
 }
 
 func formatCountry(m Metadata) choros.Alpha2 {
-	if len(numberFormats[m.Country]) > 0 {
+	if rules, _ := numberFormats.Get(m.Country); len(rules) > 0 {
 		return m.Country
 	}
 	// Shared calling-code territories inherit <availableFormats> from the main territory.
-	if list := byCallingCode[m.CallingCode]; len(list) > 0 && len(numberFormats[list[0]]) > 0 {
-		return list[0]
+	if list, _ := byCallingCode.Get(m.CallingCode); len(list) > 0 {
+		if rules, _ := numberFormats.Get(list[0]); len(rules) > 0 {
+			return list[0]
+		}
 	}
 	return ""
 }
