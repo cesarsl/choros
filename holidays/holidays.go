@@ -111,7 +111,7 @@ func entriesFor(area string, year int) []entry {
 }
 
 func (e entry) holiday(year int, region subdivision.Code) Holiday {
-	s := sources[e.source]
+	s, _ := sources.Get(e.source)
 	status := e.status
 	if status == "" {
 		status = Confirmed
@@ -198,7 +198,7 @@ func (c Calendar) Sources() []Source {
 	var out []Source
 	for _, y := range yearsFor(c.area) {
 		for _, e := range y.entries {
-			if s, ok := sources[e.source]; ok && !seen[s] {
+			if s, ok := sources.Get(e.source); ok && !seen[s] {
 				seen[s] = true
 				out = append(out, s)
 			}

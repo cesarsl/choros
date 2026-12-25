@@ -100,9 +100,12 @@ type Preferences struct {
 	WeekendEnd        time.Weekday        `json:"weekend_end"`
 }
 
-// ByCountry returns the CLDR regional preferences for the given country in O(1) time.
+// ByCountry returns the CLDR regional preferences for the given country.
 func ByCountry(country choros.Alpha2) (Preferences, bool) {
-	idx, ok := textfold.Lookup(byCountry, country)
+	idx, ok := byCountry.Get(country)
+	if !ok {
+		idx, ok = byCountry.Get(choros.Alpha2(textfold.Code(string(country))))
+	}
 	if !ok {
 		return Preferences{}, false
 	}

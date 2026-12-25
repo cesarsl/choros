@@ -76,18 +76,18 @@ func formatUntypedStringSlice(items []string) string {
 	return b.String()
 }
 
-func emitIndexRefMap(buf *bytes.Buffer, varName, keyType string, keys []string, idxByKey map[string]int) {
-	fmt.Fprintf(buf, "var %s = map[%s]int{\n", varName, keyType)
+func emitIndexRefTable(buf *bytes.Buffer, varName, keyType string, keys []string, idxByKey map[string]int) {
+	fmt.Fprintf(buf, "var %s = table.Table[%s, int]{\n", varName, keyType)
 	for _, k := range keys {
-		fmt.Fprintf(buf, "\t%q: %d,\n", k, idxByKey[k])
+		fmt.Fprintf(buf, "\t{Key: %q, Value: %d},\n", k, idxByKey[k])
 	}
 	buf.WriteString("}\n\n")
 }
 
-func emitSliceMap(buf *bytes.Buffer, varName, keyType, elemType string, m map[string][]string) {
-	fmt.Fprintf(buf, "var %s = map[%s][]%s{\n", varName, keyType, elemType)
+func emitSliceTable(buf *bytes.Buffer, varName, keyType, elemType string, m map[string][]string) {
+	fmt.Fprintf(buf, "var %s = table.Table[%s, []%s]{\n", varName, keyType, elemType)
 	for _, k := range sortedMapKeys(m) {
-		fmt.Fprintf(buf, "\t%q: %s,\n", k, formatUntypedStringSlice(m[k]))
+		fmt.Fprintf(buf, "\t{Key: %q, Value: %s},\n", k, formatStringSlice(elemType, m[k]))
 	}
 	buf.WriteString("}\n\n")
 }
@@ -120,17 +120,19 @@ type genCountry struct {
 
 func emitCountries(path string, countries []genCountry, regions []regionDef, aliases map[string]string) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "choros")
+	emitHeader(&buf, "choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	parents := make(map[string]string, len(regions))
-	buf.WriteString("var regionsByCode = map[RegionCode]Region{\n")
-	for _, r := range regions {
+	sortedRegions := slices.Clone(regions)
+	slices.SortFunc(sortedRegions, func(a, b regionDef) int { return strings.Compare(a.Code, b.Code) })
+	buf.WriteString("var regionsByCode = table.Table[RegionCode, Region]{\n")
+	for _, r := range sortedRegions {
 		parents[r.Code] = r.Parent
-		fmt.Fprintf(&buf, "\t%q: {Code: %q, Name: %q, Parent: %q},\n", r.Code, r.Code, r.Name, r.Parent)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: Region{Code: %q, Name: %q, Parent: %q}},\n", r.Code, r.Code, r.Name, r.Parent)
 	}
 	buf.WriteString("}\n\n")
 
-	for _, r := range regions {
+	for _, r := range sortedRegions {
 		seen := make(map[string]bool)
 		for code := r.Code; code != ""; code = parents[code] {
 			if _, ok := parents[code]; !ok || seen[code] {
@@ -268,30 +270,30 @@ func emitCountries(path string, countries []genCountry, regions []regionDef, ali
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byAlpha2", "Alpha2", sortedMapKeys(idxA2), idxA2)
-	emitIndexRefMap(&buf, "byAlpha3", "Alpha3", sortedMapKeys(idxA3), idxA3)
-	emitIndexRefMap(&buf, "byNumeric", "Numeric", sortedMapKeys(idxNum), idxNum)
-	emitIndexRefMap(&buf, "byIOC", "string", sortedMapKeys(idxIOC), idxIOC)
-	emitIndexRefMap(&buf, "byFIFA", "string", sortedMapKeys(idxFIFA), idxFIFA)
-	emitIndexRefMap(&buf, "byTLD", "string", sortedMapKeys(idxTLD), idxTLD)
-	emitIndexRefMap(&buf, "byVehicle", "string", sortedMapKeys(idxVehicle), idxVehicle)
-	emitIndexRefMap(&buf, "byDemonym", "string", sortedMapKeys(idxDemonym), idxDemonym)
+	emitIndexRefTable(&buf, "byAlpha2", "Alpha2", sortedMapKeys(idxA2), idxA2)
+	emitIndexRefTable(&buf, "byAlpha3", "Alpha3", sortedMapKeys(idxA3), idxA3)
+	emitIndexRefTable(&buf, "byNumeric", "Numeric", sortedMapKeys(idxNum), idxNum)
+	emitIndexRefTable(&buf, "byIOC", "string", sortedMapKeys(idxIOC), idxIOC)
+	emitIndexRefTable(&buf, "byFIFA", "string", sortedMapKeys(idxFIFA), idxFIFA)
+	emitIndexRefTable(&buf, "byTLD", "string", sortedMapKeys(idxTLD), idxTLD)
+	emitIndexRefTable(&buf, "byVehicle", "string", sortedMapKeys(idxVehicle), idxVehicle)
+	emitIndexRefTable(&buf, "byDemonym", "string", sortedMapKeys(idxDemonym), idxDemonym)
 
-	buf.WriteString("var byName = map[string]Alpha2{\n")
+	buf.WriteString("var byName = table.Table[string, Alpha2]{\n")
 	for _, k := range sortedMapKeys(byName) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byName[k])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", k, byName[k])
 	}
 	buf.WriteString("}\n\n")
 
-	emitSliceMap(&buf, "byRegion", "RegionCode", "Alpha2", byRegion)
-	emitSliceMap(&buf, "byCallingCode", "CallingCode", "Alpha2", byCallingCode)
-	emitSliceMap(&buf, "byCurrency", "CurrencyCode", "Alpha2", byCurrency)
+	emitSliceTable(&buf, "byRegion", "RegionCode", "Alpha2", byRegion)
+	emitSliceTable(&buf, "byCallingCode", "CallingCode", "Alpha2", byCallingCode)
+	emitSliceTable(&buf, "byCurrency", "CurrencyCode", "Alpha2", byCurrency)
 	for alias, canonical := range aliases {
 		if codes := byLanguage[canonical]; len(codes) > 0 {
 			byLanguage[alias] = codes
 		}
 	}
-	emitSliceMap(&buf, "byLanguage", "LanguageCode", "Alpha2", byLanguage)
+	emitSliceTable(&buf, "byLanguage", "LanguageCode", "Alpha2", byLanguage)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -386,7 +388,7 @@ type genCurrency struct {
 
 func emitCurrencies(path string, currencies []genCurrency, historical map[string][]genHistoricalCurrency, cash map[string]int64) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "currency", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "currency", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCode := make(map[string]int, len(currencies))
 	byNumeric := make(map[string]string, len(currencies))
@@ -426,38 +428,38 @@ func emitCurrencies(path string, currencies []genCurrency, historical map[string
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
+	emitIndexRefTable(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
 
 	buf.WriteString("// cashIncrements holds CLDR cash steps above one minor unit.\n")
-	buf.WriteString("var cashIncrements = map[Code]int64{\n")
+	buf.WriteString("var cashIncrements = table.Table[Code, int64]{\n")
 	for _, code := range sortedMapKeys(cash) {
 		if _, ok := idxCode[code]; ok {
-			fmt.Fprintf(&buf, "\t%q: %d,\n", code, cash[code])
+			fmt.Fprintf(&buf, "\t{Key: %q, Value: %d},\n", code, cash[code])
 		}
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var byNumeric = map[string]Code{\n")
+	buf.WriteString("var byNumeric = table.Table[string, Code]{\n")
 	for _, k := range sortedMapKeys(byNumeric) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byNumeric[k])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", k, byNumeric[k])
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var byName = map[string]Code{\n")
+	buf.WriteString("var byName = table.Table[string, Code]{\n")
 	for _, k := range sortedMapKeys(byName) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", k, byName[k])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", k, byName[k])
 	}
 	buf.WriteString("}\n\n")
 
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
+	emitSliceTable(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
 
-	buf.WriteString("var historicalByCountry = map[choros.Alpha2][]HistoricalEntry{\n")
+	buf.WriteString("var historicalByCountry = table.Table[choros.Alpha2, []HistoricalEntry]{\n")
 	for _, a2 := range sortedMapKeys(historical) {
 		entries := historical[a2]
 		if len(entries) == 0 {
 			continue
 		}
-		fmt.Fprintf(&buf, "\t%q: {\n", a2)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: []HistoricalEntry{\n", a2)
 		for _, e := range entries {
 			fmt.Fprintf(&buf, "\t\t{Code: %q", e.Code)
 			if e.From != "" {
@@ -468,7 +470,7 @@ func emitCurrencies(path string, currencies []genCurrency, historical map[string
 			}
 			buf.WriteString("},\n")
 		}
-		buf.WriteString("\t},\n")
+		buf.WriteString("\t}},\n")
 	}
 	buf.WriteString("}\n\n")
 
@@ -601,7 +603,7 @@ type genHistoric struct {
 
 func emitHistoric(path string, items []genHistoric) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "historic", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "historic", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCode := make(map[string]int, len(items))
 	byFormer := make(map[string][]string)
@@ -626,9 +628,9 @@ func emitHistoric(path string, items []genHistoric) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
-	emitSliceMap(&buf, "byFormerAlpha2", "string", "Code", byFormer)
-	emitSliceMap(&buf, "bySuccessor", "choros.Alpha2", "Code", bySuccessor)
+	emitIndexRefTable(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
+	emitSliceTable(&buf, "byFormerAlpha2", "string", "Code", byFormer)
+	emitSliceTable(&buf, "bySuccessor", "choros.Alpha2", "Code", bySuccessor)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -643,7 +645,7 @@ type genZone struct {
 
 func emitTimezones(path string, zones []genZone, aliases map[string]string, win genWindowsZones) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "timezone", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "timezone", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxID := make(map[string]int, len(zones))
 	byCountry := make(map[string][]string)
@@ -663,35 +665,35 @@ func emitTimezones(path string, zones []genZone, aliases map[string]string, win 
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byID", "ID", sortedMapKeys(idxID), idxID)
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "ID", byCountry)
+	emitIndexRefTable(&buf, "byID", "ID", sortedMapKeys(idxID), idxID)
+	emitSliceTable(&buf, "byCountry", "choros.Alpha2", "ID", byCountry)
 
 	canonicalToAliases := make(map[string][]string)
-	buf.WriteString("var aliasToCanonical = map[string]ID{\n")
+	buf.WriteString("var aliasToCanonical = table.Table[string, ID]{\n")
 	for _, alias := range sortedMapKeys(aliases) {
 		canon := aliases[alias]
-		fmt.Fprintf(&buf, "\t%q: %q,\n", alias, canon)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", alias, canon)
 		canonicalToAliases[canon] = append(canonicalToAliases[canon], alias)
 	}
 	buf.WriteString("}\n\n")
 
-	emitSliceMap(&buf, "canonicalToAliases", "ID", "string", canonicalToAliases)
+	emitSliceTable(&buf, "canonicalToAliases", "ID", "string", canonicalToAliases)
 
-	buf.WriteString("var windowsToIANA = map[string]ID{\n")
+	buf.WriteString("var windowsToIANA = table.Table[string, ID]{\n")
 	for _, name := range sortedMapKeys(win.DefaultToIANA) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", name, win.DefaultToIANA[name])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", name, win.DefaultToIANA[name])
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var windowsTerritoryToIANA = map[string]ID{\n")
+	buf.WriteString("var windowsTerritoryToIANA = table.Table[string, ID]{\n")
 	for _, key := range sortedMapKeys(win.TerritoryToIANA) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", key, win.TerritoryToIANA[key])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", key, win.TerritoryToIANA[key])
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var ianaToWindows = map[ID]string{\n")
+	buf.WriteString("var ianaToWindows = table.Table[ID, string]{\n")
 	for _, id := range sortedMapKeys(win.IANAToWindows) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", id, win.IANAToWindows[id])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", id, win.IANAToWindows[id])
 	}
 	buf.WriteString("}\n\n")
 
@@ -821,7 +823,7 @@ type genPreferences struct {
 
 func emitPreferences(path string, prefs []genPreferences) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "preferences", "time", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "preferences", "time", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCountry := make(map[string]int, len(prefs))
 	buf.WriteString("var allPreferences = []Preferences{\n")
@@ -839,7 +841,7 @@ func emitPreferences(path string, prefs []genPreferences) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
+	emitIndexRefTable(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -856,7 +858,7 @@ type genTravel struct {
 
 func emitTravel(path string, items []genTravel) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "travel", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "travel", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCountry := make(map[string]int, len(items))
 	byDrivingSide := make(map[string][]string)
@@ -894,9 +896,9 @@ func emitTravel(path string, items []genTravel) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
-	emitSliceMap(&buf, "byDrivingSide", "DrivingSide", "choros.Alpha2", byDrivingSide)
-	emitSliceMap(&buf, "byPlugType", "PlugType", "choros.Alpha2", byPlugType)
+	emitIndexRefTable(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
+	emitSliceTable(&buf, "byDrivingSide", "DrivingSide", "choros.Alpha2", byDrivingSide)
+	emitSliceTable(&buf, "byPlugType", "PlugType", "choros.Alpha2", byPlugType)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -910,13 +912,16 @@ type genGroup struct {
 
 func emitGroups(path string, groups []genGroup) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "group", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "group", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCode := make(map[string]int, len(groups))
 	byCountry := make(map[string][]string)
 
 	buf.WriteString("var allGroups = []Group{\n")
 	for i, g := range groups {
+		if !slices.IsSorted(g.Members) {
+			return fmt.Errorf("group %s members are not sorted", g.Code)
+		}
 		fmt.Fprintf(&buf, "\t{Code: %q, Name: %q, Category: %q, Members: %s},\n",
 			g.Code, g.Name, g.Category, formatStringSlice("choros.Alpha2", g.Members))
 		idxCode[g.Code] = i
@@ -926,44 +931,27 @@ func emitGroups(path string, groups []genGroup) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
-
-	buf.WriteString("var memberSet = map[Code]map[choros.Alpha2]bool{\n")
-	for _, g := range groups {
-		fmt.Fprintf(&buf, "\t%q: {", g.Code)
-		for i, a2 := range g.Members {
-			if i > 0 {
-				buf.WriteString(", ")
-			}
-			fmt.Fprintf(&buf, "%q: true", a2)
-		}
-		buf.WriteString("},\n")
-	}
-	buf.WriteString("}\n\n")
+	emitIndexRefTable(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
 
 	for a2 := range byCountry {
 		slices.Sort(byCountry[a2])
 	}
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
+	emitSliceTable(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
 
 	return writeFormattedGo(path, buf.Bytes())
 }
 
 func emitGeo(path string, borders map[string][]string, landlocked []string) error {
+	landlocked = slices.Clone(landlocked)
+	slices.Sort(landlocked)
 	var buf bytes.Buffer
-	emitHeader(&buf, "geo", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "geo", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "choros.Alpha2", borders)
+	emitSliceTable(&buf, "byCountry", "choros.Alpha2", "choros.Alpha2", borders)
 
 	buf.WriteString("var allLandlocked = ")
 	buf.WriteString(formatStringSlice("choros.Alpha2", landlocked))
 	buf.WriteString("\n\n")
-
-	buf.WriteString("var landlockedSet = map[choros.Alpha2]bool{\n")
-	for _, a2 := range landlocked {
-		fmt.Fprintf(&buf, "\t%q: true,\n", a2)
-	}
-	buf.WriteString("}\n\n")
 
 	return writeFormattedGo(path, buf.Bytes())
 }
@@ -994,7 +982,7 @@ type genAddress struct {
 
 func emitAddress(path string, items []genAddress) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "address", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "address", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCountry := make(map[string]int, len(items))
 	buf.WriteString("var allFormats = []Format{\n")
@@ -1032,14 +1020,14 @@ func emitAddress(path string, items []genAddress) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
+	emitIndexRefTable(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
 
-	buf.WriteString("var subdivisionsByCountry = map[choros.Alpha2][]SubdivisionFormat{\n")
+	buf.WriteString("var subdivisionsByCountry = table.Table[choros.Alpha2, []SubdivisionFormat]{\n")
 	for _, a := range items {
 		if len(a.Subdivisions) == 0 {
 			continue
 		}
-		fmt.Fprintf(&buf, "\t%q: {\n", a.Country)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: []SubdivisionFormat{\n", a.Country)
 		for _, s := range a.Subdivisions {
 			fmt.Fprintf(&buf, "\t\t{Country: %q, Key: %q", a.Country, s.Key)
 			if s.Code != "" {
@@ -1059,7 +1047,7 @@ func emitAddress(path string, items []genAddress) error {
 			}
 			buf.WriteString("},\n")
 		}
-		buf.WriteString("\t},\n")
+		buf.WriteString("\t}},\n")
 	}
 	buf.WriteString("}\n\n")
 
@@ -1092,7 +1080,7 @@ func emitConstants(path, pkg, typeName, headerComment string, entries []constEnt
 
 func emitPhone(path string, items []genPhone) error {
 	var buf bytes.Buffer
-	emitHeader(&buf, "phone", "github.com/tabularium-orbis/choros")
+	emitHeader(&buf, "phone", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
 
 	idxCountry := make(map[string]int, len(items))
 	byCCMain := make(map[string][]string)
@@ -1140,7 +1128,7 @@ func emitPhone(path string, items []genPhone) error {
 	}
 	buf.WriteString("}\n\n")
 
-	emitIndexRefMap(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
+	emitIndexRefTable(&buf, "byCountry", "choros.Alpha2", sortedMapKeys(idxCountry), idxCountry)
 
 	byCC := make(map[string][]string)
 	for cc, list := range byCCMain {
@@ -1149,34 +1137,34 @@ func emitPhone(path string, items []genPhone) error {
 	for cc, list := range byCCOther {
 		byCC[cc] = append(byCC[cc], list...)
 	}
-	emitSliceMap(&buf, "byCallingCode", "choros.CallingCode", "choros.Alpha2", byCC)
+	emitSliceTable(&buf, "byCallingCode", "choros.CallingCode", "choros.Alpha2", byCC)
 
-	buf.WriteString("var nationalPrefixRules = map[choros.Alpha2]nationalPrefixRule{\n")
+	buf.WriteString("var nationalPrefixRules = table.Table[choros.Alpha2, nationalPrefixRule]{\n")
 	for _, p := range items {
 		if p.NationalPrefixForParsing == "" {
 			continue
 		}
-		fmt.Fprintf(&buf, "\t%q: {pattern: %q, transform: %q},\n", p.Country, p.NationalPrefixForParsing, p.NationalPrefixTransformRule)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: nationalPrefixRule{pattern: %q, transform: %q}},\n", p.Country, p.NationalPrefixForParsing, p.NationalPrefixTransformRule)
 	}
 	buf.WriteString("}\n\n")
 
 	// General patterns overlap within shared calling codes. Keep type-specific
 	// patterns only for these territories.
-	buf.WriteString("var specificPatterns = map[choros.Alpha2]string{\n")
+	buf.WriteString("var specificPatterns = table.Table[choros.Alpha2, string]{\n")
 	for _, p := range items {
 		if len(byCC[p.CallingCode]) > 1 && p.SpecificPattern != "" {
-			fmt.Fprintf(&buf, "\t%q: %q,\n", p.Country, p.SpecificPattern)
+			fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", p.Country, p.SpecificPattern)
 		}
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var typePatterns = map[choros.Alpha2]numberTypePatterns{\n")
+	buf.WriteString("var typePatterns = table.Table[choros.Alpha2, numberTypePatterns]{\n")
 	for _, p := range items {
 		tp := p.Types
 		if tp == (genPhoneTypes{}) {
 			continue
 		}
-		fmt.Fprintf(&buf, "\t%q: {", p.Country)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: numberTypePatterns{", p.Country)
 		var fields []string
 		add := func(name, val string) {
 			if val != "" {
@@ -1194,16 +1182,16 @@ func emitPhone(path string, items []genPhone) error {
 		add("uan", tp.UAN)
 		add("voicemail", tp.Voicemail)
 		buf.WriteString(strings.Join(fields, ", "))
-		buf.WriteString("},\n")
+		buf.WriteString("}},\n")
 	}
 	buf.WriteString("}\n\n")
 
-	buf.WriteString("var numberFormats = map[choros.Alpha2][]formatRule{\n")
+	buf.WriteString("var numberFormats = table.Table[choros.Alpha2, []formatRule]{\n")
 	for _, p := range items {
 		if len(p.Formats) == 0 {
 			continue
 		}
-		fmt.Fprintf(&buf, "\t%q: {\n", p.Country)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: []formatRule{\n", p.Country)
 		for _, f := range p.Formats {
 			fmt.Fprintf(&buf, "\t\t{pattern: %q, format: %q", f.Pattern, f.Format)
 			if f.IntlFormat != "" {
@@ -1217,7 +1205,7 @@ func emitPhone(path string, items []genPhone) error {
 			}
 			buf.WriteString("},\n")
 		}
-		buf.WriteString("\t},\n")
+		buf.WriteString("\t}},\n")
 	}
 	buf.WriteString("}\n")
 

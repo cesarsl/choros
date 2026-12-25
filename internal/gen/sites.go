@@ -205,8 +205,8 @@ func (g *generation) emitSites() error {
 		return err
 	}
 	var b bytes.Buffer
-	emitHeader(&b, "choros")
-	b.WriteString("var countrySites = map[Alpha2][]Website{\n")
+	emitHeader(&b, "choros", "github.com/tabularium-orbis/choros/internal/table")
+	b.WriteString("var countrySites = table.Table[Alpha2, []Website]{\n")
 	codes := make([]string, 0, len(sites))
 	for code := range sites {
 		codes = append(codes, code)
@@ -214,13 +214,24 @@ func (g *generation) emitSites() error {
 	slices.Sort(codes)
 	for _, code := range codes {
 		row := sites[code]
-		fmt.Fprintf(&b, "\t%q: {{Name: %q, URL: %q, WikidataID: %q, SecureTransport: %t}},\n", code, row.name, row.url, row.wikidataID, strings.HasPrefix(row.url, "https:"))
+		fmt.Fprintf(&b, "\t{Key: %q, Value: []Website{{Name: %q, URL: %q, WikidataID: %q, SecureTransport: %t}}},\n", code, row.name, row.url, row.wikidataID, strings.HasPrefix(row.url, "https:"))
 	}
-	b.WriteString("}\n\nvar websiteLanguages = map[string][]string{\n")
+	b.WriteString("}\n\nvar websiteLanguages = table.Table[string, []string]{\n")
+	urls := make([]string, 0, len(languages))
+	tagsByURL := make(map[string][]string, len(languages))
 	for _, code := range codes {
 		if tags := languages[code]; len(tags) > 0 {
-			fmt.Fprintf(&b, "\t%q: {%s},\n", sites[code].url, quotedSiteTags(tags))
+			url := sites[code].url
+			if _, exists := tagsByURL[url]; exists {
+				return fmt.Errorf("duplicate website URL %q for language table", url)
+			}
+			urls = append(urls, url)
+			tagsByURL[url] = tags
 		}
+	}
+	slices.Sort(urls)
+	for _, url := range urls {
+		fmt.Fprintf(&b, "\t{Key: %q, Value: []string{%s}},\n", url, quotedSiteTags(tagsByURL[url]))
 	}
 	b.WriteString("}\n")
 	return writeFormattedGo(filepath.Join(g.rootDir, "sites_gen.go"), b.Bytes())

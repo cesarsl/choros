@@ -62,14 +62,17 @@ func cloneInfo(info Info) Info {
 }
 
 func lookupInfo(country choros.Alpha2) (Info, bool) {
-	idx, ok := textfold.Lookup(byCountry, country)
+	idx, ok := byCountry.Get(country)
+	if !ok {
+		idx, ok = byCountry.Get(choros.Alpha2(textfold.Code(string(country))))
+	}
 	if !ok {
 		return Info{}, false
 	}
 	return allTravel[idx], true
 }
 
-// ByCountry returns travel, emergency, and electrical standards for the given country in O(1) time.
+// ByCountry returns travel, emergency, and electrical standards for the given country.
 func ByCountry(country choros.Alpha2) (Info, bool) {
 	info, ok := lookupInfo(country)
 	if !ok {
@@ -80,32 +83,34 @@ func ByCountry(country choros.Alpha2) (Info, bool) {
 
 // ByDrivingSide returns all countries driving on the given side ("left" or "right").
 func ByDrivingSide(side DrivingSide) []Info {
-	codes, ok := byDrivingSide[side]
+	codes, ok := byDrivingSide.Get(side)
 	if !ok {
-		codes = byDrivingSide[DrivingSide(textfold.LowerASCII(strings.TrimSpace(string(side))))]
+		codes, _ = byDrivingSide.Get(DrivingSide(textfold.LowerASCII(strings.TrimSpace(string(side)))))
 	}
 	if len(codes) == 0 {
 		return nil
 	}
 	out := make([]Info, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneInfo(allTravel[byCountry[a2]])
+		idx, _ := byCountry.Get(a2)
+		out[i] = cloneInfo(allTravel[idx])
 	}
 	return out
 }
 
 // ByPlugType returns all countries using the given A–O plug classification (e.g. PlugA, PlugC, PlugG, PlugN).
 func ByPlugType(plug PlugType) []Info {
-	codes, ok := byPlugType[plug]
+	codes, ok := byPlugType.Get(plug)
 	if !ok {
-		codes = byPlugType[normalizePlug(plug)]
+		codes, _ = byPlugType.Get(normalizePlug(plug))
 	}
 	if len(codes) == 0 {
 		return nil
 	}
 	out := make([]Info, len(codes))
 	for i, a2 := range codes {
-		out[i] = cloneInfo(allTravel[byCountry[a2]])
+		idx, _ := byCountry.Get(a2)
+		out[i] = cloneInfo(allTravel[idx])
 	}
 	return out
 }

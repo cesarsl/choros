@@ -20,7 +20,7 @@ func (h Code) String() string { return string(h) }
 
 // IsValid reports whether h is a recognized ISO 3166-3 code.
 func (h Code) IsValid() bool {
-	_, ok := byCode[h]
+	_, ok := byCode.Get(h)
 	return ok
 }
 
@@ -75,14 +75,22 @@ type Country struct {
 	Successors []choros.Alpha2 `json:"successors,omitempty"`
 }
 
+func historicIndex(code Code) int {
+	i, _ := byCode.Get(code)
+	return i
+}
+
 func cloneHistoric(h Country) Country {
 	h.Successors = slices.Clone(h.Successors)
 	return h
 }
 
-// ByCode returns the Country matching the given ISO 3166-3 code in O(1) time.
+// ByCode returns the Country matching the given ISO 3166-3 code.
 func ByCode(code Code) (Country, bool) {
-	idx, ok := textfold.Lookup(byCode, code)
+	idx, ok := byCode.Get(code)
+	if !ok {
+		idx, ok = byCode.Get(Code(textfold.Code(string(code))))
+	}
 	if !ok {
 		return Country{}, false
 	}
@@ -93,26 +101,29 @@ func ByCode(code Code) (Country, bool) {
 // (for example, "CS" returns both Czechoslovakia CSHH and Serbia and Montenegro CSXX).
 func ByFormerAlpha2(code string) []Country {
 	key := textfold.Code(code)
-	codes := byFormerAlpha2[key]
+	codes, _ := byFormerAlpha2.Get(key)
 	if len(codes) == 0 {
 		return nil
 	}
 	out := make([]Country, len(codes))
 	for i, c := range codes {
-		out[i] = cloneHistoric(allHistoric[byCode[c]])
+		out[i] = cloneHistoric(allHistoric[historicIndex(c)])
 	}
 	return out
 }
 
 // BySuccessor returns all historic countries that transitioned into the given successor alpha-2 code.
 func BySuccessor(code choros.Alpha2) []Country {
-	codes, _ := textfold.Lookup(bySuccessor, code)
+	codes, ok := bySuccessor.Get(code)
+	if !ok {
+		codes, _ = bySuccessor.Get(choros.Alpha2(textfold.Code(string(code))))
+	}
 	if len(codes) == 0 {
 		return nil
 	}
 	out := make([]Country, len(codes))
 	for i, c := range codes {
-		out[i] = cloneHistoric(allHistoric[byCode[c]])
+		out[i] = cloneHistoric(allHistoric[historicIndex(c)])
 	}
 	return out
 }

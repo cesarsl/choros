@@ -319,6 +319,11 @@ func TestRelationalQueries(t *testing.T) {
 		if len(eur) < 20 {
 			t.Fatalf("expected >=20 EUR countries, got %d", len(eur))
 		}
+		for _, alias := range []choros.CurrencyCode{"eur", " EUR "} {
+			if got := choros.ByCurrency(alias); len(got) != len(eur) {
+				t.Fatalf("ByCurrency(%q) returned %d countries, want %d", alias, len(got), len(eur))
+			}
+		}
 	})
 
 	t.Run("ByLanguage", func(t *testing.T) {

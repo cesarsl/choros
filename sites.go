@@ -18,11 +18,13 @@ type Website struct {
 // territory. The caller owns the result. It returns nil when no suitable site
 // is recorded. Check Name for scope.
 func (c Country) GovernmentSites() []Website {
-	return slices.Clone(countrySites[c.Alpha2])
+	sites, _ := countrySites.Get(c.Alpha2)
+	return slices.Clone(sites)
 }
 
 // Languages returns the explicitly recorded language tags available for the website.
 // It returns nil when language information has not been recorded.
 func (w Website) Languages() []string {
-	return slices.Clone(websiteLanguages[w.URL])
+	languages, _ := websiteLanguages.Get(w.URL)
+	return slices.Clone(languages)
 }

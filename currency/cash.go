@@ -14,7 +14,7 @@ func CashIncrement(code Code) (int64, bool) {
 	if !ok {
 		return 0, false
 	}
-	if step, ok := cashIncrements[allCurrencies[idx].Code]; ok {
+	if step, ok := cashIncrements.Get(allCurrencies[idx].Code); ok {
 		return step, true
 	}
 	return 1, true

@@ -97,14 +97,17 @@ func cloneFormat(f Format) Format {
 }
 
 func lookupFormat(country choros.Alpha2) (Format, bool) {
-	idx, ok := textfold.Lookup(byCountry, country)
+	idx, ok := byCountry.Get(country)
+	if !ok {
+		idx, ok = byCountry.Get(choros.Alpha2(textfold.Code(string(country))))
+	}
 	if !ok {
 		return Format{}, false
 	}
 	return allFormats[idx], true
 }
 
-// ByCountry returns the libaddressinput postal address format for country in O(1) time.
+// ByCountry returns the libaddressinput postal address format for country.
 func ByCountry(country choros.Alpha2) (Format, bool) {
 	f, ok := lookupFormat(country)
 	if !ok {
@@ -154,7 +157,8 @@ func Subdivisions(country choros.Alpha2) []SubdivisionFormat {
 	if !ok {
 		return nil
 	}
-	return slices.Clone(subdivisionsByCountry[f.Country])
+	list, _ := subdivisionsByCountry.Get(f.Country)
+	return slices.Clone(list)
 }
 
 // BySubdivision returns the Google libaddressinput subdivision postal metadata
@@ -164,7 +168,8 @@ func BySubdivision(code subdivision.Code) (SubdivisionFormat, bool) {
 	if !norm.IsValid() {
 		return SubdivisionFormat{}, false
 	}
-	for _, s := range subdivisionsByCountry[norm.Country()] {
+	list, _ := subdivisionsByCountry.Get(norm.Country())
+	for _, s := range list {
 		if s.Code == norm {
 			return s, true
 		}
@@ -173,7 +178,7 @@ func BySubdivision(code subdivision.Code) (SubdivisionFormat, bool) {
 }
 
 func lookupSubdivision(country choros.Alpha2, state string) (SubdivisionFormat, bool) {
-	list := subdivisionsByCountry[country]
+	list, _ := subdivisionsByCountry.Get(country)
 	if len(list) == 0 {
 		return SubdivisionFormat{}, false
 	}

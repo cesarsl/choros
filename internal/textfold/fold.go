@@ -391,16 +391,6 @@ func CodeOr[T ~string](s T, known func(T) bool) T {
 	return Code(s)
 }
 
-// Lookup returns m[code], or the entry for Code(code) when code is not a key.
-// Valid codes need a single map access and skip trimming and case conversion.
-func Lookup[K ~string, V any](m map[K]V, code K) (V, bool) {
-	if v, ok := m[code]; ok {
-		return v, true
-	}
-	v, ok := m[Code(code)]
-	return v, ok
-}
-
 // Digits returns the ASCII digits of a phone number, skipping spaces, tabs,
 // hyphens, dots and parentheses. It reports false for any other character.
 func Digits(s string) (string, bool) {

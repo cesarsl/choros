@@ -35,13 +35,17 @@ type HistoricalEntry struct {
 }
 
 func lookupIndex(code Code) (int, bool) {
-	return textfold.Lookup(byCode, code)
+	idx, ok := byCode.Get(code)
+	if !ok {
+		idx, ok = byCode.Get(Code(textfold.Code(string(code))))
+	}
+	return idx, ok
 }
 
 // IsValid reports whether code is a recognized canonical ISO 4217 currency code
 // in the dataset (uppercase ASCII, e.g. "BRL", "USD").
 func IsValid(code Code) bool {
-	_, ok := byCode[code]
+	_, ok := byCode.Get(code)
 	return ok
 }
 
@@ -50,7 +54,7 @@ func cloneCurrency(c Currency) Currency {
 	return c
 }
 
-// ByCode returns the Currency matching the given ISO 4217 alpha-3 code in O(1) time.
+// ByCode returns the Currency matching the given ISO 4217 alpha-3 code.
 func ByCode(code Code) (Currency, bool) {
 	idx, ok := lookupIndex(code)
 	if !ok {
@@ -59,28 +63,31 @@ func ByCode(code Code) (Currency, bool) {
 	return cloneCurrency(allCurrencies[idx]), true
 }
 
-// ByNumeric returns the Currency matching the given ISO 4217 3-digit numeric code in O(1) time.
+// ByNumeric returns the Currency matching the given ISO 4217 3-digit numeric code.
 func ByNumeric(numeric string) (Currency, bool) {
-	code, ok := byNumeric[strings.TrimSpace(numeric)]
+	code, ok := byNumeric.Get(strings.TrimSpace(numeric))
 	if !ok {
 		return Currency{}, false
 	}
-	return cloneCurrency(allCurrencies[byCode[code]]), true
+	idx, _ := byCode.Get(code)
+	return cloneCurrency(allCurrencies[idx]), true
 }
 
 // ByName returns the Currency matching the given English currency name
-// (case- and diacritic-insensitive) in O(1) time.
+// (case- and diacritic-insensitive).
 func ByName(name string) (Currency, bool) {
 	key := strings.ToLower(strings.TrimSpace(name))
 	if key == "" {
 		return Currency{}, false
 	}
-	if code, ok := byName[key]; ok {
-		return cloneCurrency(allCurrencies[byCode[code]]), true
+	if code, ok := byName.Get(key); ok {
+		idx, _ := byCode.Get(code)
+		return cloneCurrency(allCurrencies[idx]), true
 	}
 	if folded := textfold.Fold(key); folded != key {
-		if code, ok := byName[folded]; ok {
-			return cloneCurrency(allCurrencies[byCode[code]]), true
+		if code, ok := byName.Get(folded); ok {
+			idx, _ := byCode.Get(code)
+			return cloneCurrency(allCurrencies[idx]), true
 		}
 	}
 	return Currency{}, false
@@ -88,13 +95,17 @@ func ByName(name string) (Currency, bool) {
 
 // ByCountry returns all currencies used in the given country.
 func ByCountry(country choros.Alpha2) []Currency {
-	codes, _ := textfold.Lookup(byCountry, country)
+	codes, ok := byCountry.Get(country)
+	if !ok {
+		codes, _ = byCountry.Get(choros.Alpha2(textfold.Code(string(country))))
+	}
 	if len(codes) == 0 {
 		return nil
 	}
 	out := make([]Currency, len(codes))
 	for i, c := range codes {
-		out[i] = cloneCurrency(allCurrencies[byCode[c]])
+		idx, _ := byCode.Get(c)
+		out[i] = cloneCurrency(allCurrencies[idx])
 	}
 	return out
 }
@@ -111,7 +122,10 @@ func CountriesFor(code Code) []choros.Alpha2 {
 // HistoricalByCountry returns formerly used currencies for country (with validity dates)
 // ordered chronologically from Unicode CLDR currencyData.
 func HistoricalByCountry(country choros.Alpha2) []HistoricalEntry {
-	entries, _ := textfold.Lookup(historicalByCountry, country)
+	entries, ok := historicalByCountry.Get(country)
+	if !ok {
+		entries, _ = historicalByCountry.Get(choros.Alpha2(textfold.Code(string(country))))
+	}
 	return slices.Clone(entries)
 }
 

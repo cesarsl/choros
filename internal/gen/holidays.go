@@ -747,13 +747,13 @@ func addBrazilCalculatedFallback(byArea map[string]map[int][]event) {
 
 func emitHolidays(root, dir string) error {
 	var b bytes.Buffer
-	emitHeader(&b, "holidays")
-	b.WriteString("var sources = map[string]Source{\n")
+	emitHeader(&b, "holidays", "github.com/tabularium-orbis/choros/internal/table")
+	b.WriteString("var sources = table.Table[string, Source]{\n")
 	allSources := maps.Clone(calendarSources)
 	maps.Copy(allSources, reviewedSources)
 	for _, id := range sortedMapKeys(allSources) {
 		s := allSources[id]
-		fmt.Fprintf(&b, "%q: {Country:%q, URL:%q, Published:%q},\n", id, s.country, s.url, s.published)
+		fmt.Fprintf(&b, "{Key:%q, Value:Source{Country:%q, URL:%q, Published:%q}},\n", id, s.country, s.url, s.published)
 	}
 	b.WriteString("}\n\n// calendars is sorted by area, and each area by year.\nvar calendars = []areaCalendar{\n")
 	byArea := map[string]map[int][]event{}

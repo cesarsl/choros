@@ -54,14 +54,17 @@ func cloneMetadata(m Metadata) Metadata {
 }
 
 func lookupMeta(country choros.Alpha2) (Metadata, bool) {
-	idx, ok := textfold.Lookup(byCountry, country)
+	idx, ok := byCountry.Get(country)
+	if !ok {
+		idx, ok = byCountry.Get(choros.Alpha2(textfold.Code(string(country))))
+	}
 	if !ok {
 		return Metadata{}, false
 	}
 	return allPhone[idx], true
 }
 
-// ByCountry returns the libphonenumber dialing metadata for country in O(1) time.
+// ByCountry returns the libphonenumber dialing metadata for country.
 func ByCountry(country choros.Alpha2) (Metadata, bool) {
 	m, ok := lookupMeta(country)
 	if !ok {
@@ -153,7 +156,7 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 	var candidates []choros.Alpha2
 	for l := 1; l <= 3 && l < len(digits); l++ {
 		tryCC := choros.CallingCode(digits[:l])
-		if list := byCallingCode[tryCC]; len(list) > 0 {
+		if list, ok := byCallingCode.Get(tryCC); ok && len(list) > 0 {
 			cc = tryCC
 			candidates = list
 			break
@@ -167,7 +170,8 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 	var leading, specific, general []Number
 	canonical := "+" + digits
 	for _, a2 := range candidates {
-		m := allPhone[byCountry[a2]]
+		idx, _ := byCountry.Get(a2)
+		m := allPhone[idx]
 		if !matchNational(m, national) {
 			continue
 		}
@@ -178,7 +182,7 @@ func ParseE164Candidates(raw string) ([]Number, error) {
 			E164:        canonical,
 			Type:        classifyDigits(m, national),
 		}
-		pattern := specificPatterns[a2]
+		pattern, _ := specificPatterns.Get(a2)
 		switch {
 		case m.LeadingDigits != "" && leadingRegexpCache.MatchPrefix(a2, m.LeadingDigits, national):
 			leading = append(leading, n)
@@ -250,7 +254,7 @@ func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	}
 	if nat, ok := normalizeNationalInput(m, digits); ok && validE164Length(len(m.CallingCode)+len(nat)) {
 		e164 := "+" + string(m.CallingCode) + nat
-		if len(byCallingCode[m.CallingCode]) > 1 {
+		if list, _ := byCallingCode.Get(m.CallingCode); len(list) > 1 {
 			if candidates, err := ParseE164Candidates(e164); err == nil {
 				for _, cand := range candidates {
 					if cand.Country == m.Country {
@@ -271,7 +275,7 @@ func Parse(raw string, defaultCountry choros.Alpha2) (Number, error) {
 	// A shared dialing plan can reach a territory whose national pattern
 	// differs from the origin's. Prefer the dialed trunk form, but also
 	// accept the national digits alone. General length matches are too broad.
-	if len(byCallingCode[m.CallingCode]) > 1 {
+	if list, _ := byCallingCode.Get(m.CallingCode); len(list) > 1 {
 		if national, found := strings.CutPrefix(digits, m.NationalPrefix); found && m.NationalPrefix != "" {
 			if n, ok := sharedDestination(m, national); ok {
 				return n, nil
