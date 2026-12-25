@@ -99,10 +99,10 @@ To add or change a site:
 
 1. Add the URL to `decisions.csv` and `review.csv` with its evidence.
 2. Select it in `national.csv` or `territories.csv`. Only approved URLs can be
-   selected. To leave a code out, record the reason in `NO_SITE` in the
-   [generator](../internal/sites/generate.py).
-3. Run `python3 internal/sites/generate.py` with Python 3 and gofmt available.
+   selected. To leave a code out, record the reason in `siteNoSiteReasons` in
+   the [generator](../internal/gen/sites.go).
+3. Run `go generate ./...`.
 
-The generator reads only files in this repository. CI runs it with `--check`
-to confirm that `sites_gen.go` is current. Building and using Choros does not
-require Python.
+The generator reads only files in this repository. CI runs `go run ./internal/gen
+-verify` and checks for generated file drift to confirm that `sites_gen.go` is
+current.

@@ -3,9 +3,9 @@ package phone
 import (
 	"regexp"
 	"strings"
-	"sync"
 
 	"github.com/tabularium-orbis/choros"
+	"github.com/tabularium-orbis/choros/internal/lazy"
 	"github.com/tabularium-orbis/choros/internal/regcache"
 	"github.com/tabularium-orbis/choros/internal/textfold"
 )
@@ -54,11 +54,6 @@ type nationalPrefixRule struct {
 	transform string
 }
 
-type compiledNationalPrefixRule struct {
-	pattern   *regexp.Regexp
-	transform string
-}
-
 type typeKey struct {
 	country choros.Alpha2
 	kind    Type
@@ -66,34 +61,26 @@ type typeKey struct {
 
 var typeRegexpCache regcache.Cache[typeKey]
 
-var nationalPrefixRuleCache sync.Map // key: choros.Alpha2 -> compiledNationalPrefixRule
+var nationalPrefixRegexpCache regcache.Cache[choros.Alpha2]
 
 func applyNationalPrefixRule(country choros.Alpha2, digits string) (string, bool) {
 	rule, ok := nationalPrefixRules[country]
 	if !ok {
 		return "", false
 	}
-	compiled, ok := nationalPrefixRuleCache.Load(country)
+	pattern, ok := nationalPrefixRegexpCache.CompilePrefix(country, rule.pattern)
 	if !ok {
-		pattern, err := regexp.Compile("^(?:" + rule.pattern + ")")
-		if err != nil {
-			return "", false
-		}
-		compiled, _ = nationalPrefixRuleCache.LoadOrStore(country, compiledNationalPrefixRule{
-			pattern:   pattern,
-			transform: rule.transform,
-		})
+		return "", false
 	}
-	cr := compiled.(compiledNationalPrefixRule)
-	match := cr.pattern.FindStringSubmatchIndex(digits)
+	match := pattern.FindStringSubmatchIndex(digits)
 	if len(match) < 2 || match[0] != 0 || match[1] == 0 {
 		return "", false
 	}
 	var replacement []byte
-	if cr.transform != "" {
+	if rule.transform != "" {
 		for i := 2; i+1 < len(match); i += 2 {
 			if match[i] >= 0 {
-				replacement = cr.pattern.ExpandString(nil, cr.transform, digits, match)
+				replacement = pattern.ExpandString(nil, rule.transform, digits, match)
 				break
 			}
 		}
@@ -168,29 +155,28 @@ type compiledFormatRule struct {
 	lead *regexp.Regexp
 }
 
-var formatRuleCache sync.Map // key: choros.Alpha2 -> []compiledFormatRule
+var formatRuleCache lazy.Map[choros.Alpha2, []compiledFormatRule]
 
 func compiledRulesFor(country choros.Alpha2) ([]formatRule, []compiledFormatRule) {
 	rules := numberFormats[country]
 	if len(rules) == 0 {
 		return nil, nil
 	}
-	if cached, ok := formatRuleCache.Load(country); ok {
-		return rules, cached.([]compiledFormatRule)
-	}
-	compiled := make([]compiledFormatRule, len(rules))
-	for i, r := range rules {
-		if p, err := regexp.Compile("^(?:" + r.pattern + ")$"); err == nil {
-			compiled[i].pat = p
-		}
-		if r.leadingDigits != "" {
-			if l, err := regexp.Compile("^(?:" + r.leadingDigits + ")"); err == nil {
-				compiled[i].lead = l
+	compiled := formatRuleCache.Get(country, func() []compiledFormatRule {
+		compiled := make([]compiledFormatRule, len(rules))
+		for i, r := range rules {
+			if p, err := regexp.Compile("^(?:" + r.pattern + ")$"); err == nil {
+				compiled[i].pat = p
+			}
+			if r.leadingDigits != "" {
+				if l, err := regexp.Compile("^(?:" + r.leadingDigits + ")"); err == nil {
+					compiled[i].lead = l
+				}
 			}
 		}
-	}
-	actual, _ := formatRuleCache.LoadOrStore(country, compiled)
-	return rules, actual.([]compiledFormatRule)
+		return compiled
+	})
+	return rules, compiled
 }
 
 func formatCountry(m Metadata) choros.Alpha2 {

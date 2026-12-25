@@ -41,6 +41,10 @@ func stageRefresh(root string) (string, error) {
 		os.RemoveAll(stage)
 		return "", err
 	}
+	if err := os.CopyFS(filepath.Join(stage, "internal", "sites"), os.DirFS(filepath.Join(root, "internal", "sites"))); err != nil {
+		os.RemoveAll(stage)
+		return "", err
+	}
 	return stage, nil
 }
 

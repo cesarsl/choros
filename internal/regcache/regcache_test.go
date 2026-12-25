@@ -22,3 +22,14 @@ func TestCache(t *testing.T) {
 		t.Fatal("expected invalid pattern to return false")
 	}
 }
+
+func TestCompilePrefix(t *testing.T) {
+	var c regcache.Cache[string]
+	re, ok := c.CompilePrefix("country", `0[1-9]`)
+	if !ok || !re.MatchString("0123") || re.MatchString("x0123") {
+		t.Fatal("CompilePrefix returned an invalid expression")
+	}
+	if _, ok := c.CompilePrefix("bad", `[`); ok {
+		t.Fatal("invalid expression compiled")
+	}
+}
