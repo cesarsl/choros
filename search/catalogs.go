@@ -9,8 +9,8 @@ import (
 	"github.com/tabularium-orbis/choros/address"
 	"github.com/tabularium-orbis/choros/currency"
 	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/namedata"
 	"github.com/tabularium-orbis/choros/internal/textfold"
-	"github.com/tabularium-orbis/choros/names"
 	"github.com/tabularium-orbis/choros/subdivision"
 	"github.com/tabularium-orbis/choros/timezone"
 )
@@ -24,7 +24,6 @@ type currencyCatalog struct {
 }
 
 var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog {
-	locales := names.SupportedLocales()
 	cat := currencyCatalog{
 		bySymbol:      make(map[string][]currency.Code),
 		bySymbolLower: make(map[string][]currency.Code),
@@ -42,24 +41,30 @@ var currenciesIndex = lazy.Value[currencyCatalog]{Build: func() currencyCatalog 
 			cat.bySymbolLower[lower] = append(cat.bySymbolLower[lower], code)
 		}
 	}
+	idx := make(map[currency.Code]int, 180)
+	locCap := len(namedata.SupportedLocales)
 	for c := range currency.AllSeq() {
 		item := labeledEntry[currency.Code]{
 			code:   c.Code,
-			labels: make(labelSet, 0, len(locales)),
+			labels: make(labelSet, 0, locCap),
 		}
-		add := item.labels.add
-		add(c.Name)
-		for _, lang := range locales {
-			if localized, ok := names.Currency(c.Code, lang); ok {
-				add(localized)
-			}
-		}
+		item.labels.add(c.Name)
+		idx[c.Code] = len(cat.entries)
 		cat.entries = append(cat.entries, item)
 		active[c.Code] = len(c.Countries) > 0
 		addSymbol(c.Symbol, c.Code)
-		for _, lang := range locales {
-			if sym, ok := names.CurrencySymbol(c.Code, lang); ok {
-				addSymbol(sym, c.Code)
+	}
+	for _, loc := range namedata.CurrenciesByLocale {
+		for _, row := range loc.Rows {
+			if i, ok := idx[row.Key]; ok {
+				cat.entries[i].labels.add(row.Value)
+			}
+		}
+	}
+	for _, loc := range namedata.CurrencySymbolsByLocale {
+		for _, row := range loc.Rows {
+			if _, ok := idx[row.Key]; ok {
+				addSymbol(row.Value, row.Key)
 			}
 		}
 	}
@@ -139,53 +144,57 @@ type subdivisionCatalog struct {
 }
 
 var subdivisionsIndex = lazy.Value[subdivisionCatalog]{Build: func() subdivisionCatalog {
-	cat := subdivisionCatalog{
-		byCountry: make(map[choros.Alpha2][]labeledEntry[subdivision.Code]),
+	extras := make(map[subdivision.Code][]string)
+	for c := range choros.AllSeq() {
+		for _, as := range address.Subdivisions(c.Alpha2) {
+			if as.Code != "" {
+				extras[subdivision.Code(as.Code)] = append(extras[subdivision.Code(as.Code)], as.Name, as.LatinName)
+			}
+		}
 	}
-	byCodeIdx := make(map[subdivision.Code]int)
-	for s := range subdivision.AllSeq() {
-		item := labeledEntry[subdivision.Code]{code: s.Code}
-		add := item.labels.add
-		add(s.Name)
-		// Split bracketed alternate names such as "Catalunya [Cataluña]".
-		if before, rest, ok := strings.Cut(s.Name, "["); ok {
+	slab := make([]label, 0, 7000)
+	cat := subdivisionCatalog{
+		all:       make([]labeledEntry[subdivision.Code], 0, 5100),
+		byCountry: make(map[choros.Alpha2][]labeledEntry[subdivision.Code], 210),
+	}
+	bounds := make(map[choros.Alpha2][2]int, 210)
+	var scratch [16]label
+	var activeCountry choros.Alpha2
+	countryStart := 0
+	for sub := range subdivision.AllSeq() {
+		temp := labeledEntry[subdivision.Code]{code: sub.Code, labels: labelSet(scratch[:0])}
+		add := temp.labels.add
+		add(sub.Name)
+		if before, rest, ok := strings.Cut(sub.Name, "["); ok {
 			add(before)
 			if alt, _, ok := strings.Cut(rest, "]"); ok {
 				add(alt)
 			}
 		}
-		// Add leading name before comma qualifiers such as "Madrid, Comunidad de".
-		if before, _, ok := strings.Cut(s.Name, ","); ok {
+		if before, _, ok := strings.Cut(sub.Name, ","); ok {
 			add(before)
 		}
-		byCodeIdx[s.Code] = len(cat.all)
+		for _, extra := range extras[sub.Code] {
+			add(extra)
+		}
+		start := len(slab)
+		slab = append(slab, temp.labels...)
+		end := len(slab)
+		item := labeledEntry[subdivision.Code]{code: sub.Code, labels: labelSet(slab[start:end:end])}
+		if len(cat.all) == 0 {
+			activeCountry = sub.Country
+		} else if sub.Country != activeCountry {
+			bounds[activeCountry] = [2]int{countryStart, len(cat.all)}
+			activeCountry = sub.Country
+			countryStart = len(cat.all)
+		}
 		cat.all = append(cat.all, item)
-		cat.byCountry[s.Country] = append(cat.byCountry[s.Country], item)
 	}
-	// Enrich with libaddressinput local and Latin subdivision names (e.g. JP-13 -> "Tokyo", "東京都").
-	for c := range choros.AllSeq() {
-		subs := address.Subdivisions(c.Alpha2)
-		if len(subs) == 0 {
-			continue
-		}
-		for _, as := range subs {
-			if as.Code == "" {
-				continue
-			}
-			idx, ok := byCodeIdx[as.Code]
-			if !ok {
-				continue
-			}
-			add := cat.all[idx].labels.add
-			add(as.Name)
-			add(as.LatinName)
-		}
+	if len(cat.all) > 0 {
+		bounds[activeCountry] = [2]int{countryStart, len(cat.all)}
 	}
-	// Sync per-country slices with enriched label lists.
-	for _, entries := range cat.byCountry {
-		for i := range entries {
-			entries[i] = cat.all[byCodeIdx[entries[i].code]]
-		}
+	for country, b := range bounds {
+		cat.byCountry[country] = cat.all[b[0]:b[1]:b[1]]
 	}
 	return cat
 }}
@@ -293,7 +302,6 @@ var timezonesIndex = lazy.Value[tzCatalog]{Build: func() tzCatalog {
 	cat := tzCatalog{
 		countryLabels: cLabels,
 	}
-	locales := names.SupportedLocales()
 	for z := range timezone.AllSeq() {
 		item := tzEntry{
 			id:        z.ID,
@@ -303,17 +311,19 @@ var timezonesIndex = lazy.Value[tzCatalog]{Build: func() tzCatalog {
 		for _, alias := range timezone.Aliases(z.ID) {
 			addZoneLabels(&item.labels, alias)
 		}
-		// Cities derived from the ID repeat a label added above. Skip them
-		// before normalization.
-		derived := string(z.ID[strings.LastIndexByte(string(z.ID), '/')+1:])
-		derived = strings.ReplaceAll(derived, "_", " ")
-		for _, lang := range locales {
-			if city, ok := names.TimezoneCity(z.ID, lang); ok && city != derived {
-				item.labels.add(city)
-			}
-		}
 		item.labels.add(z.Comment)
 		cat.entries = append(cat.entries, item)
+	}
+	idx := make(map[timezone.ID]int, len(cat.entries))
+	for i := range cat.entries {
+		idx[cat.entries[i].id] = i
+	}
+	for _, loc := range namedata.TimezoneCitiesByLocale {
+		for _, row := range loc.Rows {
+			if i, ok := idx[row.Key]; ok {
+				cat.entries[i].labels.add(row.Value)
+			}
+		}
 	}
 	return cat
 }}

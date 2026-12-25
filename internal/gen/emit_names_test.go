@@ -15,11 +15,11 @@ func TestEmitTableSortedAndQuoted(t *testing.T) {
 		"tab\there":  "TB",
 	})
 	got := buf.String()
-	want := "var byAnyName = table[string, choros.Alpha2]{\n" +
-		"\t{\"alpha\", \"AA\"},\n" +
-		"\t{\"say \\\"hi\\\"\", \"SH\"},\n" +
-		"\t{\"tab\\there\", \"TB\"},\n" +
-		"\t{\"zeta\", \"ZZ\"},\n" +
+	want := "var byAnyName = table.Table[string, choros.Alpha2]{\n" +
+		"\t{Key: \"alpha\", Value: \"AA\"},\n" +
+		"\t{Key: \"say \\\"hi\\\"\", Value: \"SH\"},\n" +
+		"\t{Key: \"tab\\there\", Value: \"TB\"},\n" +
+		"\t{Key: \"zeta\", Value: \"ZZ\"},\n" +
 		"}\n\n"
 	if got != want {
 		t.Fatalf("emitTable output mismatch\ngot:\n%s\nwant:\n%s", got, want)
@@ -41,10 +41,10 @@ func TestEmitLocaleTableSkipsEmptyLocales(t *testing.T) {
 	if strings.Contains(got, `"de"`) || strings.Contains(got, `"fr"`) {
 		t.Fatalf("empty or absent locale was emitted:\n%s", got)
 	}
-	want := "var tbl = localeTable[string, string]{\n" +
-		"\t{\"en\", table[string, string]{\n" +
-		"\t\t{\"a\", x},\n" +
-		"\t\t{\"b\", xx},\n" +
+	want := "var tbl = table.LocaleTable[string, string]{\n" +
+		"\t{Locale: \"en\", Rows: table.Table[string, string]{\n" +
+		"\t\t{Key: \"a\", Value: x},\n" +
+		"\t\t{Key: \"b\", Value: xx},\n" +
 		"\t}},\n" +
 		"}\n\n"
 	if got != want {
@@ -60,10 +60,10 @@ func TestEmitLocaleTableKeepsLocaleOrder(t *testing.T) {
 	var buf bytes.Buffer
 	emitLocaleTable(&buf, "tbl", "string", "string", []string{"ja", "ar"}, byLocale, func(s string) string { return `"` + s + `"` })
 	got := buf.String()
-	if strings.Index(got, `{"ja"`) > strings.Index(got, `{"ar"`) {
+	if strings.Index(got, `Locale: "ja"`) > strings.Index(got, `Locale: "ar"`) {
 		t.Fatalf("locales not emitted in the given order:\n%s", got)
 	}
-	if !strings.Contains(got, `{"JP", "Japan"},`) {
+	if !strings.Contains(got, `{Key: "JP", Value: "Japan"},`) {
 		t.Fatalf("literal function output missing:\n%s", got)
 	}
 }
