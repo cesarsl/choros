@@ -63,7 +63,7 @@ func (t Tag) Maximize() Tag {
 
 	var matched string
 	tryKey := func(k string) bool {
-		if v, ok := likelySubtags[k]; ok {
+		if v, ok := likelySubtags.Get(k); ok {
 			matched = v
 			return true
 		}

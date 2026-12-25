@@ -304,14 +304,42 @@ type genSubdivision struct {
 	Parent   string
 }
 
+func formatIntSlice(items []int) string {
+	var b strings.Builder
+	b.WriteString("[]int{")
+	for i, n := range items {
+		if i > 0 {
+			b.WriteString(", ")
+		}
+		fmt.Fprint(&b, n)
+	}
+	b.WriteByte('}')
+	return b.String()
+}
+
 func emitSubdivisions(path string, subs []genSubdivision) error {
+	for i := 1; i < len(subs); i++ {
+		if subs[i-1].Code >= subs[i].Code {
+			return fmt.Errorf("subdivisions are not strictly sorted by Code: %q then %q", subs[i-1].Code, subs[i].Code)
+		}
+	}
+	closed := make(map[string]bool)
+	lastCountry := ""
+	for _, s := range subs {
+		if s.Country != lastCountry {
+			if closed[s.Country] {
+				return fmt.Errorf("subdivisions for country %q are not contiguous", s.Country)
+			}
+			if lastCountry != "" {
+				closed[lastCountry] = true
+			}
+			lastCountry = s.Country
+		}
+	}
 	var buf bytes.Buffer
-	emitHeader(&buf, "subdivision", "github.com/tabularium-orbis/choros")
-
-	idxCode := make(map[string]int, len(subs))
-	byCountry := make(map[string][]string)
-	byParent := make(map[string][]string)
-
+	emitHeader(&buf, "subdivision", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
+	byCountry := make(map[string][2]int)
+	byParent := make(map[string][]int)
 	buf.WriteString("var allSubdivisions = []Subdivision{\n")
 	for i, s := range subs {
 		fmt.Fprintf(&buf, "\t{Code: %q, Country: %q, Name: %q", s.Code, s.Country, s.Name)
@@ -322,18 +350,28 @@ func emitSubdivisions(path string, subs []genSubdivision) error {
 			fmt.Fprintf(&buf, ", Parent: %q", s.Parent)
 		}
 		buf.WriteString("},\n")
-		idxCode[s.Code] = i
-		byCountry[s.Country] = append(byCountry[s.Country], s.Code)
+		bounds, ok := byCountry[s.Country]
+		if !ok {
+			byCountry[s.Country] = [2]int{i, i + 1}
+		} else {
+			bounds[1] = i + 1
+			byCountry[s.Country] = bounds
+		}
 		if s.Parent != "" {
-			byParent[s.Parent] = append(byParent[s.Parent], s.Code)
+			byParent[s.Parent] = append(byParent[s.Parent], i)
 		}
 	}
 	buf.WriteString("}\n\n")
-
-	emitIndexRefMap(&buf, "byCode", "Code", sortedMapKeys(idxCode), idxCode)
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "Code", byCountry)
-	emitSliceMap(&buf, "byParent", "Code", "Code", byParent)
-
+	buf.WriteString("var byCountry = table.Table[choros.Alpha2, [2]int]{\n")
+	for _, k := range sortedMapKeys(byCountry) {
+		v := byCountry[k]
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: [2]int{%d, %d}},\n", k, v[0], v[1])
+	}
+	buf.WriteString("}\n\nvar byParent = table.Table[Code, []int]{\n")
+	for _, k := range sortedMapKeys(byParent) {
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %s},\n", k, formatIntSlice(byParent[k]))
+	}
+	buf.WriteString("}\n")
 	return writeFormattedGo(path, buf.Bytes())
 }
 
@@ -455,12 +493,26 @@ type genScript struct {
 }
 
 func emitLocale(path string, langs []genLanguage, aliases map[string]string, scripts []genScript, likely map[string]string, spoken map[string][]genCountryLanguage) error {
+	langCodes := make(map[string]struct{}, len(langs))
+	for i, l := range langs {
+		if i > 0 && langs[i-1].Code >= l.Code {
+			return fmt.Errorf("languages are not strictly sorted by Code: %q then %q", langs[i-1].Code, l.Code)
+		}
+		langCodes[l.Code] = struct{}{}
+	}
+	for alias := range aliases {
+		if _, exists := langCodes[alias]; exists {
+			return fmt.Errorf("language alias %q collides with canonical language code", alias)
+		}
+	}
+	for i := 1; i < len(scripts); i++ {
+		if scripts[i-1].Code >= scripts[i].Code {
+			return fmt.Errorf("scripts are not strictly sorted by Code: %q then %q", scripts[i-1].Code, scripts[i].Code)
+		}
+	}
 	var buf bytes.Buffer
-	emitHeader(&buf, "locale", "github.com/tabularium-orbis/choros")
-
-	idxLang := make(map[string]int, len(langs))
-	byCountry := make(map[string][]string)
-
+	emitHeader(&buf, "locale", "github.com/tabularium-orbis/choros", "github.com/tabularium-orbis/choros/internal/table")
+	byCountry := make(map[string][]int)
 	buf.WriteString("var allLanguages = []Language{\n")
 	for i, l := range langs {
 		fmt.Fprintf(&buf, "\t{Code: %q", l.Code)
@@ -481,68 +533,59 @@ func emitLocale(path string, langs []genLanguage, aliases map[string]string, scr
 			fmt.Fprintf(&buf, ", Countries: %s", formatStringSlice("choros.Alpha2", l.Countries))
 		}
 		buf.WriteString("},\n")
-		idxLang[l.Code] = i
 		for _, a2 := range l.Countries {
-			byCountry[a2] = append(byCountry[a2], l.Code)
+			byCountry[a2] = append(byCountry[a2], i)
 		}
 	}
-	buf.WriteString("}\n\n")
-
-	buf.WriteString("var langAliases = map[LanguageCode]LanguageCode{\n")
-	for _, k := range sortedMapKeys(aliases) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", k, aliases[k])
-	}
-	buf.WriteString("}\n\n")
-
-	idxScript := make(map[string]int, len(scripts))
-	buf.WriteString("var allScripts = []Script{\n")
-	for i, s := range scripts {
+	buf.WriteString("}\n\nvar allScripts = []Script{\n")
+	for _, s := range scripts {
 		dir := "DirectionLTR"
 		if s.Direction == "RTL" {
 			dir = "DirectionRTL"
 		}
 		fmt.Fprintf(&buf, "\t{Code: %q, Numeric: %q, Name: %q, Direction: %s},\n", s.Code, s.Numeric, s.Name, dir)
-		idxScript[s.Code] = i
+	}
+	buf.WriteString("}\n\nvar langAliases = table.Table[LanguageCode, LanguageCode]{\n")
+	for _, k := range sortedMapKeys(aliases) {
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", k, aliases[k])
 	}
 	buf.WriteString("}\n\n")
-
-	emitIndexRefMap(&buf, "byLanguage", "LanguageCode", sortedMapKeys(idxLang), idxLang)
-	emitIndexRefMap(&buf, "byScript", "ScriptCode", sortedMapKeys(idxScript), idxScript)
-	emitSliceMap(&buf, "byCountry", "choros.Alpha2", "LanguageCode", byCountry)
-
-	buf.WriteString("var likelySubtags = map[string]string{\n")
+	buf.WriteString("var byCountry = table.Table[choros.Alpha2, []int]{\n")
+	for _, k := range sortedMapKeys(byCountry) {
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %s},\n", k, formatIntSlice(byCountry[k]))
+	}
+	buf.WriteString("}\n\n")
+	buf.WriteString("var likelySubtags = table.Table[string, string]{\n")
 	for _, k := range sortedMapKeys(likely) {
-		fmt.Fprintf(&buf, "\t%q: %q,\n", k, likely[k])
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: %q},\n", k, likely[k])
 	}
 	buf.WriteString("}\n\n")
-
-	buf.WriteString("var spokenByCountry = map[choros.Alpha2][]CountryLanguage{\n")
+	buf.WriteString("var spokenByCountry = table.Table[choros.Alpha2, []CountryLanguage]{\n")
 	for _, a2 := range sortedMapKeys(spoken) {
 		entries := spoken[a2]
 		if len(entries) == 0 {
 			continue
 		}
-		fmt.Fprintf(&buf, "\t%q: {\n", a2)
+		fmt.Fprintf(&buf, "\t{Key: %q, Value: []CountryLanguage{\n", a2)
 		for _, e := range entries {
-			statusConst := ""
+			status := ""
 			switch e.Status {
 			case "official":
-				statusConst = "StatusOfficial"
+				status = "StatusOfficial"
 			case "de_facto_official":
-				statusConst = "StatusDeFactoOfficial"
+				status = "StatusDeFactoOfficial"
 			case "official_regional":
-				statusConst = "StatusOfficialRegional"
+				status = "StatusOfficialRegional"
 			}
 			fmt.Fprintf(&buf, "\t\t{Language: %q, PopulationPercent: %g", e.Language, e.PopulationPercent)
-			if statusConst != "" {
-				fmt.Fprintf(&buf, ", Status: %s", statusConst)
+			if status != "" {
+				fmt.Fprintf(&buf, ", Status: %s", status)
 			}
 			buf.WriteString("},\n")
 		}
-		buf.WriteString("\t},\n")
+		buf.WriteString("\t}},\n")
 	}
-	buf.WriteString("}\n\n")
-
+	buf.WriteString("}\n")
 	return writeFormattedGo(path, buf.Bytes())
 }
 

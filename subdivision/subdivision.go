@@ -35,8 +35,24 @@ func (s Code) Country() choros.Alpha2 {
 
 // IsValid reports whether s is a recognized ISO 3166-2 subdivision code.
 func (s Code) IsValid() bool {
-	_, ok := byCode[s]
+	_, ok := findSubdivision(s)
 	return ok
+}
+
+func findSubdivision(code Code) (int, bool) {
+	lo, hi := 0, len(allSubdivisions)
+	for lo < hi {
+		mid := int(uint(lo+hi) >> 1)
+		if allSubdivisions[mid].Code < code {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	if lo < len(allSubdivisions) && allSubdivisions[lo].Code == code {
+		return lo, true
+	}
+	return 0, false
 }
 
 // AppendText implements encoding.TextAppender.
@@ -87,9 +103,9 @@ type Subdivision struct {
 	Parent   Code          `json:"parent,omitempty"`
 }
 
-// ByCode returns the Subdivision matching the given ISO 3166-2 code in O(1) time.
+// ByCode returns the Subdivision matching the given ISO 3166-2 code.
 func ByCode(code Code) (Subdivision, bool) {
-	idx, ok := textfold.Lookup(byCode, code)
+	idx, ok := findSubdivision(Code(textfold.Code(code)))
 	if !ok {
 		return Subdivision{}, false
 	}
@@ -98,15 +114,16 @@ func ByCode(code Code) (Subdivision, bool) {
 
 // ByCountry returns all ISO 3166-2 subdivisions belonging to the given country.
 func ByCountry(country choros.Alpha2) []Subdivision {
-	codes, _ := textfold.Lookup(byCountry, country)
-	if len(codes) == 0 {
+	start, end, ok := countryBounds(country)
+	if !ok {
 		return nil
 	}
-	out := make([]Subdivision, len(codes))
-	for i, c := range codes {
-		out[i] = allSubdivisions[byCode[c]]
-	}
-	return out
+	return slices.Clone(allSubdivisions[start:end])
+}
+
+func countryBounds(country choros.Alpha2) (int, int, bool) {
+	bounds, ok := byCountry.Get(choros.Alpha2(textfold.Code(country)))
+	return bounds[0], bounds[1], ok
 }
 
 // ByName finds a subdivision within a country by name (case- and diacritic-insensitive).
@@ -118,15 +135,16 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 	if key == "" {
 		return Subdivision{}, false
 	}
-	codes, _ := textfold.Lookup(byCountry, country)
-	for _, c := range codes {
-		sub := allSubdivisions[byCode[c]]
+	start, end, ok := countryBounds(country)
+	if !ok {
+		return Subdivision{}, false
+	}
+	for _, sub := range allSubdivisions[start:end] {
 		if textfold.Fold(sub.Name) == key {
 			return sub, true
 		}
 	}
-	for _, c := range codes {
-		sub := allSubdivisions[byCode[c]]
+	for _, sub := range allSubdivisions[start:end] {
 		if before, rest, ok := strings.Cut(sub.Name, "["); ok {
 			if textfold.Fold(before) == key {
 				return sub, true
@@ -144,13 +162,13 @@ func ByName(country choros.Alpha2, name string) (Subdivision, bool) {
 
 // TopLevel returns all top-level subdivisions (those without a Parent) for the given country.
 func TopLevel(country choros.Alpha2) []Subdivision {
-	codes, _ := textfold.Lookup(byCountry, country)
-	if len(codes) == 0 {
+	start, end, ok := countryBounds(country)
+	if !ok {
 		return nil
 	}
 	var out []Subdivision
-	for _, c := range codes {
-		if sub := allSubdivisions[byCode[c]]; sub.Parent == "" {
+	for _, sub := range allSubdivisions[start:end] {
+		if sub.Parent == "" {
 			out = append(out, sub)
 		}
 	}
@@ -159,13 +177,13 @@ func TopLevel(country choros.Alpha2) []Subdivision {
 
 // Children returns all direct child subdivisions whose Parent matches parent.
 func Children(parent Code) []Subdivision {
-	codes, _ := textfold.Lookup(byParent, parent)
-	if len(codes) == 0 {
+	indices, _ := byParent.Get(Code(textfold.Code(parent)))
+	if len(indices) == 0 {
 		return nil
 	}
-	out := make([]Subdivision, len(codes))
-	for i, c := range codes {
-		out[i] = allSubdivisions[byCode[c]]
+	out := make([]Subdivision, len(indices))
+	for i, idx := range indices {
+		out[i] = allSubdivisions[idx]
 	}
 	return out
 }
@@ -177,13 +195,13 @@ func ByCategory(country choros.Alpha2, category string) []Subdivision {
 	if cat == "" {
 		return nil
 	}
-	codes, _ := textfold.Lookup(byCountry, country)
-	if len(codes) == 0 {
+	start, end, ok := countryBounds(country)
+	if !ok {
 		return nil
 	}
 	var out []Subdivision
-	for _, c := range codes {
-		if sub := allSubdivisions[byCode[c]]; strings.ToLower(sub.Category) == cat {
+	for _, sub := range allSubdivisions[start:end] {
+		if strings.ToLower(sub.Category) == cat {
 			out = append(out, sub)
 		}
 	}
