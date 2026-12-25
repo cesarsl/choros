@@ -7,9 +7,9 @@ import (
 
 	"github.com/tabularium-orbis/choros/group"
 	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/namedata"
 	"github.com/tabularium-orbis/choros/internal/textfold"
 	"github.com/tabularium-orbis/choros/locale"
-	"github.com/tabularium-orbis/choros/names"
 )
 
 type labeledEntry[K ~string] struct {
@@ -54,20 +54,35 @@ func rankLabeled[K ~string, T any](
 }
 
 var languagesIndex = lazy.Value[[]labeledEntry[locale.LanguageCode]]{Build: func() []labeledEntry[locale.LanguageCode] {
-	locales := names.SupportedLocales()
-	var out []labeledEntry[locale.LanguageCode]
+	out := make([]labeledEntry[locale.LanguageCode], 0, 8000)
+	slab := make([]label, 0, 8000)
 	for l := range locale.AllLanguagesSeq() {
-		item := labeledEntry[locale.LanguageCode]{code: l.Code}
-		item.labels.add(l.Name)
-		if native, ok := names.NativeLanguage(l.Code); ok {
-			item.labels.add(native)
+		out = append(out, labeledEntry[locale.LanguageCode]{code: l.Code})
+		if s := textfold.Words(l.Name); s != "" {
+			slab = append(slab, label{s, textfold.RuneMask(s)})
+		} else {
+			slab = append(slab, label{})
 		}
-		for _, loc := range locales {
-			if localized, ok := names.Language(l.Code, loc); ok {
-				item.labels.add(localized)
-			}
+	}
+	for i := range out {
+		if slab[i].text != "" {
+			out[i].labels = slab[i : i+1 : i+1]
 		}
-		out = append(out, item)
+	}
+	add := func(code locale.LanguageCode, value string) {
+		if i, ok := slices.BinarySearchFunc(out, code, func(entry labeledEntry[locale.LanguageCode], key locale.LanguageCode) int {
+			return cmp.Compare(entry.code, key)
+		}); ok {
+			out[i].labels.add(value)
+		}
+	}
+	for _, row := range namedata.NativeLanguages {
+		add(row.Key, row.Value)
+	}
+	for _, loc := range namedata.LanguagesByLocale {
+		for _, row := range loc.Rows {
+			add(row.Key, row.Value)
+		}
 	}
 	return out
 }}
@@ -100,17 +115,29 @@ func Languages(query string) []locale.Language {
 }
 
 var scriptsIndex = lazy.Value[[]labeledEntry[locale.ScriptCode]]{Build: func() []labeledEntry[locale.ScriptCode] {
-	locales := names.SupportedLocales()
-	var out []labeledEntry[locale.ScriptCode]
-	for s := range locale.AllScriptsSeq() {
-		item := labeledEntry[locale.ScriptCode]{code: s.Code}
-		item.labels.add(s.Name)
-		for _, loc := range locales {
-			if localized, ok := names.Script(s.Code, loc); ok {
-				item.labels.add(localized)
+	out := make([]labeledEntry[locale.ScriptCode], 0, 240)
+	slab := make([]label, 0, 240)
+	for sc := range locale.AllScriptsSeq() {
+		out = append(out, labeledEntry[locale.ScriptCode]{code: sc.Code})
+		if norm := textfold.Words(sc.Name); norm != "" {
+			slab = append(slab, label{norm, textfold.RuneMask(norm)})
+		} else {
+			slab = append(slab, label{})
+		}
+	}
+	for i := range out {
+		if slab[i].text != "" {
+			out[i].labels = slab[i : i+1 : i+1]
+		}
+	}
+	for _, loc := range namedata.ScriptsByLocale {
+		for _, row := range loc.Rows {
+			if i, ok := slices.BinarySearchFunc(out, row.Key, func(entry labeledEntry[locale.ScriptCode], key locale.ScriptCode) int {
+				return cmp.Compare(entry.code, key)
+			}); ok {
+				out[i].labels.add(row.Value)
 			}
 		}
-		out = append(out, item)
 	}
 	return out
 }}

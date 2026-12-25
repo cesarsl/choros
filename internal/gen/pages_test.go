@@ -86,7 +86,7 @@ func britainFeed(t *testing.T, dir string) string {
 func TestPartialCalendarRefresh(t *testing.T) {
 	root, dir := snapshotRoot(t)
 	for _, pkg := range []string{
-		"address", "currency", "geo", "group", "historic", "holidays", "locale", "names",
+		"address", "currency", "geo", "group", "historic", "holidays", "locale", "names", "internal/namedata",
 		"phone", "preferences", "search", "subdivision", "timezone", "travel",
 	} {
 		if err := os.Mkdir(filepath.Join(root, pkg), 0o755); err != nil {

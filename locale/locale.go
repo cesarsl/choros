@@ -360,20 +360,52 @@ func ParseBCP47(tag string) (Tag, error) {
 	return out, nil
 }
 
+func findLanguage(code LanguageCode) (int, bool) {
+	lo, hi := 0, len(allLanguages)
+	for lo < hi {
+		mid := int(uint(lo+hi) >> 1)
+		if allLanguages[mid].Code < code {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	if lo < len(allLanguages) && allLanguages[lo].Code == code {
+		return lo, true
+	}
+	return 0, false
+}
+
+func findScript(code ScriptCode) (int, bool) {
+	lo, hi := 0, len(allScripts)
+	for lo < hi {
+		mid := int(uint(lo+hi) >> 1)
+		if allScripts[mid].Code < code {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	if lo < len(allScripts) && allScripts[lo].Code == code {
+		return lo, true
+	}
+	return 0, false
+}
+
 // IsValidLanguage reports whether code is a recognized canonical ISO 639 language code
 // in the dataset (case-sensitive; includes ISO 639-2/3 aliases in canonical lowercase).
 func IsValidLanguage(code LanguageCode) bool {
-	if _, ok := byLanguage[code]; ok {
+	if _, ok := findLanguage(code); ok {
 		return true
 	}
-	_, ok := langAliases[code]
+	_, ok := langAliases.Get(code)
 	return ok
 }
 
 // IsValidScript reports whether code is a recognized canonical ISO 15924 script code
 // in the dataset (Title Case, e.g. "Latn", "Arab").
 func IsValidScript(code ScriptCode) bool {
-	_, ok := byScript[code]
+	_, ok := findScript(code)
 	return ok
 }
 
@@ -383,27 +415,39 @@ func cloneLanguage(l Language) Language {
 }
 
 func canonicalLanguage(code LanguageCode) LanguageCode {
-	if canonical, ok := langAliases[code]; ok {
+	if canonical, ok := langAliases.Get(code); ok {
 		return canonical
 	}
 	return code
 }
 
-// ByLanguage returns the Language matching the given ISO 639-1, 639-2, or 639-3 code in O(1) time.
+// ByLanguage returns the Language matching the given ISO 639-1, 639-2, or 639-3 code.
 func ByLanguage(code LanguageCode) (Language, bool) {
-	normalized := LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(code))))
-	idx, ok := byLanguage[canonicalLanguage(normalized)]
+	idx, ok := findLanguage(code)
 	if !ok {
-		return Language{}, false
+		normalized := LanguageCode(textfold.LowerASCII(strings.TrimSpace(string(code))))
+		if normalized != code {
+			idx, ok = findLanguage(normalized)
+		}
+		if !ok {
+			canonical, aliased := langAliases.Get(normalized)
+			if !aliased {
+				return Language{}, false
+			}
+			idx, ok = findLanguage(canonical)
+			if !ok {
+				return Language{}, false
+			}
+		}
 	}
 	return cloneLanguage(allLanguages[idx]), true
 }
 
-// ByScript returns the Script matching the given ISO 15924 code in O(1) time.
+// ByScript returns the Script matching the given ISO 15924 code.
 func ByScript(code ScriptCode) (Script, bool) {
-	idx, ok := byScript[code]
+	idx, ok := findScript(code)
 	if !ok {
-		idx, ok = byScript[ScriptCode(textfold.TitleCaseASCII(strings.TrimSpace(string(code))))]
+		idx, ok = findScript(ScriptCode(textfold.TitleCaseASCII(strings.TrimSpace(string(code)))))
 		if !ok {
 			return Script{}, false
 		}
@@ -415,13 +459,13 @@ func ByScript(code ScriptCode) (Script, bool) {
 // with the given country (matching choros.Country.Languages). For regional official
 // languages or full speaker-share demographics, use OfficialIn or SpokenIn.
 func ByCountry(country choros.Alpha2) []Language {
-	codes, _ := textfold.Lookup(byCountry, country)
-	if len(codes) == 0 {
+	indices, _ := byCountry.Get(choros.Alpha2(textfold.Code(country)))
+	if len(indices) == 0 {
 		return nil
 	}
-	out := make([]Language, len(codes))
-	for i, c := range codes {
-		out[i] = cloneLanguage(allLanguages[byLanguage[c]])
+	out := make([]Language, len(indices))
+	for i, idx := range indices {
+		out[i] = cloneLanguage(allLanguages[idx])
 	}
 	return out
 }
@@ -429,14 +473,14 @@ func ByCountry(country choros.Alpha2) []Language {
 // SpokenIn returns per-language speaker share and official status entries for country
 // sorted by descending population share (from Unicode CLDR territoryInfo).
 func SpokenIn(country choros.Alpha2) []CountryLanguage {
-	entries, _ := textfold.Lookup(spokenByCountry, country)
+	entries, _ := spokenByCountry.Get(choros.Alpha2(textfold.Code(country)))
 	return slices.Clone(entries)
 }
 
 // OfficialIn returns languages that have official, de facto official, or official regional
 // status in country according to Unicode CLDR territoryInfo, ordered by descending speaker share.
 func OfficialIn(country choros.Alpha2) []Language {
-	entries, _ := textfold.Lookup(spokenByCountry, country)
+	entries, _ := spokenByCountry.Get(choros.Alpha2(textfold.Code(country)))
 	if len(entries) == 0 {
 		return nil
 	}

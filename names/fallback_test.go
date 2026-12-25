@@ -4,10 +4,12 @@ import (
 	"fmt"
 	"slices"
 	"testing"
+
+	"github.com/tabularium-orbis/choros/internal/namedata"
 )
 
 func TestBoundedFallbackChains(t *testing.T) {
-	for _, tag := range supportedLocales {
+	for _, tag := range namedata.SupportedLocales {
 		if got, want := fallbackChain(tag), buildFallbackChain(tag); !slices.Equal(got, want) {
 			t.Errorf("%s: got %v, want %v", tag, got, want)
 		}
@@ -18,7 +20,7 @@ func TestBoundedFallbackChains(t *testing.T) {
 			t.Fatalf("missing script fallback for %s", tag)
 		}
 	}
-	if got := len(supportedChains.Get()); got != len(supportedLocales) {
-		t.Fatalf("cached %d chains, want %d", got, len(supportedLocales))
+	if got := len(supportedChains.Get()); got != len(namedata.SupportedLocales) {
+		t.Fatalf("cached %d chains, want %d", got, len(namedata.SupportedLocales))
 	}
 }

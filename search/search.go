@@ -12,14 +12,15 @@ import (
 
 	"github.com/tabularium-orbis/choros"
 	"github.com/tabularium-orbis/choros/internal/lazy"
+	"github.com/tabularium-orbis/choros/internal/namedata"
 	"github.com/tabularium-orbis/choros/internal/textfold"
-	"github.com/tabularium-orbis/choros/names"
 )
 
 // Build once on the first text query. Identifier lookups use the root indexes.
 var index = lazy.Value[[]labeledEntry[choros.Alpha2]]{Build: func() []labeledEntry[choros.Alpha2] {
-	locales := names.SupportedLocales()
-	var out []labeledEntry[choros.Alpha2]
+	locales := namedata.SupportedLocales
+	out := make([]labeledEntry[choros.Alpha2], 0, 260)
+	idx := make(map[choros.Alpha2]int, 260)
 	for c := range choros.AllSeq() {
 		item := labeledEntry[choros.Alpha2]{code: c.Alpha2, labels: make(labelSet, 0, len(locales))}
 		add := item.labels.add
@@ -29,17 +30,28 @@ var index = lazy.Value[[]labeledEntry[choros.Alpha2]]{Build: func() []labeledEnt
 		for _, alias := range c.Aliases {
 			add(alias)
 		}
-		for _, lang := range locales {
-			if entry, ok := names.CountryEntry(c.Alpha2, lang); ok {
-				add(entry.Name)
-				add(entry.Short)
-				add(entry.Variant)
+		idx[c.Alpha2] = len(out)
+		out = append(out, item)
+	}
+	addCountry := func(code choros.Alpha2, name, short, variant string) {
+		if i, ok := idx[code]; ok {
+			out[i].labels.add(name)
+			out[i].labels.add(short)
+			out[i].labels.add(variant)
+		}
+	}
+	for _, row := range namedata.NativeCountries {
+		addCountry(row.Key, row.Value, "", "")
+	}
+	for _, loc := range namedata.CountriesByLocale {
+		for _, row := range loc.Rows {
+			alt := row.Value.Alt
+			if alt == nil {
+				addCountry(row.Key, row.Value.Name, "", "")
+			} else {
+				addCountry(row.Key, row.Value.Name, alt.Short, alt.Variant)
 			}
 		}
-		if native, ok := names.NativeCountry(c.Alpha2); ok {
-			add(native)
-		}
-		out = append(out, item)
 	}
 	return out
 }}
@@ -175,6 +187,9 @@ type label struct {
 type labelSet []label
 
 func (labels *labelSet) add(raw string) {
+	if raw == "" {
+		return
+	}
 	s := textfold.Words(raw)
 	if s == "" {
 		return
