@@ -27,7 +27,7 @@ jobs:
       - name: Print failing inputs
         if: failure()
         run: |
-          git ls-files --others -- '*/testdata/fuzz/*' 'testdata/fuzz/*' | while IFS= read -r input; do
+          git ls-files --others -- 'testdata/fuzz/*' '*/testdata/fuzz/*' '*/*/testdata/fuzz/*' | while IFS= read -r input; do
             echo "== $input"
             cat "$input"
           done
