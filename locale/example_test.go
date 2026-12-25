@@ -39,3 +39,12 @@ func ExampleTag_IsRTL() {
 	// Output:
 	// ar-EG=true pt-BR=false
 }
+
+func ExampleMatchAcceptLanguage_aliases() {
+	ptBR, _ := locale.ParseBCP47("pt-BR")
+	matched, ok := locale.MatchAcceptLanguage("por", []locale.Tag{ptBR})
+	_, excluded := locale.MatchAcceptLanguage("por;q=0, *", []locale.Tag{ptBR})
+	fmt.Printf("alias=%s/%v excluded=%v\n", matched, ok, excluded)
+	// Output:
+	// alias=pt-BR/true excluded=false
+}

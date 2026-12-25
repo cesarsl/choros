@@ -71,3 +71,13 @@ func ExampleParseWithExtension() {
 	// Output:
 	// +16502530000 123 tel:+16502530000;ext=123
 }
+
+func ExampleFormatDialing_sharedCode() {
+	dial, ok := phone.FormatDialing(choros.AI, choros.AG, "2684641234")
+	num, err := phone.Parse(dial, choros.AI)
+	if ok && err == nil {
+		fmt.Printf("dial=%s e164=%s country=%s\n", dial, num.E164, num.Country)
+	}
+	// Output:
+	// dial=12684641234 e164=+12684641234 country=AG
+}
