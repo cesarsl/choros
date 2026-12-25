@@ -5,6 +5,18 @@ This project uses CalVer tags (`v1.YYYYMMDD.N`).
 
 ## [Unreleased]
 
+## [v1.20261225.0] - 2026-12-25
+
+### Changed
+- `locale`, `subdivision`, `holidays` English translations, and `names` locale alias/parent tables now use static sorted slices (`internal/table`), and `internal/textfold` uses a `switch`-based Latin folder instead of a package-level map. Startup allocations drop to 0 bytes for `locale` (from 446 KB) and `subdivision` (from 218 KB), with binaries 4–6% smaller; warm `subdivision.ByCode` lookups trade map hashing (~12 ns) for binary search (~56–61 ns, still 0 allocations).
+- `search` index builders read populated CLDR tables directly via `internal/namedata` with slab-backed labels and zero-copy per-country subdivision subslices, cutting `search.Languages` cold-start latency by ~76% (41 ms to ~10 ms) and `search.Subdivisions` cold allocations by ~52%. Linker dead-code elimination for `names` consumers is preserved.
+- Government website code generation (`sites_gen.go`) now runs in pure Go inside `internal/gen` via `go generate ./...` instead of a separate Python script.
+- Holiday rule builders and upstream fetch sources in `internal/gen` are organized into regional files and declarative registries, and `phone` internal regex/format caches use type-safe `internal/regcache` and `internal/lazy.Map`.
+
+### Fixed
+- Guarded `parseDMS` against empty input panics and bounded `parsePossibleLengths` range expansion (including `math.MaxInt` wraparound) in `internal/gen`, backed by new generator parser fuzz targets.
+- Fixed broken diff code fences, enabled `-race`, and added `check-latest: true` in the holiday refresh workflow; expanded fuzz failure log globs to include nested `internal/gen` corpora.
+
 ## [v1.20261223.2] - 2026-12-23
 
 ### Added
