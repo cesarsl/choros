@@ -1,6 +1,7 @@
 package holidays_test
 
 import (
+	"errors"
 	"fmt"
 	"time"
 
@@ -97,4 +98,13 @@ func ExampleBetween() {
 	// 2026-12-25 Christmas Day
 	// 2026-12-26 Second Day of Christmas
 	// 2027-01-01 New Year's Day
+}
+
+func ExampleBusinessDaysBetween_coverage() {
+	start := time.Date(2030, time.December, 31, 0, 0, 0, 0, time.UTC)
+	_, errHalfOpen := holidays.BusinessDaysBetween(choros.DE, start, time.Date(2031, time.January, 1, 0, 0, 0, 0, time.UTC))
+	_, errUncovered := holidays.BusinessDaysBetween(choros.DE, start, time.Date(2031, time.January, 2, 0, 0, 0, 0, time.UTC))
+	fmt.Printf("endJan1=%v endJan2NoCoverage=%v\n", errHalfOpen == nil, errors.Is(errUncovered, holidays.ErrNoCoverage))
+	// Output:
+	// endJan1=true endJan2NoCoverage=true
 }
