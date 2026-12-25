@@ -1,6 +1,6 @@
 # Performance and footprint
 
-The [v1.20261220.5 baseline](footprint-v1.20261220.5.csv) and [v1.20261220.6 results](footprint.csv) were measured on Linux amd64 with Go 1.27.5, an AMD Ryzen 7 5700G, CGO disabled and one Go scheduler thread. Both runs used the same consumer programs. Each row describes a single API and input.
+The [v1.20261220.5 baseline](footprint-v1.20261220.5.csv) and later sections were measured on Linux amd64 with Go 1.27.5, an AMD Ryzen 7 5700G, CGO disabled and one Go scheduler thread. The latest machine-specific snapshot in [footprint.csv](footprint.csv) is from `v1.20261225.0`. Each row describes a single API and input.
 
 ## Search latency
 
@@ -51,6 +51,32 @@ Name catalogs are generated as sorted static slices instead of map literals, so 
 Binaries that use these catalogs changed by between -53,248 and +61,440 bytes. Each single name lookup is about 50 ns slower because it uses a binary search instead of a map. In 25 fresh processes, the median first `search.Languages` query rose from about 35 to 42 ms, since building that index checks every language in every locale.
 
 `search.Groups` labels are normalized by the generator. Its first query went from 184 to 14 µs and from 34,424 to 608 allocated bytes. The other searches still build their indexes on first use, because prepared labels for larger catalogs would grow binaries.
+
+## Static tables and search cold-start (v1.20261225.0)
+
+In `v1.20261225.0`, `locale`, `subdivision`, `holidays` English translations, and `names` alias/parent tables moved to static sorted slices (`internal/table`), and `internal/textfold` replaced its package-level map with a `switch`-based folder. Shared CLDR tables moved to `internal/namedata` so `search` builds its lazy indexes directly from populated rows with slab-backed labels and zero-copy per-country subdivision subslices, while keeping linker dead-code elimination intact for `names` consumers.
+
+The tables below compare `v1.20261223.2` (`45c5a1d`) with `v1.20261225.0` (`9a1eb56`) measured on the same machine. Full current medians are in [footprint.csv](footprint.csv).
+
+| Consumer | Binary bytes | Init bytes | Init time, µs | Warm time, ns |
+|---|---:|---:|---:|---:|
+| `locale` | 3,260,576 → 3,063,968 (−6.0%) | 446,472 → 0 (−100.0%) | 400 → 0 | 146 → 168 |
+| `subdivision` | 2,601,120 → 2,478,240 (−4.7%) | 218,480 → 0 (−100.0%) | 180 → 0 | 13 → 57 |
+| `names` | 2,371,744 → 2,367,648 (−0.2%) | 17,288 → 13,656 (−21.0%) | 20 → 13 | 85 → 85 |
+| `names.locale` | 2,494,624 → 2,502,816 (+0.3%) | 23,904 → 13,656 (−42.9%) | 24 → 13 | 330 → 387 |
+| `names.any` | 2,396,320 → 2,396,320 (+0.0%) | 20,272 → 13,656 (−32.6%) | 19 → 12 | 287 → 316 |
+
+| Search query | Binary | Init bytes | First call, ms | Cold bytes | Cold allocs |
+|---|---:|---:|---:|---:|---:|
+| `search.languages` | −5.3% | 456,720 → 0 (−100.0%) | 41.43 → 10.85 (−73.8%) | 3,201,944 → 2,146,216 (−33.0%) | 61,053 → 52,905 (−13.3%) |
+| `search.subdivisions` | −3.8% | 453,808 → 228,712 (−49.6%) | 4.00 → 2.81 (−29.9%) | 2,463,704 → 1,178,656 (−52.2%) | 24,318 → 19,118 (−21.4%) |
+| `search.timezones` | −1.1% | 74,896 → 50,992 (−31.9%) | 9.14 → 7.02 (−23.2%) | 1,406,728 → 1,414,272 (+0.5%) | 39,842 → 39,561 (−0.7%) |
+| `search.countries` | −0.9% | 93,024 → 82,776 (−11.0%) | 4.47 → 3.90 (−12.8%) | 630,520 → 630,368 (−0.0%) | 20,283 → 20,277 (−0.0%) |
+| `search.currencies` | −0.7% | 26,424 → 16,176 (−38.8%) | 4.08 → 3.56 (−12.7%) | 603,272 → 607,776 (+0.7%) | 14,707 → 14,661 (−0.3%) |
+| `search.scripts` | −0.9% | 23,904 → 0 (−100.0%) | 2.69 → 2.50 (−7.1%) | 446,416 → 422,608 (−5.3%) | 12,566 → 10,657 (−15.2%) |
+| `search.groups` | +0.0% | 7,600 → 984 (−87.1%) | 0.019 → 0.024 | 608 → 608 | 6 → 6 |
+
+Warm `subdivision.ByCode` trades map hashing (~13 ns) for binary search (~57 ns, still 0 allocations) in exchange for 0-byte startup heap and a 4.7% smaller binary.
 
 ## Reproduction
 
