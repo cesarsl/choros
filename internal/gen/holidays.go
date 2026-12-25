@@ -41,6 +41,39 @@ type event struct {
 	status                                 string
 }
 
+type feedCalendarSpec struct {
+	country, manifestSource string
+	parse                   func(map[string][]byte) ([]event, error)
+	expand                  func([]event) []event
+}
+
+var feedCalendars = []feedCalendarSpec{
+	{country: "BR", manifestSource: "MGI", parse: func(data map[string][]byte) ([]event, error) { return parseBrazil(data["MGI"], data["MGI-Oct"]) }},
+	{country: "ES", manifestSource: "BOE-2027", parse: func(data map[string][]byte) ([]event, error) {
+		a, err := parseSpainBOE(data["BOE-2026"], 2026, "BOE-2026")
+		if err != nil {
+			return nil, err
+		}
+		b, err := parseSpainBOE(data["BOE-2027"], 2027, "BOE-2027")
+		return append(a, b...), err
+	}, expand: expandSpain},
+	{country: "FR", manifestSource: "DINUM", parse: func(data map[string][]byte) ([]event, error) { return parseFrance(data["DINUM"]) }},
+	{country: "GB", manifestSource: "GOV.UK", parse: func(data map[string][]byte) ([]event, error) { return parseBritain(data["GOV.UK"]) }, expand: expandBritain},
+	{country: "JP", manifestSource: "CAO-JP", parse: func(data map[string][]byte) ([]event, error) { return parseJapan(data["CAO-JP"]) }},
+	{country: "SG", manifestSource: "MOM-2027", parse: func(data map[string][]byte) ([]event, error) {
+		var out []event
+		for _, year := range []string{"2026", "2027"} {
+			events, err := parseSingapore(data["MOM-"+year], year)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, events...)
+		}
+		return out, nil
+	}},
+	{country: "US", manifestSource: "OPM", parse: func(data map[string][]byte) ([]event, error) { return parseOPM(data["OPM"]) }},
+}
+
 // Singapore publishes the original and observed dates as separate records.
 func parseSingapore(data []byte, year string) ([]event, error) {
 	var feed struct {
@@ -582,44 +615,16 @@ func fetchCalendars(dir string, client *http.Client) error {
 		}
 		inputs[id] = results[id].data
 	}
-	adapters := map[string]func() ([]event, error){
-		"GB": func() ([]event, error) { return parseBritain(inputs["GOV.UK"]) },
-		"FR": func() ([]event, error) { return parseFrance(inputs["DINUM"]) },
-		"BR": func() ([]event, error) { return parseBrazil(inputs["MGI"], inputs["MGI-Oct"]) },
-		"JP": func() ([]event, error) { return parseJapan(inputs["CAO-JP"]) },
-		"ES": func() ([]event, error) {
-			ev26, err := parseSpainBOE(inputs["BOE-2026"], 2026, "BOE-2026")
-			if err != nil {
-				return nil, err
-			}
-			ev27, err := parseSpainBOE(inputs["BOE-2027"], 2027, "BOE-2027")
-			if err != nil {
-				return nil, err
-			}
-			return append(ev26, ev27...), nil
-		},
-		"SG": func() ([]event, error) {
-			var out []event
-			for _, year := range []string{"2026", "2027"} {
-				events, err := parseSingapore(inputs["MOM-"+year], year)
-				if err != nil {
-					return nil, err
-				}
-				out = append(out, events...)
-			}
-			return out, nil
-		},
-		"US": func() ([]event, error) { return parseOPM(inputs["OPM"]) },
-	}
 	pending := map[string][]byte{}
 	var errs []error
-	for _, country := range sortedMapKeys(adapters) {
+	for _, spec := range feedCalendars {
+		country := spec.country
 		if len(failed[country]) > 0 {
 			errs = append(errs, failed[country]...)
 			continue
 		}
 		path := filepath.Join(dir, calendarFile(country))
-		events, err := adapters[country]()
+		events, err := spec.parse(inputs)
 		if err == nil {
 			pending[path], err = refreshCalendar(path, country, events)
 		}
@@ -752,7 +757,8 @@ func emitHolidays(root, dir string) error {
 	}
 	b.WriteString("}\n\n// calendars is sorted by area, and each area by year.\nvar calendars = []areaCalendar{\n")
 	byArea := map[string]map[int][]event{}
-	for _, country := range []string{"BR", "ES", "FR", "GB", "JP", "SG", "US"} {
+	for _, spec := range feedCalendars {
+		country := spec.country
 		data, err := os.ReadFile(filepath.Join(dir, calendarFile(country)))
 		if err != nil {
 			return err
@@ -761,11 +767,8 @@ func emitHolidays(root, dir string) error {
 		if err != nil {
 			return err
 		}
-		switch country {
-		case "GB":
-			events = expandBritain(events)
-		case "ES":
-			events = expandSpain(events)
+		if spec.expand != nil {
+			events = spec.expand(events)
 		}
 		for _, e := range events {
 			area := country
