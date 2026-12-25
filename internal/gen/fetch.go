@@ -64,58 +64,88 @@ type snapshotManifest struct {
 	Files             map[string]manifestFile `json:"files"`
 }
 
-func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef string) map[string]string {
-	isoBase := fmt.Sprintf("https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/%s/data", isoCodesRef)
-	cldrCoreBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-core/supplemental", cldrRef)
-	cldrNamesBase := fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main", cldrRef)
-	sources := map[string]string{
-		"iso_3166-1.json":                   isoBase + "/iso_3166-1.json",
-		"iso_3166-2.json":                   isoBase + "/iso_3166-2.json",
-		"iso_3166-3.json":                   isoBase + "/iso_3166-3.json",
-		"iso_4217.json":                     isoBase + "/iso_4217.json",
-		"iso_639-2.json":                    isoBase + "/iso_639-2.json",
-		"iso_639-3.json":                    isoBase + "/iso_639-3.json",
-		"iso_15924.json":                    isoBase + "/iso_15924.json",
-		"cldr_territory_info.json":          cldrCoreBase + "/territoryInfo.json",
-		"cldr_currency_data.json":           cldrCoreBase + "/currencyData.json",
-		"cldr_territory_containment.json":   cldrCoreBase + "/territoryContainment.json",
-		"cldr_parent_locales.json":          cldrCoreBase + "/parentLocales.json",
-		"cldr_likely_subtags.json":          cldrCoreBase + "/likelySubtags.json",
-		"cldr_calendar_preference.json":     cldrCoreBase + "/calendarPreferenceData.json",
-		"cldr_measurement_data.json":        cldrCoreBase + "/measurementData.json",
-		"cldr_week_data.json":               cldrCoreBase + "/weekData.json",
-		"cldr_time_data.json":               cldrCoreBase + "/timeData.json",
-		"cldr_windows_zones.json":           cldrCoreBase + "/windowsZones.json",
-		"libphonenumber_short_numbers.xml":  fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/ShortNumberMetadata.xml", libphonenumberRef),
-		"libphonenumber_phone_metadata.xml": fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/PhoneNumberMetadata.xml", libphonenumberRef),
-		"iana_language_subtags.txt":         "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry",
-		"tz_backward":                       fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/backward", tzRef),
-		"zone1970.tab":                      fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/zone1970.tab", tzRef),
-		"libaddressinput.json":              addressBase,
-		"cldr_number_formats.json":          fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-numbers-full/main", cldrRef),
-		"cldr_currency_names.json":          fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-numbers-full/main", cldrRef),
-		"cldr_currency_symbols.json":        fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-numbers-full/main", cldrRef),
-		"cldr_date_formats.json":            fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-dates-full/main", cldrRef),
-		"cldr_timezone_cities.json":         fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-dates-full/main", cldrRef),
-		"cldr_language_names.json":          fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-localenames-full/main", cldrRef),
-		"cldr_script_names.json":            fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-localenames-full/main", cldrRef),
-		"cldr_endonyms.json":                fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/cldr-localenames-full/main", cldrRef),
+type upstreamSourceSpec struct {
+	name                string
+	separate, namesOnly bool
+	url                 func(isoCodesRef, cldrRef, libphonenumberRef, tzRef string) string
+}
+
+var upstreamSourceSpecs = buildUpstreamSourceSpecs()
+
+func buildUpstreamSourceSpecs() []upstreamSourceSpec {
+	var specs []upstreamSourceSpec
+	add := func(name string, separate, namesOnly bool, url func(string, string, string, string) string) {
+		specs = append(specs, upstreamSourceSpec{name: name, separate: separate, namesOnly: namesOnly, url: url})
 	}
-	for _, loc := range supportedNameLocales {
-		sources[fmt.Sprintf("cldr_territories_%s.json", loc)] = fmt.Sprintf("%s/%s/territories.json", cldrNamesBase, loc)
+	iso := func(file string) func(string, string, string, string) string {
+		return func(iso, _, _, _ string) string {
+			return fmt.Sprintf("https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/%s/data/%s", iso, file)
+		}
+	}
+	core := func(file string) func(string, string, string, string) string {
+		return func(_, cldr, _, _ string) string {
+			return fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-core/supplemental/%s", cldr, file)
+		}
+	}
+	for _, entry := range []struct{ name, file string }{{"iso_3166-1.json", "iso_3166-1.json"}, {"iso_3166-2.json", "iso_3166-2.json"}, {"iso_3166-3.json", "iso_3166-3.json"}, {"iso_4217.json", "iso_4217.json"}, {"iso_639-2.json", "iso_639-2.json"}, {"iso_639-3.json", "iso_639-3.json"}, {"iso_15924.json", "iso_15924.json"}} {
+		add(entry.name, false, false, iso(entry.file))
+	}
+	for _, entry := range []struct{ name, file string }{{"cldr_territory_info.json", "territoryInfo.json"}, {"cldr_currency_data.json", "currencyData.json"}, {"cldr_territory_containment.json", "territoryContainment.json"}, {"cldr_parent_locales.json", "parentLocales.json"}, {"cldr_likely_subtags.json", "likelySubtags.json"}, {"cldr_calendar_preference.json", "calendarPreferenceData.json"}, {"cldr_measurement_data.json", "measurementData.json"}, {"cldr_week_data.json", "weekData.json"}, {"cldr_time_data.json", "timeData.json"}, {"cldr_windows_zones.json", "windowsZones.json"}} {
+		add(entry.name, false, false, core(entry.file))
+	}
+	add("libphonenumber_short_numbers.xml", false, false, func(_, _, lib, _ string) string {
+		return fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/ShortNumberMetadata.xml", lib)
+	})
+	add("libphonenumber_phone_metadata.xml", false, false, func(_, _, lib, _ string) string {
+		return fmt.Sprintf("https://raw.githubusercontent.com/google/libphonenumber/%s/resources/PhoneNumberMetadata.xml", lib)
+	})
+	add("iana_language_subtags.txt", false, false, func(string, string, string, string) string {
+		return "https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry"
+	})
+	add("tz_backward", false, false, func(_, _, _, tz string) string {
+		return fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/backward", tz)
+	})
+	add("zone1970.tab", false, false, func(_, _, _, tz string) string {
+		return fmt.Sprintf("https://raw.githubusercontent.com/eggert/tz/%s/zone1970.tab", tz)
+	})
+	add("libaddressinput.json", true, false, func(string, string, string, string) string { return addressBase })
+	cldrTree := func(pkg string) func(string, string, string, string) string {
+		return func(_, cldr, _, _ string) string {
+			return fmt.Sprintf("https://github.com/unicode-org/cldr-json/tree/%s/cldr-json/%s", cldr, pkg)
+		}
+	}
+	add("cldr_number_formats.json", true, false, cldrTree("cldr-numbers-full/main"))
+	add("cldr_currency_names.json", true, true, cldrTree("cldr-numbers-full/main"))
+	add("cldr_currency_symbols.json", true, true, cldrTree("cldr-numbers-full/main"))
+	add("cldr_date_formats.json", true, false, cldrTree("cldr-dates-full/main"))
+	add("cldr_timezone_cities.json", true, true, cldrTree("cldr-dates-full/main"))
+	add("cldr_language_names.json", true, true, cldrTree("cldr-localenames-full/main"))
+	add("cldr_script_names.json", true, true, cldrTree("cldr-localenames-full/main"))
+	add("cldr_endonyms.json", true, true, cldrTree("cldr-localenames-full/main"))
+	for _, locale := range supportedNameLocales {
+		loc := locale
+		add("cldr_territories_"+loc+".json", false, false, func(_, cldr, _, _ string) string {
+			return fmt.Sprintf("https://raw.githubusercontent.com/unicode-org/cldr-json/%s/cldr-json/cldr-localenames-full/main/%s/territories.json", cldr, loc)
+		})
+	}
+	return specs
+}
+
+func buildUpstreamSources(isoCodesRef, cldrRef, libphonenumberRef, tzRef string) map[string]string {
+	sources := make(map[string]string, len(upstreamSourceSpecs))
+	for _, spec := range upstreamSourceSpecs {
+		sources[spec.name] = spec.url(isoCodesRef, cldrRef, libphonenumberRef, tzRef)
 	}
 	return sources
 }
 
 func isFetchedSeparately(name string) bool {
-	switch name {
-	case "libaddressinput.json", "cldr_number_formats.json", "cldr_currency_names.json",
-		"cldr_currency_symbols.json", "cldr_date_formats.json", "cldr_timezone_cities.json",
-		"cldr_language_names.json", "cldr_script_names.json", "cldr_endonyms.json":
-		return true
-	default:
-		return false
+	for _, spec := range upstreamSourceSpecs {
+		if spec.name == name {
+			return spec.separate
+		}
 	}
+	return false
 }
 
 func isCommitSHA(ref string) bool {
@@ -834,11 +864,10 @@ func updateManifest(dataDir, namesRef, addressFetchedAt string) error {
 	}
 	if namesRef != "" {
 		names := buildUpstreamSources("", namesRef, "", "")
-		for _, name := range []string{
-			"cldr_currency_names.json", "cldr_currency_symbols.json", "cldr_language_names.json",
-			"cldr_script_names.json", "cldr_endonyms.json", "cldr_timezone_cities.json",
-		} {
-			sources[name] = names[name]
+		for _, spec := range upstreamSourceSpecs {
+			if spec.namesOnly {
+				sources[spec.name] = names[spec.name]
+			}
 		}
 	}
 	if addressFetchedAt == "" {
@@ -854,8 +883,8 @@ func writeManifest(dataDir, isoCodesRef, cldrRef, libphonenumberRef, tzRef strin
 	if err != nil {
 		return err
 	}
-	for _, id := range []string{"MGI", "BOE-2027", "OPM", "DINUM", "GOV.UK", "CAO-JP", "MOM-2027"} {
-		source := calendarSources[id]
+	for _, spec := range feedCalendars {
+		source := calendarSources[spec.manifestSource]
 		sources[calendarFile(source.country)] = source.url
 	}
 	sources[wikidataGroupNamesFile] = wikidataGroupNamesURL

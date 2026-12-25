@@ -910,10 +910,6 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 
 	// 1. cldr_measurement_data.json
 	measPath := filepath.Join(dataDir, "cldr_measurement_data.json")
-	b, err := os.ReadFile(measPath)
-	if err != nil {
-		return out, fmt.Errorf("read %s: %w", measPath, err)
-	}
 	var rawMeas struct {
 		Supplemental struct {
 			MeasurementData struct {
@@ -923,8 +919,8 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 			} `json:"measurementData"`
 		} `json:"supplemental"`
 	}
-	if err := json.Unmarshal(b, &rawMeas); err != nil {
-		return out, fmt.Errorf("parse %s: %w", measPath, err)
+	if err := readJSONFile(measPath, &rawMeas); err != nil {
+		return out, err
 	}
 	out.Measurement = rawMeas.Supplemental.MeasurementData.MeasurementSystem
 	out.Temperature = rawMeas.Supplemental.MeasurementData.Temperature
@@ -932,10 +928,6 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 
 	// 2. cldr_week_data.json
 	weekPath := filepath.Join(dataDir, "cldr_week_data.json")
-	b, err = os.ReadFile(weekPath)
-	if err != nil {
-		return out, fmt.Errorf("read %s: %w", weekPath, err)
-	}
 	var rawWeek struct {
 		Supplemental struct {
 			WeekData struct {
@@ -945,8 +937,8 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 			} `json:"weekData"`
 		} `json:"supplemental"`
 	}
-	if err := json.Unmarshal(b, &rawWeek); err != nil {
-		return out, fmt.Errorf("parse %s: %w", weekPath, err)
+	if err := readJSONFile(weekPath, &rawWeek); err != nil {
+		return out, err
 	}
 	out.FirstDay = rawWeek.Supplemental.WeekData.FirstDay
 	out.WeekendStart = rawWeek.Supplemental.WeekData.WeekendStart
@@ -954,10 +946,6 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 
 	// 3. cldr_time_data.json
 	timePath := filepath.Join(dataDir, "cldr_time_data.json")
-	b, err = os.ReadFile(timePath)
-	if err != nil {
-		return out, fmt.Errorf("read %s: %w", timePath, err)
-	}
 	var rawTime struct {
 		Supplemental struct {
 			TimeData map[string]struct {
@@ -965,8 +953,8 @@ func parseCLDRPreferences(dataDir string) (cldrPrefsData, error) {
 			} `json:"timeData"`
 		} `json:"supplemental"`
 	}
-	if err := json.Unmarshal(b, &rawTime); err != nil {
-		return out, fmt.Errorf("parse %s: %w", timePath, err)
+	if err := readJSONFile(timePath, &rawTime); err != nil {
+		return out, err
 	}
 	out.HourCycle = make(map[string]string, len(rawTime.Supplemental.TimeData))
 	for k, v := range rawTime.Supplemental.TimeData {
