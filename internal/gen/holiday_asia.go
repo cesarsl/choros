@@ -1,6 +1,119 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"time"
+)
+
+// Korea's 2026-2030 statutory public holidays use the official lunar calendar
+// dates published by KASI and substitute-holiday rules in Presidential Decree.
+func korea(year int) []event {
+	type holiday struct {
+		date, name, note string
+		eligible         bool
+		sundayOnly       bool
+	}
+
+	lunar := map[int]struct{ seollal, buddha, chuseok string }{
+		2026: {"02-17", "05-24", "09-25"},
+		2027: {"02-07", "05-13", "09-15"},
+		2028: {"01-27", "05-02", "10-03"},
+		2029: {"02-13", "05-20", "09-22"},
+		2030: {"02-03", "05-09", "09-12"},
+	}
+	dates, ok := lunar[year]
+	if !ok {
+		return nil
+	}
+	lunarSource, lunarStatus := "KR-KASI", "Calculated"
+	if year == 2026 || year == 2027 {
+		lunarSource, lunarStatus = fmt.Sprintf("KR-%d", year), "Confirmed"
+	}
+	var base []holiday
+	add := func(date, name string, eligible bool) {
+		base = append(base, holiday{date: date, name: name, eligible: eligible})
+	}
+	add("01-01", "신정", false)
+	add("03-01", "삼일절", true)
+	add("05-01", "노동절", true)
+	add("05-05", "어린이날", true)
+	add("06-06", "현충일", false)
+	add("07-17", "제헌절", true)
+	add("08-15", "광복절", true)
+	add("10-03", "개천절", true)
+	add("10-09", "한글날", true)
+	add("12-25", "기독탄신일", true)
+	add(dates.buddha, "부처님오신날", true)
+	// Seollal and Chuseok are three-day spans. Only Sunday or a weekday
+	// overlap triggers a substitute; Saturday alone does not.
+	for _, span := range []struct{ date, name string }{{dates.seollal, "설날 연휴"}, {dates.chuseok, "추석 연휴"}} {
+		center, _ := time.Parse("2006-01-02", fmt.Sprintf("%d-%s", year, span.date))
+		for offset := -1; offset <= 1; offset++ {
+			day := center.AddDate(0, 0, offset)
+			base = append(base, holiday{date: day.Format("01-02"), name: span.name, sundayOnly: true})
+		}
+	}
+	// Add the statutory election holidays that have a scheduled date in this
+	// coverage window: local elections in 2026/2030 and the general election in 2028.
+	if date := map[int]string{2026: "06-03", 2028: "04-12", 2030: "06-12"}[year]; date != "" {
+		base = append(base, holiday{date: date, name: "선거일"})
+	}
+
+	out := make([]event, 0, len(base)+8)
+	// Determine all collisions before generating substitutes, so an overlap
+	// holiday can trigger even when it is not a weekend.
+	byDate := make(map[string][]holiday)
+	for _, h := range base {
+		byDate[fmt.Sprintf("%d-%s", year, h.date)] = append(byDate[fmt.Sprintf("%d-%s", year, h.date)], h)
+		eventSource, eventStatus := "KR-ACT", "Confirmed"
+		if h.name == "노동절" {
+			eventSource = "KR-LAB"
+		}
+		if h.date == dates.seollal || h.date == dates.buddha || h.date == dates.chuseok || h.name == "설날 연휴" || h.name == "추석 연휴" || h.name == "선거일" {
+			eventSource, eventStatus = lunarSource, lunarStatus
+		}
+		if h.name == "선거일" && year == 2030 {
+			eventSource, eventStatus = "KR-ELECT", "Calculated"
+		}
+		out = append(out, event{date: fmt.Sprintf("%d-%s", year, h.date), kind: "National", name: h.name, source: eventSource, status: eventStatus})
+	}
+	seen := make(map[string]string)
+	triggers := make(map[string]string)
+	for _, h := range base {
+		date, _ := time.Parse("2006-01-02", fmt.Sprintf("%d-%s", year, h.date))
+		trigger := false
+		if h.eligible {
+			trigger = date.Weekday() == time.Saturday || date.Weekday() == time.Sunday || (date.Weekday() != time.Saturday && date.Weekday() != time.Sunday && len(byDate[date.Format("2006-01-02")]) > 1)
+		} else if h.sundayOnly {
+			trigger = date.Weekday() == time.Sunday || (date.Weekday() != time.Saturday && date.Weekday() != time.Sunday && len(byDate[date.Format("2006-01-02")]) > 1)
+		}
+		if !trigger {
+			continue
+		}
+		key := date.Format("2006-01-02")
+		if previous := triggers[key]; previous == "" {
+			triggers[key] = h.name
+		} else if !strings.Contains(previous, h.name) {
+			triggers[key] = previous + "; " + h.name
+		}
+	}
+	for _, key := range slices.Sorted(maps.Keys(triggers)) {
+		underlying := triggers[key]
+		date, _ := time.Parse("2006-01-02", key)
+		candidate := date.AddDate(0, 0, 1)
+		for candidate.Weekday() == time.Saturday || candidate.Weekday() == time.Sunday || len(byDate[candidate.Format("2006-01-02")]) > 0 || seen[candidate.Format("2006-01-02")] != "" {
+			candidate = candidate.AddDate(0, 0, 1)
+		}
+		seen[candidate.Format("2006-01-02")] = underlying
+	}
+	for date, underlying := range seen {
+		out = append(out, event{date: date, kind: "National", name: "대체공휴일", note: underlying, source: "KR-DEC", observed: true, status: "Calculated"})
+	}
+	return mergeSameDate(out)
+}
 
 // Indonesia publishes national holidays and collective leave by annual decree.
 // Religious dates and collective leave are included only for published years.
