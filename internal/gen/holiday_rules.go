@@ -31,7 +31,7 @@ var reviewedCountries = []reviewedCountrySpec{
 	{"CL", chile}, {"CO", colombia}, {"CY", cyprus}, {"CZ", czechia},
 	{"DE", germanyNational}, {"DK", denmark}, {"EE", estonia}, {"FI", finland},
 	{"GR", greece}, {"HR", croatia}, {"HU", hungary}, {"IE", ireland},
-	{"IT", italy}, {"LT", lithuania}, {"LU", luxembourg}, {"LV", latvia},
+	{"ID", indonesia}, {"IT", italy}, {"LT", lithuania}, {"LU", luxembourg}, {"LV", latvia},
 	{"MT", malta}, {"MX", mexico}, {"NL", netherlands}, {"NO", norway},
 	{"NZ", newZealand}, {"PL", poland}, {"PT", portugal}, {"RO", romania},
 	{"SE", sweden}, {"SI", slovenia}, {"SK", slovakia}, {"TR", turkey}, {"ZA", southAfrica},
@@ -41,6 +41,9 @@ var reviewedCountries = []reviewedCountrySpec{
 // These sources are reviewed legislation and annual publications. They are
 // separate from the rolling feeds downloaded by fetchCalendars.
 var reviewedSources = map[string]calendarSource{
+	"ID-8-24":  {"ID", "https://peraturan.bpk.go.id/Details/276688/keppres-no-8-tahun-2024-hari-hari-libur", "2024-01-29"},
+	"ID-2026":  {"ID", "https://kemenkopmk.go.id/sites/default/files/pengumuman/2025-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202026.pdf", "2025-09-19"},
+	"ID-2027":  {"ID", "https://www2.kemenkopmk.go.id/sites/default/files/pengumuman/2026-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202027.pdf", "2026-09-15"},
 	"AR-1103":  {"AR", "https://www.argentina.gob.ar/normativa/nacional/norma-430580/texto", "2026-09-28"},
 	"AR-164":   {"AR", "https://www.boletinoficial.gob.ar/detalleAviso/primera/336753/20251226", "2025-12-26"},
 	"AR-27399": {"AR", "https://www.argentina.gob.ar/normativa/nacional/ley-27399-281835", "2017-10-18"},
@@ -238,7 +241,9 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	for _, spec := range reviewedCountries {
 		areas[spec.country] = map[int][]event{}
 		for year := reviewedStartYear; year <= reviewedEndYear; year++ {
-			areas[spec.country][year] = spec.build(year)
+			if events := spec.build(year); events != nil {
+				areas[spec.country][year] = events
+			}
 		}
 	}
 	for _, land := range germanLaender() {
