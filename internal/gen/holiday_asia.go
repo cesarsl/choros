@@ -115,6 +115,75 @@ func korea(year int) []event {
 	return mergeSameDate(out)
 }
 
+// Taiwan's national holidays and compensatory days are included only for
+// years with a published DGPA calendar. Indigenous ceremonial leave is
+// ethnicity-specific and is not part of the national calendar.
+func taiwan(year int) []event {
+	var entries []event
+	switch year {
+	case 2026:
+		entries = []event{
+			{"01-01", "", "National", "中華民國開國紀念日", "", "TW-2026", false, "Confirmed"},
+			{"02-15", "", "National", "小年夜", "", "TW-2026", false, "Confirmed"},
+			{"02-16", "", "National", "除夕及春節", "", "TW-2026", false, "Confirmed"},
+			{"02-17", "", "National", "除夕及春節", "", "TW-2026", false, "Confirmed"},
+			{"02-18", "", "National", "除夕及春節", "", "TW-2026", false, "Confirmed"},
+			{"02-19", "", "National", "除夕及春節", "", "TW-2026", false, "Confirmed"},
+			{"02-20", "", "National", "小年夜", "Compensatory day for 小年夜.", "TW-2026", true, "Confirmed"},
+			{"02-27", "", "National", "和平紀念日", "Compensatory day for 和平紀念日.", "TW-2026", true, "Confirmed"},
+			{"02-28", "", "National", "和平紀念日", "", "TW-2026", false, "Confirmed"},
+			{"04-03", "", "National", "兒童節", "Compensatory day for 兒童節.", "TW-2026", true, "Confirmed"},
+			{"04-04", "", "National", "兒童節", "", "TW-2026", false, "Confirmed"},
+			{"04-05", "", "National", "清明節", "", "TW-2026", false, "Confirmed"},
+			{"04-06", "", "National", "清明節", "Compensatory day for 清明節.", "TW-2026", true, "Confirmed"},
+			{"05-01", "", "National", "勞動節", "", "TW-2026", false, "Confirmed"},
+			{"06-19", "", "National", "端午節", "", "TW-2026", false, "Confirmed"},
+			{"09-25", "", "National", "中秋節", "", "TW-2026", false, "Confirmed"},
+			{"09-28", "", "National", "孔子誕辰紀念日／教師節", "", "TW-2026", false, "Confirmed"},
+			{"10-09", "", "National", "國慶日", "Compensatory day for 國慶日.", "TW-2026", true, "Confirmed"},
+			{"10-10", "", "National", "國慶日", "", "TW-2026", false, "Confirmed"},
+			{"10-25", "", "National", "臺灣光復暨金門古寧頭大捷紀念日", "", "TW-2026", false, "Confirmed"},
+			{"10-26", "", "National", "臺灣光復暨金門古寧頭大捷紀念日", "Compensatory day for 臺灣光復暨金門古寧頭大捷紀念日.", "TW-2026", true, "Confirmed"},
+			{"12-25", "", "National", "行憲紀念日", "", "TW-2026", false, "Confirmed"},
+		}
+	case 2027:
+		entries = []event{
+			{"01-01", "", "National", "中華民國開國紀念日", "", "TW-2027", false, "Confirmed"},
+			{"02-04", "", "National", "小年夜", "", "TW-2027", false, "Confirmed"},
+			{"02-05", "", "National", "除夕及春節", "", "TW-2027", false, "Confirmed"},
+			{"02-06", "", "National", "除夕及春節", "", "TW-2027", false, "Confirmed"},
+			{"02-07", "", "National", "除夕及春節", "", "TW-2027", false, "Confirmed"},
+			{"02-08", "", "National", "除夕及春節", "", "TW-2027", false, "Confirmed"},
+			{"02-09", "", "National", "除夕及春節", "Compensatory day for 除夕及春節.", "TW-2027", true, "Confirmed"},
+			{"02-10", "", "National", "除夕及春節", "Compensatory day for 除夕及春節.", "TW-2027", true, "Confirmed"},
+			{"02-28", "", "National", "和平紀念日", "", "TW-2027", false, "Confirmed"},
+			{"03-01", "", "National", "和平紀念日", "Compensatory day for 和平紀念日.", "TW-2027", true, "Confirmed"},
+			{"04-04", "", "National", "兒童節", "", "TW-2027", false, "Confirmed"},
+			{"04-05", "", "National", "清明節", "", "TW-2027", false, "Confirmed"},
+			{"04-06", "", "National", "兒童節", "Compensatory day for 兒童節.", "TW-2027", true, "Confirmed"},
+			{"04-30", "", "National", "勞動節", "Compensatory day for 勞動節.", "TW-2027", true, "Confirmed"},
+			{"05-01", "", "National", "勞動節", "", "TW-2027", false, "Confirmed"},
+			{"06-09", "", "National", "端午節", "", "TW-2027", false, "Confirmed"},
+			{"09-15", "", "National", "中秋節", "", "TW-2027", false, "Confirmed"},
+			{"09-28", "", "National", "孔子誕辰紀念日／教師節", "", "TW-2027", false, "Confirmed"},
+			{"10-10", "", "National", "國慶日", "", "TW-2027", false, "Confirmed"},
+			{"10-11", "", "National", "國慶日", "Compensatory day for 國慶日.", "TW-2027", true, "Confirmed"},
+			{"10-25", "", "National", "臺灣光復暨金門古寧頭大捷紀念日", "", "TW-2027", false, "Confirmed"},
+			{"12-24", "", "National", "行憲紀念日", "Compensatory day for 行憲紀念日.", "TW-2027", true, "Confirmed"},
+			{"12-25", "", "National", "行憲紀念日", "", "TW-2027", false, "Confirmed"},
+			{"12-31", "", "National", "中華民國開國紀念日", "Compensatory day for 中華民國開國紀念日.", "TW-2027", true, "Confirmed"},
+		}
+	default:
+		return nil
+	}
+	out := make([]event, 0, len(entries))
+	for _, e := range entries {
+		e.date = fmt.Sprintf("%d-%s", year, e.date)
+		out = append(out, e)
+	}
+	return mergeSameDate(out)
+}
+
 // Indonesia publishes national holidays and collective leave by annual decree.
 // Religious dates and collective leave are included only for published years.
 func indonesia(year int) []event {
