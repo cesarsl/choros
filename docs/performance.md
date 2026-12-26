@@ -1,6 +1,6 @@
 # Performance and footprint
 
-The [v1.20261220.5 baseline](footprint-v1.20261220.5.csv) and later sections were measured on Linux amd64 with Go 1.27.5, an AMD Ryzen 7 5700G, CGO disabled and one Go scheduler thread. The latest machine-specific snapshot in [footprint.csv](footprint.csv) is from `v1.20261225.0`. Each row describes a single API and input.
+The [v1.20261220.5 baseline](footprint-v1.20261220.5.csv) and later sections were measured on Linux amd64 with Go 1.27.5, an AMD Ryzen 7 5700G, CGO disabled and one Go scheduler thread. The latest machine-specific snapshot in [footprint.csv](footprint.csv) is from `main` at `f5b30a9` (after #58). Each row describes a single API and input.
 
 ## Search latency
 
@@ -77,6 +77,33 @@ The tables below compare `v1.20261223.2` (`45c5a1d`) with `v1.20261225.0` (`9a1e
 | `search.groups` | +0.0% | 7,600 → 984 (−87.1%) | 0.019 → 0.024 | 608 → 608 | 6 → 6 |
 
 Warm `subdivision.ByCode` trades map hashing (~13 ns) for binary search (~57 ns, still 0 allocations) in exchange for 0-byte startup heap and a 4.7% smaller binary.
+
+## Zero-allocation package init (post-v1.20261225.0, #58)
+
+Following `v1.20261225.0`, PR #58 migrated all remaining generated maps (`data_gen.go`, `address`, `phone`, `timezone`, `currency`, `preferences`, `travel`, `historic`, `geo`, `group`, `holidays.sources`, and `sites_gen.go`) to static sorted slices (`internal/table`) or sorted slices with `slices.BinarySearch`, and converted the four small non-generated lookup maps in `travel` to `switch` functions.
+
+Every consumer case measured in [footprint.csv](footprint.csv) (all 27 cases plus `baseline`) now initializes with **0 allocated bytes** and **0 µs** init time. The table below highlights the largest drops comparing `v1.20261225.0` (`9a1eb56`) with `main` (`f5b30a9`) on the same machine. Cold/warm allocation counts stayed flat (`0.0%`) across all 27 cases.
+
+| Consumer | Binary bytes | Init bytes | Init time, µs | Warm time, ns |
+|---|---:|---:|---:|---:|
+| `search.subdivisions` | 2,998,432 → 2,986,144 (−0.4%) | 228,712 → 0 (−100.0%) | 176 → 0 | 895 → 999 |
+| `phone` | 2,482,336 → 2,470,048 (−0.5%) | 83,456 → 0 (−100.0%) | 75 → 0 | 1,897 → 1,937 |
+| `search.countries` | 2,637,984 → 2,621,600 (−0.6%) | 82,776 → 0 (−100.0%) | 82 → 0 | 11,503 → 11,918 |
+| `search.timezones` | 2,842,784 → 2,826,400 (−0.6%) | 50,992 → 0 (−100.0%) | 67 → 0 | 36,441 → 35,659 |
+| `timezone` | 2,068,640 → 2,064,544 (−0.2%) | 41,736 → 0 (−100.0%) | 47 → 0 | 46 → 110 |
+| `geo` | 2,039,968 → 2,019,488 (−1.0%) | 35,056 → 0 (−100.0%) | 39 → 0 | 33 → 83 |
+| `group` | 2,015,392 → 2,011,296 (−0.2%) | 29,240 → 0 (−100.0%) | 30 → 0 | 21 → 44 |
+| `holidays` | 2,769,056 → 2,769,056 (+0.0%) | 23,216 → 0 (−100.0%) | 21 → 0 | 2,208 → 2,424 |
+| `search.currencies` | 2,355,360 → 2,351,264 (−0.2%) | 16,176 → 0 (−100.0%) | 19 → 0 | 13,529 → 12,891 |
+| `choros` | 2,125,984 → 2,125,984 (+0.0%) | 13,656 → 0 (−100.0%) | 12 → 0 | 188 → 184 |
+| `address` | 2,072,736 → 2,068,640 (−0.2%) | 13,656 → 0 (−100.0%) | 12 → 0 | 116 → 164 |
+| `preferences` | 2,064,544 → 2,060,448 (−0.2%) | 13,656 → 0 (−100.0%) | 12 → 0 | 16 → 33 |
+| `travel` | 2,056,352 → 2,052,256 (−0.2%) | 13,656 → 0 (−100.0%) | 12 → 0 | 134 → 193 |
+| `currency` | 2,027,680 → 2,027,680 (+0.0%) | 6,616 → 0 (−100.0%) | 7 → 0 | 41 → 56 |
+| `historic` | 2,007,200 → 2,003,104 (−0.2%) | 1,880 → 0 (−100.0%) | 3 → 0 | 188 → 160 |
+| `search.groups` | 2,085,024 → 2,080,928 (−0.2%) | 984 → 0 (−100.0%) | 3 → 0 | 5,229 → 4,752 |
+
+Sub-microsecond lookups (`geo`, `group`, `preferences`, `timezone`, `address`, `travel`) trade map hashing for binary search (0 allocations) in exchange for eliminating package-init heap allocations across the entire module.
 
 ## Reproduction
 
