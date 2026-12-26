@@ -178,6 +178,54 @@ func cyprus(year int) []event {
 	return mergeSameDate(out)
 }
 
+// Turkey national public holidays under Law 2429 and Law 6752. Religious
+// holidays use the official Diyanet dates; eve dates are optional half-days.
+func turkey(year int) []event {
+	fixed := func(date, name, source string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, date), kind: "National", source: source, name: name, status: "Calculated"}
+	}
+	eid := func(date, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, date), kind: "National", source: "TR-DIY", name: name, status: "Confirmed"}
+	}
+	eve := func(date, name string) event {
+		return event{date: fmt.Sprintf("%d-%s", year, date), kind: "Optional", source: "TR-2429", name: name, note: "Half-day holiday starting at 13:00 under Law 2429.", status: "Confirmed"}
+	}
+
+	// Dates are the Arife and bayram days from Diyanet's annual lists.
+	ramazan := map[int]string{2026: "03-19", 2027: "03-08", 2028: "02-25", 2029: "02-13", 2030: "02-03"}[year]
+	kurban := map[int]string{2026: "05-26", 2027: "05-15", 2028: "05-04", 2029: "04-23", 2030: "04-12"}[year]
+	if ramazan == "" || kurban == "" {
+		return nil
+	}
+	out := []event{
+		fixed("01-01", "Yılbaşı", "TR-2429"),
+		fixed("04-23", "Ulusal Egemenlik ve Çocuk Bayramı", "TR-2429"),
+		fixed("05-01", "Emek ve Dayanışma Günü", "TR-2429"),
+		fixed("05-19", "Atatürk’ü Anma, Gençlik ve Spor Bayramı", "TR-2429"),
+		fixed("07-15", "Demokrasi ve Millî Birlik Günü", "TR-6752"),
+		fixed("08-30", "Zafer Bayramı", "TR-2429"),
+		fixed("10-29", "Cumhuriyet Bayramı", "TR-2429"),
+		eve("10-28", "Cumhuriyet Bayramı Arifesi"),
+		eve(ramazan, "Ramazan Bayramı Arifesi"),
+		eve(kurban, "Kurban Bayramı Arifesi"),
+	}
+	for day := range 3 {
+		date, _ := time.Parse(time.DateOnly, fmt.Sprintf("%d-%s", year, ramazan))
+		out = append(out, eid(date.AddDate(0, 0, day+1).Format("01-02"), "Ramazan Bayramı"))
+	}
+	for day := range 4 {
+		date, _ := time.Parse(time.DateOnly, fmt.Sprintf("%d-%s", year, kurban))
+		out = append(out, eid(date.AddDate(0, 0, day+1).Format("01-02"), "Kurban Bayramı"))
+	}
+	merged := mergeSameDate(out)
+	for i := range merged {
+		if (merged[i].date == fmt.Sprintf("%d-%s", year, ramazan) || merged[i].date == fmt.Sprintf("%d-%s", year, kurban)) && merged[i].name != "Ramazan Bayramı Arifesi" && merged[i].name != "Kurban Bayramı Arifesi" {
+			merged[i].note += "; Half-day holiday starting at 13:00 under Law 2429."
+		}
+	}
+	return merged
+}
+
 // Malta national and public holidays under the National Holidays and Other Public
 // Holidays Act (Cap. 252), articles 2, 3 and 5 and the Schedule. A holiday on a
 // weekend adds a day of leave under article 6(c), without a substitute date.

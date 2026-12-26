@@ -34,7 +34,7 @@ var reviewedCountries = []reviewedCountrySpec{
 	{"IT", italy}, {"LT", lithuania}, {"LU", luxembourg}, {"LV", latvia},
 	{"MT", malta}, {"MX", mexico}, {"NL", netherlands}, {"NO", norway},
 	{"NZ", newZealand}, {"PL", poland}, {"PT", portugal}, {"RO", romania},
-	{"SE", sweden}, {"SI", slovenia}, {"SK", slovakia}, {"ZA", southAfrica},
+	{"SE", sweden}, {"SI", slovenia}, {"SK", slovakia}, {"TR", turkey}, {"ZA", southAfrica},
 	{"CA", canadaFederal},
 }
 
@@ -121,6 +121,9 @@ var reviewedSources = map[string]calendarSource{
 	"LV-SAD":   {"LV", "https://likumi.lv/ta/id/72654-par-svetku-atceres-un-atzimejamam-dienam", ""},
 	"SI-ZPDPD": {"SI", "https://www.pisrs.si/Pis.web/pregledPredpisa?id=ZAKO572", ""},
 	"SK-241":   {"SK", "https://www.slov-lex.sk/", ""},
+	"TR-2429":  {"TR", "https://www.mevzuat.gov.tr/mevzuatmetin/1.5.2429.htm", "1981-03-19"},
+	"TR-6752":  {"TR", "https://www.resmigazete.gov.tr/eskiler/2016/10/20161029-3.htm", "2016-10-29"},
+	"TR-DIY":   {"TR", "https://vakithesaplama.diyanet.gov.tr/dinigunler.php", ""},
 
 	"CY-2026": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank-Holidays-2026-GR.pdf", "2025-08-14"},
 	"CY-2027": {"CY", "https://www.centralbank.cy/images/media/pdf_el/Bank_Holidays_2027_Greek.pdf", "2026-04-06"},
