@@ -58,8 +58,8 @@ func TestCoverageBoundaries(t *testing.T) {
 	if _, err := zero.IsBusinessDay(last); !errors.Is(err, holidays.ErrNoCoverage) || err.Error() != "holidays: no calendar coverage in "+last.Format("2006") {
 		t.Fatalf("zero Calendar error = %v", err)
 	}
-	if len(holidays.SupportedCountries()) != 40 {
-		t.Fatalf("SupportedCountries() = %d, want 40", len(holidays.SupportedCountries()))
+	if len(holidays.SupportedCountries()) != 41 {
+		t.Fatalf("SupportedCountries() = %d, want 41", len(holidays.SupportedCountries()))
 	}
 	if len(holidays.SupportedSubdivisions()) != 105 {
 		t.Fatalf("SupportedSubdivisions() = %d, want 105", len(holidays.SupportedSubdivisions()))

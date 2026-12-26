@@ -27,7 +27,7 @@ func swissCantonCodes() []string {
 }
 
 var reviewedCountries = []reviewedCountrySpec{
-	{"AT", austria}, {"BE", belgium}, {"BG", bulgaria}, {"CH", switzerland},
+	{"AR", argentina}, {"AT", austria}, {"BE", belgium}, {"BG", bulgaria}, {"CH", switzerland},
 	{"CL", chile}, {"CO", colombia}, {"CY", cyprus}, {"CZ", czechia},
 	{"DE", germanyNational}, {"DK", denmark}, {"EE", estonia}, {"FI", finland},
 	{"GR", greece}, {"HR", croatia}, {"HU", hungary}, {"IE", ireland},
@@ -41,6 +41,11 @@ var reviewedCountries = []reviewedCountrySpec{
 // These sources are reviewed legislation and annual publications. They are
 // separate from the rolling feeds downloaded by fetchCalendars.
 var reviewedSources = map[string]calendarSource{
+	"AR-1103":  {"AR", "https://www.argentina.gob.ar/normativa/nacional/norma-430580/texto", "2026-09-28"},
+	"AR-164":   {"AR", "https://www.boletinoficial.gob.ar/detalleAviso/primera/336753/20251226", "2025-12-26"},
+	"AR-27399": {"AR", "https://www.argentina.gob.ar/normativa/nacional/ley-27399-281835", "2017-10-18"},
+	"AR-614":   {"AR", "https://www.argentina.gob.ar/normativa/nacional/416911/texto", "2025-08-28"},
+	"AR-FER":   {"AR", "https://www.argentina.gob.ar/feriados", ""},
 	"PT-234":   {"PT", "https://diariodarepublica.pt/dr/detalhe/lei/8-2016-74007209", "2016-04-01"},
 	"DE-2026":  {"DE", "https://www.bundesbank.de/resource/blob/764518/84d26dc9e3e0cc1e6e3042290df060ff/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
 	"DE-2027":  {"DE", "https://www.bundesbank.de/resource/blob/764518/3629a4cd43381209f860d4e5a190fede/472B63F073F071307366337C94F8C870/feiertage-in-deutschland-1-data.pdf", ""},
