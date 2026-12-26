@@ -27,7 +27,7 @@ func swissCantonCodes() []string {
 }
 
 var reviewedCountries = []reviewedCountrySpec{
-	{"AR", argentina}, {"AT", austria}, {"BE", belgium}, {"BG", bulgaria}, {"CA", canadaFederal}, {"CH", switzerland},
+	{"AR", argentina}, {"AT", austria}, {"AU", australiaNational}, {"BE", belgium}, {"BG", bulgaria}, {"CA", canadaFederal}, {"CH", switzerland},
 	{"CL", chile}, {"CO", colombia}, {"CY", cyprus}, {"CZ", czechia},
 	{"DE", germanyNational}, {"DK", denmark}, {"EE", estonia}, {"FI", finland},
 	{"GR", greece}, {"HR", croatia}, {"HU", hungary}, {"IE", ireland},
@@ -40,6 +40,16 @@ var reviewedCountries = []reviewedCountrySpec{
 // These sources are reviewed legislation and annual publications. They are
 // separate from the rolling feeds downloaded by fetchCalendars.
 var reviewedSources = map[string]calendarSource{
+	"AU-NAT":   {"AU", "https://www.fairwork.gov.au/employment-conditions/public-holidays/2026-public-holidays", ""},
+	"AU-2027":  {"AU", "https://www.fairwork.gov.au/employment-conditions/public-holidays/2027-public-holidays", "2026-12-18"},
+	"AU-ACT":   {"AU", "https://www.cmtedd.act.gov.au/__data/assets/pdf_file/0004/2155495/ACT-Public-Holidays-2026.pdf", ""},
+	"AU-NSW":   {"AU", "https://www.nsw.gov.au/about-nsw/public-holidays", ""},
+	"AU-NT":    {"AU", "https://nt.gov.au/nt-public-holidays", ""},
+	"AU-QLD":   {"AU", "https://www.qld.gov.au/recreation/travel/holidays/public", ""},
+	"AU-SA":    {"AU", "https://safework.sa.gov.au/resources/public-holidays", ""},
+	"AU-TAS":   {"AU", "https://worksafe.tas.gov.au/topics/laws-and-compliance/public-holidays", ""},
+	"AU-VIC":   {"AU", "https://business.vic.gov.au/business-information/public-holidays/victorian-public-holidays-2026", ""},
+	"AU-WA":    {"AU", "https://www.wa.gov.au/service/employment/workplace-arrangements/public-holidays-western-australia", "2026-11-05"},
 	"TW-ACT":   {"TW", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020095", "2025-05-28"},
 	"TW-2026":  {"TW", "https://www.dgpa.gov.tw/information?pid=12685&uid=41", "2025-10-02"},
 	"TW-2027":  {"TW", "https://www.dgpa.gov.tw/information?pid=13114&uid=41", "2026-09-30"},
@@ -264,6 +274,9 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 	for _, canton := range swissCantonCodes() {
 		areas[canton] = map[int][]event{}
 	}
+	for _, code := range australianJurisdictions() {
+		areas[code] = map[int][]event{}
+	}
 	for year := reviewedStartYear; year <= reviewedEndYear; year++ {
 		natDE := areas["DE"][year]
 		for _, land := range germanLaender() {
@@ -274,6 +287,9 @@ func reviewedCalendars(brByYear map[int][]event) map[string]map[int][]event {
 		}
 		for _, canton := range swissCantonCodes() {
 			areas[canton][year] = swissCanton(canton, year)
+		}
+		for _, code := range australianJurisdictions() {
+			areas[code][year] = australiaJurisdiction(code, year)
 		}
 	}
 	// Federal optional leave does not transfer to state calendars.
