@@ -27,20 +27,22 @@ func swissCantonCodes() []string {
 }
 
 var reviewedCountries = []reviewedCountrySpec{
-	{"AR", argentina}, {"AT", austria}, {"BE", belgium}, {"BG", bulgaria}, {"CH", switzerland},
+	{"AR", argentina}, {"AT", austria}, {"BE", belgium}, {"BG", bulgaria}, {"CA", canadaFederal}, {"CH", switzerland},
 	{"CL", chile}, {"CO", colombia}, {"CY", cyprus}, {"CZ", czechia},
 	{"DE", germanyNational}, {"DK", denmark}, {"EE", estonia}, {"FI", finland},
 	{"GR", greece}, {"HR", croatia}, {"HU", hungary}, {"IE", ireland},
 	{"ID", indonesia}, {"IT", italy}, {"KR", korea}, {"LT", lithuania}, {"LU", luxembourg}, {"LV", latvia},
 	{"MT", malta}, {"MX", mexico}, {"NL", netherlands}, {"NO", norway},
 	{"NZ", newZealand}, {"PL", poland}, {"PT", portugal}, {"RO", romania},
-	{"SE", sweden}, {"SI", slovenia}, {"SK", slovakia}, {"TR", turkey}, {"ZA", southAfrica},
-	{"CA", canadaFederal},
+	{"SE", sweden}, {"SI", slovenia}, {"SK", slovakia}, {"TR", turkey}, {"TW", taiwan}, {"ZA", southAfrica},
 }
 
 // These sources are reviewed legislation and annual publications. They are
 // separate from the rolling feeds downloaded by fetchCalendars.
 var reviewedSources = map[string]calendarSource{
+	"TW-ACT":   {"TW", "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020095", "2025-05-28"},
+	"TW-2026":  {"TW", "https://www.dgpa.gov.tw/information?pid=12685&uid=41", "2025-10-02"},
+	"TW-2027":  {"TW", "https://www.dgpa.gov.tw/information?pid=13114&uid=41", "2026-09-30"},
 	"ID-8-24":  {"ID", "https://peraturan.bpk.go.id/Details/276688/keppres-no-8-tahun-2024-hari-hari-libur", "2024-01-29"},
 	"ID-2026":  {"ID", "https://kemenkopmk.go.id/sites/default/files/pengumuman/2025-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202026.pdf", "2025-09-19"},
 	"ID-2027":  {"ID", "https://www2.kemenkopmk.go.id/sites/default/files/pengumuman/2026-09/SKB%20Libur%20Nasional%20dan%20Cuti%20Bersama%20Tahun%202027.pdf", "2026-09-15"},
