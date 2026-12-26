@@ -552,3 +552,69 @@ func colombia(year int) []event {
 		fixed(time.December, 25, "Navidad"),
 	})
 }
+
+// Argentina's national holidays under Ley 27.399. Only 2026 contains
+// published dates; later years use the statutory weekday transfer rule.
+func argentina(year int) []event {
+	status := "Calculated"
+	if year == 2026 {
+		status = "Confirmed"
+	}
+	yearSource := "AR-27399"
+	if year == 2026 {
+		yearSource = "AR-FER"
+	}
+	fixed := func(month time.Month, day int, name string) event {
+		return event{date: time.Date(year, month, day, 0, 0, 0, 0, time.UTC).Format(time.DateOnly), kind: "National", source: yearSource, name: name, status: status}
+	}
+	optional := func(date, name, source, note string) event {
+		return event{date: date, kind: "Optional", source: source, name: name, note: note, status: status}
+	}
+	movable := func(month time.Month, day int, name string) event {
+		d := time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+		observed := false
+		if d.Weekday() == time.Tuesday || d.Weekday() == time.Wednesday {
+			d = d.AddDate(0, 0, -int(d.Weekday()-time.Monday))
+			observed = true
+		} else if d.Weekday() == time.Thursday || d.Weekday() == time.Friday {
+			d = d.AddDate(0, 0, int(time.Monday-d.Weekday()+7)%7)
+			observed = true
+		}
+		// The weekend authority has not designated Saturday/Sunday transfers
+		// for 2027–2030; keep those statutory dates until published.
+		source := "AR-27399"
+		if year == 2026 {
+			source = "AR-FER"
+		}
+		return event{date: d.Format(time.DateOnly), kind: "National", source: source, name: name, observed: observed, status: status}
+	}
+	easter := easterSunday(year)
+	out := []event{
+		fixed(time.January, 1, "Año Nuevo"),
+		{date: easter.AddDate(0, 0, -48).Format(time.DateOnly), kind: "National", source: yearSource, name: "Carnaval", status: status},
+		{date: easter.AddDate(0, 0, -47).Format(time.DateOnly), kind: "National", source: yearSource, name: "Carnaval", status: status},
+		fixed(time.March, 24, "Día Nacional de la Memoria por la Verdad y la Justicia"),
+		fixed(time.April, 2, "Día del Veterano y de los Caídos en la Guerra de Malvinas"),
+		{date: easter.AddDate(0, 0, -2).Format(time.DateOnly), kind: "National", source: yearSource, name: "Viernes Santo", status: status},
+		fixed(time.May, 1, "Día del Trabajo"),
+		fixed(time.May, 25, "Día de la Revolución de Mayo"),
+		movable(time.June, 17, "Paso a la Inmortalidad del General Don Martín Miguel de Güemes"),
+		fixed(time.June, 20, "Paso a la Inmortalidad del General Don Manuel Belgrano"),
+		fixed(time.July, 9, "Día de la Independencia"),
+		movable(time.August, 17, "Paso a la Inmortalidad del General Don José de San Martín"),
+		movable(time.October, 12, "Día del Respeto a la Diversidad Cultural"),
+		movable(time.November, 20, "Día de la Soberanía Nacional"),
+		fixed(time.December, 8, "Día de la Inmaculada Concepción de María"),
+		fixed(time.December, 25, "Navidad"),
+		optional(easter.AddDate(0, 0, -3).Format(time.DateOnly), "Jueves Santo", yearSource, "Día no laborable conforme a la Ley 27.399; su otorgamiento queda a criterio del empleador."),
+	}
+	if year == 2026 {
+		out = append(out,
+			optional("2026-03-23", "Día no laborable con fines turísticos", "AR-164", "Establecido por la Resolución JGM 164/2025, art. 1."),
+			optional("2026-07-10", "Día no laborable con fines turísticos", "AR-164", "Establecido por la Resolución JGM 164/2025, art. 1."),
+			optional("2026-12-07", "Día no laborable con fines turísticos", "AR-164", "Establecido por la Resolución JGM 164/2025, art. 1."),
+			event{date: "2026-11-09", kind: "National", source: "AR-1103", name: "Visita de Su Santidad el Papa León XIV", status: "Confirmed"},
+		)
+	}
+	return mergeSameDate(out)
+}
